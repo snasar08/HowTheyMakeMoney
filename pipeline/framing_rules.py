@@ -145,7 +145,8 @@ def fit_pic(s: dict) -> dict:
     return wr
 
 
-MID_K_MIN = {"count_cash": 0.55}      # Dec 11 (L15, cloud 48784326267 messi 16, also 48778111010: face_cut 82-84% inside, head box 2.17 wide at a mid k 0.4): a hero bent over his cash has his head forward of his root, a k 0.4 close-up fills the whole frame width with it (hero 88%); k 0.55 = the head box 1.6 wide (inside), hero about 64% (> the mid floor)
+MID_K_MIN = {"count_cash": 0.55, "laptop_chart": 0.55}      # (Dec 12 L26, oprah 8: laptop_chart mid k 0.45 sx 0.8 = head box 2.04 wide, face_cut 94-95%: a head bent over the laptop is forward of his root like the cash counter's)
+# Dec 11 (L15, cloud 48784326267 messi 16, also 48778111010: face_cut 82-84% inside, head box 2.17 wide at a mid k 0.4): a hero bent over his cash has his head forward of his root, a k 0.4 close-up fills the whole frame width with it (hero 88%); k 0.55 = the head box 1.6 wide (inside), hero about 64% (> the mid floor)
 
 
 def mid_close(s: dict) -> bool:
@@ -168,8 +169,17 @@ PIC_NO_MID = ("sign_at_desk", "count_cash", "paint_banner", "raise_trophy", "sla
 
 
 def pic_banned(ptype, kind) -> bool:
-    """a picture type the act must never get: a face picture of PIC_NO_FACE acts, a wide / mid / face / crowd picture of PIC_NO_PIC acts, a MID picture of a pair act (Dec 11 L15, oprah 13 hero_tiny 39 < 55: a pair picture keeps k >= PAIR_K_MIN so both bodies fit, a mid close-up needs the hero at >= 55% of the frame - the two cannot both hold; the pair is filmed by its wide / its own camera)"""
-    return (ptype == "face" and kind in PIC_NO_FACE) or (ptype in ("wide", "mid", "face", "crowd") and kind in PIC_NO_PIC) or (ptype == "mid" and (kind in PAIR_ACTS or kind in PIC_NO_MID))
+    """a picture type the act must never get: a face picture of PIC_NO_FACE acts, a wide / mid / face / crowd picture of PIC_NO_PIC acts, ANY prop picture (Dec 12 L26, oprah 15 / jokic 6 / messi 6, 16: a close-up of a trophy on its cabinet with nobody in the frame: every LIVE cut shows him), a MID picture of a pair act (Dec 11 L15, oprah 13 hero_tiny 39 < 55: a pair picture keeps k >= PAIR_K_MIN so both bodies fit, a mid close-up needs the hero at >= 55% of the frame - the two cannot both hold; the pair is filmed by its wide / its own camera)"""
+    return ptype == "prop" or (ptype == "face" and kind in PIC_NO_FACE) or (ptype in ("wide", "mid", "face", "crowd") and kind in PIC_NO_PIC) or (ptype == "mid" and (kind in PAIR_ACTS or kind in PIC_NO_MID))
+
+
+ACT_SIDE_TOLD = ("raise_trophy",)      # Dec 12 (L26): acts whose own-camera cuts from OPPOSITE sides of him count as two different shot types (they have no other type to alternate with)
+
+
+def two_type(kind) -> bool:
+    """Dec 12 (L26: no prop picture any more): an act with only TWO legal shot types - its own camera and a wide (a pair act, or an act with no face AND no mid picture: raise_trophy, slap_card, paint_banner, count_cash) - plays a 3-cut line with one type twice;
+    the two wides / acted cuts that are not adjacent differ by side / size (toon.type_alike)"""
+    return kind in PAIR_ACTS or (kind in PIC_NO_FACE and kind in PIC_NO_MID)
 
 
 def no_pic(s: dict) -> bool:
@@ -250,7 +260,7 @@ def fix_shot(s: dict, extra_k: float = 0.0) -> bool:
     """bring one shot inside the rules (k up, yaw down, dx on the pair); extra_k pulls the camera back further (the gate autofix). True when the shot changed."""
     changed = False
     if no_pic(s):      # a picture of an act that must not have one: the act's own camera
-        for q in ("pic", "fr", "wr", "pk"):
+        for q in ("pic", "fr", "wr", "pk", "pw", "award", "obj_line", "pv"):
             s.pop(q, None)
         s["insert"] = False
         s["alt"] = {"k": PAIR_K_MIN if _act(s).get("kind") in PAIR_ACTS else 0.85, "yaw": 0.15 if _act(s).get("kind") in PAIR_ACTS else 0.0, "dy": 0.1 if _act(s).get("kind") in PAIR_ACTS else 0.25, "dx": 0.0}

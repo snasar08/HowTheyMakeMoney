@@ -84,7 +84,7 @@ def test_cash_insert_fits_the_frame_and_the_desk_is_not_a_blocker():
     assert "W = 0.53 * Hh" in cr and "spread = 0.16 + 0.1 * open" in cr and "b.scale.z = 0.5" in cr
     assert "o.userData.noOcc = true" in _read("acts/sports3.ts")
     ah = _read("Ah.tsx")      # Dec 11 (taylor 12 / jokic 16 product_small): a hand insert films from its fitted camera, an act zoom / side of a later piece must not pull it back (the insert's size is relative to the frame height)
-    assert "if (a.pins) return V;" in ah and "const S = 0.74 * Hh" in cr      # (L25: the guitar insert is 0.74 Hh since L22 - the test still named 0.64)
+    assert "if (a.pins) return V;" in ah and "const S = 0.80 * Hh" in cr      # (L26: the guitar insert is 0.80 Hh with the camera sunk 0.08 m, see test_live_l26; L25 0.74)
 
 
 def test_pair_yaw_never_negative_and_face_pic_of_guitar():

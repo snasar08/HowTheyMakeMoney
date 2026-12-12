@@ -98,7 +98,7 @@ def test_probe_scan_carries_the_insert_product_rules():
 
 def test_phone_and_slap_hands_work_under_his_chin():
     cr = (SRC / "acts" / "creator.ts").read_text(encoding="utf-8")
-    assert "PY = Hh / 2 + 0.0;" in cr      # post_video: the phone 0.3 m lower, both hands below the head ellipse (exact camera sweep oprah 3: a -0.9 wide 10 % clean -> 94 %, every picture camera >= 94 %)
+    assert "hangs from the SHOULDERS" in cr and "-0.33 + 0.07 * Math.cos(s)" in cr      # post_video (L26: the phone is HELD in both hands, centre 0.33 m under the shoulders: both hands below the head ellipse, nothing pointed)
     lv = (SRC / "acts" / "live.ts").read_text(encoding="utf-8")
     assert "0.85 + 0.6 * o[1]" in lv and "slap_card" in lv
     assert fr.pic_banned("mid", "slap_card") and not fr.pic_banned("wide", "slap_card")

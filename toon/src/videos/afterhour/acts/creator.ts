@@ -344,7 +344,7 @@ function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
   const GX = (kind === "guitar" ? 0.0 : 0.0) * Hh, base = new Vec(GX, 0, 0);
   hero.root.rotation.y = 0; hero.root.position.set(look.x - 0.15, H[1], look.z - 0.55);      // (his real arms keep working behind the rig: the idle probe watches the wrist path)
   if (kind === "guitar") {      // Dec 8 (Sam, Taylor 5: a long sleeve tube, the guitar mostly hidden): a chunky short-neck guitar upright in the frame, BOTH hands grip the body's SIDES (the forearms run straight down outside the body from the bottom edge), the neck rises free above them
-    const S = 0.74 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar";      // Dec 11 (L22, cloud 48884202825 taylor 5: product box x -0.77..0.63, y -1.02..0.83 at both gate frames = object_cut): 10% smaller, the box stays inside +-0.93      // Dec 11 (L15: S 0.64, y -0.09 Hh: the turned guitar read 11% visible at 0.52, 17% at 0.64 with its precise box 0.05 under the frame at y -0.14) (measured with the real renderer): the insert's size is relative to the camera's frame height Hh, so only the model scale sets the fill. Without the old act zoom (which pulled the camera back 1.3 x) 0.8 filled 47-50% with the box at +-1.39 (object_cut); 0.52 = ~20% visible, and the body centred in the frame (box <= 0.9)
+    const S = 0.80 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar";      // Dec 11 (L22, cloud 48884202825 taylor 5: product box x -0.77..0.63, y -1.02..0.83 at both gate frames = object_cut): 10% smaller, the box stays inside +-0.93      // Dec 11 (L15: S 0.64, y -0.09 Hh: the turned guitar read 11% visible at 0.52, 17% at 0.64 with its precise box 0.05 under the frame at y -0.14) (measured with the real renderer): the insert's size is relative to the camera's frame height Hh, so only the model scale sets the fill. Without the old act zoom (which pulled the camera back 1.3 x) 0.8 filled 47-50% with the box at +-1.39 (object_cut); 0.52 = ~20% visible, and the body centred in the frame (box <= 0.9)
     const GTILT = PI / 2 - 0.62, GYAW = 1.18;      // Dec 11 (L17, taylor 5: the round body + sound hole still read as a face seen from above): a 3/4 SIDE view along the neck, the body turned 1.18 rad (the hole is a thin oval on the edge, the neck runs diagonally across the frame), neck leaning 0.62 rad
     //      // Dec 11 (L13, the coordinator's eye on taylor 5: the guitar face-on and upright read as a FACE - round body, sound hole = mouth, bridge pegs): played from the SIDE, 3/4 on (the body turned 0.95 rad about the vertical axis so the lens sees its edge and the strings run across it) with the neck leaning 0.5 rad, the strumming hand on the strings
     gt.scale.set(S, S * 1.3, S); gt.rotation.set(0, GYAW, GTILT); gt.position.set(-0.028 * Hh, 0.03 * Hh, 0);      // Dec 11 (L21, taylor 5 object_cut 2: the strum phase put the box 5% under the bottom edge, 20% of headroom above): raised 0.05 Hh
@@ -792,13 +792,14 @@ const robot_build: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): Act
 const fmtViews = (v: number) => (v >= 999500 ? (v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(".0", "") + "M" : "1M") : v >= 1000 ? (v / 1000).toFixed(v >= 1e4 ? 0 : 1).replace(".0", "") + "K" : String(Math.round(v)));
 const post_video: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c;
-  hero.root.rotation.y = 0.35; hero.root.position.set(H[0] - 0.05, H[1], H[2]);      // Dec 11 (L21): he faces the lens (was turned 0.8 rad to the phone: his torso hid the working arm from every camera on the other side)
-  const G = group(root, H[0], H[1], H[2]);
-  const P = group(G, 0.82, 0.08, -0.05); P.rotation.y = -0.4; blob(G, 0.9, 0.87, -0.05);      // (Dec 11 L21: 0.45 m nearer, the phone sat at the picture edge and the hands that work it were out of frame)
-  const W = 0.95, Hh = 1.85, T = 0.09, PY = Hh / 2 + 0.0;      // Dec 11 (L21): raised 0.25 m and the buttons drawn in the middle of the glass, so both hands work at chest height and up (a hand below the chest is outside a face / mid picture)
-  const ph = group(P, 0, PY, 0); ph.rotation.x = -0.1;
-  bx(ph, W, Hh, T, "#181a24", 0, 0, 0, 0.025);
-  bx(P, 0.16, 0.1, 0.4, "#181a24", 0, 0.1, -0.3, 0.015); bx(P, 0.14, 0.26, 0.1, "#181a24", 0, 0.22, -0.06, 0.015);
+  hero.root.rotation.y = 0.35; hero.root.position.set(H[0], H[1], H[2]);      // he faces the lens
+  const G = group(root, H[0], H[1], H[2]); blob(G, 0.7, 0.1, 0.1);
+  // Dec 12 (L26, oprah 2 - 4: he stood beside a 2 m phone on a stand and pointed a finger at it: idle / presenting): the phone is HELD in both hands at chest height, screen to the lens, and he FILMS with it (the phone pans round a 0.2 x 0.12 m loop, yawing with it)
+  // and TAPS it (it dips toward him at the POST tap, the views climb, the heart bursts). Both hands grip its sides the whole time; nothing is pointed. It stays under his chin so it never covers his face.
+  const W = 0.4, Hh = 0.56, T = 0.045;
+  const P = group(G, 0, 0, 0), ph = group(P, 0, 0, 0);
+  bx(ph, W, Hh, T, "#181a24", 0, 0, 0, 0.02);
+  bx(ph, W + 0.05, 0.12, 0.06, "#2b2f3d", 0, -Hh / 2 + 0.04, -0.01, 0.012);      // the thumb-rest bar at the bottom: a clear "phone in hand" read
   const TAP = 0.62, PER = 2.6, POSTED_END = 1.95;      // Dec 11 (L21, oprah 2-4 / 8-10: stood smiling beside the phone with a fist up): one 2.6 s cycle that repeats: tap POST, the views climb while he double-taps the heart, swipes up to the next video, back to the POST button. Both hands are on the screen the whole time
   const scr = liveTex(270, 520, (g, t0) => {
     const t = t0 % PER, posted = t > TAP && t < POSTED_END;
@@ -814,8 +815,7 @@ const post_video: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActR
       const pr = t > TAP - 0.1 && t < TAP + 0.12; g.fillStyle = pr ? "#1b6bd8" : "#2f8bff"; g.beginPath(); g.roundRect(35, 270, 200, 74, 37); g.fill(); g.fillStyle = "#fff"; g.font = "900 38px Arial Black, Arial, sans-serif"; g.fillText("POST", 76, 320);
     }
   });
-  screenPlane(ph, W - 0.1, Hh - 0.18, scr.tex, 0, 0, T / 2 + 0.003, 1.2);
-  bx(ph, 0.2, 0.025, 0.01, "#050508", 0, Hh / 2 - 0.05, T / 2 + 0.006, 0);
+  screenPlane(ph, W - 0.04, Hh - 0.12, scr.tex, 0, 0, T / 2 + 0.003, 1.2);
   const playTex = canvasTex(128, 128, (g) => { g.fillStyle = "#ffffff"; g.strokeStyle = "#151018"; g.lineWidth = 8; g.beginPath(); g.arc(64, 64, 54, 0, PI * 2); g.fill(); g.stroke(); g.fillStyle = "#e5262f"; g.beginPath(); g.moveTo(50, 36); g.lineTo(50, 92); g.lineTo(96, 64); g.closePath(); g.fill(); });
   const play = sprite(playTex, 0.9); root.add(play);
   const counter = liveTex(320, 110, (g, t0) => {
@@ -826,37 +826,21 @@ const post_video: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActR
   });
   const ct = sprite(counter.tex, 1.0, 0.34); root.add(ct);
   const hearts = [heartTex("#ff3b6b"), heartTex("#ff8aa8"), heartTex("#ffffff"), heartTex("#ff3b6b")];
-  const fh = floaters(root, hearts, 12, 0.3, { x: H[0] + 1.4, y: H[1] + 1.4, z: H[2] + 0.3, spread: 0.55, rise: 1.9, life: 1.2, start: TAP + 0.1, drift: 0.25, wob: 0.12 });
-  const fng = (lx: number, ly: number, hover: number) => { const nrm = new Vec(0, 0, 1).transformDirection(ph.matrixWorld); return ph.localToWorld(new Vec(lx, ly, T / 2 + 0.01)).addScaledVector(nrm, hover); };
-  const pulse = (tc: number, at: number) => Math.exp(-(((tc - at) / 0.07) ** 2));      // 1 at the instant of a tap (the finger touches the glass), 0 a few frames away
+  const fh = floaters(root, hearts, 12, 0.3, { x: H[0] + 0.9, y: H[1] + 1.2, z: H[2] + 0.3, spread: 0.45, rise: 1.9, life: 1.2, start: TAP + 0.1, drift: 0.25, wob: 0.12 });
+  const pulse = (tc: number, at: number) => Math.exp(-(((tc - at) / 0.09) ** 2));      // 1 at the instant of a tap
+  const SYAW = 3.0, shW = (side: "l" | "r") => { const sh = hero.hand(side).parent!.parent!; hero.root.updateMatrixWorld(true); return sh.getWorldPosition(new Vec()); };
   return { tick(t) {
-    const tc = t % PER;
-    scr.upd(t); counter.upd(t); P.updateMatrixWorld(true);
-    const rest = new Vec(H[0] + 0.45, H[1] + 1.15, H[2] + 0.5), lrest = new Vec(H[0] - 0.1, H[1] + 1.1, H[2] + 0.4);
-    // right hand: to the POST button and tap it, then the heart (double tap), then back toward the button for the next video
-    const btn = [0, (0.5 - 307 / 520) * (Hh - 0.18)], heart = [(248 / 270 - 0.5) * (W - 0.1), (0.5 - 250 / 520) * (Hh - 0.18)];
-    const toBtn = seg(tc, 0.0, TAP - 0.12), onHeart = seg(tc, TAP + 0.2, TAP + 0.5);
-    const lin = (tt: number) => cl((tt - 1.5) / (PER + TAP - 0.12 - 1.5));      // from the heart back to the button takes the whole rest of the cycle (steady 0.4 m/s: no still hover between the double tap and the next POST)
-    let r: THREE.Vector3;
-    if (tc >= 1.5) r = fng(heart[0], heart[1], 0.17).lerp(fng(btn[0], btn[1], 0.17), lin(tc));
-    else if (tc < TAP - 0.12) r = t < PER ? rest.clone().lerp(fng(btn[0], btn[1], 0.17), toBtn) : fng(heart[0], heart[1], 0.17).lerp(fng(btn[0], btn[1], 0.17), lin(tc + PER));
-    else if (tc < TAP + 0.2) r = fng(btn[0], btn[1], 0.17 * (1 - pulse(tc, TAP)));
-    else { const hv = 0.17 * (1 - Math.max(pulse(tc, TAP + 0.75), pulse(tc, TAP + 1.05))); r = fng(btn[0], btn[1], 0.17).lerp(fng(heart[0], heart[1], hv), onHeart); }
-    if (tc >= 1.5 || tc < TAP - 0.12) {      // aiming: the fingertip circles over the glass (0.07 m at 11 rad/s = 0.46 m of travel per 0.6 s) while it comes back to the button: no still hover between the heart taps and the next POST
-      const w = t * 11, ax = new Vec(1, 0, 0).transformDirection(ph.matrixWorld), ay = new Vec(0, 1, 0).transformDirection(ph.matrixWorld);
-      r.addScaledVector(ax, 0.13 * Math.cos(w)).addScaledVector(ay, 0.13 * Math.sin(w));      // Dec 11 (L24: oprah 4 mid, measured 0.13 - 0.28 m of seen arm travel per 0.6 s against the 0.18 gate): the swirl is 0.13 m wide
-    }
-    armW(hero, "r", r, [1.2, -0.3, -0.5]);
-    // left hand: the swipe-up that throws the posted video away (drag from the lower left to the middle, 0.7 m of glass in 0.45 s), then back
-    const sw = seg(tc, 1.5, 1.95), lEnd = fng(-0.3, 0.55, 0.17), lStart = fng(-0.3, -0.3, 0.17);
-    const lh = tc < 1.5 ? (t < PER ? lrest.clone() : lEnd.clone()).lerp(lStart, seg(tc, 0, 1.5)) : tc < 1.95 ? fng(-0.3, -0.3 + 0.85 * sw, 0.02) : lEnd.clone();
-    if (tc < 1.5 || tc >= 1.95) {      // the left fingertip circles over the glass too (opposite phase) whenever it is not swiping: one of the two hands is always travelling in the picture, whichever side the lens is on
-      const w = t * 11 + PI, ax = new Vec(1, 0, 0).transformDirection(ph.matrixWorld), ay = new Vec(0, 1, 0).transformDirection(ph.matrixWorld);
-      lh.addScaledVector(ax, 0.13 * Math.cos(w)).addScaledVector(ay, 0.13 * Math.sin(w));
-    }
-    armW(hero, "l", lh, [-1.2, -0.7, -0.3]);
-    const pa = tc - TAP - 0.08; play.visible = pa > 0 && pa < 1.0; const ps = pa < 0.3 ? 1 + 2.2 * (pa / 0.3 - 1) ** 3 + 1.2 * (pa / 0.3 - 1) ** 2 : 1; play.position.copy(ph.localToWorld(new Vec(0, 0.28, 0.12))); play.scale.setScalar(Math.max(0.01, ps));
-    ct.position.copy(ph.localToWorld(new Vec(0, Hh / 2 + 0.3, 0.12))); ct.scale.setScalar(tc > TAP - 0.1 && tc < POSTED_END ? 1 + 0.05 * Math.sin(t * 10) : 0.001);
+    const tc = t % PER, s = t * SYAW, f = fwdOf(hero), rgt = new Vec(f.z, 0, -f.x);
+    scr.upd(t); counter.upd(t);
+    const tap = Math.max(pulse(tc, TAP), 0.7 * pulse(tc, TAP + 0.75), 0.7 * pulse(tc, TAP + 1.05));      // the POST tap, then two heart taps: the phone dips toward him each time
+    const mid = shW("l").add(shW("r")).multiplyScalar(0.5);      // the phone hangs from the SHOULDERS (any height of hero): centre 0.33 m under them, 0.42 m in front
+    const pos = mid.clone().add(new Vec(0, -0.33 + 0.07 * Math.cos(s), 0)).addScaledVector(f, 0.42 - 0.1 * tap).addScaledVector(rgt, 0.16 * Math.sin(s));
+    P.position.set(pos.x - H[0], pos.y - H[1], pos.z - H[2]); P.rotation.set(0, 0.35 + 0.4 * Math.cos(s), 0); ph.rotation.x = -0.12 + 0.25 * tap;
+    P.updateMatrixWorld(true);
+    const gL = ph.localToWorld(new Vec(-W / 2 - 0.02, 0.08, 0.0)), gR = ph.localToWorld(new Vec(W / 2 + 0.02, 0.08, 0.0));      // the two grips at the sides, upper half (chest height and up: seen in a face / mid picture)
+    armW(hero, "l", gL, [-1.2, -0.7, -0.3]); armW(hero, "r", gR, [1.2, -0.3, -0.5]);
+    const pa = tc - TAP - 0.08; play.visible = pa > 0 && pa < 1.0; const ps = (pa < 0.3 ? 1 + 2.2 * (pa / 0.3 - 1) ** 3 + 1.2 * (pa / 0.3 - 1) ** 2 : 1) * 0.5; play.position.copy(ph.localToWorld(new Vec(0.2, 0.34, 0.16))); play.scale.setScalar(Math.max(0.01, ps));
+    ct.position.set(H[0] + 0.75, H[1] + 2.15, H[2] + 0.2); ct.scale.setScalar(tc > TAP - 0.1 && tc < POSTED_END ? 1 + 0.05 * Math.sin(t * 10) : 0.001);
     fh(t, 0, 0, 0, tc > TAP && tc < POSTED_END ? 1 : 0);
     return { pose: "stand", t, expr: (tc < TAP + 0.1 ? "grin" : tc < TAP + 0.9 ? "shock" : "laugh") as Expr };   // eager -> the views explode -> laughs
   } };

@@ -2183,7 +2183,7 @@ def live_picture_cycle(shots: list) -> int:
                 ptype, obj, pw, award = None, None, "", False
                 for step in range(len(order)):      # the first picture type of the rotation that this reel still has in stock
                     t = order[(q - i - 1 + step) % len(order)]
-                    if t in ("wide", "crowd", "face", "mid") and framing_rules.pic_banned(t, kind):      # Dec 11 (L13): a seated work act is filmed by its own cut
+                    if t in ("wide", "crowd", "face", "mid", "prop") and framing_rules.pic_banned(t, kind):      # Dec 11 (L13): a seated work act is filmed by its own cut
                         continue
                     if t in ("wide", "crowd"):
                         if wide_ok(t):
@@ -2291,7 +2291,7 @@ def EXTRA_TONE_MIX(main: str, n: int) -> tuple:
 
 
 FAR_PALETTE = ["#d8362c", "#12a58c", "#f0aa14", "#2a5bd0", "#8a3fb0", "#2e8a3a", "#e8579a", "#e8e0d0"]      # (a list: the plan check's repair replaces it with the colours the reel does not have yet, shot_search.px_check free_colours)
-FAR_TONES = tuple(range(4, 8 + len(FAR_PALETTE)))
+FAR_TONES = tuple(x for x in range(4, 8 + len(FAR_PALETTE)) if x != 6)      # (Dec 12 L26, cloud 48927339625 messi 7: tone 6 = DUSK, walls toward dark navy: the hero's head read violet (hue 287), head_grey; the dusk tone is never planned. A far tone >= 8 that tints the kit / skin is undone by quality_gates.autofix: tone_hero_safe)
 LIVE_TONES = 4      # tone 0 = the zone's own colours, 1 = daylight, 2 = his colour, 3 = the opposite hue
 
 
@@ -3090,8 +3090,10 @@ def type_alike(a: dict, b: dict, dist: int = 1) -> bool:
     ta, tb = shot_type(a), shot_type(b)
     if ta is None or tb is None:
         return False
-    if ta == tb == "wide" and dist > TYPE_SIDE_WINDOW and (a.get("act") or {}).get("kind") in framing_rules.PAIR_ACTS:
+    if ta == tb == "wide" and dist > TYPE_SIDE_WINDOW and framing_rules.two_type((a.get("act") or {}).get("kind")):
         return False      # Dec 11 (L15, oprah 13): a two-person act has only two legal shot types (its own pair camera, a wide k >= 1.0: no face / mid picture, see framing_rules.pic_banned), so a 3-cut line needs its wide twice; two wides of one pair that are not adjacent differ by side / size / zone (plan rule wide_repeat)
+    if ta == tb == "act" and (a.get("act") or {}).get("kind") in framing_rules.ACT_SIDE_TOLD and shot_side(a) * shot_side(b) < 0:
+        return False      # Dec 12 (L26): raise_trophy in a 4-cut line (jokic 5 - 8: wide, act, act, wide) has no third type (no face / mid / prop picture): its acted cuts from OPPOSITE sides of him are told apart by side (and by the place track: zone / tone / size)
     if ta == tb and not (ta == "hand" and (a.get("act") or {}).get("obj") != (b.get("act") or {}).get("obj")):
         return True
     if dist <= TYPE_SIDE_WINDOW and shot_side(a) != 0 and shot_side(a) == shot_side(b):
@@ -3136,7 +3138,7 @@ def live_type_candidates(shots: list, i: int, k: int = 12, any_type: bool = Fals
     out: list = []
     types = ["act", "face", "wide", "mid"] + (["crowd"] if crowd else []) + (["hand"] if kind in LIVE_INSERT_OBJS else []) + ["prop"]
     for ptype in types:
-        pair_wide2 = ptype == "wide" and kind in framing_rules.PAIR_ACTS and not any(shot_type(shots[j]) == "wide" for j in (i - 1, i + 1) if 0 <= j < len(shots) and (shots[j].get("act") or {}).get("kind") == kind)      # (Dec 11 L15: a pair act's wide may come twice in a line, see type_alike)
+        pair_wide2 = ptype == "wide" and framing_rules.two_type(kind) and not any(shot_type(shots[j]) == "wide" for j in (i - 1, i + 1) if 0 <= j < len(shots) and (shots[j].get("act") or {}).get("kind") == kind)      # (Dec 11 L15: a pair act's wide may come twice in a line, see type_alike)
         if ptype in ntypes and not any_type and not pair_wide2:      # (the cut's OWN type stays a candidate when no neighbour has it: another variant / side of it; any_type = the joint pass, which changes both cuts of an alike pair)
             continue
         if ptype == "act":      # back to the act's own framing: the camera combination (opposite side first, then size / background / position) of live_cam_pool
@@ -3156,7 +3158,7 @@ def live_type_candidates(shots: list, i: int, k: int = 12, any_type: bool = Fals
                     c.pop("insert", None)
                     out.append((1 + abs(pos) + (0.5 if bg < 0.5 else 0.0) - (0.9 if bg < TYPE_SIDE_DEAD else 0.0), c))      # (a frontal camera first: with a neighbour on each side it is the only one told apart from both)
             continue
-        if ptype in TYPE_PIC_MAX and sum(1 for j, x in enumerate(shots) if j != i and x.get("pic") == ptype) >= TYPE_PIC_MAX[ptype] and not (ptype == "wide" and kind in framing_rules.PAIR_ACTS):      # (a reel is not a wall of close-ups; Dec 11 L15: a two-person act has only its wide as a picture type, so its 3rd cut may take one past the cap)
+        if ptype in TYPE_PIC_MAX and sum(1 for j, x in enumerate(shots) if j != i and x.get("pic") == ptype) >= TYPE_PIC_MAX[ptype] and not (ptype == "wide" and framing_rules.two_type(kind)):      # (a reel is not a wall of close-ups; Dec 11 L15: a two-person act has only its wide as a picture type, so its 3rd cut may take one past the cap)
             continue
         if ptype in PIC_NO_CARD and (cards or things):      # a close picture would hide the figure card / the mention that pops on this cut
             continue
@@ -3256,7 +3258,7 @@ def _far_framings(s: dict, kind: str | None, crowd: bool, txt: str) -> list:
             if ptype in PIC_NO_CARD:
                 c["things"] = []
             out.append((f"{ptype}/{json.dumps(v, sort_keys=True)}", c))
-    if kind and not cards:
+    if kind and not cards and not framing_rules.pic_banned("prop", kind):      # (Dec 12 L26: no prop picture - nobody in the frame)
         pw, award = live_prop_for(kind, txt, 0)
         if pw:
             c = base()

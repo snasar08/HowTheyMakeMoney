@@ -120,8 +120,8 @@ const prepInsert = (s: AhShot) => {      // Dec 11 (L12): a function, so a plan-
   if (!s.act?.pins || s.cam) return;
   const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;
   if (s.act.kind === "guitar" || s.act.kind === "sing_stage" || s.act.kind === "count_cash") {      // Dec 7 (Sam, Taylor: a giant guitar body filled the frame): the LIVE hand insert = the shared insert rig, the object >= 15% of the frame, forearms from the bottom doing the act
-    const ob = s.act.obj ?? (s.act.kind === "guitar" ? "guitar" : "mic"), look: V3 = [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65], d = ob === "guitar" ? 1.5 : ob === "cash" ? 1.6 : 1.15, yaw = 0.1 * sg;
-    s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.04, look[1] + 0.06, look[2] + Math.cos(yaw) * d * 1.04], to: [look[0] + Math.sin(yaw) * d * 0.96, look[1] + 0.02, look[2] + Math.cos(yaw) * d * 0.96], look }; s.insert = true; delete s.alt; return;
+    const ob = s.act.obj ?? (s.act.kind === "guitar" ? "guitar" : "mic"), look: V3 = [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65], d = ob === "guitar" ? 1.5 : ob === "cash" ? 1.6 : 1.15, yaw = 0.1 * sg, ly = ob === "guitar" ? -0.08 : 0;      // Dec 12 (L26, taylor 5: product 13.6% visible + box under the bottom edge): the guitar's hands (forearm reach) pin its bottom, so the CAMERA sinks 0.08 m: the whole picture rides 0.09 up, the box sits inside +-0.95 and the guitar can grow 8% (act S 0.80)
+    s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.04, look[1] + 0.06 + ly, look[2] + Math.cos(yaw) * d * 1.04], to: [look[0] + Math.sin(yaw) * d * 0.96, look[1] + 0.02 + ly, look[2] + Math.cos(yaw) * d * 0.96], look: [look[0], look[1] + ly, look[2]] }; s.insert = true; delete s.alt; return;
   }
   const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4;
   const look: V3 = s.act.kind === "play_game" ? [at[0] + 0.95, at[1] + 1.15, at[2] + 0.4] : [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65];

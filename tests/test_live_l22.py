@@ -47,7 +47,7 @@ def test_seated_wide_floor_matches_the_measure():
 def test_pops_and_guitar_insert_fit_the_frame():
     a = (SRC / "Ah.tsx").read_text(encoding="utf-8")
     assert "AFTER the face dodge every mention pop is inside the frame" in a and "x0 >= -0.97 && x1 <= 0.97" in a
-    assert "const S = 0.74 * Hh, gt = group(P, 0, 0, 0); gt.name = \"guitar\";" in (SRC / "acts" / "creator.ts").read_text(encoding="utf-8")
+    assert "const S = 0.80 * Hh, gt = group(P, 0, 0, 0); gt.name = \"guitar\";" in (SRC / "acts" / "creator.ts").read_text(encoding="utf-8")
 
 
 def test_replanned_reels_have_no_plan_fail_and_no_idle_cut():
