@@ -35,7 +35,9 @@ def test_push_button_free_hand_stacks_parcels():
 
 
 def test_act_swap_is_another_act_that_fits_and_not_a_forbidden_one():
-    shots = [_shot("sand_wood"), _shot("place_model", cards=[{"kind": "screen", "text": "500+"}]), _shot("cut_ribbon")]
+    lens = lambda yaw, dx, fr: {"k": 1.0, "yaw": yaw, "dy": 0.1, "dx": dx, "fr": fr}      # (B18: a swapped-in shot must also fit the plan, so the neighbours do not share the shot's lens)
+    shots = [_shot("sand_wood", alt=lens(0.6, -0.5, 0.58)), _shot("place_model", cards=[{"kind": "screen", "text": "500+"}]), _shot("cut_ribbon", alt=lens(0.25, 0.0, 0.5))]
+    shots[0]["slots"], shots[2]["slots"] = [dict(shots[0]["alt"])], [dict(shots[2]["alt"])]
     got = toon.act_swap_candidates(shots, 1)
     assert got and all(c["act"]["kind"] in ("hand_disc", "watch_counter", "cut_ribbon") for c in got)
     assert all(c["act"]["kind"] != "cut_ribbon" for c in got)      # the neighbour's act

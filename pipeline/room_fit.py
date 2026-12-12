@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = Path(__file__).with_name("room_fit.json")
-MARGIN = 0.0      # the table is ONE room state and reads high against the grown room (the failing pair: model 0.85, gate 0.74), so the gate limit itself is already conservative
+MARGIN = 0.07      # Dec 12 (B18): the table is ONE room state: it read HIGH on one pair (model 0.85, gate 0.74) and LOW on others (cloud 48946569671: nintendo229 14 vs 18 model 0.642 / gate 0.74, spotify231 9 vs 13 model 0.663 / gate 0.71 = same_zone), so a pair within MARGIN under the gate limit is a clash too
 CALIB_AT = 0.6
 _cache: dict = {}
 

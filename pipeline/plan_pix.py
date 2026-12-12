@@ -179,9 +179,13 @@ def record(i: int, shot: dict, pv: dict) -> dict:
     return rec
 
 
-def gate_fails(shots: list, pvs: dict, rules: tuple = ("repeated_shot", "same_framing", "same_zone")) -> list:
+ZONE_PAD = 0.08      # Dec 12 (B18): the preview's background palette is the PLAN's picture, the gate's is the final render's (cards, act time): nintendo229 14 vs 18 and spotify231 9 vs 13 passed the previews and measured 0.74 / 0.71 (> 0.70) at the gate. The plan repair judges same_zone this far under the gate limit (the gate itself is untouched)
+
+
+def gate_fails(shots: list, pvs: dict, rules: tuple = ("repeated_shot", "same_framing", "same_zone"), zone_pad: float = ZONE_PAD) -> list:
     """the BUILD gate's own checks (quality_gates.check_repeat, check_zone, check_framing's same_framing) on the previews {slot: preview}: the pictures are copied under their REAL frame numbers, the probes are the previews' (shot = the slot)"""
     from . import quality_gates as qg
+    from . import repeat_check as rc
     tmp = Path(tempfile.mkdtemp(prefix="pxgate_"))
     try:
         probes = []
@@ -193,7 +197,7 @@ def gate_fails(shots: list, pvs: dict, rules: tuple = ("repeated_shot", "same_fr
                 shutil.copyfile(img, tmp / f"{p['f']}.jpg")
                 probes.append(dict(p, shot=i))
         prefix = str(tmp) + os.sep
-        out = qg.check_repeat(probes, prefix, shots) + qg.check_zone(probes, prefix, shots) + [f for f in qg.check_framing(probes) if f["rule"] == "same_framing"]
+        out = qg.check_repeat(probes, prefix, shots) + qg.check_zone(probes, prefix, shots, thresh=rc.ZONE_BG - zone_pad) + [f for f in qg.check_framing(probes) if f["rule"] == "same_framing"]
         return [f for f in out if f["rule"] in rules]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -223,7 +223,7 @@ def check_framing(probes: list[dict]) -> list[dict]:
     return fails
 
 
-def check_zone(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
+def check_zone(probes: list[dict], prefix: str, shots: list[dict], thresh: float | None = None) -> list[dict]:
     """Dec 9 (Nintendo tt51 tiles 5 / 6): same background zone + size class + facing as any of the previous 4 hero shots = same_zone (the background is the frame minus the hero's box and the card region)."""
     from .repeat_check import same_zone
     by: dict = {}
@@ -243,7 +243,7 @@ def check_zone(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]
         ang = [(q.get("face") or {}).get("ang") for q in ps]
         ang = [a for a in ang if a is not None]
         items.append((sh, f"{prefix}{mid.get('f')}.jpg", masks or None, statistics.median(q["head"]["r"] for q in ps), statistics.median(ang) if ang else None))
-    res = same_zone(items)
+    res = same_zone(items) if thresh is None else same_zone(items, thresh=thresh)      # (thresh: the planner's own stricter test, plan_pix; the gate calls it without)
     for x in res:
         x["frame"] = by[x["shot"]][0].get("f")
     return res
