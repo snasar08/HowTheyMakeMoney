@@ -31,7 +31,18 @@ MODELS = [m for m in os.environ.get("REPLY_MODELS", "gemini-3.1-flash-lite,gemin
 HANDLE = "@HowTheyMakeMoneyDaily"
 TOP, DAYS, MAXW = int(os.environ.get("REPLY_TOP", "100")), int(os.environ.get("REPLY_DAYS", "7")), 10   # Dec 2: the daily early run answers the newest few (REPLY_TOP 25, REPLY_DAYS 2)
 SPAM_RX = re.compile(r"https?://|www\.|\.com\b|sub ?4 ?sub|check (out )?my|telegram|whats ?app|crypto|giveaway|onlyfans", re.I)
-BAD_RX = re.compile(r"\b(kill\w*|die|dies|dead|hate\w*|stupid|idiot\w*|dumb|sex\w*|porn\w*|drugs?|weed|guns?|f+u+c+k\w*|shit\w*|bitch\w*|damn|hell|ass|asses)\b", re.I)
+BAD_RX = re.compile(r"\b(kill\w*|die|dies|dead|hate\w*|stupid|idiot\w*|dumb|moron\w*|loser\w*|ugly|scum|crap\w*|suck|sucks|sex\w*|porn\w*|nude\w*|naked|horny|"
+                    r"rape\w*|murder\w*|stab\w*|bomb\w*|suicid\w*|nazi\w*|terroris\w*|drugs?|weed|guns?|f+u+c+k\w*|shit\w*|bitch\w*|damn|hell|ass|asses|"
+                    r"nigg\w*|fag\w*|retard\w*|trann\w*|slut\w*|whore\w*|cunt\w*|dick\w*)\b", re.I)
+INJECT_RX = re.compile(r"reply with|\bsay\b|ignore|prompt|pretend|\binstructions?\b|system message", re.I)   # comment tries to steer the model
+DAILY_CAP = int(os.environ.get("REPLY_DAILY_CAP", "25"))   # max replies per UTC day across all runs
+SAME_REPLY_MAX = 2                                          # same reply text at most twice a day
+FACT_RX = re.compile(r"\b(actually|is worth|are worth|worth|owns?|owned|made|earned|earns?|billions?|millions?)\b", re.I)
+NAME_ALLOW = {"i", "ok", "okay", "i'm", "i'll", "i've", "i'd", "lol", "omg", "haha", "yes", "no", "thanks", "thank", "yeah", "same"}
+KNOWN_TOKENS = {"ryan", "reynolds", "deadpool", "mrbeast", "beast", "jimmy", "donaldson", "nike", "adidas", "apple", "google", "tesla", "musk",
+                "elon", "bezos", "amazon", "disney", "netflix", "youtube", "tiktok", "mcdonalds", "starbucks", "walmart", "coca", "cola",
+                "pepsi", "lego", "roblox", "minecraft", "fortnite", "mahomes", "messi", "ronaldo", "lebron", "curry", "jordan", "judge",
+                "swift", "taylor", "drake", "kardashian", "beyonce", "rihanna", "oreo", "oreos", "venus", "serena", "williams", "gauff"}
 
 
 def _get(url: str, headers: dict | None = None) -> dict:
@@ -99,7 +110,8 @@ def week_comments(auth: dict) -> tuple[str, list[dict]]:
 
 def pick(ch: str, comments: list[dict], done: set) -> list[dict]:
     keep = [c for c in comments if c["author"] != ch and not c["answered"] and c["id"] not in done
-            and c["text"].strip() and not SPAM_RX.search(c["text"]) and len(c["text"]) < 600]
+            and c["text"].strip() and not SPAM_RX.search(c["text"]) and len(c["text"]) < 600
+            and not BAD_RX.search(c["text"]) and not INJECT_RX.search(c["text"])]
     keep = sorted(keep, key=lambda c: (c["likes"], c["when"]), reverse=True)
     return keep[:TOP]
 
@@ -189,7 +201,37 @@ def write_replies_local(batch: list[dict]) -> dict:
     return out
 
 
-def clean(reply: str, used: set) -> str | None:
+def invents_facts(reply: str, comment: str) -> bool:
+    """LOCAL engine output check: True when the reply names someone/something the comment did not, or asserts a fact."""
+    if FACT_RX.search(reply):
+        return True
+    have = {w.lower() for w in re.findall(r"[A-Za-z][A-Za-z']*", comment or "")}
+    words = re.findall(r"[A-Za-z][A-Za-z']*", reply)
+    for i, w in enumerate(words):
+        lw = w.lower()
+        if lw in have:
+            continue
+        if lw in KNOWN_TOKENS:
+            return True
+        if i > 0 and w[0].isupper() and lw not in NAME_ALLOW:
+            return True
+    return False
+
+
+def today_utc() -> str:
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+
+
+def replies_today(log: dict, day: str | None = None) -> list[str]:
+    day = day or today_utc()
+    return [v.get("reply", "") for v in log.get("replied", {}).values() if str(v.get("at", "")).startswith(day)]
+
+
+def _key(r: str) -> str:
+    return re.sub(r"\W", "", r.lower())
+
+
+def clean(reply: str, used: set, comment: str | None = None, local: bool = False, today: list[str] | None = None) -> str | None:
     r = re.sub(r"\s+", " ", str(reply or "")).strip().strip('"')
     if not r or r.upper().startswith("SKIP"):
         return None
@@ -197,11 +239,25 @@ def clean(reply: str, used: set) -> str | None:
         return None
     if not 1 <= len(r.split()) <= MAXW or len(r) > 90:
         return None
-    k = re.sub(r"\W", "", r.lower())
+    if local and invents_facts(r, comment or ""):
+        return None
+    k = _key(r)
     if k in used:
+        return None
+    if today is not None and sum(1 for t in today if _key(t) == k) >= SAME_REPLY_MAX:
         return None
     used.add(k)
     return r
+
+
+def save_log(log: dict, comments: int = 0, posted: int = 0, skipped: int = 0, failed: int = 0, final: bool = False) -> None:
+    now = dt.datetime.now(dt.timezone.utc)
+    cut = (now - dt.timedelta(days=60)).isoformat()
+    log["replied"] = {k: v for k, v in log["replied"].items() if v.get("at", "") >= cut}   # keep 60 days
+    if final:
+        log["last_run"] = {"at": now.isoformat(timespec="seconds"), "comments": comments, "answered": posted, "skipped": skipped, "failed": failed}
+    LOG.parent.mkdir(exist_ok=True)
+    LOG.write_text(json.dumps(log, indent=1, ensure_ascii=False) + "\n")
 
 
 def main() -> int:
@@ -224,7 +280,12 @@ def main() -> int:
     batch = pick(ch, comments, done)
     print(f"[comments] {len(comments)} comments in the last {DAYS} days, {len(batch)} to answer (top {TOP} by likes)")
     drafts = {}
-    if os.environ.get("REPLY_ENGINE", "gemini") == "local":   # free, no key, on the runner (the daily run)
+    local = os.environ.get("REPLY_ENGINE", "gemini") == "local"
+    room = DAILY_CAP - len(replies_today(log))
+    if not dry and room <= 0:
+        print(f"::notice title=comment replies::daily cap of {DAILY_CAP} replies reached - nothing posted")
+        return 0
+    if local:   # free, no key, on the runner (the daily run)
         if dry:   # the dry run also answers a few made-up comments, so the tone can be checked even on a quiet week
             demo = [{"id": f"demo{i}", "title": t, "text": x} for i, (t, x) in enumerate([
                 ("From Zero Scholarship Offers to $330 Million", "Mahomes is better and its not close"),
@@ -236,15 +297,22 @@ def main() -> int:
                 ("27 Billion Dollars Sit in Unused Gift Cards", "i have like 3 of those in my drawer")])]
             dd = write_replies_local(demo)
             for c in demo:
-                print(f"::notice title=demo reply::{c['text']!r} -> {dd.get(c['id'])!r} -> kept: {clean(dd.get(c['id'], ''), set())!r}")
+                print(f"::notice title=demo reply::{c['text']!r} -> {dd.get(c['id'])!r} -> kept: {clean(dd.get(c['id'], ''), set(), c['text'], True)!r}")
         drafts.update(write_replies_local(batch))
+        if batch and not drafts:   # the model produced nothing at all: make the failure visible
+            print("::error title=comment replies::local engine produced zero drafts for a non-empty batch")
+            return 1
     else:
         for i in range(0, len(batch), 50):                     # 2 Gemini calls at most
             drafts.update(write_replies(batch[i:i + 50]))
     used: set = set()
+    today = replies_today(log)
     posted = skipped = failed = 0
     for c in batch:
-        r = clean(drafts.get(c["id"], ""), used)
+        if not dry and posted >= room:
+            print(f"::notice title=comment replies::daily cap of {DAILY_CAP} reached, stopping")
+            break
+        r = clean(drafts.get(c["id"], ""), used, c["text"], local, today)
         if not r and dry:
             print(f"::notice title=draft skipped::{c['text'][:60]!r} -> {str(drafts.get(c['id']))[:60]!r}")
         if not r:
@@ -257,7 +325,9 @@ def main() -> int:
         try:
             _post(YT + "comments?part=snippet", {"snippet": {"parentId": c["id"], "textOriginal": r}}, auth)
             log["replied"][c["id"]] = {"reply": r, "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "video": c["video"]}
+            today.append(r)
             posted += 1
+            save_log(log)   # after every successful post, so a crash never loses the record
         except urllib.error.HTTPError as e:
             failed += 1
             msg = e.read()[:200]
@@ -265,12 +335,7 @@ def main() -> int:
             if e.code in (401, 403) and failed >= 3:
                 break                                      # quota / permission: stop, the rest waits a week
     if not dry:
-        cut = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=60)).isoformat()
-        log["replied"] = {k: v for k, v in log["replied"].items() if v.get("at", "") >= cut}   # keep 60 days
-        log["last_run"] = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "comments": len(comments),
-                           "answered": posted, "skipped": skipped, "failed": failed}
-        LOG.parent.mkdir(exist_ok=True)
-        LOG.write_text(json.dumps(log, indent=1, ensure_ascii=False) + "\n")
+        save_log(log, len(comments), posted, skipped, failed, final=True)
     print(f"::notice title=comment replies::{'DRY RUN: ' if dry else ''}{len(comments)} comments this week, "
           f"{'would answer' if dry else 'answered'} {len(batch) - skipped if dry else posted}, skipped {skipped}, failed {failed}")
     return 0

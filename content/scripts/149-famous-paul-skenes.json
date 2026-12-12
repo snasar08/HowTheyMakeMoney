@@ -4,12 +4,12 @@
   "company": "Paul Skenes",
   "format": "famous",
   "visual_style": "lowpoly",
-  "hook_style": "number",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "ready",
+  "status": "delivered",
   "score": 90,
-  "title": "17 Pitches at 100 MPH: A Cadet's $9.2 Million",
+  "title": "17 Fastballs Earned a Cadet $9.2 Million",
   "name_card": "Paul Skenes",
   "name_sub": "Cy Young winner",
   "description": "Paul Skenes started at the Air Force Academy, won the 2023 College World Series with LSU, and signed a record $9.2 million bonus as the first overall pick.\n\nSources:\n- Wikipedia: Paul Skenes: https://en.wikipedia.org/wiki/Paul_Skenes\n\nFrom the cited page: in his May 11, 2024 MLB debut he threw 17 fastballs at 100 miles per hour or higher; he attended the Air Force Academy, then transferred to LSU, which won the 2023 College World Series; the Pirates picked him first overall in 2023 and he signed July 18, 2023 for a $9.2 million bonus, the highest ever for a drafted player at the time; he won NL Rookie of the Year in 2024 and the NL Cy Young Award in 2025. Not financial advice.\n\n#shorts #paulskenes #baseball #howtheymakemoney",
@@ -21,7 +21,7 @@
     "shorts"
   ],
   "images": {},
-  "loop": "So next time someone says you're on the wrong path, remember:",
+  "loop": "So next time someone says you're on the wrong path, ask:",
   "cta": "Skenes or Ohtani? Comment your pick.",
   "cta_question": "Skenes or Ohtani?",
   "first_comment": "Could you throw a baseball 100 miles an hour? Be honest 👇",
@@ -41,13 +41,27 @@
   },
   "scenes": [
     {
-      "narration": "Air Force cadet Paul Skenes got 9.2 million dollars. But that was only after he threw 17 fastballs at 100 miles an hour.",
+      "narration": "A cadet, not a pro, got baseball's record bonus. Now, his name is Paul Skenes, and he started at the Air Force Academy.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3020",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "111111",
+          "pants": "111111",
+          "trim": "fdb827",
+          "socks": "fdb827",
+          "shoes": "111111",
+          "height": 1.15,
+          "number": 30
+        }
       },
       "toon": [
         {
@@ -65,28 +79,42 @@
           "view": "face"
         },
         {
-          "place": "diamond",
+          "place": "classroom",
           "mood": "shock",
           "things": [
-            "baseball"
+            "plane"
           ],
           "card": {
-            "text": "100 MPH",
-            "kind": "screen",
-            "sub": "17 FASTBALLS, MLB DEBUT"
+            "text": "AIR FORCE ACADEMY",
+            "kind": "sign",
+            "sub": "CADET"
           },
-          "view": "wide"
+          "view": "ms"
         }
       ]
     },
     {
-      "narration": "Then he won the 2023 College World Series at LSU.",
+      "narration": "He moved to LSU and won the 2023 College World Series. He just threw 17 fastballs at 100 miles an hour.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3020",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "111111",
+          "pants": "111111",
+          "trim": "fdb827",
+          "socks": "fdb827",
+          "shoes": "111111",
+          "height": 1.15,
+          "number": 30
+        }
       },
       "toon": [
         {
@@ -102,17 +130,45 @@
             "sub": "YEAR"
           },
           "view": "wide"
+        },
+        {
+          "place": "diamond",
+          "mood": "shock",
+          "things": [
+            "baseball"
+          ],
+          "card": {
+            "text": "100 MPH",
+            "kind": "screen",
+            "sub": "17 FASTBALLS, MLB DEBUT"
+          },
+          "view": "face"
         }
-      ]
+      ],
+      "twist": true
     },
     {
-      "narration": "Pittsburgh picked him first and paid a record 9.2 million dollars.",
+      "narration": "Then Pittsburgh picked him first and paid a record 9.2 million dollars.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3020",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "111111",
+          "pants": "111111",
+          "trim": "fdb827",
+          "socks": "fdb827",
+          "shoes": "111111",
+          "height": 1.15,
+          "number": 30
+        }
       },
       "toon": [
         {
@@ -129,13 +185,27 @@
       ]
     },
     {
-      "narration": "Then he won Rookie of the Year in his first season. Yet a year later, he won the Cy Young too.",
+      "narration": "He won Rookie of the Year in his first season. Yet a year later, he won the Cy Young too.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3020",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "111111",
+          "pants": "111111",
+          "trim": "fdb827",
+          "socks": "fdb827",
+          "shoes": "111111",
+          "height": 1.15,
+          "number": 30
+        }
       },
       "toon": [
         {
@@ -167,13 +237,27 @@
       ]
     },
     {
-      "narration": "Not bad for an Air Force cadet.",
+      "narration": "That's one cadet, 17 fastballs, and baseball's record bonus.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3020",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "111111",
+          "pants": "111111",
+          "trim": "fdb827",
+          "socks": "fdb827",
+          "shoes": "111111",
+          "height": 1.15,
+          "number": 30
+        }
       },
       "toon": [
         {
@@ -195,5 +279,118 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Treats the record bonus as a puzzle about an Air Force cadet and answers it with one number, 17 fastballs, not a rags-to-riches arc.",
+  "story_rules": "dec10",
+  "length_test": "long",
+  "delivered": {
+    "mode": "youtube",
+    "video_id": "Dh62cpCN5Pk",
+    "url": "https://youtube.com/shorts/Dh62cpCN5Pk",
+    "post_at": "2026-12-12T12:00:00-05:00",
+    "thumbnail": true,
+    "rendered_at": "2026-12-11T07:32:28.290979+00:00",
+    "seconds": 32.48,
+    "eyes": {
+      "score": 8,
+      "problems": [
+        "The narration mentions '17 fastballs' and '9.2 million dollars', but the scoreboard in the background displays '4 9 3' throughout the video, which is confusing and contradicts the visual context of the story.",
+        "The narration says 'He won Rookie of the Year... Yet a year later, he won the Cy Young too', but the video ends with a confusing segment about 'Skenes or Ohtant?' which is not mentioned in the narration and feels like a separate, unrelated topic."
+      ],
+      "best_fix": "Update the background scoreboard to display relevant numbers (like 17 or 9.2) or remove the scoreboard entirely to avoid viewer confusion, and ensure the final segment aligns with the narration.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "arms_wide_big",
+          "frames": "0-92",
+          "clear": true,
+          "why": "The character is shown with arms wide in a celebratory or shocked pose."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "93-210",
+          "clear": true,
+          "why": "The character is shown in a standing pose with a surprised expression."
+        },
+        {
+          "kind": "trophy_lift",
+          "frames": "211-330",
+          "clear": true,
+          "why": "The character is clearly holding and lifting a trophy."
+        },
+        {
+          "kind": "shrug_small",
+          "frames": "331-444",
+          "clear": true,
+          "why": "The character is shown in a pose consistent with a shrug."
+        },
+        {
+          "kind": "trophy_lift",
+          "frames": "445-576",
+          "clear": true,
+          "why": "The character is again shown lifting a trophy."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "577-655",
+          "clear": true,
+          "why": "The character is shown pointing upwards."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "656-734",
+          "clear": true,
+          "why": "The character is shown in a surprised pose."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "735-883",
+          "clear": true,
+          "why": "The character is shown with arms wide again."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 0 @37: jump inside shot (25) - something teleports?",
+      "shot 1 @39: jump inside shot (27) - something teleports?",
+      "shot 1 @40: jump inside shot (27) - something teleports?",
+      "shot 1 @41: jump inside shot (24) - something teleports?",
+      "shot 1 @42: jump inside shot (26) - something teleports?",
+      "shot 1 @44: jump inside shot (18) - something teleports?",
+      "shot 1 @45: jump inside shot (22) - something teleports?",
+      "shot 1 @46: jump inside shot (24) - something teleports?",
+      "shot 1 @88: jump inside shot (18) - something teleports?",
+      "shot 1 @90: jump inside shot (26) - something teleports?",
+      "shot 3 @156: jump inside shot (26) - something teleports?",
+      "shot 3 @207: jump inside shot (27) - something teleports?",
+      "shot 6 @294: jump inside shot (23) - something teleports?",
+      "shot 6 @324: jump inside shot (22) - something teleports?",
+      "shot 7 @325: only 9 frames (flash cut?)",
+      "shot 9 @400: jump inside shot (22) - something teleports?",
+      "shot 9 @403: jump inside shot (27) - something teleports?",
+      "shot 10 @408: jump inside shot (28) - something teleports?",
+      "shot 10 @409: jump inside shot (27) - something teleports?",
+      "shot 10 @410: jump inside shot (22) - something teleports?",
+      "shot 10 @438: jump inside shot (24) - something teleports?",
+      "shot 11 @445: jump inside shot (22) - something teleports?",
+      "shot 12 @481: only 7 frames (flash cut?)",
+      "shot 15 @571: jump inside shot (17) - something teleports?",
+      "shot 15 @572: jump inside shot (21) - something teleports?",
+      "shot 15 @573: jump inside shot (20) - something teleports?",
+      "shot 15 @574: jump inside shot (18) - something teleports?",
+      "shot 15 @575: jump inside shot (13) - something teleports?",
+      "shot 15 @605: jump inside shot (13) - something teleports?",
+      "shot 15 @606: jump inside shot (19) - something teleports?",
+      "shot 15 @607: jump inside shot (21) - something teleports?",
+      "shot 15 @608: jump inside shot (23) - something teleports?",
+      "shot 15 @609: jump inside shot (24) - something teleports?",
+      "shot 16 @615: jump inside shot (27) - something teleports?",
+      "shot 16 @647: jump inside shot (28) - something teleports?",
+      "shot 18 @694: jump inside shot (28) - something teleports?",
+      "shot 19 @727: jump inside shot (22) - something teleports?",
+      "shot 19 @728: jump inside shot (23) - something teleports?",
+      "shot 19 @729: jump inside shot (18) - something teleports?",
+      "shot 20 @820: jump inside shot (18) - something teleports?"
+    ]
+  }
 }

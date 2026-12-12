@@ -33,7 +33,7 @@ const EXPRS: Expr[] = ["smile", "neutral", "grin", "smile", "smug", "neutral"];
 const pick = <T,>(r: () => number, a: T[]): T => a[Math.floor(r() * a.length) % a.length];
 
 export const lookFor = (r: () => number, role: Role, body?: string): Look => {
-  const R = ROLE[role], hat = pick(r, R.hat ?? ["hair"]);
+  const R = ROLE[role], hat = pick(r, R.hat ?? ["hair"]) as Look["hat"];
   const l: Look = { body: body ?? pick(r, R.body), legs: pick(r, R.legs), skin: pick(r, SKINS), hat, hair: pick(r, HAIRS), glasses: r() < 0.14 ? "round" : "none" };
   if (hat === "cap") l.hatColor = pick(r, R.hatColor ?? BRIGHT);
   if (R.tie) l.tie = pick(r, ["#c0392b", "#2a7de0", "#f2c230", "#3a3a4a", "#7b3fe4"]);

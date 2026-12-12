@@ -1,0 +1,317 @@
+{
+  "id": "216",
+  "slug": "story-frisbee",
+  "company": "Frisbee (Wham-O)",
+  "format": "story",
+  "story_mode": "history",
+  "length_test": "short",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "question",
+  "theme": "bold_bright",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "score": 88,
+  "title": "Why a Pie Shop's Tin Became Frisbee",
+  "name_card": "You are a Bridgeport baker",
+  "name_sub": "a true story",
+  "tags": [
+    "frisbee",
+    "wham-o",
+    "story",
+    "history",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you toss a Frisbee, remember:",
+  "cta": "Pie or Frisbee? Comment your pick.",
+  "cta_question": "Pie or Frisbee?",
+  "first_comment": "Frisbee for me: a 5 cent pan sold for 25 cents. Pie or Frisbee? 👇",
+  "hero": {
+    "skin": "e8b890",
+    "hair": "short",
+    "hair_color": "6b4a2a",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "c8d8e8",
+    "pants": "4a4f5a",
+    "shoes": "2a2a2a",
+    "chest": "",
+    "trim": "ffffff",
+    "extras": [],
+    "height": 1.0
+  },
+  "motif": {
+    "thing": "pie",
+    "plant": 1
+  },
+  "look": "afterhour",
+  "scenes": [
+    {
+      "narration": "Fred Morrison's 5 cent pan sold for 25 cents. But the name came from a pie shop.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b890",
+          "hair": "short",
+          "hair_color": "6b4a2a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "c8d8e8",
+          "pants": "4a4f5a",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "proud",
+          "beat": "money",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "25 CENTS",
+            "kind": "screen",
+            "sub": "FOR A 5 CENT PAN"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "store",
+          "mood": "shock",
+          "things": [
+            "pie"
+          ],
+          "card": {
+            "text": "PIE SHOP",
+            "kind": "sign"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "You're a baker in Bridgeport, Connecticut, in a white apron. Your pies come in tin plates.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "kitchen",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b890",
+          "hair": "short",
+          "hair_color": "6b4a2a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "c8d8e8",
+          "pants": "4a4f5a",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "kitchen",
+          "mood": "proud",
+          "things": [
+            "pie"
+          ],
+          "card": {
+            "text": "BRIDGEPORT",
+            "kind": "sign",
+            "sub": "CONNECTICUT"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "stall",
+          "mood": "calm",
+          "things": [
+            "pie"
+          ],
+          "view": "cu"
+        }
+      ]
+    },
+    {
+      "narration": "College students eat the pie. Then they toss the empty tins across the lawn.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "field",
+        "action": "throw",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b890",
+          "hair": "short",
+          "hair_color": "6b4a2a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "c8d8e8",
+          "pants": "4a4f5a",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "happy",
+          "things": [
+            "pie"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "field",
+          "mood": "excited",
+          "things": [
+            "pie"
+          ],
+          "action": "throw",
+          "view": "wide",
+          "crowd": 12
+        }
+      ]
+    },
+    {
+      "narration": "In 1957, Fred sells his plastic disc to the toy company Wham-O. Then they name it Frisbee, after your pie shop.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b890",
+          "hair": "short",
+          "hair_color": "6b4a2a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "c8d8e8",
+          "pants": "4a4f5a",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "happy",
+          "things": [
+            "frisbee"
+          ],
+          "card": {
+            "text": "1957",
+            "kind": "flip",
+            "sub": "SOLD TO WHAM-O"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "showroom",
+          "mood": "laugh",
+          "things": [
+            "frisbee"
+          ],
+          "card": {
+            "text": "FRISBEE",
+            "kind": "sign"
+          },
+          "brand": {
+            "name": "FRISBEE",
+            "bg": "e63b2e",
+            "fg": "ffffff",
+            "icon": "star"
+          },
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "But your pie shop closes in 1958. Only the pie tin's name still flies.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b890",
+          "hair": "short",
+          "hair_color": "6b4a2a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "c8d8e8",
+          "pants": "4a4f5a",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "sad",
+          "things": [
+            "pie"
+          ],
+          "card": {
+            "text": "1958",
+            "kind": "flip",
+            "sub": "PIE SHOP CLOSES"
+          },
+          "view": "face"
+        },
+        {
+          "place": "kitchen",
+          "mood": "calm",
+          "things": [
+            "pie"
+          ],
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Frisbee",
+      "url": "https://en.wikipedia.org/wiki/Frisbee"
+    },
+    {
+      "title": "Wikipedia: Frisbie Pie Company",
+      "url": "https://en.wikipedia.org/wiki/Frisbie_Pie_Company"
+    },
+    {
+      "title": "Wikipedia: Walter Frederick Morrison",
+      "url": "https://en.wikipedia.org/wiki/Walter_Frederick_Morrison"
+    },
+    {
+      "title": "Wikipedia: Wham-O",
+      "url": "https://en.wikipedia.org/wiki/Wham-O"
+    }
+  ],
+  "description": "The Frisbee is named after a pie shop. Inventor Walter Frederick Morrison learned people would pay 25 cents for a cake pan that cost about 5 cents, then designed the plastic Pluto Platter and sold the rights to Wham-O on January 23, 1957. Wham-O named it Frisbee after the Frisbie Pie Company of Bridgeport, Connecticut, whose empty pie tins college students tossed around. The Bridgeport pie factory closed in 1958. The scenes with the baker are a retelling in second person, not a quote from anyone.\n\nSources:\n- Wikipedia: Frisbee: https://en.wikipedia.org/wiki/Frisbee\n- Wikipedia: Frisbie Pie Company: https://en.wikipedia.org/wiki/Frisbie_Pie_Company\n- Wikipedia: Walter Frederick Morrison: https://en.wikipedia.org/wiki/Walter_Frederick_Morrison\n- Wikipedia: Wham-O: https://en.wikipedia.org/wiki/Wham-O\n\nFrom these pages: 25 cents offered for a cake pan that cost 5 cents; Wham-O bought the rights January 23, 1957; pie factory closed 1958. Not financial advice.\n\n#shorts #frisbee #whamo #howtheymakemoney"
+}

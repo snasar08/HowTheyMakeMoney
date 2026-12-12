@@ -237,6 +237,23 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             d["things"] = []
         if sport_place and d.get("place") in ("court", "pitch") and d["place"] != sport_place:
             d["place"] = sport_place
+    for d, line in zip(direction, flat):
+        # Dec 2 (r13 095 Federer: "Then a clothing brand signed him" played in the car showroom): the showroom is a CAR room,
+        # so a line that names no car / luxury buy goes to the boardroom (a deal / brand) instead
+        if d.get("place") == "showroom" and not re.search(r"\b(" + AH_ALT_FIT["showroom"] + r")\b", line, re.I):
+            d["place"] = "boardroom"
+        # Dec 3 (r18 160: "bought a 515 acre amusement park" played in the castle throne room): a line that names a kit-built place
+        # (theme park, port, station, arcade, suburb, old town) is played there, whatever room the director picked
+        kit = ah_kit_place(line)
+        if kit and kit != "throne" and d.get("place") != kit and d.get("place") not in AH_SPORT_SETS:
+            d["place"] = kit
+    # Dec 3 (201 Trevi: Rome shots in a modern street with cars): when the story itself is set in an old city
+    # (company / title / tags name Rome, Trevi, a piazza...), its generic outdoor streets become the old town
+    topic = " ".join(str(script.get(k) or "") for k in ("company", "title", "name_sub")) + " " + " ".join(script.get("tags") or [])
+    if ah_kit_place(topic) == "oldtown":
+        for d in direction:
+            if d.get("place") in ("town", "street"):
+                d["place"] = "oldtown"
     di = 0
     prev_things: list = []
     # an athlete's sport (Nov 15 frame check: Gemini put Caitlin Clark on a soccer pitch): their home place wins
@@ -328,7 +345,7 @@ AH_SET = {"throne": "throne", "office": "office", "servers": "lab", "garage": "g
           "quay": "beach", "road": "track",
           # Dec 2: kit-built places (kits.ts) and their aliases
           "port": "port", "harbor": "port", "harbour": "port", "dock": "port", "station": "station", "train": "station", "railway": "station",
-          "arcade": "arcade", "themepark": "themepark", "theme_park": "themepark", "coaster": "themepark", "suburb": "suburb", "suburbs": "suburb", "castle": "throne", "palace": "throne"}
+          "arcade": "arcade", "themepark": "themepark", "theme_park": "themepark", "coaster": "themepark", "suburb": "suburb", "suburbs": "suburb", "oldtown": "oldtown", "old_town": "oldtown", "piazza": "oldtown", "castle": "throne", "palace": "throne"}
 AH_EXPR = {"happy": "smile", "laugh": "laugh", "shock": "shock", "nervous": "shock", "proud": "smug", "stern": "angry",
            "scheme": "smug", "relief": "smile", "dazed": "sad", "sad": "sad", "calm": "neutral", "excited": "grin"}
 AH_POSE = {"cheer": "cheer", "walk": "walk", "run": "walk", "work": "point", "interact": "point", "wave": "wave", "idle": "stand"}
@@ -363,6 +380,7 @@ def _lib_model_names() -> set:
 
 
 AH_ALL_THINGS = AH_ALL_THINGS | _lib_model_names()
+AH_LANDMARK = {"fountain", "dome"}
 AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel", "fountain"}
 AH_CROWD = [{"body": c, "hat": "hair", "hair": h, "skin": sk} for c, h, sk in (("#e86a6a", "#3a2a20", "#e8bf94"), ("#5ad0d8", "#8a5a2a", "#84492a"), ("#8bc34a", "#1a1a1a", "#f3cfbf"),
             ("#b48ae0", "#3a2a20", "#c28a46"), ("#f2a33a", "#5a3b2a", "#32180e"), ("#4a7bd0", "#1a1a1a", "#a8683a"))]   # Nov 26: palette tones, no white heads
@@ -401,7 +419,13 @@ def ah_models() -> dict:
     return _AH_MODELS
 
 
-AH_CODE_WORDS = [("tumbler", r"\btumblers?\b|\bquenchers?\b"),
+AH_CODE_WORDS = [("bubblewrap", r"\bbubble ?wrap(?:s|ped)?\b"),
+                 ("frisbee", r"\bfrisbees?\b|\bflying discs?\b"),
+                 ("wallpaper_roll", r"\bwallpapers?\b"),
+                 ("shower_curtain", r"\bshower curtains?\b"),
+                 ("mailbox", r"\bmail ?box(?:es)?\b"),
+                 ("cart", r"\bshopping (?:carts?|trolleys?)\b|\bcarts?\b"),
+                 ("tumbler", r"\btumblers?\b|\bquenchers?\b"),
                  ("puzzlecube", r"\brubik'?s? cubes?\b|\bpuzzle cubes?\b|\bmagic cubes?\b"),
                  ("slinky", r"\bslinkys?\b|\bspring toys?\b|\bcoil springs?\b"),
                  ("watergun", r"\bwater (?:guns?|blasters?)\b|\bsuper soakers?\b|\bsoakers?\b"),
@@ -564,15 +588,18 @@ AH_NIGHT_RX = re.compile(r"\b(?:night|nights|neon|club|clubs|bars?|midnight|toni
 AH_KIT_PLACES = [
     ("themepark", re.compile(r"\b(?:theme parks?|amusement parks?|roller ?coasters?|disney ?(?:land|world)|six flags|ferris wheels?|water parks?|fun ?fairs?)\b", re.I)),
     ("arcade", re.compile(r"\b(?:arcades?|claw machines?|pinball|skee-?ball|prize tickets?|arcade cabinets?)\b", re.I)),
-    ("port", re.compile(r"\b(?:(?<!air)ports? of|(?:sea|shipping|container|cargo) ?ports?|harbou?rs?|docks(?!\w)|the docks?|shipyards?|shipping containers?|cargo ships?|container ships?|ferr(?:y|ies)|tugboats?)\b", re.I)),
-    ("station", re.compile(r"\b(?:train stations?|railway(?: stations?)?|railroads?|subways?|metro stations?|bullet trains?|freight trains?|steam trains?|(?:on|off|the|a) trains?(?! (?:hard|daily|every))|train (?:tracks?|rides?|tickets?|platforms?))\b", re.I)),
-    ("throne", re.compile(r"\b(?:castles?|palaces?|medieval|throne rooms?|royal courts?)\b", re.I)),
-    ("suburb", re.compile(r"\b(?:suburbs?|suburban|front (?:yards?|lawns?|porch(?:es)?)|backyards?|driveways?|cul-de-sacs?|picket fences?|family homes?|(?:bought|buys|buy) (?:a|his|her|their|your) (?:first |new |dream )?(?:house|home)|neighbou?rs?'? (?:houses?|yards?))\b", re.I)),
+    ("port", re.compile(r"\b(?:(?<!air)ports? of|(?:sea|shipping|container|cargo) ?ports?|harbou?rs?|the docks\b|at the dock\b|shipyards?|shipping containers?|cargo ships?|container ships?|ferr(?:y|ies)|tugboats?)\b", re.I)),
+    ("station", re.compile(r"\b(?:train stations?|railway(?: stations?)?(?! of)|railroads?\b(?! of)|subway (?:stations?|platforms?|trains?)|metro stations?|bullet trains?|freight trains?|steam trains?|(?:on|off|the|a) trains?(?! (?:hard|daily|every|tracks? of))|train (?:tracks?\b(?! of)|rides?|tickets?|platforms?))\b", re.I)),
+    ("throne", re.compile(r"\b(?:castles?|royal palaces?|the palace\b(?!\s(?-i:[A-Z]))|medieval|throne rooms?|royal courts?)\b", re.I)),
+    ("oldtown", re.compile(r"\b(?:rome|italy|prague|trevi|colosseum|piazzas?|town squares?|old towns?(?! road)|cobble-?stones?|cobbled (?:streets?|roads?|lanes?|alleys?)|venice(?! beach)|athens(?!,? (?:georgia|ga|ohio|alabama|tennessee|texas)\b)"
+                           r"|roman (?:empire|emperors?|ruins?|forum|republic|legions?|gladiators?|holiday|piazzas?|streets?)|italian (?:piazzas?|towns?|streets?|cit(?:y|ies)|villages?)|paris (?:streets?|caf[eé]s?)|streets of paris"
+                           r"|(?:in|to|visit(?:s|ed|ing)?|streets of|city of|from) florence(?! (?:nightingale|pugh|welch|griffith|henderson|foster)))\b", re.I)),
+    ("suburb", re.compile(r"\b(?:suburbs?|suburban|front (?:yards?|lawns?|porch(?:es)?)|backyards?|driveways?|cul-de-sacs?|picket fences?|(?:bought|buys|buy) (?:a|his|her|their|your) (?:first |new |dream )?(?:house|home)\b(?! (?:loans?|runs?|equity|insurance|depot|alone))|neighbou?rs?'? (?:houses?|yards?))\b", re.I)),
 ]
 
 
 def ah_kit_place(txt: str) -> str | None:
-    """the kit-built place (theme park, arcade, port, station, castle, suburb) a line names (None: none)"""
+    """the kit-built place (theme park, arcade, port, station, castle, suburb, old town) a line names (None: none)"""
     for st, rx in AH_KIT_PLACES:
         if rx.search(txt):
             return st
@@ -947,7 +974,8 @@ def ah_dedupe(shots: list, ctx: dict) -> list:
             AH_ROOM_GROUP if (s["set"] in AH_ROOM_GROUP and not ctx.get("athlete")) else [s["set"]]
         views = ["wide", "ws"] if any(c.get("who") for c in s["chars"][1:]) else             ["wide", "ws"] if s.get("cards") else ["ms", "ws", "wide"] if s.get("things") else AH_VIEWS
         if outro:
-            cands = sorted(((st, v) for st in group for v in views), key=lambda sv: (use.get(sv[0], 0), AH_VIEWS.index(sv[1])))
+            # Dec 2 (r14 201 POV): the outro took the never-used purple concert stage; stage / throne go last
+            cands = sorted(((st, v) for st in group for v in views), key=lambda sv: (sv[0] in ("stage", "throne"), use.get(sv[0], 0), AH_VIEWS.index(sv[1])))
         else:
             cands = [(s["set"], v) for v in views] + [(st, v) for st in group if st != s["set"] for v in views]
         want = [(st, v) for st, v in cands if ah_sig({**s, "set": st, "view": v}) not in seen]
@@ -998,7 +1026,7 @@ def ah_spread(shots: list, ctx: dict) -> list:
     ncam = 0
     for i, s in enumerate(shots):
         k, st = s.get("_k", i), s["set"]
-        outro = s.get("_outro_seen")
+        outro = s.get("_outro_seen") or s.get("_outro_f")   # Dec 2 (r14 201): an outro callback keeps its story room (ah_spread sent "a record of 1.6 million" to the concert stage)
         txt = s.get("_txt", "")
         bound = bool(s.get("act") or "cam" in s or outro or any(str(t["name"]) in AH_SPORT_BOUND for t in s.get("things") or [])
                      or s["chars"][0].get("pose") in ("shoot", "dunk", "jump", "run")
@@ -1006,7 +1034,7 @@ def ah_spread(shots: list, ctx: dict) -> list:
                      or (st in ("gym", "studio") and ah_room_set(txt) == st)
                      or (st in ("gridiron", "tennis", "golf", "pool") and ah_sport_set(txt, ctx) == st)
                      or (st in ("rink", "factory", "mountain", "kitchen") and ah_scene_set(txt) == st)
-                     or (st in ("port", "station", "arcade", "themepark", "suburb") and ah_kit_place(txt) == st)
+                     or (st in ("port", "station", "arcade", "themepark", "suburb", "oldtown") and ah_kit_place(txt) == st)
                      or (st == "store" and (AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)))) or (st == "farm" and AH_FARM_STRONG_RX.search(txt)))   # a football / tennis line stays on its field (Nov 29 everyday acts: shop lines keep the store set)
         named = bool(re.search(AH_PLACE_WORDS.get(st, r"\b" + re.escape(st) + r"\b"), txt, re.I)) if st in AH_PLACE_WORDS else bool(re.search(r"\b" + re.escape(st) + r"\b", txt, re.I))
         if k in moved:
@@ -1062,7 +1090,7 @@ AH_FRAME_FAR = ["wide", "wideLow", "ws", "wideR", "wideL"]           # a card si
 AH_FRAME_PLAIN = ["thirdL", "worm", "hi2", "thirdR", "ms", "wideLow", "ots"]
 AH_FRAME_PROPS = ["thirdR", "thirdL", "hi2", "ms", "wide"]
 AH_FRAME_OTS_RX = re.compile(r"\b(laugh\w*|doubt\w*|everyone|everybody|people|friends?|they|nobody|no one|crowd|stare\w*|mock\w*|told|said|asked|think|thought|judge\w*|family|mom|dad|teacher|coach|neighbou?rs?)\b", re.I)
-AH_TOP_SETS = {"port", "station", "themepark", "suburb", "street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
+AH_TOP_SETS = {"port", "station", "themepark", "suburb", "oldtown", "street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
 AH_TOP_RX = re.compile(r"(table|desk|count\w*|deal\w*|stack\w*|pile\w*|cards?|coins?|cash|bills?|pay|paid|spread|sort\w*|shuffl\w*|pack\w*|open\w*)", re.I)
 AH_BYSTANDER = {"laugh": ("laugh", "talk"), "sad": ("smug", "talk"), "shock": ("smile", "stand"), "dazed": ("smug", "stand"), "nervous": ("smug", "talk")}
 
@@ -1378,6 +1406,18 @@ AH_OUTRO_SETS = ["stage", "mansion", "beach", "street", "showroom", "boardroom",
 AH_OUTRO_VIEWS = ["thirdL", "thirdR", "hi2", "wideL", "wideR", "ms", "worm", "wideLow", "ws", "wide"]
 
 
+# Dec 2 (r13 review): the ending went to an unrelated purple concert stage in most Shorts ("So next time you see Josh Allen..."
+# on a stage). The outro now picks, in order: a room the words fit, then a room from the story seen from a NEW camera (callback),
+# then a fresh room; stage / throne only when the words ask for them. The (set, view) pair still never repeats.
+def _ah_outro_fits(st: str, txt: str) -> bool:
+    if st in ("stage", "throne"):   # r14 201: an outro piece carries its SOURCE line ("a record of 1.6 million"), not the loop words: "record" is no reason for a concert stage
+        return False
+    if txt and st in dict(AH_KIT_PLACES) and ah_kit_place(txt) == st:   # r16 160: "next time you ride a roller coaster" -> the theme park, not the office
+        return True
+    rx = AH_PLACE_WORDS.get(st) or AH_ALT_FIT.get(st)
+    return bool(txt and rx and re.search(r"\b(" + rx + r")\b", txt, re.I))
+
+
 def ah_outro(shots: list, ctx: dict) -> list:
     outs = [s for s in shots if s.get("_outro_f")]
     if not outs:
@@ -1388,13 +1428,21 @@ def ah_outro(shots: list, ctx: dict) -> list:
     for s in body:
         sets_used[s["set"]] = sets_used.get(s["set"], 0) + 1
         pairs.add((s["set"], s.get("view")))
-    pool = [x for x in AH_OUTRO_SETS if x in AH_ALL_SETS and (x != "space" or sets_used.get("space"))]   # Dec 1 (091): the moon set floats a big Earth beside the head; the ending only goes there if the story did
+    story = [x for x in dict.fromkeys(b["set"] for b in body) if x in AH_ALL_SETS and x != "space" and x not in AH_DARK_SETS]
+    pool = story + [x for x in AH_OUTRO_SETS if x not in story and x in AH_ALL_SETS and (x != "space" or sets_used.get("space"))]   # Dec 1 (091): the moon set floats a big Earth beside the head; the ending only goes there if the story did
+    kit = ah_kit_place(str(((ctx or {}).get("script") or {}).get("loop") or ""))
+    if kit and kit in AH_ALL_SETS and kit not in pool and kit not in ("throne",):
+        pool.append(kit)   # the loop names a place ("ride a roller coaster"): it may end there even if the story never went
     prev = None
     for s in shots:
         if not s.get("_outro_f"):
             prev = s
             continue
-        order = sorted(pool, key=lambda st: (sets_used.get(st, 0), bool(prev and prev["set"] == st), pool.index(st)))
+        # r17 160: the outro pieces carry their source text, not the loop line, so "next time you ride a roller coaster" never
+        # reached the fit check (ending in the office); the script's loop line is read here too
+        txt = (s.get("_txt", "") + " " + str(((ctx or {}).get("script") or {}).get("loop") or "")).strip()
+        order = sorted(pool, key=lambda st: (not _ah_outro_fits(st, txt), not sets_used.get(st), st in ("stage", "throne"),
+                                             sets_used.get(st, 0), bool(prev and prev["set"] == st), pool.index(st)))
         opening = body[0]["set"] if body else None
         if s is outs[-1] and opening and opening in AH_ALL_SETS and opening != "space" and not (prev and prev["set"] == opening):
             order = [opening] + [x for x in order if x != opening]   # Dec 1 world look: the ending returns to the opening place (Ricks' alley), from a new angle
@@ -1416,6 +1464,10 @@ def ah_outro(shots: list, ctx: dict) -> list:
         sets_used[st] = sets_used.get(st, 0) + 1
         pairs.add((st, v))
         prev = s
+    # Dec 2 (r14 139): the last outro piece was 18 frames (guard "short shot"); a piece under ~0.8 s joins the one before it
+    if len(outs) > 1 and outs[-1].get("n", 99) < 24 and outs[-2] in shots and shots.index(outs[-1]) == shots.index(outs[-2]) + 1:
+        outs[-2]["n"] += outs[-1]["n"]
+        shots = [x for x in shots if x is not outs[-1]]
     return shots
 
 
@@ -1598,7 +1650,10 @@ def ah_distinct(shots: list) -> None:
             if shots[j].get("set") != s.get("set"):
                 break
             prev.append(j)
-        if not prev or all(facemap.pic_distinct(sigs[i], sigs[j]) for j in prev if sigs[j] is not None):
+        # Dec 5 p4 (127 Luka: all-court Short, guard "repeat" 12 s apart): the picture must also differ from EVERY earlier shot of this place, not only the last two
+        # (best effort: if no camera is distinct from all of them, the old last-two rule still applies)
+        older = [j for j in range(0, i) if shots[j].get("set") == s.get("set") and j not in prev and sigs[j] is not None]
+        if not prev or all(facemap.pic_distinct(sigs[i], sigs[j]) for j in prev + older if sigs[j] is not None):
             continue
         base = s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0}
         views = ([s.get("view")] if s.get("act") else [s.get("view")] + [v for v in (_pov_views(s) if s.get("hud") else AH_DIST_VIEWS) if v != s.get("view") and not (v == "low" and s.get("set") in AH_NO_LOW)])
@@ -1611,10 +1666,10 @@ def ah_distinct(shots: list) -> None:
                 cands.append((cost, vi, v, {"k": k, "yaw": yaw, "dy": dy, "dx": float(base.get("dx", 0.0)) * (1 if yaw >= 0 else -1) * 0.5}))
         cands.sort(key=lambda c: c[0])
         prev_close = any((sigs[j] or (0,))[0] >= 0.6 for j in prev)
-        for cost, vi, v, alt in cands:
+        for need, cost, vi, v, alt in [(prev + older, *c) for c in cands] + [(prev, *c) for c in cands]:
             t = dict(s, view=v, alt=dict(alt))
             g = sig(t)
-            if g is None or not all(facemap.pic_distinct(g, sigs[j]) for j in prev if sigs[j] is not None):
+            if g is None or not all(facemap.pic_distinct(g, sigs[j]) for j in need if sigs[j] is not None):
                 continue
             if g[0] >= 0.6 and prev_close:
                 continue
@@ -1816,6 +1871,18 @@ def ah_motif(shots: list, plan: dict) -> None:
         last["things"] = [{"name": nm, "at": [0.55, 0.85, 0.55], "fit": 0.5}] + [t for t in (last.get("things") or [])][:1]
 
 
+AH_CURRENCY = [("€", r"€|\beuros?\b"), ("£", r"£|\bpounds? sterling\b|\bquid\b"), ("¥", r"¥|\byen\b"), ("₹", r"₹|\brupees?\b")]
+
+
+def ah_currency(txt: str) -> str:
+    """the money sign a Short talks in: the first currency the words name wins; dollars (or none) stay $"""
+    hits = [(m.start(), sym) for sym, rx in AH_CURRENCY for m in [re.search(rx, txt, re.I)] if m]
+    usd = re.search(r"\$|\bdollars?\b", txt, re.I)
+    if not hits or (usd and usd.start() < min(hits)[0]):
+        return "$"
+    return min(hits)[1]
+
+
 def ah_shots(plan: dict) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
@@ -1995,8 +2062,9 @@ def ah_shots(plan: dict) -> list:
                 continue
             seen.add(t3)
             big = t3 in AH_BIG
-            things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-1.9, 0, -1.6]) if big else ([0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
-                           "fit": (3.8 if t3 == "giantshovel" else 1.6) if big else (0.7 if t3 == "tradingcard" else 0.42 if not things else 0.34)})   # held at hand height, in frame (a trading card must be big enough to read)
+            land = t3 in AH_LANDMARK   # Dec 2 (r13 201 Trevi): "one fountain" was a knee-high bowl beside the hero; a landmark stands big BEHIND him
+            things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-0.5, 0, -4.6] if land else [-1.9, 0, -1.6]) if big else ([0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
+                           "fit": (3.8 if t3 == "giantshovel" else 4.4 if land else 1.6) if big else (0.7 if t3 == "tradingcard" else 0.42 if not things else 0.34), **({"bg": True} if land else {})})   # held at hand height, in frame (a trading card must be big enough to read)
         for t3 in ([] if (outro or default_set) else ah_words_to_models(line_txt)):   # then library models the sentence's words name
             if len(things) >= 2:
                 break
@@ -2130,7 +2198,13 @@ def ah_shots(plan: dict) -> list:
         ah_world(shots)                                             # round 3: place shots (hero small, on a third), reaction close-ups only now and then, foreground bystanders
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
+    # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
+    cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:
+        if cur != "$":
+            for t in sh.get("things") or []:
+                if t.get("name") in ("coins", "cashstack") or (t.get("name") == "cash" and not t.get("text")):
+                    t["text"] = cur
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
             c.pop("who", None)
@@ -2277,6 +2351,7 @@ def pov_shots(plan: dict, shots: list) -> list:
     jc = uc = 0
     out: list = []
     done: set = set()
+    old = any(x.get("set") == "oldtown" for x in shots)   # Dec 3: a Rome story's coin flythrough flies over an old town, not modern towers
     for sh in shots:
         k = sh.get("_k", -1)
         e = sc[k] if 0 <= k < len(sc) else {}
@@ -2306,8 +2381,8 @@ def pov_shots(plan: dict, shots: list) -> list:
             if journey:       # departure from the start shop -> low chase / aerial over the streets -> the landmark's facade (it lands, coins burst)
                 rig = {2: [4, 5], 3: [4, (1, 2)[jc % 2], 5], 4: [4, 1, 2, 5]}[parts][j]
             u0, u1 = round(j / parts, 4), round((j + 1) / parts, 4)
-            spec = ({"journey": {"obj": obj, **({"from": frm} if frm else {}), "to": to, "u0": u0, "u1": u1, "rig": rig, "seed": jc, "dur": n0}} if journey
-                    else {"units": {**e["units"], "u0": u0, "u1": u1, "rig": rig}})
+            spec = ({"journey": {"obj": obj, **({"from": frm} if frm else {}), "to": to, "u0": u0, "u1": u1, "rig": rig, "seed": jc, "dur": n0, **({"old": True} if old else {})}} if journey
+                    else {"units": {**e["units"], "u0": u0, "u1": u1, "rig": rig, **({"old": True} if old else {})}})
             out.append({"a": x0, "n": x1 - x0, "set": "street", "view": "ws", "chars": [], "cards": [], "things": [], "_k": k, "_txt": e.get("text", ""), **spec})
     # plain shots: the standard cut (1-3 views per line) is merged back, then cut to <= ~1.7 s pieces; never repeat a picture
     merged: list = []

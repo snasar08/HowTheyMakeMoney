@@ -1,0 +1,298 @@
+{
+  "id": "220",
+  "slug": "famous-skubal-lockout",
+  "company": "Tarik Skubal",
+  "format": "famous",
+  "length_test": "short",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 90,
+  "title": "Why Skubal Gets $40M in a Shutdown",
+  "name_card": "Tarik Skubal",
+  "name_sub": "Mets pitcher",
+  "hud_label": "BONUS STILL PAID",
+  "angle": "Shows the lockout loophole: a signing bonus is not salary, so Skubal's 40 million dollars is due March 1 even while every salary is frozen.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "description": "MLB's labor deal (the collective bargaining agreement) expires December 1, 2026, and a lockout stops players' standard salaries (Newsweek, RG.org). Tarik Skubal's nine-year, 450 million dollar Mets contract, announced November 25, 2026, starts with a 45 million dollar signing bonus. The Associated Press reported that the bonus is protected from a lockout: 40 million dollars is due March 1, 2027, 3 million on July 1, 2037 and 2 million on July 1, 2038 (the other 5 million of the bonus is deferred). Salary and bonus are different money, which is the loophole. This Short takes no side in the labor dispute. Our math: 45 million minus 5 million deferred = 40 million due in March.\n\nSources:\n- Newsweek: https://www.newsweek.com/sports/mlb/mlb-names-tarik-skubal-in-lawsuit-as-mets-announce-450-million-contract-12769494\n- Fox Sports (AP): https://www.foxsports.com/articles/mlb/tarik-skubal-and-new-york-mets-finalize-450-million-9year-contract-record-for-a-pitcher\n- The Ringer: https://www.theringer.com/2026/11/23/mlb/new-york-mets-sign-tarik-skubal-record-contract-cba-lockout-salary-cap\n- RG.org: https://rg.org/news/baseball/update-mets-finalize-tarik-skubal-contract-deferrals\n- Wikipedia: Tarik Skubal: https://en.wikipedia.org/wiki/Tarik_Skubal\n\nNot financial advice.\n\n#shorts #tarikskubal #mets #howtheymakemoney",
+  "tags": [
+    "tarik skubal",
+    "mets",
+    "mlb lockout",
+    "signing bonus",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time someone says nobody gets paid in a shutdown, remember:",
+  "cta": "Skubal's March 1 bonus: fair, yes or no?",
+  "cta_question": "Skubal's March 1 bonus: fair, yes or no?",
+  "first_comment": "Yes for me. A bonus is not a salary. Fair, yes or no? 👇",
+  "hero": {
+    "skin": "f0c8a0",
+    "hair": "short",
+    "hair_color": "5a3a22",
+    "beard": "stubble",
+    "outfit": "kit",
+    "shirt": "002d72",
+    "pants": "f4f4f4",
+    "trim": "ff5910",
+    "socks": "ff5910",
+    "shoes": "f4f4f4",
+    "number": 29,
+    "height": 1.05
+  },
+  "motif": {
+    "thing": "briefcase",
+    "plant": 1
+  },
+  "scenes": [
+    {
+      "narration": "Baseball shuts down, and you still get paid.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 29,
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "shock",
+          "card": {
+            "text": "LOCKOUT",
+            "kind": "sign",
+            "sub": "BASEBALL SHUTS DOWN"
+          },
+          "things": [
+            "briefcase"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But the labor deal ends December 1. Every salary stops.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 29,
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "nervous",
+          "card": {
+            "text": "DEC 1",
+            "kind": "flip",
+            "sub": "LABOR DEAL ENDS"
+          },
+          "things": [
+            "clock"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "gym",
+          "mood": "sad",
+          "things": [
+            "lock"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Yet you're Tarik Skubal, with a 45 million dollar signing bonus. A bonus is not a salary.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 29,
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "shock",
+          "action": "stand",
+          "card": {
+            "text": "$45 MILLION",
+            "kind": "screen",
+            "sub": "SIGNING BONUS"
+          },
+          "things": [
+            "letter"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "classroom",
+          "mood": "calm",
+          "card": {
+            "text": "BONUS ≠ SALARY",
+            "kind": "sign"
+          },
+          "things": [
+            "books"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "So on March 1, the Mets still owe you 40 million dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 29,
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "laugh",
+          "beat": "money",
+          "card": {
+            "text": "$40 MILLION",
+            "kind": "screen",
+            "sub": "DUE MARCH 1"
+          },
+          "things": [
+            "cashstack"
+          ],
+          "view": "face"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "Baseball shuts down, but your bonus briefcase does not.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 29,
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "proud",
+          "action": "fistpump",
+          "things": [
+            "briefcase"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Newsweek: Mets announce Skubal's 450 million dollar contract",
+      "url": "https://www.newsweek.com/sports/mlb/mlb-names-tarik-skubal-in-lawsuit-as-mets-announce-450-million-contract-12769494"
+    },
+    {
+      "title": "Fox Sports (AP): Skubal and Mets finalize contract",
+      "url": "https://www.foxsports.com/articles/mlb/tarik-skubal-and-new-york-mets-finalize-450-million-9year-contract-record-for-a-pitcher"
+    },
+    {
+      "title": "The Ringer: Mets sign Skubal",
+      "url": "https://www.theringer.com/2026/11/23/mlb/new-york-mets-sign-tarik-skubal-record-contract-cba-lockout-salary-cap"
+    },
+    {
+      "title": "RG.org: Mets finalize Skubal contract",
+      "url": "https://rg.org/news/baseball/update-mets-finalize-tarik-skubal-contract-deferrals"
+    },
+    {
+      "title": "Wikipedia: Tarik Skubal",
+      "url": "https://en.wikipedia.org/wiki/Tarik_Skubal"
+    }
+  ],
+  "outlier": {
+    "url": "https://www.newsweek.com/sports/mlb/mlb-names-tarik-skubal-in-lawsuit-as-mets-announce-450-million-contract-12769494",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "look": "afterhour"
+}

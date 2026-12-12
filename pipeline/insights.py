@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / "analytics"
 MIN_N = int(os.environ.get("INSIGHTS_MIN_N", "10"))
 DIMS = [("format", "Format"), ("visual_style", "Visual style"), ("hook_style", "Hook style"),
-        ("title_style", "Title style"), ("length_bucket", "Length"), ("theme", "Theme"), ("post_slot", "Post time")]
+        ("title_style", "Title style"), ("length_bucket", "Length"), ("theme", "Theme"), ("post_slot", "Post time"),
+        ("story_rules", "Story rules (dec10 = story-first scripts vs old)")]
 
 
 def _t(s: str) -> dt.datetime:

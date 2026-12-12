@@ -544,6 +544,22 @@ class Renderer:
         return c
 
     def _caption_y(self, g0: float, g1: float, txt_w: float | None = None) -> int:
+        """Dec 2 (r12, 095): while the silent end ask bubble is up, every caption phrase that overlaps it keeps one band (the
+        band the bubble was placed against); otherwise a phrase falling in an act shot dropped to the low band onto the bubble."""
+        c = getattr(self, "cta", None)
+        starts = getattr(self, "_starts", None)
+        if c and c.get("silent") and starts is not None and self.plates is not None:
+            try:
+                w0, w1 = float(starts[c["si"]]) + c["start"], float(starts[c["si"]]) + c["end"]
+                if min(g1, w1) - max(g0, w0) > 0:
+                    if "cap" not in c:
+                        c["cap"] = self._caption_y0(w0, w1)
+                    return c["cap"]
+            except Exception:
+                pass
+        return self._caption_y0(g0, g1, txt_w)
+
+    def _caption_y0(self, g0: float, g1: float, txt_w: float | None = None) -> int:
         """Caption bottom edge for a phrase spanning global seconds g0..g1: 1265 normally; if it overlaps an act
         shot (by more than 0.12 s) the whole phrase goes to that act's band (ACT_CAPTION_POS, default low)."""
         best, kind = 0.12, None
@@ -1624,69 +1640,29 @@ class Renderer:
         return bool(self.plates is not None and c and c["like"] is None and si == c["si"] and not c.get("silent")
                     and c["com"] - 0.1 <= t <= c["end"])   # caption stays until the bubble pops (silent ask: the caption always stays)
 
-    SILENT_TOPS = (1025, 1405, 880, 740, 600, 460)   # bubble top edges the silent end ask may use, nearest the normal spot first
+    SILENT_SCALE = 0.8   # the silent ask bubble is drawn at 80% so it fits between the caption and the Shorts bottom UI
 
     def _silent_top(self, c: dict, bh: int, base: int, bw: int = 560) -> int:
-        """Dec 2 (r8 review, 170 + 198): on an end close-up the silent question bubble sat on the hero's chin / mouth. Pick the
-        first top edge (normal spot first) whose bubble is off every face and off the caption, using pipeline/facemap.py over the
-        2 s it is up. Worked out once per Short; no plan / any error = base."""
+        """Dec 2 (r10 review; caption band CAP_BASE 1380): the face map is ~40-120 px off from the real render, so picking a 'face-free' slot from it kept
+        landing the silent question bubble on a chin (170), a mouth (101), a small hero (095) or a sign label (177). The one
+        spot that was clear in every r8-r10 end shot is the floor right under the caption: the bubble box sits 22 px under
+        the caption's bottom edge. If that would run into the Shorts bottom UI (caption already in the low band), it sits
+        right above the caption instead. No plan / any error = base."""
         if "top" in c:
             return c["top"]
         c["top"] = base
         try:
-            shots = ((getattr(self, "_props", None) or {}).get("ah") or {}).get("shots") or []
             starts = getattr(self, "_starts", None)
-            if not shots or not FACE_AWARE or starts is None:
+            if starts is None:
                 return base
-            from . import facemap
             g0, g1 = float(starts[c["si"]]) + c["start"], float(starts[c["si"]]) + c["end"]
-            cap = self._caption_y(g0, g1)
-            cap0, cap1 = cap - 100, cap + 20   # caption rectangle (bottom edge cap, ~84 px text)
-            zs, cards = [], False
-            for k in range(6):
-                f = int((g0 + (g1 - g0) * k / 5) * FPS)
-                sh = next((q for q in shots if q.get("a", 1e9) <= f < q.get("a", 0) + q.get("n", 0)), None)
-                if sh is not None:
-                    cards = cards or bool(sh.get("cards") or sh.get("pops"))
-                    try:
-                        zs.append(facemap.zones(sh, f))
-                    except Exception:
-                        pass
-            if not zs:
-                return base
-            pad = 60   # air between the bubble and a chin (r9 198: the plan put the chin ~40 px higher than the render)
-            # r9: signs and pops float above the head where the plan cannot see them, so with any in the shot the bubble
-            # never goes up there (same rule as the face-aware caption).
-            low = max((b[3] for z in zs for b in z.get("faces", []) if b[2] - b[0] > 250), default=0)
-            tops = list(self.SILENT_TOPS)
-            if low:   # r9 (170, 198): the slot between the close-up chin and the caption
-                tops.insert(1, int(low) + pad)
-
-            def covered(top):
-                """r9: how much face the bubble (its real width, plus air) hides; a crowd face counts once 15% of it is under the
-                bubble, so a crowd head peeking behind its edge does not push the bubble up onto the signs (095 / 101 / 190)."""
-                bx0, bx1, by0, by1 = W / 2 - bw / 2 - pad, W / 2 + bw / 2 + pad, top - pad, top + bh + pad
-                n = 0.0
-                for z in zs:
-                    for (a, b, cc, d) in z.get("faces", []):
-                        ox, oy = min(bx1, cc) - max(bx0, a), min(by1, d) - max(by0, b)
-                        area = max(1.0, (cc - a) * (d - b))
-                        big = cc - a > 250   # a close-up face: any overlap counts (r9 170: 25 px over the chin)
-                        if ox > 0 and oy > 0 and (big or ox * oy > 0.15 * area):
-                            n += ox * oy / area
-                return n
-
-            best = None
-            for top in tops:
-                if top + bh > 1600 or (top < cap1 and top + bh > cap0) or (cards and top < 1000):
-                    continue   # off the Shorts bottom UI, never on the caption, never up among the signs
-                faces = covered(top)
-                if faces <= 0:
-                    c["top"] = top
-                    return top
-                if best is None or faces < best[0]:
-                    best = (faces, top)
-            c["top"] = best[1] if best else base
+            cap = self._caption_y(g0, g1)   # the locked band for the whole ask window
+            # r11 full-res check: the caption text (88 px font, drawn from cap-44, outline + drop shadow) reaches ~cap+60, so a
+            # 22 px gap let it sit on "COMMENT BELOW" (177). Keep 72 px under it / 60 px over its top.
+            box = bh - int(round(46 * self.SILENT_SCALE))   # the image includes the tail + shadow below the white box
+            under = cap + 72
+            tail = bh - box   # the tail + shadow hang below the white box; above the caption they must clear its outline too
+            c["top"] = under if under + box <= 1610 else max(300, cap - 60 - box - tail - 4)
         except Exception as e:   # a placement nicety must never cost a post
             print(f"::warning::[render] silent ask placement skipped: {e}")
         return c["top"]
@@ -1708,8 +1684,11 @@ class Renderer:
         top = CTA_LOW_Y if low else CTA_Y
         if c.get("silent"):   # the line is still being spoken: no dim, the bubble sits above the caption band
             top = (CTA_LOW_Y - 190) if low else CTA_Y
+            if "bubble_s" not in P:
+                bb = P["bubble"]
+                P["bubble_s"] = bb.resize((int(bb.width * self.SILENT_SCALE), int(bb.height * self.SILENT_SCALE)), Image.LANCZOS)
             if low:
-                top = self._silent_top(c, P["bubble"].height, top, P["bubble"].width)
+                top = self._silent_top(c, P["bubble_s"].height, top, P["bubble_s"].width)
         a = 0 if c.get("silent") else int((45 if low else 110) * fade * out) // 10 * 10
         if ("ctadim", a) not in self._base:
             self._base[("ctadim", a)] = Image.new("RGBA", (W, H), (0, 0, 0, a))
@@ -1717,7 +1696,7 @@ class Renderer:
         frame.paste(dim, (0, 0), dim)
         if out < 1.0:
             return
-        b = P["bubble"]
+        b = P["bubble_s"] if c.get("silent") else P["bubble"]
         if t >= c["com"] - 0.1:   # Dec 1: before its word the bubble was drawn at the minimum pop size (a tiny COMMENT BELOW on the hero's chest, 190)
             self._pop(frame, b, W / 2, top + b.height / 2, (t - c["com"] + 0.1) / 0.3)
         if t >= c["sub"] - 0.1:

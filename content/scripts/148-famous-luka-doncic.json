@@ -47,7 +47,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3222",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "552583",
+          "pants": "552583",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "fdb927",
+          "number": "77",
+          "height": 1.12
+        }
       },
       "toon": [
         {
@@ -80,7 +94,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3222",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "552583",
+          "pants": "552583",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "fdb927",
+          "number": "77",
+          "height": 1.12
+        }
       },
       "toon": [
         {
@@ -116,7 +144,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3222",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "552583",
+          "pants": "552583",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "fdb927",
+          "number": "77",
+          "height": 1.12
+        }
       },
       "toon": [
         {
@@ -150,7 +192,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3222",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "552583",
+          "pants": "552583",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "fdb927",
+          "number": "77",
+          "height": 1.12
+        }
       },
       "toon": [
         {
@@ -170,7 +226,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3222",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "552583",
+          "pants": "552583",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "fdb927",
+          "number": "77",
+          "height": 1.12
+        }
       },
       "toon": [
         {

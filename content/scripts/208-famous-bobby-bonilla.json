@@ -1,0 +1,286 @@
+{
+  "id": "208",
+  "slug": "famous-bobby-bonilla",
+  "company": "Bobby Bonilla",
+  "format": "famous",
+  "length_test": "short",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "question",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 88,
+  "title": "Why Mets Pay Bonilla $1.19M Every July",
+  "name_card": "Bobby Bonilla",
+  "name_sub": "Former Mets slugger",
+  "description": "Bobby Bonilla last played in 2001, but the New York Mets pay him just over $1.19 million every July 1 from 2011 through 2035, a date fans call Bobby Bonilla Day. After the 1999 season the Mets released him but still owed him $5.9 million. He and his agent offered to defer the money for a decade, and the Mets agreed to pay about $1.19 million a year from 2011 to 2035, a total of $29.8 million. Wikipedia says owner Fred Wilpon accepted mostly because he was heavily invested with Ponzi scheme operator Bernie Madoff: the 10 percent returns he thought he was getting outweighed the 8 percent interest the Mets would pay on the $5.9 million.\n\nSources:\n- Wikipedia: Bobby Bonilla: https://en.wikipedia.org/wiki/Bobby_Bonilla\n- Wikipedia: Bobby Bonilla Day: https://en.wikipedia.org/wiki/Bobby_Bonilla_Day\n\nFrom these pages: last game October 7, 2001; $5.9 million owed; deferral with 8 percent interest; $1.19 million every July 1 from 2011 to 2035; $29.8 million total; owner's 10 percent expected returns from a Ponzi scheme. Not financial advice.\n\n#shorts #bobbybonilla #mets #howtheymakemoney",
+  "tags": [
+    "bobby bonilla",
+    "mets",
+    "mlb",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "BONILLA DAY",
+  "loop": "So next time you owe someone money, remember:",
+  "cta": "Bonilla or the Mets: who won?",
+  "cta_question": "Bonilla or the Mets: who won?",
+  "first_comment": "Bonilla for me. 5.9 million turned into 29.8 million. Bonilla or the Mets? 👇",
+  "hero": {
+    "skin": "b07a52",
+    "hair": "short",
+    "hair_color": "1a1210",
+    "beard": "mustache",
+    "outfit": "kit",
+    "shirt": "002d72",
+    "pants": "f4f4f4",
+    "trim": "ff5910",
+    "socks": "ff5910",
+    "shoes": "f4f4f4",
+    "number": 25,
+    "height": 1.08
+  },
+  "motif": {
+    "thing": "letter",
+    "plant": 1
+  },
+  "scenes": [
+    {
+      "narration": "Bobby Bonilla still gets 1.19 million dollars every July. But he retired decades ago.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "b07a52",
+          "hair": "short",
+          "hair_color": "1a1210",
+          "beard": "mustache",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 25,
+          "height": 1.08
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "beat": "money",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "$1.19 MILLION",
+            "kind": "screen",
+            "sub": "EVERY JULY 1"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "diamond",
+          "mood": "sad",
+          "things": [
+            "baseball"
+          ],
+          "card": {
+            "text": "RETIRED",
+            "kind": "flip",
+            "sub": "LAST GAME 2001"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "The Mets cut him, but owed him 5.9 million dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "b07a52",
+          "hair": "short",
+          "hair_color": "1a1210",
+          "beard": "mustache",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 25,
+          "height": 1.08
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "stern",
+          "things": [
+            "briefcase"
+          ],
+          "card": {
+            "text": "$5.9 MILLION",
+            "kind": "screen",
+            "sub": "STILL OWED"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "So he asked to be paid later, with 8 percent interest. The owner agreed, thinking his own money earned more.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "b07a52",
+          "hair": "short",
+          "hair_color": "1a1210",
+          "beard": "mustache",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 25,
+          "height": 1.08
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "scheme",
+          "things": [
+            "chart"
+          ],
+          "card": {
+            "text": "8% INTEREST",
+            "kind": "sign",
+            "sub": "PAY ME LATER"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "mansion",
+          "mood": "happy",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "HIS OWN MONEY",
+            "kind": "sign",
+            "sub": "EARNING MORE"
+          },
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "But those big returns were never real.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "b07a52",
+          "hair": "short",
+          "hair_color": "1a1210",
+          "beard": "mustache",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 25,
+          "height": 1.08
+        }
+      },
+      "toon": [
+        {
+          "place": "lab",
+          "mood": "shock",
+          "things": [
+            "arrowdown"
+          ],
+          "card": {
+            "text": "FAKE RETURNS",
+            "kind": "paper",
+            "sub": "A FRAUD"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "So 5.9 million became 29.8 million, in his mailbox.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "b07a52",
+          "hair": "short",
+          "hair_color": "1a1210",
+          "beard": "mustache",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 25,
+          "height": 1.08
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "laugh",
+          "beat": "money",
+          "things": [
+            "mailbox"
+          ],
+          "card": {
+            "text": "2035",
+            "kind": "flip",
+            "sub": "$29.8 MILLION TOTAL"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Bobby Bonilla",
+      "url": "https://en.wikipedia.org/wiki/Bobby_Bonilla"
+    },
+    {
+      "title": "Wikipedia: Bobby Bonilla Day",
+      "url": "https://en.wikipedia.org/wiki/Bobby_Bonilla_Day"
+    }
+  ],
+  "outlier": null,
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}

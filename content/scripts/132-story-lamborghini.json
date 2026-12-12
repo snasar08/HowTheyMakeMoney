@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 91,
   "title": "From \"Tractor Maker\" to €3.1 Billion",
   "name_card": "Ferruccio Lamborghini",
@@ -51,7 +51,19 @@
           "car"
         ],
         "stat": "10,687",
-        "stat_sub": "supercars a year (2024)"
+        "stat_sub": "supercars a year (2024)",
+        "hero": {
+          "skin": "e2b48e",
+          "hair": "short",
+          "hair_color": "4a4038",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "6b4a2e",
+          "pants": "3a2a20",
+          "shoes": "1a1a1a",
+          "tie": "d4af37",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -97,7 +109,19 @@
           "truck"
         ],
         "stat": "TRACTORS",
-        "stat_sub": "from army leftovers"
+        "stat_sub": "from army leftovers",
+        "hero": {
+          "skin": "e2b48e",
+          "hair": "short",
+          "hair_color": "4a4038",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "6b4a2e",
+          "pants": "3a2a20",
+          "shoes": "1a1a1a",
+          "tie": "d4af37",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -138,7 +162,19 @@
           "car"
         ],
         "stat": "1958",
-        "stat_sub": "your Ferrari breaks"
+        "stat_sub": "your Ferrari breaks",
+        "hero": {
+          "skin": "e2b48e",
+          "hair": "short",
+          "hair_color": "4a4038",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "6b4a2e",
+          "pants": "3a2a20",
+          "shoes": "1a1a1a",
+          "tie": "d4af37",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -192,7 +228,19 @@
         "crowd": 0,
         "props": [],
         "stat": "A TRACTOR MAKER",
-        "stat_sub": "Enzo's brush-off"
+        "stat_sub": "Enzo's brush-off",
+        "hero": {
+          "skin": "e2b48e",
+          "hair": "short",
+          "hair_color": "4a4038",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "6b4a2e",
+          "pants": "3a2a20",
+          "shoes": "1a1a1a",
+          "tie": "d4af37",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -232,7 +280,19 @@
           "car"
         ],
         "stat": "1966",
-        "stat_sub": "the Miura"
+        "stat_sub": "the Miura",
+        "hero": {
+          "skin": "e2b48e",
+          "hair": "short",
+          "hair_color": "4a4038",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "6b4a2e",
+          "pants": "3a2a20",
+          "shoes": "1a1a1a",
+          "tie": "d4af37",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -290,7 +350,19 @@
           "check"
         ],
         "stat": "$600,000",
-        "stat_sub": "control of the car company"
+        "stat_sub": "control of the car company",
+        "hero": {
+          "skin": "e2b48e",
+          "hair": "short",
+          "hair_color": "4a4038",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "6b4a2e",
+          "pants": "3a2a20",
+          "shoes": "1a1a1a",
+          "tie": "d4af37",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -335,7 +407,19 @@
           "boxes"
         ],
         "stat": "1978",
-        "stat_sub": "bankrupt"
+        "stat_sub": "bankrupt",
+        "hero": {
+          "skin": "e2b48e",
+          "hair": "short",
+          "hair_color": "4a4038",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "6b4a2e",
+          "pants": "3a2a20",
+          "shoes": "1a1a1a",
+          "tie": "d4af37",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -379,7 +463,19 @@
         ],
         "stat": "€3.1 BILLION",
         "stat_sub": "Lamborghini revenue, 2024",
-        "hud": "€3.1B"
+        "hud": "€3.1B",
+        "hero": {
+          "skin": "e2b48e",
+          "hair": "short",
+          "hair_color": "4a4038",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "6b4a2e",
+          "pants": "3a2a20",
+          "shoes": "1a1a1a",
+          "tie": "d4af37",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -436,5 +532,8 @@
     }
   ],
   "length_test": "long",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "guard_frames: short shot: 14 frames at 46.7s (frame 1401-1414)"
+  ]
 }

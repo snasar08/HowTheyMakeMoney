@@ -1,7 +1,10 @@
 {
  "id": "101-the-quiet-jar",
- "status": "ready",
- "title": "The Quiet Jar: He Never Spent Big. He Just Never Noticed.",
+ "status": "delivered",
+ "title": "The Quiet Jar: Where Did Every Coin Go?",
+ "angle": "Shows that small treats are not the problem, the coins that leave without a sound are: no big mistake, only a handful of purchases nobody counted, then the same coins counted back into a jar.",
+ "reveal": "The coins in the first jar were never lost to one big spend: the question 'where did it all go?' has the answer of every small treat added up, and the new jar fills the same way, one quiet coin at a time.",
+ "legacy_template": true,
  "description": "A man loses his coins one small treat at a time. Then he starts again, with one coin in an empty jar.",
  "tags": [
   "animated short film",
@@ -24,7 +27,9 @@
   "piggy bank / jar-on-shelf set"
  ],
  "cast": {
-  "hero": {},
+  "hero": {
+   "skin": "#8c5a3a"
+  },
   "nova": {
    "band": "#2fa8a0"
   },
@@ -2316,49 +2321,152 @@
  ],
  "thumbs": [
   {
-   "words": "GONE",
+   "words": "JUST ONE",
    "red": [
-    "GONE"
+    "ONE"
    ],
    "pos": "tr",
    "beat": {
-    "set": "spot",
-    "arg": {
-     "x": 560
-    },
+    "set": "void",
     "cam": {
      "from": [
-      560,
-      470,
-      2.1
+      603,
+      395,
+      3.6
      ]
     },
     "chars": [
      {
-      "look": "nova",
-      "x": 470,
-      "pose": "hug",
-      "expr": "cry"
-     },
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "wow"
+     }
+    ],
+    "things": [
      {
-      "look": "voice",
-      "x": 790,
-      "y": 600,
-      "pose": "loom",
-      "scale": 0.9,
+      "name": "coinbig",
+      "hand": 0,
+      "dx": 62,
+      "dy": -4,
+      "s": 1.9
+     }
+    ]
+   },
+   "back": [
+    "#2f78e6",
+    "#0c2b80"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0
+  },
+  {
+   "words": "WHERE?",
+   "red": [
+    "WHERE?"
+   ],
+   "pos": "tl",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      397,
+      395,
+      3.6
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "gasp",
       "dir": -1
      }
     ],
     "things": [
      {
-      "name": "jar",
-      "x": 560,
-      "y": 560,
-      "s": 1.2,
-      "v": 0.06
+      "name": "cashbig",
+      "hand": 0,
+      "dx": -74,
+      "dy": -6,
+      "s": 0.62
      }
     ]
-   }
+   },
+   "back": [
+    "#1fa89a",
+    "#07403c"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#e8fff6"
+  },
+  {
+   "words": "ALL GONE",
+   "red": [
+    "GONE"
+   ],
+   "pos": "tr",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      603,
+      400,
+      3.3
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "reach",
+      "expr": "despair"
+     }
+    ],
+    "things": [
+     {
+      "name": "jarglass",
+      "x": 712,
+      "y": 488,
+      "s": 0.95,
+      "v": 0.11
+     }
+    ]
+   },
+   "back": [
+    "#8a45c4",
+    "#2c0f4d"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#ffe8f6"
   }
- ]
+ ],
+ "spoilers": {
+  "things": [
+   {
+    "name": "jar",
+    "v_min": 0.5
+   },
+   {
+    "name": "jarglass",
+    "v_min": 0.5
+   }
+  ],
+  "words": [
+   "FULL",
+   "RICH",
+   "SAVED",
+   "WEALTH"
+  ]
+ },
+ "posted_at": "2026-12-12T22:00:00Z",
+ "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/film-101",
+ "youtube": "https://youtu.be/sGuYStjTfKg",
+ "thumb_set": true
 }

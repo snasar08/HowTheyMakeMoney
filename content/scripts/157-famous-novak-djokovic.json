@@ -4,15 +4,15 @@
   "company": "Novak Djokovic",
   "format": "famous",
   "visual_style": "lowpoly",
-  "hook_style": "number",
+  "hook_style": "question",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "ready",
+  "status": "delivered",
   "score": 90,
-  "title": "From a Swimming Pool to $197 Million",
+  "title": "Tennis's $197M Man Learned in an Empty Pool",
   "name_card": "Novak Djokovic",
   "name_sub": "24 Grand Slam titles",
-  "description": "Novak Djokovic has won about 197 million dollars in career prize money, an all-time record, after training in a disused swimming pool as a boy in Serbia.\n\nSources:\n- Wikipedia: Novak Djokovic: https://en.wikipedia.org/wiki/Novak_Djokovic\n- Wikipedia: Novak Djokovic career statistics: https://en.wikipedia.org/wiki/Novak_Djokovic_career_statistics\n- Wikipedia: List of career achievements by Novak Djokovic: https://en.wikipedia.org/wiki/List_of_career_achievements_by_Novak_Djokovic\n\nFrom the cited pages: during the NATO bombings of Serbia in the late 1990s he had to train inside a disused swimming pool converted into a tennis court; his first Major title came in 2008; he holds an all-time record 24 Grand Slam singles titles; his ATP Tour career earnings are $197,006,276 (statistics correct as of 9 November 2026). Not financial advice.\n\n#shorts #djokovic #tennis #howtheymakemoney",
+  "description": "Novak Djokovic has won about 197 million dollars in career prize money, an all-time record, after training in a disused swimming pool as a boy in Serbia. War came to Serbia in 1999 (Wikipedia: Novak Djokovic).\n\nSources:\n- Wikipedia: Novak Djokovic: https://en.wikipedia.org/wiki/Novak_Djokovic\n- Wikipedia: Novak Djokovic career statistics: https://en.wikipedia.org/wiki/Novak_Djokovic_career_statistics\n- Wikipedia: List of career achievements by Novak Djokovic: https://en.wikipedia.org/wiki/List_of_career_achievements_by_Novak_Djokovic\n\nFrom the cited pages: during the NATO bombings of Serbia in the late 1990s he had to train inside a disused swimming pool converted into a tennis court; his first Major title came in 2008; he holds an all-time record 24 Grand Slam singles titles; his ATP Tour career earnings are $197,006,276 (statistics correct as of 9 November 2026). Not financial advice.\n\n#shorts #djokovic #tennis #howtheymakemoney",
   "tags": [
     "novak djokovic",
     "tennis",
@@ -21,7 +21,7 @@
     "shorts"
   ],
   "images": {},
-  "loop": "So next time you think you need the perfect place to start, remember:",
+  "loop": "So next time you think you need the perfect place to start, ask:",
   "cta": "Djokovic or Nadal? Comment your pick.",
   "cta_question": "Djokovic or Nadal?",
   "first_comment": "Would you train in an empty swimming pool like Djokovic? 👇",
@@ -40,7 +40,7 @@
   },
   "scenes": [
     {
-      "narration": "Novak Djokovic has won 197 million dollars. But he started in a swimming pool.",
+      "narration": "Where did tennis's all-time money leader learn to hit? Now it's 1999, and war has come to Serbia.",
       "visual": {
         "type": "lowpoly",
         "set": "tennis",
@@ -63,25 +63,24 @@
       },
       "toon": [
         {
-          "place": "throne",
-          "mood": "proud",
-          "beat": "money",
-          "card": {
-            "text": "$197 MILLION",
-            "kind": "screen",
-            "sub": "PRIZE MONEY, 2026"
-          },
-          "view": "ms"
-        },
-        {
           "place": "tennis",
           "mood": "nervous",
           "view": "face"
+        },
+        {
+          "place": "street",
+          "mood": "sad",
+          "card": {
+            "text": "1999",
+            "kind": "flip",
+            "sub": "YEAR"
+          },
+          "view": "wide"
         }
       ]
     },
     {
-      "narration": "In 1999, war came to Serbia. He kept hitting tennis balls in an empty swimming pool.",
+      "narration": "So the boy just keeps hitting tennis balls, wherever he can.",
       "visual": {
         "type": "lowpoly",
         "set": "tennis",
@@ -105,23 +104,13 @@
       "toon": [
         {
           "place": "street",
-          "mood": "sad",
-          "card": {
-            "text": "1999",
-            "kind": "flip",
-            "sub": "YEAR"
-          },
-          "view": "wide"
-        },
-        {
-          "place": "tennis",
           "mood": "stern",
-          "view": "face"
+          "view": "ms"
         }
       ]
     },
     {
-      "narration": "Then, in 2008, he wins his first Major title.",
+      "narration": "Then in 2008, he wins his first Major title. Today he holds a record 24 Grand Slams.",
       "visual": {
         "type": "lowpoly",
         "set": "tennis",
@@ -155,11 +144,25 @@
             "sub": "YEAR"
           },
           "view": "ms"
+        },
+        {
+          "place": "throne",
+          "mood": "proud",
+          "things": [
+            "trophy",
+            "crown"
+          ],
+          "card": {
+            "text": "24 GRAND SLAMS",
+            "kind": "sign",
+            "sub": "ALL-TIME RECORD"
+          },
+          "view": "low"
         }
       ]
     },
     {
-      "narration": "Today he holds a record 24.",
+      "narration": "He has won 197 million dollars in prize money.",
       "visual": {
         "type": "lowpoly",
         "set": "tennis",
@@ -184,21 +187,18 @@
         {
           "place": "throne",
           "mood": "proud",
-          "things": [
-            "trophy",
-            "crown"
-          ],
+          "beat": "money",
           "card": {
-            "text": "24 GRAND SLAMS",
-            "kind": "sign",
-            "sub": "ALL-TIME RECORD"
+            "text": "$197 MILLION",
+            "kind": "screen",
+            "sub": "PRIZE MONEY, 2026"
           },
-          "view": "low"
+          "view": "ms"
         }
       ]
     },
     {
-      "narration": "Still, not bad for a kid who trained in a swimming pool.",
+      "narration": "But he learned to hit in an empty swimming pool.",
       "visual": {
         "type": "lowpoly",
         "set": "tennis",
@@ -221,15 +221,12 @@
       },
       "toon": [
         {
-          "place": "mansion",
-          "mood": "laugh",
-          "things": [
-            "cashstack",
-            "goldbar"
-          ],
+          "place": "pool",
+          "mood": "stern",
           "view": "face"
         }
-      ]
+      ],
+      "twist": true
     }
   ],
   "sources": [
@@ -247,5 +244,96 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Holds back the empty swimming pool until the last line, so the viewer asks where the all-time money leader learned, instead of hearing rags-to-riches.",
+  "story_rules": "dec10",
+  "delivered": {
+    "mode": "youtube",
+    "video_id": "GkfSQmpAtu0",
+    "url": "https://youtube.com/shorts/GkfSQmpAtu0",
+    "post_at": "2026-12-13T12:15:00-05:00",
+    "thumbnail": true,
+    "rendered_at": "2026-12-12T07:33:53.079338+00:00",
+    "seconds": 27.85,
+    "eyes": {
+      "score": 6,
+      "problems": [
+        "The character is not performing the requested tennis actions (serve, forehand, backhand) in the specified frame ranges; he is mostly just standing or performing generic animations.",
+        "The visual representation of the 'empty swimming pool' is completely missing; the entire video takes place on a standard tennis court.",
+        "The narration mentions 'war has come to Serbia' and 'empty swimming pool', but the visuals remain a generic tennis match, failing to illustrate the story."
+      ],
+      "best_fix": "Replace the generic tennis court background with specific scenes depicting the empty swimming pool and war-torn Serbia to match the narrative.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "tennis_serve",
+          "frames": "0-83",
+          "clear": false,
+          "why": "The character is standing still holding a racket, not performing a serve motion."
+        },
+        {
+          "kind": "tennis_forehand",
+          "frames": "84-192",
+          "clear": false,
+          "why": "The character is standing still or idle, not performing a forehand swing."
+        },
+        {
+          "kind": "tennis_backhand",
+          "frames": "193-313",
+          "clear": false,
+          "why": "The character is standing still, not performing a backhand swing."
+        },
+        {
+          "kind": "trophy_lift",
+          "frames": "314-421",
+          "clear": true,
+          "why": "The character is clearly holding a trophy overhead."
+        },
+        {
+          "kind": "tennis_serve",
+          "frames": "422-504",
+          "clear": false,
+          "why": "The character is standing idle, not performing a serve."
+        },
+        {
+          "kind": "tennis_forehand",
+          "frames": "505-623",
+          "clear": false,
+          "why": "The character is standing idle, not performing a forehand."
+        },
+        {
+          "kind": "tennis_backhand",
+          "frames": "624-722",
+          "clear": false,
+          "why": "The character is standing idle, not performing a backhand."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 0 @37: jump inside shot (25) - something teleports?",
+      "shot 1 @47: jump inside shot (28) - something teleports?",
+      "shot 3 @143: jump inside shot (27) - something teleports?",
+      "shot 3 @188: jump inside shot (28) - something teleports?",
+      "shot 4 @196: jump inside shot (24) - something teleports?",
+      "shot 5 @268: jump inside shot (25) - something teleports?",
+      "shot 5 @269: jump inside shot (24) - something teleports?",
+      "shot 6 @277: jump inside shot (21) - something teleports?",
+      "shot 6 @307: jump inside shot (19) - something teleports?",
+      "shot 6 @308: jump inside shot (26) - something teleports?",
+      "shot 9 @421: jump inside shot (24) - something teleports?",
+      "shot 9 @422: jump inside shot (19) - something teleports?",
+      "shot 9 @456: jump inside shot (24) - something teleports?",
+      "shot 9 @462: jump inside shot (27) - something teleports?",
+      "shot 10 @465: jump inside shot (26) - something teleports?",
+      "shot 10 @496: jump inside shot (26) - something teleports?",
+      "shot 11 @502: jump inside shot (27) - something teleports?",
+      "shot 13 @583: jump inside shot (26) - something teleports?",
+      "shot 13 @613: jump inside shot (24) - something teleports?",
+      "shot 13 @617: jump inside shot (27) - something teleports?",
+      "shot 14 @621: jump inside shot (25) - something teleports?",
+      "shot 15 @710: jump inside shot (27) - something teleports?",
+      "shot 18 @806: jump inside shot (27) - something teleports?",
+      "shot 18 @807: jump inside shot (27) - something teleports?"
+    ]
+  }
 }

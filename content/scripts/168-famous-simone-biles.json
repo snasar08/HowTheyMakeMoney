@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 90,
   "title": "$11 Million With Zero Prize Money",
   "name_card": "Simone Biles",
@@ -262,5 +262,33 @@
       "url": "https://www.essence.com/entertainment/sports/highest-paid-black-women-athletes-2025"
     }
   ],
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-168-famous-simone-biles",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-168-famous-simone-biles/168-famous-simone-biles.mp4",
+    "post_at": "2026-12-04T12:30:00-05:00",
+    "buffer_post": "6b119c05cdbf63cbfa277494",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-03T16:42:45.483411+00:00",
+    "seconds": 22.5,
+    "scene_scan": [
+      "shot 1 @47: jump inside shot (21) - something teleports?",
+      "shot 1 @85: jump inside shot (23) - something teleports?",
+      "shot 2 @95: jump inside shot (22) - something teleports?",
+      "shot 2 @114: jump inside shot (23) - something teleports?",
+      "shot 3 @120: jump inside shot (26) - something teleports?",
+      "shot 3 @177: jump inside shot (23) - something teleports?",
+      "shot 4 @183: jump inside shot (28) - something teleports?",
+      "shot 5 @254: jump inside shot (20) - something teleports?",
+      "shot 11 @453: jump inside shot (25) - something teleports?",
+      "shot 11 @454: jump inside shot (24) - something teleports?",
+      "shot 11 @455: jump inside shot (23) - something teleports?",
+      "shot 13 @563: jump inside shot (19) - something teleports?",
+      "shot 13 @604: jump inside shot (25) - something teleports?",
+      "shot 13 @607: jump inside shot (19) - something teleports?",
+      "shot 14 @608: only 4 frames (flash cut?)",
+      "shot 15 @612: only 4 frames (flash cut?)"
+    ]
+  }
 }

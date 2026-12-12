@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 90,
   "title": "He Lost His Rabbit. The Mouse Made $94.4 Billion.",
   "name_card": "Walt Disney",
@@ -52,7 +52,20 @@
           "cash"
         ],
         "stat": "$94.4 BILLION",
-        "stat_sub": "Disney revenue, 2025"
+        "stat_sub": "Disney revenue, 2025",
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "4a3426",
+          "beard": "mustache",
+          "beard_color": "4a3426",
+          "outfit": "suit",
+          "shirt": "3a4a5a",
+          "pants": "3a4a5a",
+          "shoes": "1a1a1a",
+          "tie": "8a1a1a",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -86,7 +99,20 @@
           "boxes"
         ],
         "stat": "AGE 21",
-        "stat_sub": "broke, 1923"
+        "stat_sub": "broke, 1923",
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "4a3426",
+          "beard": "mustache",
+          "beard_color": "4a3426",
+          "outfit": "suit",
+          "shirt": "3a4a5a",
+          "pants": "3a4a5a",
+          "shoes": "1a1a1a",
+          "tie": "8a1a1a",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -121,7 +147,20 @@
         "crowd": 0,
         "props": [],
         "stat": "OSWALD",
-        "stat_sub": "owned by Universal"
+        "stat_sub": "owned by Universal",
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "4a3426",
+          "beard": "mustache",
+          "beard_color": "4a3426",
+          "outfit": "suit",
+          "shirt": "3a4a5a",
+          "pants": "3a4a5a",
+          "shoes": "1a1a1a",
+          "tie": "8a1a1a",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -168,7 +207,20 @@
           "mic"
         ],
         "stat": "1928",
-        "stat_sub": "Mickey, with sound"
+        "stat_sub": "Mickey, with sound",
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "4a3426",
+          "beard": "mustache",
+          "beard_color": "4a3426",
+          "outfit": "suit",
+          "shirt": "3a4a5a",
+          "pants": "3a4a5a",
+          "shoes": "1a1a1a",
+          "tie": "8a1a1a",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -210,7 +262,20 @@
         "props": [],
         "stat": "2006",
         "stat_sub": "Oswald comes home",
-        "hud": "$94.4B"
+        "hud": "$94.4B",
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "4a3426",
+          "beard": "mustache",
+          "beard_color": "4a3426",
+          "outfit": "suit",
+          "shirt": "3a4a5a",
+          "pants": "3a4a5a",
+          "shoes": "1a1a1a",
+          "tie": "8a1a1a",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -272,5 +337,74 @@
     }
   ],
   "length_test": "short",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-133-story-disney-rabbit",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-133-story-disney-rabbit/133-story-disney-rabbit.mp4",
+    "post_at": "2026-12-11T13:00:00-05:00",
+    "buffer_post": "6b1a6a3465cd15da0352bc44",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-10T09:00:37.123628+00:00",
+    "seconds": 29.4,
+    "eyes": {
+      "score": 9,
+      "problems": [
+        "Subtitle briefly overlaps title formatting in the cover, but readable"
+      ],
+      "best_fix": "Ensure all subtitle timing matches narration precisely",
+      "model": "gemini-3.5-flash-lite",
+      "acts": [
+        {
+          "kind": "count_cash",
+          "frames": "0-138",
+          "clear": true,
+          "why": "Character is holding and stacking cash piles."
+        },
+        {
+          "kind": "empty_pockets",
+          "frames": "139-209",
+          "clear": true,
+          "why": "Character stands with empty hands and empty pockets pose."
+        },
+        {
+          "kind": "shrug_small",
+          "frames": "210-272",
+          "clear": true,
+          "why": "Character performs a subtle shrug pose."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "273-340",
+          "clear": true,
+          "why": "Character points upward towards a sign."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "450-484",
+          "clear": true,
+          "why": "Character reacts with an open mouth and stepped-back pose."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "485-615",
+          "clear": true,
+          "why": "Character opens arms wide in celebration."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "616-767",
+          "clear": true,
+          "why": "Character points upward to the display chart."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 9 @473: jump inside shot (28) - something teleports?",
+      "shot 11 @527: jump inside shot (24) - something teleports?",
+      "shot 12 @604: jump inside shot (22) - something teleports?",
+      "shot 14 @663: jump inside shot (27) - something teleports?",
+      "shot 15 @754: jump inside shot (23) - something teleports?"
+    ]
+  }
 }

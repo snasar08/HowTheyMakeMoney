@@ -1,0 +1,318 @@
+{
+  "id": "226",
+  "slug": "whatif-holiday-spend",
+  "company": "US holiday shopping (NRF)",
+  "format": "whatif",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 88,
+  "title": "Paying Christmas in $100 Bills Weighs 10,000 Tons",
+  "name_card": "What if Santa carried the season's spending",
+  "name_sub": "NRF holiday forecast, 2026",
+  "description": "What if Santa had to carry all of America's holiday spending in his sleigh? The National Retail Federation forecasts that retail sales in November and December 2026 will grow 4.2 percent to 1.013 trillion dollars (its forecast leaves out car dealers, gas stations and restaurants). The Santa part is a made-up what-if for fun, not NRF news.\n\nOur math: 1.013 trillion dollars divided by 100 dollars per bill = about 10.13 billion bills (about 10 billion). The Bureau of Engraving and Printing says a note weighs about one gram, so 10.13 billion bills = about 10.13 billion grams = about 10,130 metric tons. The Eiffel Tower's total weight is given as about 10,100 tonnes, so the bills would weigh about as much as the whole tower. Using only $100 bills is our made-up choice.\n\nSources:\n- NRF: Consumers remain the bright spot heading into the holidays: https://nrf.com/blog/consumers-remain-the-bright-spot-heading-into-the-holidays\n- Deseret News: Holiday shopping records, sales online and in person: https://www.deseret.com/business/2026/11/25/holiday-shopping-records-sales-online-in-person-inflation-economy-consumer-sentiment-ai-assistance/\n- Bureau of Engraving and Printing: Currency FAQs (a note weighs about one gram): https://www.bep.gov/currency/faqs\n- Wikipedia: Eiffel Tower: https://en.wikipedia.org/wiki/Eiffel_Tower\n- Retail Insight Network: US holiday retail sales forecast: https://www.retail-insight-network.com/news/us-holiday-retail-sales-forecast-to-reach-us1-013-trillion-in-2026/\n\nNot financial advice.\n\n#shorts #holidayshopping #nrf #howtheymakemoney",
+  "tags": [
+    "holiday spending",
+    "nrf",
+    "santa",
+    "whatif",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "WEIGHT OF THE SEASON",
+  "loop": "So next time you wrap a present, remember:",
+  "cta": "Sleigh or Eiffel Tower? Pick one.",
+  "cta_question": "Sleigh or Eiffel Tower?",
+  "first_comment": "Eiffel Tower for me: the bills weigh as much as it does. Sleigh or tower? 👇",
+  "motif": {
+    "thing": "present",
+    "plant": 1
+  },
+  "angle": "Turns the trillion-dollar holiday forecast into a weight problem: how heavy Santa's sleigh would be if he paid the season in $100 bills.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "look": "afterhour",
+  "length_test": "short",
+  "outlier": {
+    "url": "https://www.deseret.com/business/2026/11/25/holiday-shopping-records-sales-online-in-person-inflation-economy-consumer-sentiment-ai-assistance/",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "hero": {
+    "skin": "e8b896",
+    "hair": "short",
+    "hair_color": "f4f4f4",
+    "beard": "full",
+    "outfit": "suit",
+    "shirt": "c8102e",
+    "pants": "c8102e",
+    "shoes": "2b2f3a",
+    "trim": "ffffff",
+    "tie": "ffffff",
+    "extras": [
+      "cap"
+    ],
+    "height": 1.1
+  },
+  "scenes": [
+    {
+      "narration": "Santa's sleigh could never carry what America spends. Yet the NRF expects 1.013 trillion dollars in holiday sales.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "f4f4f4",
+          "beard": "full",
+          "outfit": "suit",
+          "shirt": "c8102e",
+          "pants": "c8102e",
+          "shoes": "2b2f3a",
+          "trim": "ffffff",
+          "tie": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.1
+        }
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "shock",
+          "things": [
+            "box"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "store",
+          "mood": "proud",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$1.013 TRILLION",
+            "kind": "screen",
+            "sub": "NRF HOLIDAY FORECAST, NOV-DEC 2026"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Say Santa packs it all in 100 dollar bills.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "f4f4f4",
+          "beard": "full",
+          "outfit": "suit",
+          "shirt": "c8102e",
+          "pants": "c8102e",
+          "shoes": "2b2f3a",
+          "trim": "ffffff",
+          "tie": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.1
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "scheme",
+          "things": [
+            "cashstack",
+            "briefcase"
+          ],
+          "card": {
+            "text": "$100 BILLS",
+            "kind": "sign",
+            "sub": "MADE-UP PLAN"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But each bill still weighs about one gram. Then you need about 10 billion of them.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "f4f4f4",
+          "beard": "full",
+          "outfit": "suit",
+          "shirt": "c8102e",
+          "pants": "c8102e",
+          "shoes": "2b2f3a",
+          "trim": "ffffff",
+          "tie": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.1
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "nervous",
+          "things": [
+            "cash"
+          ],
+          "card": {
+            "text": "1 GRAM",
+            "kind": "screen",
+            "sub": "EACH BILL"
+          },
+          "view": "face"
+        },
+        {
+          "place": "factory",
+          "mood": "shock",
+          "things": [
+            "cashstack",
+            "truck"
+          ],
+          "card": {
+            "text": "10 BILLION BILLS",
+            "kind": "screen",
+            "sub": "OUR MATH"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Now they weigh about 10,000 metric tons. Yet that matches the whole Eiffel Tower.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "f4f4f4",
+          "beard": "full",
+          "outfit": "suit",
+          "shirt": "c8102e",
+          "pants": "c8102e",
+          "shoes": "2b2f3a",
+          "trim": "ffffff",
+          "tie": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.1
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "shock",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "10,000 TONS",
+            "kind": "screen",
+            "sub": "ALL THE BILLS"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "street",
+          "mood": "dazed",
+          "things": [
+            "eiffeltower"
+          ],
+          "view": "face"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "So the sleigh carries one present, and the bills stay home.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "f4f4f4",
+          "beard": "full",
+          "outfit": "suit",
+          "shirt": "c8102e",
+          "pants": "c8102e",
+          "shoes": "2b2f3a",
+          "trim": "ffffff",
+          "tie": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.1
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "laugh",
+          "things": [
+            "box"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "NRF: Consumers remain the bright spot heading into the holidays",
+      "url": "https://nrf.com/blog/consumers-remain-the-bright-spot-heading-into-the-holidays"
+    },
+    {
+      "title": "Deseret News: Holiday shopping records, sales online and in person",
+      "url": "https://www.deseret.com/business/2026/11/25/holiday-shopping-records-sales-online-in-person-inflation-economy-consumer-sentiment-ai-assistance/"
+    },
+    {
+      "title": "Bureau of Engraving and Printing: Currency FAQs (a note weighs about one gram)",
+      "url": "https://www.bep.gov/currency/faqs"
+    },
+    {
+      "title": "Wikipedia: Eiffel Tower",
+      "url": "https://en.wikipedia.org/wiki/Eiffel_Tower"
+    },
+    {
+      "title": "Retail Insight Network: US holiday retail sales forecast",
+      "url": "https://www.retail-insight-network.com/news/us-holiday-retail-sales-forecast-to-reach-us1-013-trillion-in-2026/"
+    }
+  ]
+}

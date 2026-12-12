@@ -7,6 +7,7 @@ on:
   schedule:
     - cron: "0 8 * * *"     # ~3 AM New York (EST; Sam, Nov 3) — fills today's 5 slots (Sam, Nov 12: 5 a day); even 6 h late it's before noon
     - cron: "41 13 * * *"   # ~9:41 AM New York backup — fills anything still open today
+    - cron: "7 2 * * *"     # Dec 6: ~9 PM New York spare; GitHub dropped the 08:00 run Dec 4-6, so the noon slot had no run in time
     - cron: "23 19 * * *"   # Nov 9: third run (GitHub dropped one run and failed to start the other); arrives in the evening and fills tomorrow's slots early
   push:
     branches: ["nightly-test", "remake"]   # nightly-test: dry run on script 040 (nothing posted); remake: see content/remake.txt
@@ -311,6 +312,9 @@ jobs:
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YTC_CLIENT_ID: ${{ secrets.YTC_CLIENT_ID }}   # Dec 10: UPLOAD_MODE=youtube uses pipeline.yt_upload (comment login, tested)
+      YTC_CLIENT_SECRET: ${{ secrets.YTC_CLIENT_SECRET }}
+      YTC_REFRESH_TOKEN: ${{ secrets.YTC_REFRESH_TOKEN }}
       HTMM_CACHE: ${{ github.workspace }}/.cache
       RENDER_3D: ${{ vars.RENDER_3D || 'on' }}   # repo variable RENDER_3D=off -> old 2D charts
       EGL_PLATFORM: surfaceless

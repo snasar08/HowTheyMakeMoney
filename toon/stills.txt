@@ -1,1 +1,4 @@
-AhShort 15,45,75,105,135,165 0.4 stills_kits.json
+Film2D 0,30,60 1 thumbs103.json
+Film2D 0,30,60 1 thumbs103_face.json
+Film2D 0,30,60 1 thumbs103_heads.json
+Film2D 0,30,60 1 thumbs103_obj.json

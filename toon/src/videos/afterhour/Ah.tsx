@@ -36,7 +36,7 @@ type V3 = [number, number, number];
 export type FgSpot = { x: number; y: number; d: number };
 export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: number; pose?: Pose; expr?: Expr; exprAt?: [number, Expr][]; fg?: FgSpot };
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
-export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot };
+export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
 export type AhShot = { a: number; n: number; set: SetName; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
@@ -168,7 +168,8 @@ const ARR_K = 0.75, ARR_LIFT = 2.0, ARR_FRAC = 0.55, ARR_MAXD = 11.5;
 // Dec 1 world look round 4 (mirrored in pipeline/facemap.py ROOM_HALF / MIN_HERO_RENDER, checked by pipeline/guard_layout.py):
 // enclosed rooms: |camera x| stays inside the side walls (198 bathroom: a swung camera ended up behind the wall: only a wall in frame);
 // minimum hero size: feet to hair top is at least MIN_HERO of the frame height (0.2 on the arrival crane): the camera dollies in along the camera->hero ray.
-const ROOM_HALF: Record<string, number> = { arcade: 6.6, bathroom: 4.2, garage: 3.9, classroom: 5.6, office: 5.1, diner: 4.6, lab: 5.1, gym: 7.6, studio: 7.6, mansion: 7.1, store: 6.6, boardroom: 5.2 };
+const ROOM_HALF: Record<string, number> = { arcade: 6.6, bathroom: 4.2, garage: 3.9, classroom: 5.6, office: 5.1, diner: 4.6, lab: 5.1, gym: 7.6, studio: 7.6, mansion: 7.1, store: 6.6, boardroom: 5.2, street: 5.3, town: 5.3 };   // Dec 5 p4 (122: 'empty' 19 frames, camera inside a shop wall): the street / town buildings start at |x| 5.6 (town.ts wallL)
+
 // round 4: one dominant colour mood per place (grade.ts multiplies the picture by it) + how much window-shaft / haze the place gets
 const WARM_M: [number, number, number] = [1.09, 1.0, 0.86], COOL_M: [number, number, number] = [0.9, 1.0, 1.1], VIO_M: [number, number, number] = [1.0, 0.9, 1.12];
 const MOOD_NONE = { t: [1, 1, 1] as [number, number, number], beam: 0.3 };
@@ -378,14 +379,14 @@ const build = (k: number, s: AhShot): Built => {
     // Nov 17 (Ninja test: the grown cash stack / controller covered his face): a held thing never sits in front of the
     // hero's head or torso — slide it out to the hero's side until its box clears the body column
     const hero0 = chars[s.subject ?? 0];
-    if (fit && hero0 && t.name !== "giantshovel" && !t.fg) {
+    if (fit && hero0 && t.name !== "giantshovel" && !t.fg && !t.bg) {
       const hx = hero0.root.position.x, clear = 0.36 * (hero0.root.scale.x || 1);
       const left = bb.min.x - hx;
       if (left < clear) { th.root.position.x += clear - left; th.root.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(th.root); }
     }
     const bs = bb.getSize(new THREE.Vector3()), bc = bb.getCenter(new THREE.Vector3());
     const r = Math.max(0.1, (fit ? fit * fitK : th.size * sc) * 0.6), hw0 = bs.x / 2 + Math.abs(bc.x - th.root.position.x), hh0 = bs.y / 2 + Math.abs(bc.y - th.root.position.y);
-    if (!s.act && !t.fg && t.name !== "giantshovel") fitItems.push({ held: !!hero0, pos: th.root.position, hw: Math.max(r, hw0), hh: Math.max(r, hh0), set: (k2) => { th.root.userData.base *= k2; th.root.scale.setScalar(th.root.userData.base); } });
+    if (!s.act && !t.fg && !t.bg && t.name !== "giantshovel") fitItems.push({ held: !!hero0, pos: th.root.position, hw: Math.max(r, hw0), hh: Math.max(r, hh0), set: (k2) => { th.root.userData.base *= k2; th.root.scale.setScalar(th.root.userData.base); } });
     return th;
   });
 
@@ -640,12 +641,18 @@ const Inner: React.FC = () => {
   const hero = b.chars[hi];
   if (b.run && hero && !s.insert) {
     const mp = hero.mouth(), pts = [[0, 0.8, 0], [0.5, 0.2, 0], [-0.5, 0.2, 0], [0, -0.14, 0]].map(([x, y, z]) => new THREE.Vector3(mp.x + x, mp.y + y, mp.z + z)), v = new THREE.Vector3();
-    for (let it = 0; it < 14; it++) {
-      cam.updateMatrixWorld(true);
-      const bad = pts.some((p) => { v.copy(p).project(cam); return Math.abs(v.x) > 0.9 || v.y > 0.86 || v.y < -0.9 || v.z > 1; });
-      if (!bad) break;
-      cam.position.set(look[0] + (cam.position.x - look[0]) * 1.07, look[1] + (cam.position.y - look[1]) * 1.07, look[2] + (cam.position.z - look[2]) * 1.07); cam.lookAt(...look);
-    }
+    // Dec 5 p4 (162 sing_stage: 3 hard 1-frame zoom jumps in 22 frames, guard "short shot"): the old loop dollied back in fixed 1.07 steps, so every time the singer's mouth
+    // crossed the frame limit the whole picture jumped 7%. Now the SMALLEST pull-back that keeps the head in frame is found by bisection: it changes smoothly with the mouth.
+    const p0 = [cam.position.x, cam.position.y, cam.position.z], isBad = (kk: number) => {
+      cam.position.set(look[0] + (p0[0] - look[0]) * kk, look[1] + (p0[1] - look[1]) * kk, look[2] + (p0[2] - look[2]) * kk); cam.lookAt(...look); cam.updateMatrixWorld(true);
+      return pts.some((p) => { v.copy(p).project(cam); return Math.abs(v.x) > 0.9 || v.y > 0.86 || v.y < -0.9 || v.z > 1; });
+    };
+    if (isBad(1)) {
+      const kmax = 1.07 ** 14; let lo = 1, hi = kmax;
+      if (isBad(kmax)) lo = hi;   // never fits: the old loop also ended at its 14th step
+      else for (let it = 0; it < 12; it++) { const mid = (lo + hi) / 2; if (isBad(mid)) lo = mid; else hi = mid; }
+      isBad(hi);
+    } else isBad(1);
     pos[0] = cam.position.x; pos[1] = cam.position.y; pos[2] = cam.position.z;
   }
   if (hero && !b.pov3 && !s.chars[hi]?.fg && !s.insert) {   // Dec 1 (184 hockey: the hero stood at the right frame edge in far views): the whole hero (head width + body) stays inside the 12% side margins: pan the camera sideways (camera right axis) by the overshoot

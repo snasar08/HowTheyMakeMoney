@@ -5,12 +5,12 @@
   "format": "story",
   "story_mode": "plan",
   "visual_style": "lowpoly",
-  "hook_style": "number",
-  "title_style": "number",
+  "hook_style": "surprise",
+  "title_style": "statement",
   "theme": "dark_neon",
-  "status": "ready",
+  "status": "delivered",
   "score": 88,
-  "title": "Harden's 51 Points: A Made-Up Plan",
+  "title": "Harden Passed Kobe, So We Gave Him a Plan",
   "name_card": "You're James Harden",
   "name_sub": "a made-up plan",
   "description": "You're James Harden, and you just scored 51 points. This is a made-up plan for fun, not news about James Harden or the Cavaliers. Only step one is real.\n\nSources:\n- FSD Morning Brief, Saturday, November 21, 2026: https://fsdstaff.substack.com/p/fsd-morning-brief-saturday-november-5ab\n- Wikipedia: James Harden: https://en.wikipedia.org/wiki/James_Harden\n\nFrom the cited pages: on Friday, November 20, 2026, James Harden scored 51 points in Cleveland's 128 to 119 NBA Cup win over Indiana; it was his 26th career 50-point game, passing Kobe Bryant for third place all time. He wears number 1 for the Cleveland Cavaliers (2026 to present). Every later step in the Short (the half-court shot, the dunk, the blocks, the teammate) is imagined. Not financial advice.\n\n#shorts #jamesharden #nba #madeupplan #howtheymakemoney",
@@ -22,7 +22,7 @@
     "shorts"
   ],
   "images": {},
-  "loop": "So next time you score a point, remember:",
+  "loop": "So next time you pass a record, ask:",
   "cta": "Harden or Kobe? Pick one.",
   "cta_question": "Harden or Kobe?",
   "hero": {
@@ -41,13 +41,67 @@
   },
   "scenes": [
     {
-      "narration": "You're James Harden, and you just scored 51 points. Now it's your 26th 50-point game, passing Kobe Bryant for third all time.",
+      "narration": "You passed Kobe, yet something is still missing.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "111111",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "6f263d",
+          "pants": "6f263d",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffb81c",
+          "number": "1",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "laugh",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "PASSED KOBE",
+            "kind": "sign",
+            "sub": "3RD ALL TIME"
+          },
+          "crowd": 100,
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Now you've scored 51 points, your 26th 50-point game, third all time.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "111111",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "6f263d",
+          "pants": "6f263d",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffb81c",
+          "number": "1",
+          "height": 1.05
+        }
       },
       "toon": [
         {
@@ -60,20 +114,6 @@
           },
           "crowd": 150,
           "view": "low"
-        },
-        {
-          "place": "court",
-          "mood": "laugh",
-          "things": [
-            "trophy"
-          ],
-          "card": {
-            "text": "26TH",
-            "kind": "sign",
-            "sub": "50-POINT GAME"
-          },
-          "crowd": 100,
-          "view": "ms"
         }
       ]
     },
@@ -84,7 +124,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "111111",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "6f263d",
+          "pants": "6f263d",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffb81c",
+          "number": "1",
+          "height": 1.05
+        }
       },
       "toon": [
         {
@@ -126,7 +180,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "111111",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "6f263d",
+          "pants": "6f263d",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffb81c",
+          "number": "1",
+          "height": 1.05
+        }
       },
       "toon": [
         {
@@ -152,7 +220,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "111111",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "6f263d",
+          "pants": "6f263d",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffb81c",
+          "number": "1",
+          "height": 1.05
+        }
       },
       "toon": [
         {
@@ -172,13 +254,27 @@
       ]
     },
     {
-      "narration": "Then you set up a teammate, and you cheer harder than anyone. Turns out the biggest coin in your pocket is a team win.",
+      "narration": "Then you set up a teammate, and you cheer harder than anyone. Turns out the missing coin was a team win.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "111111",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "6f263d",
+          "pants": "6f263d",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffb81c",
+          "number": "1",
+          "height": 1.05
+        }
       },
       "toon": [
         {
@@ -197,7 +293,8 @@
           ],
           "view": "face"
         }
-      ]
+      ],
+      "twist": true
     }
   ],
   "sources": [
@@ -217,5 +314,118 @@
   "length_test": "short",
   "look": "afterhour",
   "first_comment": "Pass or shoot at 51 points? Be honest, no ball hogs here 🏀",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Turns a scoring record into a made-up plan about the wrong kind of 'enough': a point is a coin, but only a team win pays.",
+  "story_rules": "dec10",
+  "delivered": {
+    "mode": "youtube",
+    "video_id": "aHXfta1O2dA",
+    "url": "https://youtube.com/shorts/aHXfta1O2dA",
+    "post_at": "2026-12-12T19:00:00-05:00",
+    "thumbnail": true,
+    "rendered_at": "2026-12-11T18:43:41.140094+00:00",
+    "seconds": 29.77,
+    "eyes": {
+      "score": 8,
+      "problems": [
+        "The basketball is missing in the frames 416-443 (dribble) and 624-651 (dribble) segments, making the action unclear.",
+        "The character is not performing a layup in frames 497-531; he is just standing or walking without the ball.",
+        "The character is not performing a block in frames 532-623; he is standing still while the opponent shoots."
+      ],
+      "best_fix": "Ensure the basketball asset is present in the character's hands during all dribbling, layup, and blocking sequences to match the narration.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "arms_wide_big",
+          "frames": "0-95",
+          "clear": true,
+          "why": "The character is shown with arms wide open."
+        },
+        {
+          "kind": "shoot",
+          "frames": "96-256",
+          "clear": true,
+          "why": "The character is shown shooting the ball into the hoop."
+        },
+        {
+          "kind": "empty_pockets",
+          "frames": "257-346",
+          "clear": true,
+          "why": "The character is shown with empty pockets."
+        },
+        {
+          "kind": "shoot",
+          "frames": "375-415",
+          "clear": true,
+          "why": "The character is shown shooting the ball."
+        },
+        {
+          "kind": "dribble",
+          "frames": "416-443",
+          "clear": false,
+          "why": "The character is dribbling but the basketball is missing."
+        },
+        {
+          "kind": "dunk",
+          "frames": "444-496",
+          "clear": true,
+          "why": "The character is shown dunking the ball."
+        },
+        {
+          "kind": "layup",
+          "frames": "497-531",
+          "clear": false,
+          "why": "The character is not performing a layup and the ball is missing."
+        },
+        {
+          "kind": "block",
+          "frames": "532-623",
+          "clear": false,
+          "why": "The character is standing still and not performing a block."
+        },
+        {
+          "kind": "dribble",
+          "frames": "624-651",
+          "clear": false,
+          "why": "The character is dribbling but the basketball is missing."
+        },
+        {
+          "kind": "dunk",
+          "frames": "652-770",
+          "clear": true,
+          "why": "The character is shown dunking the ball."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 1 @42: only 5 frames (flash cut?)",
+      "shot 3 @142: jump inside shot (25) - something teleports?",
+      "shot 5 @197: only 8 frames (flash cut?)",
+      "shot 10 @406: jump inside shot (19) - something teleports?",
+      "shot 10 @407: jump inside shot (24) - something teleports?",
+      "shot 10 @408: jump inside shot (23) - something teleports?",
+      "shot 10 @409: jump inside shot (26) - something teleports?",
+      "shot 11 @411: only 4 frames (flash cut?)",
+      "shot 12 @434: jump inside shot (23) - something teleports?",
+      "shot 12 @438: jump inside shot (26) - something teleports?",
+      "shot 13 @441: jump inside shot (24) - something teleports?",
+      "shot 13 @484: jump inside shot (23) - something teleports?",
+      "shot 14 @485: only 9 frames (flash cut?)",
+      "shot 16 @563: jump inside shot (15) - something teleports?",
+      "shot 16 @564: jump inside shot (19) - something teleports?",
+      "shot 16 @565: jump inside shot (15) - something teleports?",
+      "shot 17 @571: jump inside shot (20) - something teleports?",
+      "shot 17 @572: jump inside shot (21) - something teleports?",
+      "shot 17 @609: jump inside shot (17) - something teleports?",
+      "shot 17 @610: jump inside shot (26) - something teleports?",
+      "shot 18 @615: jump inside shot (21) - something teleports?",
+      "shot 18 @616: jump inside shot (20) - something teleports?",
+      "shot 18 @617: jump inside shot (18) - something teleports?",
+      "shot 18 @618: jump inside shot (19) - something teleports?",
+      "shot 18 @619: jump inside shot (15) - something teleports?",
+      "shot 20 @680: only 4 frames (flash cut?)",
+      "shot 21 @714: jump inside shot (22) - something teleports?",
+      "shot 23 @755: only 9 frames (flash cut?)"
+    ]
+  }
 }

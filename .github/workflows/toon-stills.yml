@@ -51,4 +51,4 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout --orphan res
           git rm -rfq --cached . && git add -f r && git commit -qm "Toon stills $(date -u +%FT%T)"
-          git push origin res:toon-stills-results-${{ github.run_number }}-${{ github.run_id }}
+          git push origin res:toon-stills-results-${{ github.run_number }}

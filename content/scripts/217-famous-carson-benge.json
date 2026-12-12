@@ -1,0 +1,311 @@
+{
+  "id": "217",
+  "slug": "famous-carson-benge",
+  "company": "Carson Benge",
+  "format": "famous",
+  "length_test": "short",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "question",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 90,
+  "title": "Why Mets Paid a Rookie 130 Million",
+  "name_card": "Carson Benge",
+  "name_sub": "Mets outfielder",
+  "hud_label": "ROOKIE, $130M",
+  "description": "Mets outfielder Carson Benge agreed to an eight-year, 130 million dollar extension covering 2027-34 (club option for 2035) on November 28, 2026; the Mets announced it December 1 (MLB.com). Generally players are under team control for their first six years, but their salaries are not guaranteed, and the 130 million dollars is the Mets' largest commitment to a pre-arbitration player. A day earlier, teammate AJ Ewing signed for eight years and 95 million dollars; before this month David Wright's 55 million dollar deal from 2006 was the Mets' standard (MLB.com). Benge hit 20 home runs and stole 22 bases in 2026, the first 20-20 season by a Mets rookie (MLB.com, Wikipedia). The baseball is a cartoon stand-in.\n\nSources:\n- MLB.com: https://www.mlb.com/news/carson-benge-mets-extension\n- Wikipedia: Carson Benge: https://en.wikipedia.org/wiki/Carson_Benge\n- amNY: https://www.amny.com/sports/aj-ewing-extension-voc-mets-11-30-26/\n\nNot financial advice.\n\n#shorts #carsonbenge #mets #howtheymakemoney",
+  "tags": [
+    "carson benge",
+    "mets",
+    "mlb",
+    "contract",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time someone says you're too new to be paid, remember:",
+  "cta": "Benge: take the 130 million, yes or no?",
+  "cta_question": "Benge: take the 130 million, yes or no?",
+  "first_comment": "Yes for me. Eight years of pay after one season is huge. Yes or no? 👇",
+  "hero": {
+    "skin": "c99a73",
+    "hair": "short",
+    "hair_color": "2a1a10",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "002d72",
+    "pants": "f4f4f4",
+    "trim": "ff5910",
+    "socks": "ff5910",
+    "shoes": "f4f4f4",
+    "number": 3,
+    "height": 1.0
+  },
+  "motif": {
+    "thing": "baseball",
+    "plant": 1
+  },
+  "scenes": [
+    {
+      "narration": "You're Carson Benge: a rookie with 130 million dollars. But a rookie's pay is usually not locked in.",
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "proud",
+          "things": [
+            "baseball"
+          ],
+          "card": {
+            "text": "$130 MILLION",
+            "kind": "screen",
+            "sub": "CARSON BENGE"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "office",
+          "mood": "nervous",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "NOT LOCKED IN",
+            "kind": "sign",
+            "sub": "ROOKIE PAY"
+          },
+          "view": "face"
+        }
+      ],
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c99a73",
+          "hair": "short",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 3,
+          "height": 1.0
+        }
+      }
+    },
+    {
+      "narration": "The Mets control you for six years. Your pay is not locked in.",
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "stern",
+          "things": [
+            "stadium"
+          ],
+          "card": {
+            "text": "6 YEARS",
+            "kind": "flip",
+            "sub": "TEAM CONTROL"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "boardroom",
+          "mood": "nervous",
+          "things": [
+            "lock"
+          ],
+          "view": "low"
+        }
+      ],
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c99a73",
+          "hair": "short",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 3,
+          "height": 1.0
+        }
+      }
+    },
+    {
+      "narration": "Then they lock in eight years, through 2034.",
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "happy",
+          "beat": "money",
+          "things": [
+            "briefcase",
+            "cash"
+          ],
+          "card": {
+            "text": "2034",
+            "kind": "flip",
+            "sub": "8 YEARS LOCKED IN"
+          },
+          "view": "ws"
+        }
+      ],
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c99a73",
+          "hair": "short",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 3,
+          "height": 1.0
+        }
+      }
+    },
+    {
+      "narration": "A day earlier, teammate AJ Ewing got 95 million. Before this month, the Mets record was David Wright's 55 million.",
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "laugh",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$95 MILLION",
+            "kind": "screen",
+            "sub": "AJ EWING"
+          },
+          "view": "ws"
+        },
+        {
+          "place": "office",
+          "mood": "calm",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "$55 MILLION",
+            "kind": "screen",
+            "sub": "DAVID WRIGHT, 2006"
+          },
+          "view": "face"
+        }
+      ],
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c99a73",
+          "hair": "short",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 3,
+          "height": 1.0
+        }
+      }
+    },
+    {
+      "narration": "Now you're paid through 2034. The baseball is still in your hand.",
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "excited",
+          "beat": "money",
+          "things": [
+            "cash"
+          ],
+          "card": {
+            "text": "2034",
+            "kind": "flip",
+            "sub": "PAID THROUGH"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "diamond",
+          "mood": "relief",
+          "things": [
+            "baseball"
+          ],
+          "view": "face"
+        }
+      ],
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c99a73",
+          "hair": "short",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 3,
+          "height": 1.0
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "MLB.com: Mets finalize Benge's 8-year extension through 2034",
+      "url": "https://www.mlb.com/news/carson-benge-mets-extension"
+    },
+    {
+      "title": "Wikipedia: Carson Benge",
+      "url": "https://en.wikipedia.org/wiki/Carson_Benge"
+    },
+    {
+      "title": "amNY: AJ Ewing 8-year extension",
+      "url": "https://www.amny.com/sports/aj-ewing-extension-voc-mets-11-30-26/"
+    }
+  ],
+  "outlier": {
+    "url": null,
+    "note": "YouTube not reachable from the sandbox; not verified"
+  },
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}

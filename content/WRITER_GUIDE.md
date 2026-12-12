@@ -6,6 +6,7 @@ run short, push fewer good scripts. Never pad.
 
 ## 1. What to write now
 Formats allowed: `famous`, `whatif`, `story`. Do NOT write `how` or `careers` (paused by Sam: no views).
+- Every format starts from an ANGLE (rules below); a topic with no angle that differs from the obvious take is dropped.
 - Mix per part: about 2 in 3 `famous` athletes / big names, about 1 in 3 `story`, the odd `whatif`.
 - `famous`: one real person's sourced, dated money or record story, second person or plain narration, a `hero`.
 - `whatif`: an absurd scenario on ONE real number ("one cashier serves every McDonald's customer in a day").
@@ -29,7 +30,7 @@ Formats allowed: `famous`, `whatif`, `story`. Do NOT write `how` or `careers` (p
   "game-changer", "it's not just X, it's Y", "fast forward to" and friends read as a template. Write the way a friend
   tells the story: plain words, real quotes from the sources, concrete nouns. script_check flags them.
 - HOOK TITLE (Nov 28): the `title` is drawn on frame 0 as the hook in 2 big lines with the number and one trigger word
-  in yellow, so keep it to 7 words or fewer, number first or second. Optional `"hook_highlight": ["BEAT"]` picks the
+  in yellow, so keep it to 7 words or fewer; the title carries the number, line 1 of the script must not repeat it (Dec 10 rules below). Optional `"hook_highlight": ["BEAT"]` picks the
   yellow words yourself. No dead air: line 1 starts on the first frame.
 - Pick topics with idea `score` 85+ (would a 13-18-year-old stop scrolling?). Sports, games, phones, food, sneakers,
   YouTubers rank high; hotels, B2B, office software rank low. Store it in `score`.
@@ -38,8 +39,8 @@ Formats allowed: `famous`, `whatif`, `story`. Do NOT write `how` or `careers` (p
   124. After writing, add one line per script to `content/angles.md`: `NNN | company | angle | key figures`.
 
 ## 2. Narration: fast, pulling, drawable (read this twice)
-Target sound: fast @afterhourtheories-style narration. Short full sentences, every line pulls into the next, every
-noun is something the 3D video can show, one clear payoff, and an ending that loops into line 1.
+Target sound: fast @afterhourtheories-style narration, but a STORY, not a fact list (rules below). Short full sentences, every line pulls into
+the next, every noun is something the 3D video can show, one twist, and an ending that closes line 1.
 
 What the data say (analytics/retention.md + insights.md, Nov 26, 90 Shorts): every Short stalls near 1000 views; the
 biggest drop (-13 to -17 pts) is at 4-5 s, right as line 1 ends. Surprise/number hooks median 1020 / 270 views at 48 h,
@@ -48,54 +49,59 @@ longer, but only if every line pulls). Best 25%-watched: "His dad worked up to 4
 million dollars a year." (118%), "A game company paid him 1 million dollars. To play its game." (112%). Worst: "Guess
 how much ..." (69-83%), "What if Nike's best store isn't even a Nike store?" (63%), "How did [company] ...?" (39-85%).
 
-The seven rules (pipeline/script_check.py scores them):
-1. HOOK: line 1 is 9 words or fewer (about 3.5 s). WHO by name + ONE number + a contradiction or low start (paid to
-   play, turned down, cut, zero offers, no license). A person with an odd concrete detail beats a company or a quiz.
-   Never open with "Guess how much", "How did / Why does [company] ...", "What if X isn't X", "Did you know".
-   A question is fine only if the number is in it and it is about a person. A year goes on a flip card, not in line 1.
-2. OPEN LOOP: line 2 starts by 3.5 s with But / Now / Then / So or a question and opens a gap ("but that's not how he
-   got rich"). Do not answer it before second 6. No setup, date talk or background before second 6.
-3. PULL: every line ends leaning into the next (a "but", a question, an unfinished step). Every few lines flips the
-   one before it. "Still not enough?" is the pull line of `plan` Shorts: use it, then give the bigger next step.
-4. LINE SHAPE: 6-14 words, one picture per sentence, calm plain English, no hype words ("insane", "crazy"). Never two
-   fragments of 4 words or fewer in a row ("That year?" / "By his own guess." read with a falling pitch and a 0.7 s gap,
-   it sounds chopped). Never 15+ words: the splitter breaks it at commas and the toon count drifts.
-5. DRAWABLE: every line names something that can be drawn: a person, a number, a shoe, a court, a burger, a contract, a
-   brand. Abstract words (success, journey, legacy, dream, future, growth, strategy) give the picture nothing: swap them
-   for the object or the act ("you sign the contract", not "you secure your future").
-6. ONE PAYOFF: one number or twist the whole Short builds to, 2-4 numbers in total, each sourced, spelled for speech
-   ("46.3 billion dollars", "57 percent"; $ is fine). Say the thing plainly so the voice can't blur it ("a rival game
-   called Apex Legends", not "A rival to Fortnite"). Time words ("a year later") only when the dates say so.
-7. LOOP ENDING: `loop` is the last spoken line and ends on a lead-in (colon or comma) that runs word for word into line 1
-   ("So next time someone says you're too young, remember:" + "You're Coco Gauff ..."). Never just "So remember:".
-Line one says WHO by name ("Ninja got paid 1 million dollars ..."), never only "him"/"he".
+STORY-FIRST RULES (Dec 10, Sam: "my scripts are like everybody else's"; stayed median 58% vs goal 70%, biggest drop at 4-6 s, 1 share in
+24 Shorts). A fact list ("X made $N. Then ... Then ... Not bad for ...") is what every money channel posts. Write a STORY. Tag every new
+script `"story_rules": "dec10"`; pipeline.script_check.story_problems is BLOCKING for tagged scripts (the nightly run sends a failing one to
+needs_fix before rendering; run `python -m pipeline.script_check --story file.json` to see why). All formats (famous, whatif, story history/plan, pov) follow it.
+1. ANGLE (new field `"angle"`, one sentence, 40+ chars): what this video shows that a typical money channel's video on the same subject would
+   NOT: a hidden money flow, a "you"-scale reframe, an unexpected comparison, the overlooked person or side. The hook comes from the angle,
+   never from the subject's headline number. If you cannot write an angle that differs from the obvious take, drop the topic.
+2. HOOK = OPEN LOOP: line 1 (9 words or fewer) is a contradiction or a question that is only paid off at the END ("A Taco Bell ad hid a future
+   MVP."). It must NOT contain the title's headline number (the largest figure in the title) and must NOT open with the subject's name plus
+   a number ("Nikola Jokic went 41st ..."). Stakes for a person or for "you". Old data: bare quiz questions did worst, so prefer a contradiction statement; use a question only when it names a concrete gap ("Where did tennis's all-time money leader learn to hit?"). No setup, no date talk before second 6.
+3. BANNED TEMPLATES in hook AND title (checker enforces): "From X to $Y", "How X makes money", "X is worth $Y", "X's net worth", "Did you
+   know", "Here's why", "This is how", "Meet X", "rags to riches" / "from nothing" / "humble beginnings" openings. Also still banned: "Guess
+   how much", "How did / Why did ...". Title: the number plus the contradiction, 8 words or fewer, 50 chars or fewer (the number lives in the
+   title, the hook keeps it back).
+4. SPINE: line 1 loop -> stakes for a person -> ONE struggle or turn -> ONE twist -> a payoff that closes line 1. Turn words are But / Yet / Now / So;
+   at most ONE sentence per script starts with "Then".
+5. ONE TWIST: exactly one scene carries `"twist": true` (not the first scene): the single most surprising fact, placed so it lands, not buried
+   mid-list. Give its toon a `view: "face"` line.
+6. ENDING: the last line shares a key noun or idea with line 1 (the loop closes) or the last scene is the twist. No filler endings ("Not
+   bad for ...", "And the rest is history", "That's how ...", "Pretty good for ...").
+7. LINES: 14 words or fewer, spoken-natural (read it aloud), one drawable picture per sentence, no hype words, never two fragments of 4 words
+   or fewer in a row, no chains of "He did X. He did Y." Numbers only from your sources (never invent; keep 2-4 numbers; spelled for speech:
+   "46.3 billion dollars"). Say names plainly. Never "A former grocery bagger's tour made ...": subject, verb, object.
+`loop` is the last spoken line and ends in a lead-in (colon or comma) that runs word for word into line 1 ("So next time someone says you
+can't, remember:" + "A Taco Bell ad hid a future MVP."). A question hook takes "ask:" ("So next time you choose less, ask:").
 
-Bad line -> better line (all real lines from this repo; the numbers never change, only the wording):
+Bad -> better (real queue lines, facts unchanged):
 | Bad (why) | Better |
 |---|---|
-| "You're Nvidia, and in one quarter you made 115.8 billion dollars." (12 words, hook late) | "You're Nvidia: 115.8 billion dollars in one quarter." |
-| "You have to eat every Oreo made in a year: 40 billion." (12) | "You must eat 40 billion Oreos, a year's worth." |
-| "Max Verstappen raced in Formula One at 17, without a road license." (12) | "Verstappen raced Formula One at 17, no road license." |
-| "George Lucas took only 150,000 dollars ..." then "He later sold his company for 4.05 billion." (no gap) | same hook, then "But he later sold his company for 4.05 billion." |
-| "You're Shai Gilgeous-Alexander. Picked 11th, traded twice, then you win MVP and the title in the same year." (3-word fragment, 15-word line) | "You're Shai Gilgeous-Alexander, the 11th pick. But you're traded twice. Then you win MVP and the title in one year." |
-| "You are Ken Kutaragi, and your PlayStation sold over 102 million units." (12, filler "you are ... and") | "You're Ken Kutaragi: PlayStation sold over 102 million units." |
-| "In April 2026, Kevin Durant's company bought a 515 acre amusement park." (date eats the hook) | "Kevin Durant's company bought a 515 acre amusement park." then the date in line 2 |
-| loop "So remember:" (leads nowhere) | "So next time you ride a roller coaster, remember:" |
-| "Guess how much ..." / "How did [company] ...?" | the number first: "A game company paid him 1 million dollars. To play its game." |
-| "It's all about the journey and success." (nothing to draw) | "You sign the contract. You count the cash." |
+| "Nikola Jokic went 41st, during a Taco Bell ad." then "But now he has a 264 million dollar deal." (answer first, no loop) | "A Taco Bell ad hid a future MVP." ... last: "The Taco Bell ad is forgotten. The MVP is not." |
+| "Not bad for an Air Force cadet." (filler end) | "The record bonus went to a cadet, and 17 fastballs explain why." |
+| "Novak Djokovic has won 197 million dollars. But he started in a swimming pool." (rags-to-riches, name + number) | "Where did tennis's all-time money leader learn to hit?" ... "But he learned to hit in an empty swimming pool." |
+| "Mark Cuban says he made about 4.3 billion dollars." (the title's number as the hook) | "The Mavericks cost 285 million, yet paid billions." |
+| "From a Swimming Pool to $197 Million" (template title) | "Tennis's $197M Man Learned in an Empty Pool" |
+| "Then ... Then ... Then ..." chain | "But ...", "Yet ...", "So ...", at most one "Then" |
 
 Other fields:
 - `cta` + `cta_question`: a this-or-that comment question ("Nike or Adidas?"). The last scene never says "Follow for
   more" (the CTA is added automatically).
 - END QUESTION (Dec 1, goal COMMENTS; comments were ~0): `cta_question` is ALWAYS two easy answers tied to this Short's
   own number or story ("Nacua or Chase?", "Pick 41 or the max contract?"; a yes/no like "Was it worth it?" also works), never
-  vague ("Worst trade ever?": write "Luka's trade: worst ever, yes or no?"). `cta` SPEAKS it with both answers ("Nacua or Chase? Pick one."). The bubble stays up >= 2 s.
+  vague ("Worst trade ever?": write "Luka's trade: worst ever, yes or no?"). The bubble stays up >= 2 s.
+- SILENT END ASK (Dec 2, 1000-view jail: in 18 of 27 Shorts the biggest drop sat in the last 20% = the spoken "comment and
+  subscribe" ending, so viewers left before the loop line): render.py CTA_MODE=silent (default) no longer SPEAKS `cta` and has
+  no subscribe click. The `cta_question` bubble pops over the LAST STORY LINE's final 2 s, then the `loop` line plays at once.
+  So: the last story line must still be strong while the bubble is up (the payoff, not a summary), and `cta_question` is the
+  only ask (keep `cta` filled for CTA_MODE=spoken). An argument people can pick a side in beats a quiz question.
 - `first_comment` (Nov 22, pipeline/first_comment.py; Dec 1: PICKS A SIDE): sounds like a real fan, one line, max 120
   characters, kid-safe, only numbers that are in the script, never rude. Pick one answer: "Nacua for me: Puka Nacua was
   the 177th pick. Nacua or Chase? 👇", "My vote: wish. Wish or keep the coin?" (an action option: "My vote: x", "I'd say x", "X, no question"), "Yes for me. ...yes or no?". A fact is
   allowed only if it is about the pick itself. If it does not pick a side, the bot builds one the same way from
   cta_question. Not a copy of `cta_question` alone: add a twist. No links, @, # or new facts; at most one emoji.
-- Title: the number + the contradiction, 50 characters or fewer, at most 1 in 6 questions.
+- Title: the number + the contradiction, 50 characters or fewer, 8 words or fewer, no banned template, at most 1 in 6 questions.
 - Vary `hook_style` (question / number / whatif / challenge / surprise) and `title_style` (question / number /
   statement / whatif). No two Shorts in a row share format + theme + hook style.
 
@@ -174,7 +180,7 @@ The picture must SHOW what the sentence says. Fields (all optional; use only the
   cash cashstack coins goldbar trophy medal crown ring car sportscar bus truck rocket phone laptop tv monitor clock
   books letter newspaper briefcase shovel pickaxe box crate basketball football soccerball hoop mic headset controller burger
   pizza coffee plant robot drone satellite globe house factory stadium plane yacht chart arrowup arrowdown lightbulb
-  lock key heart bomb fire camera chatbot glasses dumbbell hanger dome console golfball golfclub horse baseball guitar rollercoaster noodlecup (noodles, ramen, cup noodles) legobrick (lego, brick) eiffeltower (eiffel) giantshovel (a house-tall shovel; plain `shovel` stays the normal one) icepop (ice pop, popsicle, paleta) slingshot (catapult) angrybird (angry bird) greenpig (green pig) puck (hockey puck) hockeystick (hockey stick) slinky (spring toy, coil spring) tumbler (tumbler, quencher, 40 oz cup) puzzlecube (rubik's cube, puzzle cube, magic cube) watergun (water gun, water blaster, super soaker, soaker) fountain (fountain, Trevi) (roller coaster, amusement park, theme park) (+ old names sneakerbus idea poster). The renderer also adds models from the line's
+  lock key heart bomb fire camera chatbot glasses dumbbell hanger dome console golfball golfclub horse baseball guitar rollercoaster noodlecup (noodles, ramen, cup noodles) legobrick (lego, brick) eiffeltower (eiffel) giantshovel (a house-tall shovel; plain `shovel` stays the normal one) icepop (ice pop, popsicle, paleta) slingshot (catapult) angrybird (angry bird) greenpig (green pig) puck (hockey puck) hockeystick (hockey stick) slinky (spring toy, coil spring) tumbler (tumbler, quencher, 40 oz cup) puzzlecube (rubik's cube, puzzle cube, magic cube) watergun (water gun, water blaster, super soaker, soaker) fountain (fountain, Trevi) wallpaper_roll (wallpaper) shower_curtain (shower curtain) mailbox (mailbox) cart (shopping cart, cart) (roller coaster, amusement park, theme park) (+ old names sneakerbus idea poster). The renderer also adds models from the line's
   words (max 2). Use `things` not `props` for a football (props "ball" draws a basketball); "football" is the American ball, soccer = "soccerball" (balls on the pitch set become one automatically).
 - `mood`: happy laugh shock nervous proud stern scheme relief dazed sad calm excited. Match the line (shock at a
   big number, sad at a setback, laugh at a win).
@@ -257,8 +263,12 @@ Top level (all required unless noted): `id` (string "NNN"), `slug`, `company`, `
 (`history`|`plan`, story only), `visual_style: "lowpoly"`, `hook_style`, `title_style`, `theme` (dark_neon /
 bold_bright / clean_navy; rotate), `status: "ready"`, `score`, `title`, `name_card`, `name_sub`, `description`
 (story + "Sources:" list + the cited facts + "#shorts #topic #howtheymakemoney"; a `plan` says it is made up),
-`tags`, `images: {}`, `loop`, `cta`, `cta_question`, `first_comment`, `hero`, `scenes` (5-9), `sources`, `length_test` (story only),
+`tags`, `images: {}`, `loop`, `cta`, `cta_question`, `first_comment`, `hero`, `scenes` (5-9; at most 6 for the lint, 8 for story), `sources`, `angle`, `story_rules: "dec10"`, one scene with `twist: true`, `length_test` (story only),
 `look: "afterhour"` (story only).
+Upload text is automatic (pipeline/metadata.py): the YouTube description (keyword hook from the first narration line, what the
+Short covers, then YOUR description paragraphs after the first one: facts, "Our math:", made-up-plan notice, Not financial
+advice; Sources as titles only, no links; photo credits; AI line; hashtags) and the tags (company / person, your `tags`,
+names the voice text repeats, format tags) are built from the script. Write nothing extra; an optional `keywords` list adds tags.
 `hero`: `{skin hex, hair short|buzz|bald|quiff|long|bangs|ponytail|bun|afro|curly|mohawk, hair_color, beard
 none|stubble|full|goatee|mustache, outfit tee|kit|suit|hoodie|dress, shirt, pants, shoes, chest, trim, number,
 extras [glasses|cap|headband], height}` (hex colours without #).
@@ -276,7 +286,7 @@ lines (kit + real number 23, no logo art). `brand` appears when Nike is named or
 python -m pipeline.lint content/scripts/NNN-slug.json          # 0 errors, fix most warnings
 python -m pipeline.story_score content/scripts/NNN-slug.json   # 80+ (rewrite anything under)
 python -m pipeline.scene_check content/scripts/NNN-slug.json   # 0 errors, scene score 85+
-python -m pipeline.script_check content/scripts/NNN-slug.json  # craft score 75+ (rule 2 hook, loop, drawable lines)
+python -m pipeline.script_check content/scripts/NNN-slug.json  # craft score 75+; add --story for the blocking dec10 story rules
 python -m pipeline.toon_director content/scripts/NNN-slug.json # prints the scene it will draw for each sentence: read it
 ```
 - scene_check ERRORs must be fixed (wrong toon count, unknown value, missing object, a number or brand not shown).
@@ -298,7 +308,7 @@ python -m pipeline.toon_director content/scripts/NNN-slug.json # prints the scen
 
 ## 10. `pov` Shorts ("POV: you do an everyday money thing")
 Format `pov` (Nov 23): follow what happens to ONE ordinary money action, step by step through a cartoon town, with the math built up on screen. 45-60 s, 5-6 scenes; the toon rules of section 4 apply (one dict per sentence, no commas inside long sentences, no "U.S." with periods: the splitter breaks on both).
-- Beats: hook (line 1 <= 9 words, a surprising number or contradiction about the action, no question) -> the action (you tap / pick up / pay) -> journey (the money or data travels to whoever gets paid) -> math stack (2-3 operations) -> scale up (per day / year / country) -> relatable units -> a light kid-safe joke that loops back to line 1 (`loop` leads word for word into it). Line 2 starts with But / Then.
+- Beats: hook (line 1 <= 9 words, a contradiction about the action that keeps the title's number back; Dec 10 rules) -> the action (you tap / pick up / pay) -> journey (the money or data travels to whoever gets paid) -> math stack (2-3 operations) -> scale up (per day / year / country) -> relatable units -> a light kid-safe joke that loops back to line 1 (`loop` leads word for word into it). Line 2 starts with But / Then.
 - Top level: `"format": "pov"`, `"pov": "POV: you ..."` (<= 40 chars), `"hook_rules": "nov23"`, `visual_style: "lowpoly"`, `look: "afterhour"`.
 - Per sentence (all optional): `"math": [{"op": "", "value": "$5.00", "label": "your coffee"}, {"op": "x", "value": "2.5%", "label": "swipe fee"}, {"op": "=", "value": "12.5c", "label": "to the card network", "result": true}]` (cards ADD to those already shown; `"math": []` clears, so put the clear on the sentence before a fresh stack; labels <= 22 chars); `"units": {"thing": "bathtub|lightbulb|house|coin|cup|phone|truck|ticket", "count": N, "fill": true, "label": "114 billion pennies"}` (`count` = how many objects are DRAWN: an integer 1-20, it is never the real number; the optional `label` (<= 24 chars) is the real figure in the narration's exact words, shown as a yellow card above the row; every number in a label must also be in the narration and the sources, never invented); `"journey": "<object> to <place>"`.
 - Sourcing: every number on screen and in the voice comes from a page you opened and lists in `sources`; the math must be right and written out in the description under "Our math:"; say "about" for rounded results; a made-up example amount ("say your coffee costs 5 dollars") is fine only if the description says it is made up and the math uses the real rule (a fee formula), not an average that would not fit it.

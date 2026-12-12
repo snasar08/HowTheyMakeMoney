@@ -36,7 +36,7 @@ _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 def count_up(text: str, p: float) -> str:
     """Replace the first number in text with its value * ease_out(p), keeping commas/decimals."""
     m = _NUM.search(text)
-    if not m or p >= 1 or re.match(r"\s*step", text, re.I) or float(m.group().replace(",", "") or 0) < 10:
+    if not m or p >= 1 or re.match(r"\s*step\b", text, re.I) or float(m.group().replace(",", "") or 0) < 10:
         return text                      # "AGE 3" / "STEP 4" counting up read as wrong numbers (Nov 15)
     raw = m.group()
     dec = len(raw.split(".")[1]) if "." in raw else 0
@@ -87,6 +87,9 @@ HOOK_TRIGGERS = {"BEAT", "BEATS", "BROKE", "BROKEST", "FREE", "NEVER", "FIRED", 
                  "ONLY", "FIRST", "LAST", "NOBODY", "NOTHING", "ZERO", "RECORD", "TEENAGER", "KID", "MOM", "DAD", "BILLIONAIRE",
                  "MILLIONAIRE", "BANKRUPT", "DEBT", "FAILED", "QUIT", "REJECTED", "WORST", "BEST", "EVER", "SECONDS", "OVERNIGHT",
                  "WORTH", "RICH", "POOR", "STOLE", "HIDDEN", "TRAPPED", "PAID"}
+_NUMWORDS = {"ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN", "TWELVE", "THIRTEEN",
+             "FOURTEEN", "FIFTEEN", "SIXTEEN", "SEVENTEEN", "EIGHTEEN", "NINETEEN", "TWENTY", "THIRTY", "FORTY", "FIFTY", "SIXTY",
+             "SEVENTY", "EIGHTY", "NINETY", "HUNDRED", "THOUSAND"}
 _SCALE = {"THOUSAND", "MILLION", "MILLIONS", "BILLION", "BILLIONS", "TRILLION", "K", "M", "B"}
 
 
@@ -104,6 +107,13 @@ def hook_marks(words: list[str], forced: list[str] | None = None) -> set[int]:
             if i + 1 < len(clean) and clean[i + 1] in _SCALE:
                 marks.add(i + 1)
             break
+    if not marks:   # spelled-out number ("NINE BILLION"): the scale word and the number word before it
+        for i, w in enumerate(clean):
+            if w in _SCALE and len(w) > 1:
+                marks.add(i)
+                if i > 0 and clean[i - 1] in _NUMWORDS:
+                    marks.add(i - 1)
+                break
     for i, w in enumerate(clean):
         if w in HOOK_TRIGGERS and i not in marks:
             marks.add(i)
@@ -125,7 +135,7 @@ def hook(frame: Image.Image, title: str, gt: float, font_fn, black: str, dur: fl
     words = txt.split()
     marks = hook_marks(words, highlight)
     if plain:   # plain (world look): white text, thin outline, soft shadow; Dec 2 (1000-view jail, 35-47% swipe away in the first second): the number phrase alone stays yellow so the big number is the first thing read
-        marks = {i for i in marks if any(ch.isdigit() for ch in words[i]) or words[i].strip(".,!?:;\"'()") in _SCALE}
+        marks = {i for i in marks if any(ch.isdigit() for ch in words[i]) or words[i].strip(".,!?:;\"'()") in _SCALE | _NUMWORDS}
     # Nov 28: 2 clean lines when that still gives big text (70+), else up to 3 lines as before
     def wrap(f):
         lines, cur = [], []

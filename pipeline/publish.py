@@ -29,6 +29,8 @@ import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from . import metadata
+
 TZ = ZoneInfo(os.environ.get("CHANNEL_TZ", "America/New_York"))
 # Daily posting times (local). One slot per video rendered in a run.
 SLOTS = [s.strip() for s in os.environ.get("POST_SLOTS", "12:00,19:00").split(",") if s.strip()]
@@ -44,7 +46,7 @@ def posting_started(now: dt.datetime | None = None) -> bool:
 
 MAX_PER_DAY = int(os.environ.get("MAX_PER_DAY", "2"))
 # Sam, Nov 19: on a day a long-form film posts (pipeline.films, every 3 days), only 1 Short + the film.
-FILM_DAY_SHORTS = int(os.environ.get("FILM_DAY_SHORTS", "1"))
+FILM_DAY_SHORTS = int(os.environ.get("FILM_DAY_SHORTS", "2"))  # Sam, Dec 10: 2 Shorts every day plus the film
 
 
 def film_days(now: dt.datetime | None = None) -> set[dt.date]:
@@ -221,17 +223,9 @@ def public_ok(url: str, tries: int = 7) -> bool:
 
 
 def youtube_text(script: dict) -> str:
-    """Buffer's YouTube input has no tags field, so tags ride along as hashtags."""
-    tags = " ".join("#" + "".join(ch for ch in t.title() if ch.isalnum()) for t in script.get("tags", [])[:5])
-    desc = script["description"].strip()
-    try:  # free-license photos of real people need their credit line (pipeline/photos.py)
-        from .photos import credits
-        cr = credits(script)
-    except Exception:
-        cr = []
-    if cr and "Wikimedia Commons" not in desc:
-        desc += "\n\nPhotos: " + "; ".join(cr)
-    return (desc + ("\n\n" + tags if tags and tags not in desc else ""))[:4900]
+    """Buffer's YouTube input has no tags field: the description (pipeline/metadata.py) already ends with hashtags."""
+    from . import metadata
+    return metadata.description(script)[:4900]
 
 
 THUMB_OFFSET_MS = int(os.environ.get("THUMB_OFFSET_MS", "40"))
@@ -248,7 +242,7 @@ mutation($input: CreatePostInput!) {
 def post_input(video_url: str, script: dict, when: dt.datetime, privacy: str | None = None) -> dict:
     _, channel = buffer_channel()
     youtube = {"title": script["title"][:100], "categoryId": "27",  # Education
-               "madeForKids": False, "isAiGenerated": True, "notifySubscribers": True}
+               "madeForKids": False, "isAiGenerated": metadata.synthetic(script), "notifySubscribers": True}
     if privacy:
         youtube["privacy"] = privacy
     inp = {
@@ -402,13 +396,13 @@ def _youtube(video: Path, script: dict, when: dt.datetime) -> dict:
         "privacyStatus": "private",
         "publishAt": when.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "selfDeclaredMadeForKids": False,
-        "containsSyntheticMedia": True,  # AI images + AI voice disclosure
+        "containsSyntheticMedia": metadata.synthetic(script),  # AI images + AI voice disclosure
     }
     body = {
         "snippet": {
             "title": script["title"][:100],
-            "description": script["description"][:4900],
-            "tags": script.get("tags", [])[:15],
+            "description": youtube_text(script),
+            "tags": metadata.tags(script),
             "categoryId": "27",  # Education
         },
         "status": status,
@@ -446,11 +440,16 @@ def deliver(video: Path, script: dict, when: dt.datetime) -> dict:
             raise BufferError(f"buffer dry run: {problems}")
         return out
     if mode == "youtube":
-        try:
-            return _youtube(video, script, when)
-        except Exception as exc:  # never lose a finished video
-            print(f"[publish] YouTube upload failed ({exc!r}); saving as a release instead")
-            return _release(video, script, when)
+        # Dec 10 (Sam): direct upload through the tested path (pipeline.yt_upload: YTC_* login, cover thumbnail,
+        # lock check). If it fails or YouTube locks it to private, fall back to Buffer so no post is lost.
+        from . import yt_upload
+        res = yt_upload.upload_short(video, script, when)
+        if res and not res.get("locked"):
+            return {"mode": "youtube", "video_id": res["video_id"], "url": res["url"],
+                    "post_at": when.isoformat(), "thumbnail": res.get("thumbnail")}
+        why = (res or {}).get("locked") or "upload failed"
+        print(f"::warning title=YouTube upload {script.get('id')}::{why}; posting through Buffer instead")
+        return _buffer(video, script, when)
     if mode == "release":
         return _release(video, script, when)
     return {"mode": "none", "path": str(video)}

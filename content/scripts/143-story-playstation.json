@@ -5,12 +5,12 @@
   "format": "story",
   "story_mode": "history",
   "visual_style": "lowpoly",
-  "hook_style": "number",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "dark_neon",
   "status": "ready",
   "score": 90,
-  "title": "The 102 Million Console Nintendo Walked Away From",
+  "title": "Nintendo's Sound Chip Man Built the PlayStation",
   "name_card": "Ken Kutaragi",
   "name_sub": "you, the PlayStation builder",
   "description": "You are Ken Kutaragi. Your PlayStation sold over 102 million units. And it began as a side room for Nintendo.\n\nSources:\n- Wikipedia: PlayStation (console): https://en.wikipedia.org/wiki/PlayStation_(console)\n- Wikipedia: Super NES CD-ROM: https://en.wikipedia.org/wiki/Super_NES_CD-ROM\n- Wikipedia: Ken Kutaragi: https://en.wikipedia.org/wiki/Ken_Kutaragi\n\nFrom the cited pages: Sony and Nintendo began a CD-ROM add-on project for the Super NES in 1988; Kutaragi secretly designed the Super NES sound chip after watching his daughter play a Famicom and was nearly fired; at the 1991 Consumer Electronics Show Sony announced the Play Station with Nintendo, and the next day Nintendo revealed a partnership with Philips; in June 1992 Sony chairman Norio Ohga kept Kutaragi's project alive despite opposition from older executives; the PlayStation launched in Japan on 3 December 1994 and sold 100,000 units on the first day; it launched in North America on 9 September 1995 at $299; by early 1996 it had grossed $2 billion from hardware and software; it was the first computer entertainment platform to ship over 100 million units, with 102.49 million sold in total. This is a retelling of public history, not company news. Not financial advice.\n\n#shorts #playstation #sony #nintendo #howtheymakemoney",
@@ -42,7 +42,7 @@
   },
   "scenes": [
     {
-      "narration": "You're Ken Kutaragi: PlayStation sold over 102 million units. But in 1988, you only build a side room for Nintendo's Super Nintendo.",
+      "narration": "You built Nintendo's chip, then built its rival.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -52,20 +52,31 @@
       },
       "toon": [
         {
-          "place": "throne",
-          "mood": "proud",
+          "place": "classroom",
+          "mood": "scheme",
+          "things": [
+            "controller",
+            "chip"
+          ],
           "brand": {
-            "name": "SONY",
-            "bg": "#111111",
+            "name": "NINTENDO",
+            "bg": "#e60012",
             "fg": "#ffffff"
           },
-          "card": {
-            "text": "102 MILLION",
-            "kind": "screen",
-            "sub": "PLAYSTATIONS SOLD"
-          },
           "view": "ms"
-        },
+        }
+      ]
+    },
+    {
+      "narration": "But in 1988, you only build a side room for Nintendo's Super Nintendo. It starts because your daughter plays a Famicom. Sony almost fires you.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
         {
           "place": "garage",
           "mood": "nervous",
@@ -79,19 +90,7 @@
             "tv"
           ],
           "view": "face"
-        }
-      ]
-    },
-    {
-      "narration": "Your daughter plays a Famicom, so you secretly design Nintendo's sound chip. Sony almost fires you.",
-      "visual": {
-        "type": "lowpoly",
-        "set": "lab",
-        "action": "idle",
-        "crowd": 0,
-        "props": []
-      },
-      "toon": [
+        },
         {
           "place": "classroom",
           "mood": "scheme",
@@ -119,10 +118,10 @@
       ]
     },
     {
-      "narration": "In 1991, you and Nintendo unveil the Play Station. But the next morning, Nintendo walks away and picks Philips.",
+      "narration": "In 1991, you and Nintendo unveil the Play Station.",
       "visual": {
         "type": "lowpoly",
-        "set": "stage",
+        "set": "office",
         "action": "idle",
         "crowd": 0,
         "props": []
@@ -141,7 +140,19 @@
             "tv"
           ],
           "view": "wide"
-        },
+        }
+      ]
+    },
+    {
+      "narration": "But the next morning, Nintendo walks away and picks Philips.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
         {
           "place": "boardroom",
           "mood": "shock",
@@ -152,13 +163,14 @@
           },
           "view": "face"
         }
-      ]
+      ],
+      "twist": true
     },
     {
-      "narration": "In 1992, older Sony executives call game consoles toys. But Norio Ohga keeps your project alive.",
+      "narration": "In 1992, older Sony executives call game consoles toys. Yet Norio Ohga keeps your project alive.",
       "visual": {
         "type": "lowpoly",
-        "set": "boardroom",
+        "set": "office",
         "action": "idle",
         "crowd": 0,
         "props": []
@@ -188,7 +200,7 @@
       "narration": "On December 3, 1994, your console goes on sale in Japan. It sells 100,000 units on day one.",
       "visual": {
         "type": "lowpoly",
-        "set": "street",
+        "set": "office",
         "action": "idle",
         "crowd": 0,
         "props": []
@@ -228,7 +240,7 @@
       "narration": "In 1995, it arrives in America for 299 dollars. By early 1996, it has earned 2 billion dollars.",
       "visual": {
         "type": "lowpoly",
-        "set": "mansion",
+        "set": "office",
         "action": "idle",
         "crowd": 0,
         "props": []
@@ -264,10 +276,10 @@
       ]
     },
     {
-      "narration": "In under ten years, you pass 100 million consoles shipped. Nintendo only wanted a side room from you. You built the whole house.",
+      "narration": "In under ten years, your PlayStation sells over 102 million units. Nintendo wanted a side room, and you built the whole house.",
       "visual": {
         "type": "lowpoly",
-        "set": "throne",
+        "set": "office",
         "action": "idle",
         "crowd": 0,
         "props": []
@@ -286,19 +298,6 @@
             "sub": "CONSOLES SOLD"
           },
           "view": "wide"
-        },
-        {
-          "place": "office",
-          "mood": "calm",
-          "brand": {
-            "name": "NINTENDO",
-            "bg": "#e60012",
-            "fg": "#ffffff"
-          },
-          "things": [
-            "house"
-          ],
-          "view": "ms"
         },
         {
           "place": "mansion",
@@ -329,5 +328,7 @@
   "length_test": "long",
   "look": "afterhour",
   "first_comment": "Which console was your very first? Tell me and I will guess your age 🎮",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Shows the PlayStation as an inside job: the man secretly designing Nintendo's chip built the rival that Nintendo walked away from.",
+  "story_rules": "dec10"
 }

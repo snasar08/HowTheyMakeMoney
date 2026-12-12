@@ -4,15 +4,15 @@
   "company": "Red Bull",
   "format": "whatif",
   "visual_style": "lowpoly",
-  "hook_style": "whatif",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "clean_navy",
   "status": "ready",
   "score": 88,
-  "title": "Red Bull's Cans Circle Earth 23 Times",
+  "title": "Red Bull's Cans Wrap Earth 23 Times",
   "name_card": "What if you lined up every Red Bull can",
   "name_sub": "one year of cans around Earth",
-  "description": "What if you lined up every Red Bull can sold in one year, side by side, around the Earth? Red Bull says 13.969 billion cans were sold worldwide in 2025. Our math: we used a standard can, 6.6 centimeters wide at its widest point (Wikipedia, the US standard can; Red Bull's 8.4 fl oz can is slimmer, so the real line would be shorter). 13.969 billion x 6.6 cm = about 922,000 km. Earth's circumference is about 40,075 km (Wikipedia). 922,000 / 40,075 = about 23 trips around. This is simple made-up math for fun, not a Red Bull claim.\n\nSources:\n- Red Bull: How many cans does Red Bull sell worldwide?: https://www.redbull.com/us-en/energydrink/how-many-cans-does-red-bull-sell-world-wide\n- Wikipedia: Beverage can: https://en.wikipedia.org/wiki/Beverage_can\n- Wikipedia: Earth: https://en.wikipedia.org/wiki/Earth\n\n#shorts #redbull #whatif #howtheymakemoney",
+  "description": "What if you lined up every Red Bull can sold in one year, side by side, around the Earth? Red Bull says 13.969 billion cans were sold worldwide in 2025. Our math: we used a standard can, 6.6 centimeters wide at its widest point (Wikipedia, the US standard can; Red Bull's 8.4 fl oz can is slimmer, so the real line would be shorter). 13.969 billion x 6.6 cm = about 922,000 km. Earth's circumference is about 40,075 km (Wikipedia). 922,000 / 40,075 = about 23 trips around. This is simple made-up math for fun, not a Red Bull claim. Rounded: almost 14 billion cans (13.969 billion).\n\nSources:\n- Red Bull: How many cans does Red Bull sell worldwide?: https://www.redbull.com/us-en/energydrink/how-many-cans-does-red-bull-sell-world-wide\n- Wikipedia: Beverage can: https://en.wikipedia.org/wiki/Beverage_can\n- Wikipedia: Earth: https://en.wikipedia.org/wiki/Earth\n\n#shorts #redbull #whatif #howtheymakemoney",
   "tags": [
     "red bull",
     "whatif",
@@ -21,7 +21,7 @@
   ],
   "images": {},
   "hud_label": "CANS IN ONE YEAR",
-  "loop": "Next time you see a can, remember:",
+  "loop": "Next time you see a can, ask:",
   "cta": "Red Bull or Monster? Pick one.",
   "cta_question": "Red Bull or Monster?",
   "first_comment": "How many Red Bull cans have you finished? Be honest 👇",
@@ -40,14 +40,27 @@
   },
   "scenes": [
     {
-      "narration": "Red Bull's year of cans circles Earth 23 times.",
+      "narration": "Earth isn't big enough for Red Bull's yearly cans.",
       "visual": {
         "type": "lowpoly",
         "set": "space",
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1c2a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "c9ced6",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -57,34 +70,34 @@
             "globe",
             "soda"
           ],
-          "card": {
-            "text": "23 TIMES",
-            "kind": "screen",
-            "sub": "AROUND EARTH"
-          },
-          "view": "wide"
+          "view": "face"
         }
       ]
     },
     {
-      "narration": "But how? Red Bull sold almost 14 billion cans in one year.",
+      "narration": "Now, Red Bull sold almost 14 billion cans in one year.",
       "visual": {
         "type": "lowpoly",
-        "set": "stall",
+        "set": "space",
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1c2a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "c9ced6",
+          "height": 0.85
+        }
       },
       "toon": [
-        {
-          "place": "street",
-          "mood": "dazed",
-          "things": [
-            "soda"
-          ],
-          "view": "face"
-        },
         {
           "place": "stall",
           "mood": "excited",
@@ -102,19 +115,32 @@
             "kind": "screen",
             "sub": "CANS IN A YEAR"
           },
-          "view": "ms"
+          "view": "face"
         }
       ]
     },
     {
-      "narration": "Then line up those 2025 cans side by side, and they stretch 922,000 kilometers.",
+      "narration": "Line them up side by side, and they just keep going, about 922,000 kilometers.",
       "visual": {
         "type": "lowpoly",
-        "set": "track",
+        "set": "space",
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1c2a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "c9ced6",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -141,7 +167,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1c2a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "c9ced6",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -160,14 +199,27 @@
       ]
     },
     {
-      "narration": "So the cans circle the whole planet, again and again.",
+      "narration": "So a year of Red Bull cans ends after about 23 laps around Earth.",
       "visual": {
         "type": "lowpoly",
-        "set": "office",
+        "set": "space",
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1c2a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "c9ced6",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -184,7 +236,8 @@
           },
           "view": "face"
         }
-      ]
+      ],
+      "twist": true
     }
   ],
   "sources": [
@@ -202,5 +255,7 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Turns a sales number into a physical line of cans and measures it against the planet, so the viewer sees distance, not a revenue figure.",
+  "story_rules": "dec10"
 }

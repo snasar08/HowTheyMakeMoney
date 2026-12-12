@@ -35,6 +35,10 @@ def score(s: dict) -> tuple[int, dict]:
     hook += 10 if len(first_q.split()) <= 12 else 5 if len(first_q.split()) <= 15 else 0
     hook += 8 if HOOK.search(first) or NUM.search(first_q) else 0   # personal, or the number comes first
     hook += 7 if NUM.search(first) or re.search(r"\b(still|already|free|only|just|even|but)\b", first, re.I) else 0
+    if s.get("story_rules") == "dec10":   # Dec 10: the hook opens a loop (question or contradiction) and keeps the title's number back, so no number credit
+        from .script_check import LOOP_MARK
+        loop_open = "?" in first_q or bool(LOOP_MARK.search(first_q))
+        hook = (10 if len(first_q.split()) <= 12 else 5 if len(first_q.split()) <= 15 else 0) + (8 if loop_open or HOOK.search(first_q) else 0) + (7 if loop_open else 0)
 
     turns = sum(bool(TURN.search(x)) for x in lines[1:])  # 20: flips after the hook
     turn = min(20, turns * 7)
@@ -49,6 +53,10 @@ def score(s: dict) -> tuple[int, dict]:
                                                  else " " + s.get("cta", "Comment which brand we should do next, and subscribe."))
     sec = len(spoken.split()) / WPS + 0.4 * len(scenes)  # 15: about 25 s
     length = 15 if 20 <= sec <= 28 else 10 if sec <= 32 else 5 if sec <= 38 else 0
+    if s.get("length_test") == "long" and s.get("format") not in ("story", "pov"):   # Dec 5: the Nov 28 length test makes half of
+        # ALL formats long (38-55 s with a bridge every ~7 s), so a long famous/whatif is judged on that band, not 20-28 s
+        length = 15 if 38 <= sec <= 55 else 8 if sec <= 62 else 0
+        load = 15 if nums <= 8 else 10 if nums <= 10 else 5 if nums <= 12 else 0
     if s.get("format") == "story":   # Nov 16: story Shorts run a length test (25-35 s short / 45-62 s long, read 1.2x
         # faster) and history is dated by nature (the reference Short lands ~8 dated numbers), so judge them on that
         sec = round(sec / 1.2, 1)

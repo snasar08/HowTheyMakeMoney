@@ -23,15 +23,25 @@ Built Dec 1 by 3 helpers (camera / world+light / captions+flow) then review roun
 - Guards: pipeline/guard_layout.py hero_problems (hero in frame, face visible, >=19% height).
 - Writer guide: content/WRITER_GUIDE.md section 2b (story shapes: second-person loophole explainer, fable with a cast and a callback).
 
+## Dec 2: cloud-checked and live on main (a5bc116)
+- Tests: r6 (fdade2f, release toon-test-r6), kits (6c8cc90, toon-test-kits), r7 (2d2f5ef, toon-test-r7); the 8 ids 170 198 177 095 101 139 190 201. r7: guard_frames clean on all 8.
+- Round 1 (r6): found 198 dark "remember..." end (lens inside a parked taxi) + taxi blocking "pressure"; 177/201 flythrough cone trees filling half the frame; 201 insert with a headless torso.
+  Fixed: Ah.tsx pickHidden hides what the lens sits in / beside; plain-shot blocker test also tries the variety swing (alt) and pulled-back lenses; pov3d.ts trees stay off the route/roads and hide within 3 m of the lens; toon.py _insert_cam rejects head-out-body-in framings (facemap hero_view "body"). Checked in r7: all gone.
+- Round 2 (r7): clean. Minor: 201 "back to the" head touches the top edge for a moment during a jump act.
+- Kenney packs wired (kits.ts, models.ts makeKitPiece, index.kits.json): roads under town/street, castle on throne, arena on stage, shop + city storefronts on showroom/store, factory + industrial on factory, nature on farm; new places port / station / arcade / themepark / suburb, mapped from script words in pipeline/toon.py ah_kit_place.
+  Kit rounds (toon-stills): port hull wall -> ship moved/smaller (harbour reads); suburb fence beside the hero -> kitClear (runs last in makeSet) keeps the hero spot and camera lane clear in the kit-built places.
+- toon-stills results now land on toon-stills-results-<run_number>-<run_id> (old names collided).
+
 ## Not done yet / known weak
-- Not rendered end to end in the cloud before Dec 2 03:50 UTC; the place dissolve was never checked in a real video.
-- Farm barn and some sets (throne, stage, showroom) still flat; running sports acts keep the hero ~16-18% tall.
-- Kenney Roads/Suburban/Industrial packs ARE added (Dec 2, toon/public/models/roads, suburban, industrial; GLB + Textures/colormap.png) but not wired in yet: roads tiles under town/street, suburban houses for home/neighbourhood scenes, industrial for factory/warehouse sets (register in models.ts like the city kit).
-- The look is not live on main until a cloud test is checked every scene. When clean: fast-forward main, send Sam small copies (540 wide, crf 28).
+- Throne: castle walls sit at the sides; a medium shot still reads as the purple machinery backdrop. Needs a castle back wall / gate behind the throne.
+- Throne room (Dec 2 stills run 70): the castle back wall was tried and reverted: every view (ws, ms, hi, wideL, wideR, lo) is filled by the GPU throne itself (black fan blocks), so the wall never shows. The "machine" look IS the throne; making it a royal/castle throne is an art decision for Sam.
+- Running sports acts keep the hero ~16-18% tall. Farm barn still flat-ish.
+- The 8 test ids never use port / station / arcade / themepark / suburb: only stills checked them; watch the first real Short that does.
+- Main has the look; send Sam small copies (540 wide, crf 28) of the toon-test-r7 videos.
 
 ## Model packs on disk (Kenney CC0, toon/public/models/<folder>, GLB + Textures/colormap.png)
 Wired in: city, car-kit, toy-car-kit, furniture, food-kit, space, survival.
-Added Dec 2, NOT wired in yet (register in models.ts like the city kit, then use in sets/town):
+Added Dec 2, wired in Dec 2 (kits.ts; racing, retro-urban and holiday are registered but not used by a set yet):
 - roads, suburban, industrial: street tiles, houses/neighbourhoods, factories/warehouses
 - mini-shop: small shop interiors and counters (store/brand topics)
 - factory: conveyor belts, machines (how-it's-made topics)

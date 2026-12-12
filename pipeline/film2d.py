@@ -31,6 +31,7 @@ New (Nov 19) optional fields, all documented in toon/src/videos/film2d/Film2D.ts
   python -m pipeline.film2d plan  content/films2d/001-x.json out/props.json
   python -m pipeline.film2d make  content/films2d/001-x.json frames/ out/film.mp4
   python -m pipeline.film2d thumb content/films2d/001-x.json out/thumb_props.json [k]
+  python -m pipeline.film2d thumbs content/films2d/001-x.json out/thumbs_props.json   # every candidate (+ _face / _heads mask props next to it), prints the frames
   python -m pipeline.film2d table content/films2d/001-x.json
 """
 from __future__ import annotations
@@ -118,11 +119,29 @@ def split(beats: list, shards: int = 20) -> list:
     return out
 
 
+THUMB_KEYS = ("red", "pos", "size", "bright", "lift", "back", "backO", "blur", "rim", "hl")
+
+
+def _thumb_over(th: dict, **extra) -> dict:
+    return {"words": th["words"], **{k: th[k] for k in THUMB_KEYS if k in th}, **extra}
+
+
 def plan_thumb(film: dict, k: int = 0) -> dict:
     th = film["thumbs"][k]
     p = plan({**film, "beats": [{"s": 1.0, **th["beat"]}]})
-    p["d2"]["film"] = {"thumb": {"words": th["words"], "red": th.get("red", []), "pos": th.get("pos", "tl")}}
+    p["d2"]["film"] = {"thumb": _thumb_over(th)}
     return p
+
+
+def plan_thumbs(film: dict) -> tuple[dict, list[int]]:
+    """All thumbnail candidates of a film in ONE props file (one 30-frame shot each): (props, frame to render per candidate).
+    A film lists 3 distinct candidates in "thumbs" (different moment / composition), see docs/FILM_GUIDE.md section 12."""
+    ths = film["thumbs"]
+    p = plan({**film, "beats": [{"s": 1.0, **th["beat"]} for th in ths]})
+    for i, sh in enumerate(p["d2"]["shots"]):   # S.prepare snaps beat lengths to the music grid: pin every shot to its own 30-frame slot
+        sh["a"], sh["n"] = 30 * i, 30
+    p["d2"]["film"] = {"thumbs": [_thumb_over(th, a=30 * i, n=30) for i, th in enumerate(ths)]}
+    return p, [30 * i for i in range(len(ths))]
 
 
 def table(film: dict) -> str:
@@ -154,5 +173,17 @@ if __name__ == "__main__":
         S.report(x, sys.argv[3])
     elif cmd == "thumb":
         Path(sys.argv[3]).write_text(json.dumps(plan_thumb(f, int(sys.argv[4]) if len(sys.argv) > 4 else 0)), encoding="utf-8")
+    elif cmd == "thumbs":   # all candidates in one props file; prints the frames to render
+        props, frames = plan_thumbs(f)
+        out = Path(sys.argv[3])
+        out.write_text(json.dumps(props), encoding="utf-8")
+        for kind in ("face", "heads", "obj"):   # the three mask passes of pipeline/thumb_check.py
+            mp = json.loads(json.dumps(props))
+            mp["d2"]["film"]["mask"] = kind
+            out.with_name(out.stem + f"_{kind}" + out.suffix).write_text(json.dumps(mp), encoding="utf-8")
+        fr = ",".join(map(str, frames))
+        print("toon/stills.txt lines (full size, in this order: normal, face, heads, obj):")
+        for suffix in ("", "_face", "_heads", "_obj"):
+            print(f"Film2D {fr} 1 {out.stem}{suffix}{out.suffix}")
     elif cmd == "table":
         print(table(f))

@@ -182,11 +182,34 @@ def fallback(sentences: list[str], script: dict) -> list[dict]:
     return out
 
 
+def scene_sentences(sc: dict) -> int:
+    """How many spoken sentences the plan cuts a scene's narration into (the same split make_plan uses)."""
+    from . import tts
+    return len([1 for _x, _q, b in tts.sentences(tts.speakable(sc.get("narration", ""))) if not b]) or 1
+
+
+def align_toon(script: dict) -> list[dict]:
+    """The script's `toon` beats, ONE PER SENTENCE, aligned PER SCENE (Dec 4: a scene with two beats for one
+    sentence pushed every later card one line late). Extra beats of a scene are dropped; missing ones repeat the
+    scene's last beat without its card / pieces, so a mismatch never shifts a later scene."""
+    given: list[dict] = []
+    for sc in script.get("scenes", []):
+        if (sc.get("visual") or {}).get("type") != "lowpoly":
+            continue
+        t = [dict(x) for x in (sc.get("toon") or [])]
+        if not t:
+            continue           # no beats: the len check in direct() hands the whole Short to the director / fallback
+        n = scene_sentences(sc)
+        t = t[:n]
+        while len(t) < n:
+            t.append({k: v for k, v in t[-1].items() if k not in ("card", "add", "things")})
+        given += t
+    return given
+
+
 def direct(script: dict, sentences: list[str]) -> tuple[list[dict], str]:
     """One scene per sentence: the script's own `toon` lists win, then Gemini, then the keyword fallback."""
-    given = []
-    for sc in script.get("scenes", []):
-        given += sc.get("toon") or []
+    given = align_toon(script)
     if len(given) >= len(sentences):
         return [clean(g) for g in given[:len(sentences)]], "script"
     hero = script.get("name_card") or "an everyday person"

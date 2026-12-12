@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, canvasTex, seeded } from "./common";
 import { hasModel, makeModelGroup, MODEL_SIZE } from "./models";
 import { drawCard } from "./cards";
 
-export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "fountain";
+export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "fountain" | "bubblewrap" | "wallpaper_roll" | "shower_curtain" | "mailbox" | "cart" | "frisbee";
 export type Thing = { root: THREE.Group; size: number; tick?(t: number): void };
 
 type M = string | THREE.Material;
@@ -137,17 +137,17 @@ const B: Record<ThingName, Builder> = {
       x.fillStyle = c ?? "#5fbf6a"; x.fillRect(0, 0, 320, 140); x.strokeStyle = "#1f6a34"; x.lineWidth = 7; x.strokeRect(10, 10, 300, 120);
       x.beginPath(); x.arc(160, 70, 46, 0, PI * 2); x.fillStyle = "#a6e3ac"; x.fill(); x.stroke();
       x.fillStyle = "#1f6a34"; x.font = "900 64px Arial Black, Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text ?? "$", 160, 74);
-      x.font = "900 30px Arial"; for (const [px, py] of [[44, 38], [276, 38], [44, 104], [276, 104]]) x.fillText("$", px, py);
+      x.font = "900 30px Arial"; for (const [px, py] of [[44, 38], [276, 38], [44, 104], [276, 104]]) x.fillText(text && text.length === 1 ? text : "$", px, py);
     });
     bx(g, 0.156, 0.07, 0.003, "#3f9a55", 0, 0.035, 0);
     plane(g, 0.15, 0.065, flat(tex), 0, 0.035, 0.0017); plane(g, 0.15, 0.065, flat(tex), 0, 0.035, -0.0017, [0, PI, 0]);
     return { g };
   },
-  cashstack: (c) => {
+  cashstack: (c, text) => {
     const g = new THREE.Group();
     const tex = canvasTex(256, 128, (x) => {
       x.fillStyle = c ?? "#5fbf6a"; x.fillRect(0, 0, 256, 128); x.strokeStyle = "#1f6a34"; x.lineWidth = 6; x.strokeRect(8, 8, 240, 112);
-      x.beginPath(); x.arc(128, 64, 34, 0, PI * 2); x.fillStyle = "#a6e3ac"; x.fill(); x.stroke(); x.fillStyle = "#1f6a34"; x.font = "900 48px Arial Black"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("$", 128, 68);
+      x.beginPath(); x.arc(128, 64, 34, 0, PI * 2); x.fillStyle = "#a6e3ac"; x.fill(); x.stroke(); x.fillStyle = "#1f6a34"; x.font = "900 48px Arial Black"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text ?? "$", 128, 68);
     });
     const side = toonMat("#d8e8d0"); const top = flat(tex);
     const brick = (x: number, y: number, z: number, ry: number) => {
@@ -160,7 +160,7 @@ const B: Record<ThingName, Builder> = {
     brick(-0.04, 0.062, 0, 0.1); brick(0.04, 0.062, 0.0, -0.1); brick(0, 0.104, 0, 0.3);
     return { g };
   },
-  coins: (c) => {
+  coins: (c, text) => {
     const g = new THREE.Group(); const n = 70; const geo = new THREE.CylinderGeometry(0.0125, 0.0125, 0.005, 16);
     const col = c ?? "#ffc928"; const mat = metalMat(col, 0.3);
     const im = new THREE.InstancedMesh(geo, mat, n); const io = new THREE.InstancedMesh(geo, INK, n);
@@ -172,7 +172,7 @@ const B: Record<ThingName, Builder> = {
     }
     im.castShadow = true; g.add(im, io);
     // hero coins standing at the front
-    const tex = canvasTex(128, 128, (x) => { x.fillStyle = "#ffd84a"; x.fillRect(0, 0, 128, 128); x.fillStyle = "#b8860b"; x.font = "900 90px Arial Black"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("$", 64, 70); });
+    const tex = canvasTex(128, 128, (x) => { x.fillStyle = "#ffd84a"; x.fillRect(0, 0, 128, 128); x.fillStyle = "#b8860b"; x.font = "900 90px Arial Black"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text ?? "$", 64, 70); });
     for (const [x, z, a] of [[0.03, 0.09, 0.2], [-0.035, 0.1, -0.15]] as [number, number, number][]) {
       const k = new THREE.Group(); k.position.set(x, 0.035, z); k.rotation.set(0, a, 0); g.add(k);
       cy(k, 0.032, 0.032, 0.008, mat, 0, 0, 0, [PI / 2, 0, 0], 24); disc(k, 0.027, flat(tex), 0, 0, 0.0045);
@@ -858,6 +858,112 @@ const B: Record<ThingName, Builder> = {
         const sc = 0.5 + u * 0.7; drops[i].scale.set(sc * 1.3, sc, sc);
       }
     } };
+  },
+  // Dec 5 (v3): bubble wrap: a fat cyan ROLL lying across the back with a sheet unrolled down in front, 5x4 big round domed bubbles in a grid, a white shine dot on each, two bubbles pop (flatten) in turn
+  bubblewrap: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.35; const col = c ?? "#18bff0", film = "#2fc4f2", shine = "#ffffff";
+    const roll = new THREE.Group(); roll.position.set(0, 0.25, -0.3); o.add(roll);
+    cy(roll, 0.25, 0.25, 0.9, col, 0, 0, 0, [0, 0, PI / 2], 28);
+    cy(roll, 0.1, 0.1, 0.94, "#c6f4ff", 0, 0, 0, [0, 0, PI / 2], 16);                                     // hollow-looking core
+    for (const x of [-0.46, 0.46]) { to(roll, 0.25, 0.02, film, x, 0, 0, [0, PI / 2, 0]); to(roll, 0.17, 0.014, "#2bb8e6", x, 0, 0, [0, PI / 2, 0]); }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + 0.3; sp(roll, 0.05, film, -0.3 + (i % 3) * 0.3, Math.sin(a) * 0.27, Math.cos(a) * 0.27, [1, 1, 0.5], 10); }
+    const sheet = new THREE.Group(); sheet.position.set(0, 0.34, -0.1); sheet.rotation.x = 0.32; o.add(sheet);
+    bx(sheet, 0.98, 0.025, 0.86, col, 0, 0, 0.42);
+    const bub: THREE.Mesh[] = [], hi: THREE.Mesh[] = [];
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) {
+      const x = -0.38 + k * 0.19, z = 0.12 + r * 0.2;
+      bub.push(sp(sheet, 0.085, film, x, 0.045, z, [1, 0.7, 1], 14));
+      hi.push(sp(sheet, 0.026, shine, x - 0.03, 0.1, z - 0.03, [1, 0.6, 1], 8));
+    }
+    const p1 = 7, p2 = 16;
+    return { g, tick: (t) => {
+      for (const [bi, ph] of [[p1, 0], [p2, 0.5]] as [number, number][]) {
+        const u = (t * 0.7 + ph) % 1, k = Math.min(1, u / 0.35);                                           // squash fast, then reinflate
+        const f = u < 0.35 ? 1 - k * 0.8 : 0.2 + (u - 0.35) / 0.65 * 0.8;
+        bub[bi].scale.set(1 + (1 - f) * 0.15, 0.7 * f, 1 + (1 - f) * 0.15); hi[bi].visible = f > 0.5;
+      }
+    } };
+  },
+  // Dec 5 (v3): a plastic flying disc: bright orange-red saucer with a raised chunky rim, two white ring lines on top and a small raised centre; tilted and spinning
+  frisbee: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.position.y = 0.45; const col = c ?? "#ff5a1f";
+    const tilt = new THREE.Group(); o.add(tilt); tilt.rotation.x = 0.35;
+    const spin = new THREE.Group(); tilt.add(spin);
+    cy(spin, 0.42, 0.34, 0.07, col, 0, 0, 0, undefined, 40);                                              // saucer
+    sp(spin, 0.3, col, 0, 0.03, 0, [1, 0.25, 1], 30);                                                     // gentle dome on top
+    to(spin, 0.4, 0.05, col, 0, -0.02, 0, [PI / 2, 0, 0]);                                                // raised rim
+    to(spin, 0.17, 0.014, "#ffffff", 0, 0.062, 0, [PI / 2, 0, 0]);
+    to(spin, 0.27, 0.014, "#ffffff", 0, 0.045, 0, [PI / 2, 0, 0]);
+    to(spin, 0.34, 0.012, "#ffd21f", 0, 0.02, 0, [PI / 2, 0, 0]);
+    return { g, tick: (t) => { spin.rotation.y = t * 5; tilt.rotation.x = 0.35 + Math.sin(t * 1.6) * 0.08; o.position.y = 0.45 + Math.sin(t * 2) * 0.04; } };
+  },
+  // Dec 5 (v2): wallpaper: a fat horizontal roll of cream paper with teal stripes and coral flowers, end circle showing the core and spiral, a long strip hanging down from it and curling onto the floor with the same pattern
+  wallpaper_roll: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.6; const paper = c ?? "#fff1c9", teal = "#1f9aa8", coral = "#ff6f61";
+    const roll = new THREE.Group(); roll.position.set(0, 0.78, 0); o.add(roll);
+    cy(roll, 0.22, 0.22, 0.6, paper, 0, 0, 0, [PI / 2, 0, 0], 28);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; if (i % 2) bx(roll, 0.07, 0.012, 0.6, teal, Math.cos(a) * 0.222, Math.sin(a) * 0.222, 0, [0, 0, a + PI / 2]); }
+    cy(roll, 0.07, 0.07, 0.66, "#8a5a32", 0, 0, 0, [PI / 2, 0, 0], 14);                                      // core pokes out
+    for (const z of [0.31, -0.31]) { to(roll, 0.19, 0.012, teal, 0, 0, z); to(roll, 0.13, 0.012, coral, 0, 0, z); }
+    bx(o, 0.012, 0.7, 0.58, paper, 0.23, 0.42, 0);                                                           // hanging strip
+    bx(o, 0.38, 0.012, 0.58, paper, 0.42, 0.01, 0);                                                          // on the floor
+    for (let i = 0; i < 5; i++) {
+      bx(o, 0.014, 0.7, 0.06, teal, 0.232, 0.42, -0.22 + i * 0.11);
+      for (const y of [0.18, 0.4, 0.62]) sp(o, 0.035, coral, 0.236, y, -0.165 + i * 0.11, [0.3, 1, 1], 8);
+    }
+    for (let i = 0; i < 5; i++) { bx(o, 0.38, 0.014, 0.06, teal, 0.42, 0.012, -0.22 + i * 0.11); }
+    return { g, tick: (t) => { roll.rotation.z = Math.sin(t * 1.2) * 0.1; } };
+  },
+  // Dec 5: a shower curtain hung from a chrome rail on silver rings: pleated pale-blue curtain with white wave stripes and a few rubber-duck-yellow dots, hem folds, the curtain sways
+  shower_curtain: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); const col = c ?? "#8fd3f0";
+    const cur = new THREE.Group(); cur.position.y = 1.1; o.add(cur);
+    cy(o, 0.02, 0.02, 1.3, metalMat("#c9d0da", 0.3), 0, 1.5, 0, [0, 0, PI / 2], 10);                  // rail
+    for (const s of [-1, 1]) { cy(o, 0.018, 0.018, 0.2, "#c9d0da", s * 0.65, 1.4, 0); }               // rail posts
+    for (let i = 0; i < 8; i++) {                                                                      // pleats
+      const x = -0.56 + i * 0.16, ph = i % 2 ? 0.02 : -0.02;
+      bx(cur, 0.17, 0.78, 0.035, i % 2 ? col : "#a7e0f5", x, 0, ph);
+      to(o, 0.045, 0.01, "#e5e9f0", x, 1.5, 0, [0, PI / 2, 0]);                                       // ring
+    }
+    for (let i = 0; i < 8; i++) { bx(cur, 0.15, 0.02, 0.04, "#ffffff", -0.56 + i * 0.16, 0.12, i % 2 ? 0.02 : -0.02); bx(cur, 0.15, 0.02, 0.04, "#ffffff", -0.56 + i * 0.16, -0.18, i % 2 ? 0.02 : -0.02); }
+    for (let i = 0; i < 4; i++) sp(cur, 0.035, "#ffd21f", -0.4 + i * 0.27, -0.03, 0.04, [1, 1, 0.4], 8);
+    bx(cur, 1.3, 0.04, 0.05, "#5ab6dd", 0, -0.4, 0);                                                    // hem
+    return { g, tick: (t) => { cur.rotation.z = Math.sin(t * 1.4) * 0.015; cur.rotation.x = Math.sin(t * 1.1) * 0.03; } };
+  },
+  // Dec 5 (v2): a classic US curbside mailbox: navy box with flat bottom and a round domed top, a lighter door on the front with a gold latch, a red flag raised on the side, on a thin brown wooden post
+  mailbox: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.55; const col = c ?? "#2c3e63", door = "#4a6aa8";
+    bx(o, 0.07, 0.72, 0.07, "#6b4423", 0, 0.36, 0);                                                          // thin post
+    bx(o, 0.5, 0.05, 0.1, "#6b4423", 0.1, 0.7, 0);                                                           // support arm
+    bx(o, 0.72, 0.16, 0.3, col, 0.18, 0.8, 0);                                                               // flat-bottomed body
+    put(o, new THREE.CylinderGeometry(0.15, 0.15, 0.72, 24, 1, false, 0, PI), col, 0.18, 0.88, 0, [0, 0, PI / 2]);   // domed top
+    put(o, new THREE.CylinderGeometry(0.152, 0.152, 0.03, 24, 1, false, 0, PI), door, 0.555, 0.88, 0, [0, 0, PI / 2]);  // door dome
+    bx(o, 0.03, 0.16, 0.3, door, 0.555, 0.8, 0);                                                             // door
+    sp(o, 0.025, "#ffd21f", 0.58, 0.9, 0, undefined, 8);                                                     // latch
+    const flag = new THREE.Group(); flag.position.set(0.0, 0.85, 0.17); o.add(flag);
+    bx(flag, 0.03, 0.34, 0.025, "#e8242b", 0, 0.17, 0); bx(flag, 0.17, 0.1, 0.025, "#e8242b", 0.1, 0.3, 0);
+    sp(o, 0.03, "#c9d0da", 0.0, 0.85, 0.16, undefined, 8);
+    return { g, tick: (t) => { flag.rotation.z = Math.sin(t * 3) * 0.05; } };
+  },
+  // Dec 5: a chunky shopping cart: chrome wire basket (rails + bars) on a frame, four little wheels, a red handle bar with a child seat flap, a couple of boxed goods inside; the cart rolls a hair back and forth
+  cart: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); const wire = metalMat(c ?? "#c9d0da", 0.3), red = "#e8242b";
+    const bk = new THREE.Group(); o.add(bk);
+    bx(bk, 0.8, 0.03, 0.46, wire, 0.0, 0.3, 0);                                                          // basket floor
+    for (let i = 0; i < 6; i++) bx(bk, 0.018, 0.02, 0.46, wire, -0.33 + i * 0.13, 0.32, 0);
+    for (const y of [0.4, 0.5, 0.6]) { bx(bk, 0.9, 0.02, 0.02, wire, 0.0, y, 0.25, [0, 0, 0.0]); bx(bk, 0.9, 0.02, 0.02, wire, 0.0, y, -0.25); }
+    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) bx(bk, 0.015, 0.34, 0.015, wire, -0.4 + i * 0.2, 0.46, s * 0.25);
+    bx(bk, 0.02, 0.3, 0.46, wire, 0.43, 0.46, 0); bx(bk, 0.02, 0.3, 0.46, wire, -0.43, 0.46, 0);
+    bx(bk, 0.9, 0.025, 0.025, wire, 0.0, 0.64, 0.25);
+    bx(o, 0.04, 0.5, 0.04, wire, -0.5, 0.58, 0.2, [0, 0, 0.35]); bx(o, 0.04, 0.5, 0.04, wire, -0.5, 0.58, -0.2, [0, 0, 0.35]);
+    bx(o, 0.06, 0.06, 0.5, red, -0.58, 0.82, 0);                                                         // handle
+    cy(o, 0.025, 0.025, 0.5, red, -0.58, 0.82, 0, [PI / 2, 0, 0], 10);
+    bx(o, 0.7, 0.03, 0.03, "#8a93a0", 0.0, 0.2, 0.18); bx(o, 0.7, 0.03, 0.03, "#8a93a0", 0.0, 0.2, -0.18);   // lower frame
+    const wh: THREE.Mesh[] = [];
+    for (const [x, z] of [[-0.3, 0.2], [-0.3, -0.2], [0.35, 0.2], [0.35, -0.2]]) { wh.push(cy(o, 0.07, 0.07, 0.04, "#2b2b36", x, 0.09, z, [PI / 2, 0, 0], 14)); bx(o, 0.02, 0.1, 0.02, "#8a93a0", x, 0.17, z); }
+    bx(bk, 0.22, 0.2, 0.22, "#d9a441", -0.15, 0.42, 0.05); bx(bk, 0.18, 0.26, 0.18, "#3aa86a", 0.18, 0.45, -0.06);   // goods
+    o.position.y = 0.0;
+    return { g, tick: (t) => { o.position.x = Math.sin(t * 1.5) * 0.03; wh.forEach((w) => { w.rotation.y = -t * 2; }); } };
   },
   // Nov 21: a house-tall shovel standing blade-down in a dirt pile: huge steel blade, long wooden shaft, D-handle, a tiny person for scale
   giantshovel: (c) => {

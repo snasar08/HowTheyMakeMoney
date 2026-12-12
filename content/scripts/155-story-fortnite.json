@@ -5,12 +5,12 @@
   "format": "story",
   "story_mode": "history",
   "visual_style": "lowpoly",
-  "hook_style": "number",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "dark_neon",
   "status": "ready",
   "score": 90,
-  "title": "The Free Game That Made $2.4 Billion in 2018",
+  "title": "Epic Gave Its Game Away, Made $2.4 Billion",
   "name_card": "You are Epic Games",
   "name_sub": "a true story",
   "description": "You're Epic Games, and your fort-building game was locked behind a price until you made a free battle royale mode.\n\nSources:\n- Wikipedia: Fortnite Battle Royale: https://en.wikipedia.org/wiki/Fortnite_Battle_Royale\n- Wikipedia: Fortnite: https://en.wikipedia.org/wiki/Fortnite\n- Wikipedia: Epic Games: https://en.wikipedia.org/wiki/Epic_Games\n\nFrom the cited pages: Fortnite began from an Epic game jam around 2011; early access started July 25, 2017; Save the World passed one million players by August 2017; PUBG sold over 5 million copies three months after its March 2017 release; Battle Royale was built in about two months and released free on September 26, 2017; over 10 million players in two weeks; over 125 million players by June 2018; SuperData reported $2.4 billion earned in 2018; V-Bucks buy cosmetics such as skins and emotes. Not financial advice.\n\n#shorts #fortnite #epicgames #howtheymakemoney",
@@ -39,7 +39,7 @@
   },
   "scenes": [
     {
-      "narration": "You're Epic Games: Fortnite made about 2.4 billion dollars. But that 2018 haul began in 2011, as a game about building forts. You plan to sell it, for a price.",
+      "narration": "You gave your game away, yet it earned billions.",
       "visual": {
         "type": "lowpoly",
         "set": "city",
@@ -57,13 +57,24 @@
             "fg": "#ffffff",
             "icon": "star"
           },
-          "card": {
-            "text": "$2.4 BILLION",
-            "kind": "screen",
-            "sub": "FORTNITE, 2018"
-          },
-          "view": "ms"
-        },
+          "view": "face",
+          "things": [
+            "controller",
+            "coins"
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "But in 2011, it was a game about building forts. You plan to sell it, for a price.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "city",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
         {
           "place": "garage",
           "mood": "calm",
@@ -90,7 +101,7 @@
       ]
     },
     {
-      "narration": "In July 2017, you open the doors, to paying players only.",
+      "narration": "In July 2017, you open the doors to paying players only.",
       "visual": {
         "type": "lowpoly",
         "set": "city",
@@ -187,9 +198,10 @@
             "kind": "flip",
             "sub": "LAUNCH"
           },
-          "view": "wide"
+          "view": "face"
         }
-      ]
+      ],
+      "twist": true
     },
     {
       "narration": "You sell no game, only skins and emotes. By June 2018, 125 million players are inside your fort.",
@@ -231,6 +243,38 @@
           "view": "wide"
         }
       ]
+    },
+    {
+      "narration": "In 2018, you gave the game away and made about 2.4 billion dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "city",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "throne",
+          "mood": "proud",
+          "brand": {
+            "name": "Fortnite",
+            "bg": "#7d3cff",
+            "fg": "#ffffff",
+            "icon": "star"
+          },
+          "card": {
+            "text": "$2.4 BILLION",
+            "kind": "screen",
+            "sub": "FORTNITE, 2018"
+          },
+          "view": "ms",
+          "things": [
+            "trophy",
+            "coins"
+          ]
+        }
+      ]
     }
   ],
   "sources": [
@@ -250,5 +294,7 @@
   "length_test": "short",
   "look": "afterhour",
   "first_comment": "What is the first skin you ever bought in a game? Be honest 👇",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Starts from the paradox that giving the game away paid billions, and shows it was a rival's hit and a two-month copy, not a master plan.",
+  "story_rules": "dec10"
 }

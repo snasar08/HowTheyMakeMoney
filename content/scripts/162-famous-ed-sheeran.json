@@ -45,7 +45,20 @@
         "set": "stage",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "d2561e",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "3a4a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -70,7 +83,8 @@
             "kind": "screen",
             "sub": "DIVIDE TOUR"
           },
-          "view": "face"
+          "view": "face",
+          "act": "none"
         }
       ]
     },
@@ -81,7 +95,20 @@
         "set": "stage",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "d2561e",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "3a4a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -104,17 +131,32 @@
         "set": "street",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "d2561e",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "3a4a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
           "place": "diner",
           "mood": "calm",
           "things": [
-            "mic"
+            "mic",
+            "guitar"
           ],
           "crowd": 3,
-          "view": "ms"
+          "view": "ms",
+          "act": "none"
         }
       ]
     },
@@ -125,7 +167,20 @@
         "set": "stage",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "d2561e",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "3a4a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -151,7 +206,20 @@
         "set": "boardroom",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "d2561e",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "3a4a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -189,5 +257,6 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "fixed": "Dec 5 part 3: eyes held count_cash (no cash seen) and guitar (none held); both lines now `act: none`, guitar shown as a thing; jaw_drop_step kept (motion misread) | Dec 5 part 4: guard short shots were 7% zoom jumps from the act head-in-frame camera guard (Ah.tsx, now bisection = smooth); toon-test run 47590868124: guard_frames clean"
 }

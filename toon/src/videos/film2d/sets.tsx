@@ -49,7 +49,7 @@ export const SET_CAMS: Record<string, { c: [number, number, number]; push: numbe
 
 /** soft light pool: a radial gradient blob (lamp, phone, moon) */
 export const Glow: React.FC<{ x: number; y: number; r: number; c: string; o?: number }> = ({ x, y, r, c, o = 0.5 }) => (
-  <circle cx={x} cy={y} r={r} fill={`url(#g-${c.replace("#", "")})`} opacity={o} />
+  <circle className="glw" cx={x} cy={y} r={r} fill={`url(#g-${c.replace("#", "")})`} opacity={o} />
 );
 export const GLOW_COLORS = ["ffb35a", "ffffff", "7aa8ff", "ff3a2a", "ff6ad5", "9cff9c", "ffd27a", "e8b180", "ef4e3a", "f0d040"];
 
@@ -565,6 +565,53 @@ export const ThingView: React.FC<{ name: string; x: number; y: number; s?: numbe
       <path d="M -90 -32 L 0 -78 L 90 -32" fill="none" {...L} /><circle cx={0} cy={-80} r={4} fill="#8a8d98" />
       <rect x={-130} y={-34} width={260} height={68} rx={8} fill="#c79a5a" {...L} />
       <text x={0} y={10} textAnchor="middle" fontFamily={HAND} fontWeight={700} fontSize={23} fill="#2a1d10">{text ?? "HAND LETTERING"}</text>
+    </g>;
+    case "coinbig": {   // thumbnail coin: thick edge, inner ring, $ and a shine, reads as a coin at 168x94 (no glow blob)
+      return <g transform={`translate(${x} ${y}) scale(${s})`}>
+        <circle cy={4} r={14} fill="#a8741a" {...L} />
+        <circle r={14} fill="#f2b72e" {...L} />
+        <circle r={10.6} fill="#ffd95a" stroke="#b8801c" strokeWidth={1.7} />
+        <text y={5.6} textAnchor="middle" fontFamily={HAND} fontWeight={700} fontSize={15} fill="#9a6a10">$</text>
+        <path d="M -8.6 -3 A 9.4 9.4 0 0 1 -2.6 -8.8" stroke="#fff7c8" strokeWidth={2.4} fill="none" strokeLinecap="round" />
+      </g>;
+    }
+    case "jarglass": {   // thumbnail jar: clear glass (bright outline + shine), v = how many separate coins lie at the bottom (0 = empty, 1 = 9 coins)
+      const n = Math.round(Math.max(0, Math.min(1, v)) * 9), GL = "#d7eef7";
+      return <g transform={`translate(${x} ${y}) scale(${s})`}>
+        <path d="M -40 -112 L -40 -8 q 0 8 8 8 L 32 0 q 8 0 8 -8 L 40 -112 Z" fill="#cfe9f4" fillOpacity={0.2} stroke={GL} strokeWidth={3.4} strokeLinejoin="round" />
+        <path d="M -30 -100 L -30 -22" stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.55} />
+        {Array.from({ length: n }, (_, i) => <g key={i} transform={`translate(${-22 + (i % 3) * 22 + (Math.floor(i / 3) % 2) * 6} ${-13 - Math.floor(i / 3) * 12})`}>
+          <ellipse rx={11} ry={11} fill="#f2b72e" stroke="#7a5412" strokeWidth={1.6} /><ellipse rx={7} ry={7} fill="#ffd95a" stroke="#b8801c" strokeWidth={1.2} />
+        </g>)}
+        <rect x={-46} y={-126} width={92} height={16} rx={5} fill="#2a2d3a" stroke={GL} strokeWidth={3} />
+      </g>;
+    }
+    case "page": return <g transform={`translate(${x} ${y}) scale(${s}) rotate(-5)`}>   {/* a BLANK sheet (a few faint rules) and a pen: the start of something */}
+      <path d="M -52 0 L 52 0 L 52 -140 L -52 -140 Z" fill="#fbf8ee" {...L} />
+      {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M -40 ${-112 + i * 18} L 40 ${-112 + i * 18}`} stroke="#c9d3e6" strokeWidth={1.6} />)}
+      <g transform="translate(44 -34) rotate(38)"><rect x={-5} y={-66} width={10} height={64} rx={4} fill="#2a6fdb" {...L} /><path d="M -5 -2 L 0 14 L 5 -2 Z" fill="#f1d9b0" {...L} /><path d="M -1.6 11 L 0 14 L 1.6 11 Z" fill="#222" /></g>
+    </g>;
+    case "crumpled": return <g transform={`translate(${x} ${y}) scale(${s})`}>   {/* a pile of crumpled paper balls: tries that were thrown away */}
+      {[[-46, -22, 27, 0], [8, -20, 30, 1], [-12, -58, 26, 2], [52, -16, 24, 3], [30, -52, 22, 4]].map(([cx, cy, r, k]) => <g key={k} transform={`translate(${cx} ${cy}) rotate(${k * 37})`}>
+        <path d={`M ${r} 0 L ${r * 0.62} ${-r * 0.7} L ${r * 0.05} ${-r * 0.98} L ${-r * 0.7} ${-r * 0.62} L ${-r} ${r * 0.1} L ${-r * 0.6} ${r * 0.74} L ${r * 0.1} ${r} L ${r * 0.72} ${r * 0.6} Z`} fill="#f3f0e6" {...L} />
+        <path d={`M ${-r * 0.5} ${-r * 0.3} L ${r * 0.2} ${r * 0.1} L ${-r * 0.1} ${r * 0.6} M ${r * 0.3} ${-r * 0.6} L ${r * 0.1} ${-r * 0.1}`} stroke="#9aa0b4" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+      </g>)}
+    </g>;
+    case "clockface": {   // analog clock with a red pie of v minutes (default 10) and two bells: reads as "time" at any size
+      const m = (v || 10) * 6, a = (m - 90) * Math.PI / 180, R = 52;
+      return <g transform={`translate(${x} ${y}) scale(${s})`}>
+        <circle cx={-36} cy={-R - 62} r={13} fill="#c9ccd8" {...L} /><circle cx={36} cy={-R - 62} r={13} fill="#c9ccd8" {...L} />
+        <circle cy={-R - 4} r={R + 7} fill="#6a6f85" {...L} /><circle cy={-R - 4} r={R} fill="#f6f3e8" {...L} />
+        <path d={`M 0 ${-R - 4} L 0 ${-R * 0.92 - 4} A ${R * 0.92} ${R * 0.92} 0 0 1 ${Math.cos(a) * R * 0.92} ${Math.sin(a) * R * 0.92 - R - 4} Z`} fill="#ff4a2e" opacity={0.92} />
+        {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M ${Math.sin(i * Math.PI / 6) * R * 0.86} ${-R - 4 - Math.cos(i * Math.PI / 6) * R * 0.86} L ${Math.sin(i * Math.PI / 6) * R * 0.96} ${-R - 4 - Math.cos(i * Math.PI / 6) * R * 0.96}`} stroke="#2a2d3a" strokeWidth={i % 3 === 0 ? 4 : 2} strokeLinecap="round" />)}
+        <path d={`M 0 ${-R - 4} L ${Math.cos(a) * R * 0.8} ${Math.sin(a) * R * 0.8 - R - 4}`} stroke="#1c1e28" strokeWidth={4.4} strokeLinecap="round" />
+        <path d={`M 0 ${-R - 4} L 0 ${-R * 0.55 - 4}`} stroke="#1c1e28" strokeWidth={5.6} strokeLinecap="round" /><circle cy={-R - 4} r={4.4} fill="#1c1e28" />
+      </g>;
+    }
+    case "cashbig": return <g transform={`translate(${x} ${y}) scale(${s}) rotate(-6)`}>   {/* thumbnail banknote: green, double border, big $ medallion: money at a glance */}
+      <rect x={-60} y={-32} width={120} height={64} rx={7} fill="#3f9a4f" {...L} /><rect x={-53} y={-25} width={106} height={50} rx={4} fill="#79c982" stroke="#1f5a2c" strokeWidth={2} />
+      <circle r={19} fill="#3f9a4f" stroke="#1f5a2c" strokeWidth={2.4} /><text y={9} textAnchor="middle" fontFamily={HAND} fontWeight={700} fontSize={26} fill="#e9ffe9">$</text>
+      {[-42, 42].map((cx) => <circle key={cx} cx={cx} cy={0} r={7} fill="none" stroke="#1f5a2c" strokeWidth={2} />)}
     </g>;
     case "bag": return <g transform={`translate(${x} ${y}) scale(${s})`}><rect x={-26} y={-50} width={52} height={50} rx={4} fill="#c79a5a" {...L} /><path d="M -12 -50 q 12 -22 24 0" {...L} fill="none" /></g>;
     case "trophy": return <g transform={`translate(${x} ${y}) scale(${s})`}><Glow x={0} y={-40} r={110} c="#ffd27a" o={0.5} /><path d="M -26 -80 L 26 -80 L 20 -44 q -20 14 -40 0 Z M -8 -38 L 8 -38 L 8 -14 L -8 -14 Z M -24 -14 L 24 -14 L 24 0 L -24 0 Z" fill="#e8b84a" {...L} /></g>;

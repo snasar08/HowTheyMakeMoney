@@ -1,6 +1,6 @@
 # Long-form films
 
-Our own flat 2D animated films (16:9, ~2-4 min, silent, synthesized score), one every 3 days.
+Our own flat 2D animated films (16:9, ~2-4 min, silent, synthesized score), one every 3 days at 17:00 New York (Sam, Dec 10).
 Rendered by the `Film2D` composition (`toon/src/videos/film2d/`) via `pipeline/film2d.py` + `pipeline/score2d.py`.
 
 Guide for writing films: [FILM_GUIDE.md](FILM_GUIDE.md).
@@ -14,24 +14,33 @@ Guide for writing films: [FILM_GUIDE.md](FILM_GUIDE.md).
 
 ## Paused (Sam, Nov 20)
 While `content/films2d/PAUSED` exists nothing posts, no day is a film day (Shorts stay 2 a day) and the Saturday routine writes no films.
-Sam wants films back once the YouTube API audit is approved: delete PAUSED and set FILM_UPLOAD=youtube (film + thumbnail upload by themselves).
+The YouTube API audit is approved (Dec 10: 100 uploads a day, thumbnails.set works). Films restart when PAUSED is deleted on main (the coordinator does that after Sam's OK) and FILM_UPLOAD=youtube is set (film + thumbnail upload by themselves).
 
-## Cadence
-`.github/workflows/films.yml` runs daily 13:00 UTC. Step "due?" (`python -m pipeline.films due`): due when no film was ever delivered, or the
-last `posted_at` is >= 3 New York calendar days before today. Then it renders the next ready film on 20 machines, stitches the MP4, takes a
-1280x720 thumbnail (frame at ~35 %), runs `pipeline.scenesheet` (warn only; artifact `film-scenesheet`), creates GitHub release `film-NNN`
-(MP4 + thumbnail, title/description/tags in the body), and commits `status: delivered` + `posted_at` to main.
-Publish time = 17:00 America/New_York on the due day (a late manual run gets now + 15 min).
+## Cadence (Sam, Dec 10: 3 films a week)
+Cadence: **one film every 3 days at 17:00 America/New_York** (`pipeline.films.FILM_EVERY_DAYS`). `.github/workflows/films.yml` runs daily at 13:00 UTC
+(plus two backups at 16:17 and 19:37 UTC, same day). Step "due?" (`python -m pipeline.films due`): due when no film was delivered yet or the last one is at least 3 New York days old.
+A run that is late the same day still posts, at now + 15 min (YouTube needs a future time); a missed day is not made up, the next film day takes the next film.
+Then it checks the thumbnail (`pipeline.thumb_check verify`, blocking), renders the next ready film on 20 machines, stitches the MP4, uses the designed thumbnail
+`content/films2d/NNN-slug-thumb.jpg` (a frame of the film only when none exists, i.e. test films), runs `pipeline.scenesheet` (warn only; artifact `film-scenesheet`),
+creates GitHub release `film-NNN` (MP4 + thumbnail, title/description/tags in the body), optionally uploads to YouTube, and commits `status: delivered` + `posted_at` to main.
 Shorts on a film day (Sam, Nov 19): 2 Shorts every day, but on a day a film posts only 1 Short (12:00) + the film (17:00).
-`pipeline.films.film_days` predicts those days from the queue; `pipeline.publish` (scheduling) and `pipeline.slot_audit` use it (`FILM_DAY_SHORTS`, default 1).
+`pipeline.films.film_days` predicts those days from the queue (every 3 days after the last film, one per ready film, up to 3); `pipeline.publish` (scheduling) and `pipeline.slot_audit` use it (`FILM_DAY_SHORTS`, default 2 since Dec 10: Sam wants 2 Shorts every day plus the film).
+The Saturday routine writes 3 films a week (parts 2, 3 and 4, one each; ROUTINE.md step 9), so the queue never runs dry.
+
+## Thumbnails
+Every film has 3 designed candidates; `pipeline/thumb_check.py` scores them (blocking rules: readable at 168x94, face size / visibility, <= 3 words, no words over a face,
+no near-duplicate of other films or Short covers), the best passing one becomes `NNN-slug-thumb.jpg` (others `-thumb-b.jpg`, `-thumb-c.jpg`), the report is `content/films2d/thumbs/NNN-slug.json`.
+Rules and how to make them: [FILM_GUIDE.md](FILM_GUIDE.md) section 12.
 
 ## FILM_UPLOAD (repo variable, default `release`)
 - `release`: the release is the result; Sam uploads the MP4 + thumbnail to YouTube by hand.
 - `youtube`: also uploads via `pipeline/yt_upload.py` (`upload_film`): long-form (no #shorts), category 1 Film & Animation, not made for kids,
-  `containsSyntheticMedia` true, private + `publishAt` 17:00 ET, thumbnail set (failure tolerated). Needs the YTC_* secrets (same as comments).
+  `containsSyntheticMedia` true, private + `publishAt` 17:00 ET, the designed thumbnail set right after the video (`thumbnails.set`). Needs the YTC_* secrets (same as comments).
+  If the thumbnail call fails the film json gets `"thumb_set": false` (with `"youtube"`) and `python -m pipeline.films thumbfix`, run daily by stats.yml, retries it until it works.
   Any failure prints `::warning::` and never fails the job; the release already exists.
 
 ## Dry run / testing
 - Actions -> Films -> Run workflow with `dry` = true (optionally `file` = `content/films2d/test/tiny.json`), or push branch `films-dry`.
   Renders into prerelease `films-dry`; no upload, nothing marked delivered. `force` ignores the 3-day cadence.
-- `python -m unittest tests.test_films` checks the due logic, the 900+ guard, publish time and the upload body.
+- Thumbnail round 2 (Dec 10): films 101 and 102 each have 3 of 3 candidates passing the new rules (emotion, skin tone, figure/ground, object size, spoiler); full pytest 447 passed (the known test_guard_cards script check excluded).
+- `python -m unittest tests.test_films tests.test_thumb_check` checks the 3-day due logic, the 900+ guard, publish time, the upload body, thumbnail retry and the thumbnail rules.

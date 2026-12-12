@@ -40,5 +40,49 @@
    "whatif": 1063.5,
    "pov": 1151
   }
+ },
+ {
+  "at": "2026-12-05T16:15+00:00",
+  "focus": "famous-other",
+  "experiment": "story-history",
+  "twist": "hook",
+  "counts": {
+   "famous-athlete": 4,
+   "famous-other": 1,
+   "story-plan": 1,
+   "story-history": 2,
+   "whatif": 1,
+   "pov": 1
+  },
+  "baseline": {
+   "famous-athlete": 1042,
+   "famous-other": 1058.5,
+   "story-plan": 753.5,
+   "story-history": 256,
+   "whatif": 1097.5,
+   "pov": 1151
+  }
+ },
+ {
+  "at": "2026-12-12T16:14+00:00",
+  "focus": "whatif",
+  "experiment": "story-history",
+  "twist": "angle",
+  "counts": {
+   "famous-athlete": 4,
+   "famous-other": 1,
+   "story-plan": 1,
+   "story-history": 2,
+   "whatif": 1,
+   "pov": 1
+  },
+  "baseline": {
+   "famous-athlete": 1005,
+   "famous-other": 1060.5,
+   "story-plan": 1010,
+   "story-history": 256,
+   "whatif": 1100.5,
+   "pov": 1158.0
+  }
  }
 ]

@@ -1,5 +1,8 @@
 # Film ideas (our own stories, same quiet 2D vibe)
 
+**Dec 10 (Sam): our own signature, docs/FILM_GUIDE.md section 0.** One money mechanism + a hero with a want and a flaw + a twist shown as a picture in the last third. Written: 103 bread coin journey, 104 busy lemonade stand (cost vs price), 105 the free game (who pays). Next angles (check the last 6 films first): the hidden person behind a delivery; a monthly subscription that quietly repeats; a repair that costs less than a replacement; a market haggle where both sides win; a rental versus buying; a bank jar that grows by itself (interest) seen from the lender's side.
+The ideas below are the OLD template (counter montage, inner critic): use them only if rebuilt around a mechanism and a reveal.
+
 Format: nameless hero, an inner voice, a day counter, setbacks, a turning point, a quiet hopeful end, few words, money/discipline theme.
 
 1. **The Quiet Jar** (made: 101-the-quiet-jar.json) - small treats leak his coins away; one coin in an empty jar starts a new count; a broken car empties the jar; he starts again smaller and opens a tiny shop.
