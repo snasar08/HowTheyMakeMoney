@@ -1,0 +1,114 @@
+{
+ "changed": [
+  12,
+  16
+ ],
+ "unresolved": [
+  12
+ ],
+ "rounds": 4,
+ "pred": {
+  "1": {
+   "err": [
+    -0.003,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  },
+  "3": {
+   "err": [
+    0.001,
+    0.003,
+    0.002
+   ],
+   "ok": true
+  },
+  "4": {
+   "err": [
+    -0.001,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  },
+  "5": {
+   "err": [
+    0.001,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  },
+  "8": {
+   "err": [
+    -0.003,
+    0.002,
+    0.001
+   ],
+   "ok": true
+  },
+  "10": {
+   "err": [
+    0.003,
+    0.003,
+    0.002
+   ],
+   "ok": true
+  },
+  "13": {
+   "err": [
+    -0.001,
+    0.002,
+    0.002
+   ],
+   "ok": true
+  },
+  "14": {
+   "err": [
+    0.003,
+    0.001,
+    0.001
+   ],
+   "ok": true
+  },
+  "15": {
+   "err": [
+    -0.003,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  },
+  "16": {
+   "err": [
+    0.003,
+    0.002,
+    0.002
+   ],
+   "ok": true
+  }
+ },
+ "joint": {
+  "partners": [
+   8,
+   5
+  ],
+  "moved": [
+   8
+  ],
+  "unresolved": [
+   12
+  ]
+ },
+ "replan": {
+  "round": 0,
+  "result": "no repeated MID to forbid: the unresolved shots are 12 (insert/blend)"
+ },
+ "renders": 62,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 534.6,
+ "per_still": 23.8,
+ "shots": 5
+}
