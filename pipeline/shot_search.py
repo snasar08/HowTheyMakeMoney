@@ -298,14 +298,19 @@ def apply(props: dict, assign: dict) -> dict:
     return p
 
 
-def spread(ranked: list, avoid: list, k: int) -> list:
+def spread(ranked: list, avoid: list, k: int, avoid_el: list | None = None, tier_el: dict | None = None) -> list:
     """Dec 11 (cloud 48721335520: the first 5 ranked candidates of a repeated shot looked alike, no round took one): candidates for a shot the SSIM gate calls a repeat of `avoid` (the compositions of the shots it looks like):
-    never the same camera height + hero place as one of them, and the first k cover k DIFFERENT (height, place, size) cells (the planner's ranking is by background first, which the 32x57 grayscale frame hardly sees)"""
+    never the same camera height + hero place as one of them, and the first k cover k DIFFERENT (height, place, size) cells (the planner's ranking is by background first, which the 32x57 grayscale frame hardly sees).
+    Dec 12 (w29, from HANDS H18): the height is the MEASURED one: `avoid_el` = the lens elevation (degrees, probe camP / heroP after the move) of each shot in `avoid` (None = nominal), `tier_el` = the measured median of each
+    nominal tier (low / eye / high / sky) in this reel, the estimate for a candidate that was not rendered yet"""
     bad = {(a["h"], a["pos"]) for a in avoid}
     bgs = {a["bg"] for a in avoid}      # Dec 11 (w22, switch w21 shot 2 vs 0: both stood in front of the same red tower, 33 renders never left that backdrop): a repeat takes ANOTHER backdrop first (the 32x57 grayscale SSIM is mostly the backdrop's light / dark layout)
     pool = [c for c in ranked if (c["h"], c["pos"]) not in bad and c["bg"] not in bgs] or [c for c in ranked if (c["h"], c["pos"]) not in bad] or list(ranked)
     if avoid:      # Dec 11 (w28, from HANDS H17): the camera HEIGHT separates look-alikes (>= 12 degrees apart never repeated, < 9 did); every one of the 5 w27 repeats stood 0.3-7 degrees from its twin. Cameras 12+ degrees from ALL the shots it looks like come first
-        apart = [c for c in pool if all(wf.el_apart(c, a) for a in avoid)]
+        tier_el, avoid_el = tier_el or {}, list(avoid_el or [])
+        ev = [avoid_el[n] if n < len(avoid_el) and avoid_el[n] is not None else wf.el_deg(a) for n, a in enumerate(avoid)]
+        est = lambda c: tier_el.get(wf.tier_key(c), wf.el_deg(c))
+        apart = [c for c in pool if all(abs(est(c) - e) >= wf.EL_APART for e in ev)]
         pool = apart + [c for c in pool if c not in apart]
     out, seen = [], set()
     for c in pool:
@@ -317,7 +322,33 @@ def spread(ranked: list, avoid: list, k: int) -> list:
     return (out + rest) if avoid else list(ranked)
 
 
-def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, rules: set | None = None) -> list:
+REPEAT_RULES = ("repeated_shot", "similar_shot")
+
+
+def _repeats(fails: list) -> int:
+    """how many of a verdict's fails are repeat rules (a repeated picture is the one fault no later stage can mend blind: H18)"""
+    return sum(1 for x in fails if x.get("rule") in REPEAT_RULES)
+
+
+def measured_els(reel: "Reel") -> tuple:
+    """-> ({shot: median measured lens elevation (deg) over its probed frames}, {nominal tier: median measured elevation of the shots that took it}) from the probes of the plan as rendered"""
+    import statistics
+    per: dict = {}
+    for p in reel.probes():
+        e = wf.el_measured(p.get("camP"), p.get("heroP")) if p.get("world") and not p.get("insert") else None
+        if e is not None and reel.shot_of.get(p.get("f")) is not None:
+            per.setdefault(reel.shot_of[p["f"]], []).append(e)
+    el = {i: statistics.median(v) for i, v in per.items()}
+    tiers: dict = {}
+    for i, e in el.items():
+        pi = reel.part(i)
+        c = reel.full["parts"][pi].get("comp") if pi is not None else None
+        if c:
+            tiers.setdefault(wf.tier_key(c), []).append(e)
+    return el, {k: statistics.median(v) for k, v in tiers.items()}
+
+
+def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, rules: set | None = None, part_el: dict | None = None, tier_el: dict | None = None) -> list:      # part_el = {part index: measured lens elevation (deg)}, tier_el = {tier: measured median}: w29
     """up to k fresh candidates for part pi: the planner's composition ranking (compositions whose repeat key no other part uses, not the neighbour's background + height + place), a wide also from the other side of the pad; a part with no
     composition (an insert) steps its camera-side offset"""
     full, parts, lines = reel.full, reel.full["parts"], reel.full["lines"]
@@ -348,7 +379,8 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, 
         # Dec 11 (w21, from LIVE's live_far_levers; w19 / w20: switch 2 vs 0 and 7 vs 6, mms 12 vs 1 stayed repeats after 3 rounds: every candidate was ONE lever, another backdrop, with the same tower, the same camera side and the same yaw): a repeated ACT shot takes FAR candidates, the composition
         # together with the other side of the ring (the side flips with the sign of off: the hero comes from the other side) or a doubled camera yaw (the camera follows his face, so +-1.1 swings it ~30 degrees off the first view): 4 views of the composition in turn
         views = [off, -off, max(-1.2, min(1.2, 2 * off)), max(-1.2, min(1.2, -2 * off))] if far and off else [0.8, -0.8, 1.1, -1.1] if far else [off]
-        sp = spread(ranked, [parts[j]["comp"] for j in (like or []) if 0 <= j < len(parts) and parts[j].get("comp")], k)
+        lk = [j for j in (like or []) if 0 <= j < len(parts) and parts[j].get("comp")]
+        sp = spread(ranked, [parts[j]["comp"] for j in lk], k, [(part_el or {}).get(j) for j in lk], tier_el)
         if like and q["kind"] == "wide":      # Dec 11 (w22, redbull w21 shot 13: a wide of the same ring round the globe as the opener, 10 rounds of other wides stayed 0.47 > 0.45): the act shot of the line is a different picture (big hero at the work), tried first
             for c in sp[:2]:
                 add({"comp": c, "off": 0.0, "kind": "act"})
@@ -433,7 +465,9 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
             for i in todo:      # Dec 11 (w26): + every earlier shot the middle frame is within 0.05 SSIM of (H14 partners), not only the first one the gate names
                 if any(r in by.get(i, []) for r in ("repeated_shot", "similar_shot")):
                     like[i] = list(dict.fromkeys(like.get(i, []) + partners(reel, v, i)))
-            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, []))) for i in todo}
+            els, tier_el = measured_els(reel)      # w29 (H18): the lens height as the gate measures it, after the move's dolly + pan
+            part_el = {reel.part(j): e for j, e in els.items() if reel.part(j) is not None}
+            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, [])), part_el, tier_el) for i in todo}
             todo = [i for i in todo if cands[i]]
             if not todo:
                 break
@@ -454,7 +488,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                 with ThreadPoolExecutor(max_workers=max(1, slots)) as ex:
                     res = list(ex.map(one, range(nb)))
                 for i in g:
-                    cur_total, cur_i = len(v["fails"]), len(by.get(i, []))
+                    cur_total, cur_i, cur_rep = len(v["fails"]), len(by.get(i, [])), _repeats(v["fails"])
                     best = None
                     for j, (d, probes) in enumerate(res):
                         if d is None or i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.of[i]):
@@ -464,10 +498,10 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                         tot, mine = len(vj["fails"]), len(fails_of(vj).get(i, []))
                         if _new_fail_keys(vj, v):      # Dec 11 (w20, from BUILD B9): a candidate that adds ANY fail (a rule or a shot that passed before) is rejected, whatever its total (w19 redbull shot 13 took '5 -> 5': one repeat traded for another)
                             continue
-                        score = (tot, mine)
+                        score = (_repeats(vj["fails"]), tot, mine)      # w29 (H18 _greedy): fewest REPEAT rules first, then fewest fails
                         if best is None or score < best[0]:
                             best = (score, j, d, probes, cands[i][j])
-                    if best and (best[0][0] < cur_total or (best[0][0] == cur_total and best[0][1] < cur_i)):
+                    if best and (best[0][0] < cur_rep or (best[0][0] == cur_rep and (best[0][1] < cur_total or (best[0][1] == cur_total and best[0][2] < cur_i)))):
                         _, j, d, probes, c = best
                         reel.props = apply(reel.props, {reel.part(i): c})
                         reel.full, reel.shots = wp.share(reel.props), reel.props["ah"]["shots"]
@@ -480,7 +514,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                     break
             if rep.get("stopped"):
                 break
-            if not took and not any(by[i] and "repeated_shot" in by[i] for i in todo if i in by):      # a whole round took nothing: another round of the next-ranked candidates rarely pays, except for a repeat (Dec 11: mms round 0 took nothing, 3 repeats stayed; the next candidates span other cells)
+            if not took and not any(by[i] and any(r in by[i] for r in REPEAT_RULES) for i in todo if i in by):      # a whole round took nothing: another round of the next-ranked candidates rarely pays, except for a repeat (Dec 11: mms round 0 took nothing, 3 repeats stayed; the next candidates span other cells)
                 break
         final = fails_of(v)
         rep["unresolved"] = sorted(i for i in final if i is not None)

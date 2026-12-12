@@ -588,6 +588,24 @@ def el_apart(a: dict, b: dict) -> bool:
     return abs(el_deg(a) - el_deg(b)) >= EL_APART
 
 
+EL_HERO_Y = 1.0      # m above the hero's feet the elevation is measured to (the same for every shot, so only the differences matter)
+
+
+def tier_key(c: dict) -> str:
+    """the nominal height tier of a composition: low / eye / high, sky (looks up) apart"""
+    return "sky" if c.get("bg") == "sky" else str(c.get("h", "eye"))
+
+
+def el_measured(cam, hero) -> float | None:
+    """Dec 12 (w29, from HANDS H18: the gate measures the camera's height AFTER the move's dolly + pan, the nominal tier misleads: 5 and 13 deg for one view): the elevation (degrees) of the real lens above the hero, from a probe's camP / heroP"""
+    import math
+    try:
+        d = math.hypot(float(cam[0]) - float(hero[0]), float(cam[2]) - float(hero[2]))
+        return math.degrees(math.atan2(float(cam[1]) - float(hero[1]) - EL_HERO_Y, max(d, 1e-6)))
+    except (TypeError, ValueError, IndexError):
+        return None
+
+
 def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act") -> list:
     """the unused composition least like the ones used so far (the previous 3 weigh most; the previous one differs in background, height AND position).
     round 11 (repeated_shot): `meta` = (pic, kind) of every used composition. The SAME kind of picture (a tower line after a tower line) must not repeat the background + height + size of an earlier shot of that picture however far back
