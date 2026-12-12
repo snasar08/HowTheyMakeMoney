@@ -547,6 +547,12 @@ def insert_scale(view: str, kind: str, dolly: float = 1.0) -> float:
     return round(best, 2)
 
 
+def cam_base(view: str) -> str:
+    """H21: the camera without its mirror (actmidYr -> actmidY): the gate's composition rule folds the head box's side and the pixel rule sees a mirrored room as the same picture (cocoa230: shot 15 actmidYr vs shot 7 actmidY, the same head slot and height, rect vs round table: SSIM + comp_dist flagged them)"""
+    from . import facemap
+    return view[:-1] if view.endswith("r") and view[:-1] in facemap.VIEWS else view
+
+
 def cam_elev(view: str) -> float:
     """Elevation (degrees above the table plane) of a camera looking at its work point."""
     import math

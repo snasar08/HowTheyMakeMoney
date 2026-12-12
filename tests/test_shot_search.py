@@ -80,6 +80,7 @@ def test_a_repeated_mid_is_replaced_and_the_gates_own_rule_passes_the_result(tmp
     rep = _run(shots, plan, tmp_path, Fake())
     assert len(rep["changed"]) >= 2 and not rep["unresolved"]      # (a later copy may pass as it is once the earlier ones moved)
     from pipeline import framing_slots as fsl
+    m = _mids(shots)      # the mids AFTER the search (it may turn an insert into a mid: the gate compares the 3 mids before a mid as the reel really plays)
     boxes = [tuple(shots[j]["act"]["arg"]["slot"]) for j in m]
     assert not [(a, b) for a in range(len(m)) for b in range(max(0, a - 3), a) if fsl.same(boxes[a], boxes[b])]      # no mid shares a head slot with the 3 mids the gate compares it with
 

@@ -380,6 +380,8 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
             break
     if unresolved and hasattr(gate, "partners"):
         pick, unresolved, info = _joint(shots, variants, gate, n, pool, keys, cache, fracs, plan, render, scale, slots, stats, k, rounds, rep, pick, unresolved, info, afford, reserve, deadline, log)
+        if unresolved:
+            pick, unresolved, info = _replan(shots, gate, n, pool, keys, cache, fracs, plan, render, scale, slots, stats, rep, pick, unresolved, info, afford, reserve, deadline, log)
     for i, c in pick.items():
         if c != 0:
             rep["changed"].append(i)
@@ -390,6 +392,11 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     return rep
 
 
+def _score(bad: set, inf: dict) -> tuple:
+    """(shots left unresolved, their repeat fails, all their fails): smaller is better"""
+    return (len(bad), sum(_repeats(inf["fails"].get(x, [])) for x in bad), sum(len(inf["fails"].get(x, [])) for x in bad))
+
+
 JOINT_PARTNERS = 3         # earlier shots a still-repeated shot may drag into the joint solve (nearest picture first)
 
 
@@ -397,9 +404,7 @@ def _joint(shots, variants, gate, n, pool, keys, cache, fracs, plan, render, sca
     """H20 (cocoa230, cloud 48933304400: shots 15 + 16 looked like shot 5 in every candidate, the search never moved shot 5 because the walk keeps an earlier shot's pick once it passes ALONE; the gate's autofix refused all 8 candidates of 15 / 16 by plan rules; 900 s of the budget stayed unused).
     A repeat is a PAIR: when shots stay unresolved, the earlier shots they repeat (HandsGate.partners: picture SSIM / composition) get candidates of their own, rendered with the time left, and the walk is re-run with a partner FORCED to each of its candidates (the rest picks as before, so every later shot is re-judged against the changed partner,
     joint_ok = no plan rule breaks). A forced candidate stays when it leaves fewer shots unresolved (then fewer repeat fails); partners are tried one after another, each on top of the ones kept. Generic: any kind of shot, any reel. -> (pick, unresolved, info)"""
-    def score(bad: set, inf: dict) -> tuple:
-        return (len(bad), sum(_repeats(inf["fails"].get(x, [])) for x in bad), sum(len(inf["fails"].get(x, [])) for x in bad))
-
+    score = _score
     base = score(unresolved, info)
     if not base[1]:
         return pick, unresolved, info      # what is left is no repeat: a partner cannot cure it
@@ -450,6 +455,84 @@ def _joint(shots, variants, gate, n, pool, keys, cache, fracs, plan, render, sca
                 break
     rep["joint"] = {"partners": part, "moved": sorted(force), "unresolved": sorted(best[2])}
     return best[1], best[2], best[3]
+
+
+REPLAN_ROUNDS = 3          # H21: re-plans with the measured repeat pairs as forbidden constraints (each round adds the pairs the last render still shows)
+REPLAN_PAIRS = 3           # earlier shots a still-repeated shot is forbidden to look like (HandsGate.partners, the most alike first)
+
+
+def _replan(shots, gate, n, pool, keys, cache, fracs, plan, render, scale, slots, stats, rep, pick, unresolved, info, afford, reserve, deadline, log):
+    """H21 (cocoa230, cloud 48937222524: shots 15 / 16 stayed repeats of 7 / 5 after the search and the joint stage had rendered 14 partner candidates; ~1500 s of the budget unused; the local levers cannot cure a cluster whose plan leaves no legal non-repeating combination).
+    The repair is at the PLAN level: the pairs the render MEASURED as one picture (a still-repeated shot + the earlier shots it looks like, HandsGate.partners) become forbidden pairs of the allocator (framing_slots.assign_global(forbid=...): a pair must differ in size tier, measured camera height >= CELL_EL, or table class on another camera; mirror and head side ignored),
+    the mids are re-allocated (first only the pair members free, then their neighbours, then every mid), ONLY the shots that changed are rendered, the walk is re-run with the new picks FORCED and judged with the gate's own checks; the re-plan stays only when it leaves fewer fails (_score), else the picks stay as they were. Generic: any reel, any style of mid. -> (pick, unresolved, info)"""
+    from . import framing_slots as fsl
+    from . import hands
+    forbid: list = []
+    for rnd in range(REPLAN_ROUNDS):
+        base = _score(unresolved, info)
+        if not base[1]:
+            break      # no repeat is left: a re-plan cannot cure the rest
+        cur = [copy.deepcopy(pool[i][pick.get(i, 0)]) for i in range(n)]
+        mids = fsl.mids_of(cur)
+        for u in sorted(unresolved):
+            rec = info["recs"].get(u)
+            if rec is None or rec.get("kind") != "mid" or u not in mids:
+                continue
+            try:
+                like = gate.partners(u, rec, [info["recs"][j] for j in sorted(info["recs"]) if j < u])
+            except Exception:  # noqa: BLE001
+                like = []
+            forbid += [(j, u) for j in like[:REPLAN_PAIRS] if j in mids and (j, u) not in forbid]
+        if not forbid:
+            break
+        pos = {i: k_ for k_, i in enumerate(mids)}
+        seeds = {x for p in forbid for x in p}
+        base_rules = getattr(gate, "plan_base", None)
+        trial, changed = None, []
+        for reach_ in (0, 2, len(mids)):      # who may move: the pair members only, + the mids 2 places around them, then every mid
+            free = {i for i in mids if any(abs(pos[i] - pos[s]) <= reach_ for s in seeds)}
+            t = copy.deepcopy(cur)
+            if not fsl.assign_global(t, forbid=forbid, free=free):
+                continue
+            if base_rules is not None and hands.plan_rule_fails(t) - base_rules:
+                continue      # the allocator keeps its own rules; a plan rule the original plan did not break is a worse plan
+            ch = [i for i in mids if any(t[i]["act"]["arg"].get(x) != cur[i]["act"]["arg"].get(x) for x in ("view", "slot", "lay"))]
+            if ch:
+                trial, changed = t, ch
+                break
+        if trial is None:
+            rep["replan"] = {"round": rnd, "pairs": forbid, "result": "no legal allocation"}
+            break
+        batch = []
+        for i in changed:
+            v = trial[i]
+            key = cand_key(v, scale, fracs)
+            if key not in keys[i]:
+                pool[i].append(v)
+                keys[i].append(key)
+                batch.append((key, v))
+        if deadline is not None and batch:
+            room = afford() // max(1, len(fracs))
+            if room < len(batch):
+                rep["replan"] = {"round": rnd, "pairs": forbid, "changed": changed, "result": f"no time ({max(0, deadline - time.time()):.0f} s left, {len(batch)} shots to draw)"}
+                break
+        render_missing(plan, batch, cache, render, scale, fracs, slots, stats, deadline, reserve())
+        force = {i: pick.get(i, 0) for i in range(n)}
+        for i in changed:
+            force[i] = keys[i].index(cand_key(trial[i], scale, fracs))
+        joint_ok, gate.joint_ok = getattr(gate, "joint_ok", None), None      # (the plan rules were checked on the whole re-plan above)
+        try:
+            pk, bd, inf = _greedy(n, pool, keys, cache, gate, fracs, force)
+        finally:
+            gate.joint_ok = joint_ok
+        sc = _score(bd, inf)
+        log(f"[shot_search] replan {rnd}: forbidden pairs {forbid}, shots moved {changed}: unresolved {sorted(unresolved)} -> {sorted(bd)} (score {base} -> {sc})")
+        rep["replan"] = {"round": rnd, "pairs": forbid, "changed": changed, "unresolved": sorted(bd), "kept": sc < base}
+        if sc < base:
+            pick, unresolved, info = pk, bd, inf
+            if not unresolved:
+                break
+    return pick, unresolved, info
 
 
 REPEAT_RULES = ("repeated_shot", "same_framing", "repeated_composition", "repeated_object", "repeated_setup", "repeated_crop")
@@ -697,6 +780,7 @@ def run_hands(shots: list, plan: dict, **kw) -> dict:
                 cur[i] = old
 
         gate.joint_ok = joint_ok
+        gate.plan_base = base
         return search(shots, plan, hands_variants_fn(plan), gate, **kw)
     except Exception as e:  # noqa: BLE001
         print(f"[shot_search] skipped: {type(e).__name__}: {e}", flush=True)

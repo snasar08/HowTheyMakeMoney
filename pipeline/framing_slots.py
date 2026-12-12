@@ -96,6 +96,12 @@ def reach(view: str, hs: int) -> list:
     return _CACHE[key]
 
 
+def _same_cam(a: str, b: str) -> bool:
+    """the same camera, a mirrored copy of it included (hands.cam_base)"""
+    from . import hands
+    return hands.cam_base(a) == hands.cam_base(b)
+
+
 def comp_min(box: tuple, el: float, cls: str, earlier_c: list | None, view: str | None = None) -> float:
     """Dec 11 (tea24): how far (repeat_check.comp_dist units, capped at 2) this head box + camera height + table class is from EVERY earlier mid's (the gate's mirror-folded composition rule).
     earlier_c rows may carry the camera as a 6th element: against an earlier mid of the SAME camera the table class does not tell two pictures apart (cloud 48765821223 lemonade229 shot 18 vs 13: the same high camera + head slot on a round vs a rect table, grayscale SSIM 0.52)"""
@@ -277,12 +283,24 @@ def _options(shots: list, i: int) -> list:
     return out
 
 
-def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = None, cell_el: float | None = CELL_EL) -> bool:
+SIZE_APART = 0.12             # H21: two head radii at least this far apart (of the bigger one) are two size tiers (R_TIERS 0.21 / 0.24 = 12.5%)
+
+
+def pair_apart(oa: tuple, ob: tuple) -> bool:
+    """H21: two options (an _options row each) are far enough apart for a pair the gate MEASURED as one picture: another size tier, or cameras CELL_EL deg apart in measured height, or another table class on another camera (mirror and head side ignored: the gate folds the head box and the pixels do not tell a mirrored room apart)"""
+    ra, rb = oa[3]["box"][2], ob[3]["box"][2]
+    if abs(ra - rb) / max(ra, rb, 1e-6) >= SIZE_APART or abs(oa[6] - ob[6]) >= CELL_EL:
+        return True
+    return oa[5] != ob[5] and not _same_cam(oa[1], ob[1])
+
+
+def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = None, cell_el: float | None = CELL_EL, forbid=None, free=None) -> bool:
     """Dec 11 (cocoa230: the greedy allocator found 8 mids with no repeated composition, the library has ~10 for that reel): a constraint search over ALL mids at once (forward checking, smallest options first). Every mid takes a (camera, head slot, table class) such that
     against EVERY other mid the gate's composition rule holds (comp_dist + the margin; the same camera ignores the table class), against the 3 around it the same_framing windows hold, and no two mids share (place, table class, side). Returns True when every mid was placed
     (the shots are edited), False when the node limit was hit or no assignment exists (nothing is changed).
     cell_look (H14): how many mids apart two mids may NOT share a framing cell (default CELL_LOOK); CELL_WIDE asks for the widest the 8 cells allow.
-    cell_el (H17): two mids of ANY distance apart may share a framing cell only when their cameras are at least this many degrees apart in height (CELL_EL); None = the H14 rule alone."""
+    cell_el (H17): two mids of ANY distance apart may share a framing cell only when their cameras are at least this many degrees apart in height (CELL_EL); None = the H14 rule alone.
+    forbid (H21): [(shot, shot)] pairs the render MEASURED as one picture: each pair must be pair_apart. free (H21): the shots allowed to move (None = all); every other mid keeps its camera, slot and table layout (when that is one of its options)."""
     cell_look = CELL_LOOK if cell_look is None else cell_look
     from .repeat_check import comp_dist
     mids = mids_of(shots)
@@ -291,6 +309,15 @@ def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = 
     dom = [_options(shots, i) for i in mids]
     if any(not o for o in dom):
         return False
+    if free is not None:
+        for n, i in enumerate(mids):
+            if i in free:
+                continue
+            a_ = shots[i]["act"]["arg"]
+            keep = [o for o in dom[n] if o[1] == a_.get("view") and o[4] == a_.get("lay") and [round(x, 3) for x in o[3]["box"]] == [round(x, 3) for x in (a_.get("slot") or [])]]
+            if keep:
+                dom[n] = keep[:1]
+    pairs_ = {tuple(sorted(p)) for p in (forbid or [])}
     n_ = len(mids)
     spots = [str(shots[i]["act"]["arg"].get("spot") or "table") for i in mids]
     hss = [int(shots[i]["act"]["arg"]["hs"]) for i in mids]
@@ -310,6 +337,8 @@ def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = 
         if oa[1] == ob[1]:
             cb = (*cb[:4], oa[5])
         if comp_dist(ca, cb) <= MARGIN:
+            return False
+        if pairs_ and tuple(sorted((mids[na], mids[nb]))) in pairs_ and not pair_apart(oa, ob):      # H21: a pair the render measured as one picture
             return False
         if abs(na - nb) <= LOOKBACK and dist(oa[3]["box"], ob[3]["box"]) <= MARGIN:
             return False
