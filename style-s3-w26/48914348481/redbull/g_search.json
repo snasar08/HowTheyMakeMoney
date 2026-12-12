@@ -1,0 +1,43 @@
+{
+ "baseline": {
+  "ending_presenting": 1,
+  "repeated_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "low",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 0.0
+   },
+   "fails": "2->1",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  15
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "final": {
+  "ending_presenting": 1
+ },
+ "why": {
+  "15": [
+   "ending_presenting"
+  ]
+ },
+ "renders": 9,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 306.1,
+ "per_still": 14.8
+}
