@@ -75,7 +75,7 @@ def test_replanned_reels_have_no_plan_fails_and_no_idle_window_left():
 
 
 def test_trophy_is_pumped_while_held_overhead():
-    assert "Math.sin((u - 0.9) * 9) * 0.14" in (SRC / "acts" / "live.ts").read_text(encoding="utf-8")
+    assert "p.y = 1.55 + 0.25 * Math.sin((u - 0.8) * 10)" in (SRC / "acts" / "live.ts").read_text(encoding="utf-8")      # Dec 12 (L29): the L28 pump (shaken up and down beside the head, inside the frame) replaced the overhead one
 
 
 def test_run_loop_keeps_the_history_of_every_round():

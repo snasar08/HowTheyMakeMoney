@@ -109,7 +109,7 @@ const fall = (y0: number, v0: number, t: number, r: number, g = 14, e = 0.5) => 
 type Hoop = { g: THREE.Group; rim: THREE.Vector3; net(sx: number, sz: number, bulge: number): void };
 /** rim centre at `rim`; `face` = rotation.y so that local +z (the front, where the ball comes from) points at the camera/hero */
 const makeHoop = (rim: THREE.Vector3, face: number, R = 0.3): Hoop => {
-  const g = new THREE.Group(); g.position.copy(rim); g.rotation.y = face;
+  const g = new THREE.Group(); g.name = "basketball hoop"; g.position.copy(rim); g.rotation.y = face;      // Dec 12 (L29, jokic 8 unnamed_big_object x2: the hoop's pole + its ink shell were two unnamed cylinders): the whole hoop is a NAMED thing
   const bz = -(R + 0.1);
   bx(g, 1.7, 1.05, 0.08, "#f4f4f4", 0, 0.3, bz);
   const dec = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.5), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(64, 48, (x) => {

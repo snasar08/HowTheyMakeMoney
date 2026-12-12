@@ -81,6 +81,10 @@ export const camScore = (root: THREE.Object3D, heroRoot: THREE.Object3D, cam: TH
   if (info) info.hout = s.hout / Math.max(1, s.hvis + s.hocc + s.hout);      // Dec 11 (L9): the share of his head outside the frame (the renderer's last-word sweep never moves a lens where more of it is cut)
   let sc = Math.min(1, v / minVis, hv / minVis);
   if (cut) sc = Math.min(sc, 0.5);
+  { const sk = heroRoot.userData.skull as THREE.Object3D | undefined;      // Dec 12 (L29, messi 7 / oprah 16: face_cut, a mid / wide whose head box touched the frame edge): the gate's own head box (skull + hair) must lie inside +-0.965, else the lens is not clean (clearCam dollies back)
+    if (sk) { const hx = new THREE.Box3().setFromObject(sk); hx.max.y += 0.12;
+      if (!hx.isEmpty()) { const nb = ndcBox(hx, cam), inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0);
+        if (nb.front && inX > 0 && inY > 0 && Math.max(nb.y1, -nb.y0, -nb.x0, nb.x1) > 0.965) sc = Math.min(sc, 0.7); } } }
   if (occluderList(root, heroRoot, cam, cards).length) sc = Math.min(sc, 0.55);      // Dec 11 (L9): the gate's occlusion rule (a set box over > 8% of the frame between the lens and him)
   if (big > maxArea) sc = Math.min(sc, 0.6 * maxArea / big);
   return sc;
@@ -136,6 +140,9 @@ export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera) {
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
   let n = 0, hid = 0; const vis: unknown[] = [];
   scene.traverse((o) => {
+    if (o.userData.popup && (o as THREE.Mesh).isMesh && visibleChain(o)) {      // Dec 12 (L29, jokic 9 text_off_screen: the SWISH popup 1.9 - 3.0 above the frame top): an act popup is whole or absent too (the gate counts every popup box that is not fully inside)
+      const bp = new THREE.Box3().setFromObject(o); if (!bp.isEmpty()) { const np = ndcBox(bp, cam); if (!np.front || np.x0 < -1 || np.x1 > 1 || np.y0 < -1 || np.y1 > 1) { o.visible = false; hid++; } }
+      return; }
     const flagged = !!o.userData.wallText;
     if (!flagged) {      // Dec 7 (Sam, Taylor: "ERAS T" sign cut at the frame edge): EVERY in-world text mesh is whole or absent, not only the flagged wall names
       if (!isWorldText(o)) return;

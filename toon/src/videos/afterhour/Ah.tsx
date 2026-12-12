@@ -260,7 +260,8 @@ export const clearCam = (root: THREE.Object3D, heroRoot: THREE.Object3D, fov: nu
   let best = { from, look }, bs = s0;
   const memo = memoKey ? SWEEP_MEMO.get(memoKey) : undefined;
   if (memo) { const c = memo[0] === 0 ? orbit(memo[1], memo[2]) : truck(memo[3], memo[1], memo[2]); if (angOk(c.f)) { const sc = score(c.f, c.l); if (sc > bs + 1e-6) { bs = sc; best = { from: c.f, look: c.l }; if (sc >= 1) return best; } } }
-  for (const k of dollies) for (const d of [0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0]) {
+  for (const k of dollies) for (const d of [0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0]) {
+    if (d === 0 && k === 1) continue;      // (that is the planned lens, scored above)
     const c = orbit(d, k); if (!angOk(c.f)) continue;
     const sc = score(c.f, c.l);
     if (sc > bs + 1e-6) { bs = sc; best = { from: c.f, look: c.l }; if (memoKey) SWEEP_MEMO.set(memoKey, [0, d, k, 0]); if (sc >= 1) return best; }
@@ -864,8 +865,9 @@ const Inner: React.FC = () => {
       cam.updateMatrixWorld(true); hb2.setFromObject(sk); hb2.max.y += 0.12; let x0 = 9, x1 = -9, y0 = 9, y1 = -9, fr = true;
       for (const x of [hb2.min.x, hb2.max.x]) for (const y of [hb2.min.y, hb2.max.y]) for (const z of [hb2.min.z, hb2.max.z]) { v2.set(x, y, z).project(cam); if (v2.z > 1) fr = false; x0 = Math.min(x0, v2.x); x1 = Math.max(x1, v2.x); y0 = Math.min(y0, v2.y); y1 = Math.max(y1, v2.y); }
       const inX = Math.min(1, x1) - Math.max(-1, x0), inY = Math.min(1, y1) - Math.max(-1, y0), share = fr && inX > 0 && inY > 0 ? (inX * inY) / Math.max(1e-6, (x1 - x0) * (y1 - y0)) : 0;
-      if (share < 0.02 || (x0 >= -0.93 && x1 <= 0.93 && y1 <= 0.93 && share > 0.985 && y0 >= -1)) break;      // out of the picture on purpose (a hand cut) or already fine
-      if (x1 - x0 > 1.84 || y1 - y0 > 1.84) { cam.position.set(lk.x + (cam.position.x - lk.x) * 1.08, lk.y + (cam.position.y - lk.y) * 1.08, lk.z + (cam.position.z - lk.z) * 1.08); cam.lookAt(lk); if (yaw) cam.rotateY(yaw); continue; }
+      if (share < 0.02 || (x0 >= -0.93 && x1 <= 0.93 && y1 <= 0.93 && share > 0.985 && y0 >= -1 && x1 - x0 <= 1.74 && y1 - y0 <= 1.74)) break;      // out of the picture on purpose (a hand cut) or already fine
+      if (x1 - x0 > 1.74 || y1 - y0 > 1.74) {      // Dec 12 (L29): 1.74 (was 1.84): a head 90% of the frame width swings past the edge with its pose (messi 7 / oprah 16 face_cut) - back off before it does
+       cam.position.set(lk.x + (cam.position.x - lk.x) * 1.08, lk.y + (cam.position.y - lk.y) * 1.08, lk.z + (cam.position.z - lk.z) * 1.08); cam.lookAt(lk); if (yaw) cam.rotateY(yaw); continue; }
       const dx = x1 > 0.93 ? 0.93 - x1 : x0 < -0.93 ? -0.93 - x0 : 0, dy = y1 > 0.93 ? 0.93 - y1 : 0, dist = Math.max(0.5, hb2.getCenter(v2).sub(cam.position).dot(new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld)));
       const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), sx = -dx * dist * tf3 * (1080 / 1920), sy = -dy * dist * tf3;
       cam.position.addScaledVector(rt, sx).addScaledVector(up, sy); lk.addScaledVector(rt, sx).addScaledVector(up, sy); cam.lookAt(lk); if (yaw) cam.rotateY(yaw);
@@ -873,7 +875,7 @@ const Inner: React.FC = () => {
     pos = [cam.position.x, cam.position.y, cam.position.z]; look = [lk.x, lk.y, lk.z];
   }
   if (hero && hero.root.visible && !b.pov3 && !s.hud && !s.cam && !s.act?.pins && !s.chars[hi]?.fg && (!s.insert || s.pic === "wide" || s.pic === "mid" || s.pic === "face")) {      // Dec 11 (L9, cloud 48757456625: subject_occluded oprah 4 / 13, occlusion messi 11, face_cut messi 5 although clearCam had run): the camera is changed AFTER clearCam (tracking camera of a run act, hero side-pan, head fit): the gate's camera test is the LAST word, on the pose the probe sees
-    const hm2 = hero.mouth(), rp2 = hero.root.position, cl2 = clearCam(b.root, hero.root, fovOf(s), pos, look, rp2.x, rp2.z, hm2.x - rp2.x, hm2.z - rp2.z, s.pic ? [1] : [1, 0.9, 1.12], new Set((b.cardMs ?? []) as THREE.Object3D[]), "f" + s.a, true);
+    const hm2 = hero.mouth(), rp2 = hero.root.position, cl2 = clearCam(b.root, hero.root, fovOf(s), pos, look, rp2.x, rp2.z, hm2.x - rp2.x, hm2.z - rp2.z, s.pic ? [1, 1.12, 1.26] : [1, 0.9, 1.12], new Set((b.cardMs ?? []) as THREE.Object3D[]), "f" + s.a, true);      // Dec 12 (L29): a picture camera may back off (the head touched the frame edge) when the lens it planned is not clean
     if (cl2.from !== pos) { pos = cl2.from; look = cl2.look; cam.position.set(...pos); cam.lookAt(...look); if (yaw && yawDone) cam.rotateY(yaw); }
   }
   if (yaw && !yawDone) cam.rotateY(yaw);
