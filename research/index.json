@@ -1,0 +1,59 @@
+{
+  "https://www.ibtimes.com.au/spotify-most-streamed-songs-2026-djo-bad-bunny-1879915": {
+    "file": "pages/489f6380c462.txt",
+    "fetched_at": "2026-12-12T16:33:11.724088+00:00",
+    "ok": true,
+    "chars": 6546,
+    "status": 200,
+    "final_url": "https://www.ibtimes.com.au/spotify-most-streamed-songs-2026-djo-bad-bunny-1879915",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://routenote.com/blog/spotify-wrapped-2026-top-lists-the-most-streamed-music-podcasts-and-audiobooks-globally/": {
+    "file": "pages/f09d9d5defc2.txt",
+    "fetched_at": "2026-12-12T16:33:12.508249+00:00",
+    "ok": true,
+    "chars": 10713,
+    "status": 200,
+    "final_url": "https://routenote.com/blog/spotify-wrapped-2026-top-lists-the-most-streamed-music-podcasts-and-audiobooks-globally/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://inmusicblog.com/news/spotify-wrapped-2026-global-top-10-charts/": {
+    "file": "pages/4fdfdaa7d59e.txt",
+    "fetched_at": "2026-12-12T16:33:15.181807+00:00",
+    "ok": true,
+    "chars": 8007,
+    "status": 200,
+    "final_url": "https://inmusicblog.com/news/spotify-wrapped-2026-global-top-10-charts/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/End_of_Beginning": {
+    "file": "pages/41035c5619a5.txt",
+    "fetched_at": "2026-12-12T16:33:16.289267+00:00",
+    "ok": true,
+    "chars": 36729,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/End_of_Beginning",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.axios.com/2026/12/02/spotify-wrapped-2026-bad-bunny": {
+    "file": "pages/2d7ce590fb5a.txt",
+    "fetched_at": "2026-12-12T16:33:16.745844+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://en.wikipedia.org/wiki/Spotify_Wrapped": {
+    "file": "pages/40b94c4f69da.txt",
+    "fetched_at": "2026-12-12T16:33:17.139415+00:00",
+    "ok": true,
+    "chars": 28083,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Spotify_Wrapped",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://hollywoodlife.com/feature/spotify-wrapped-2026-top-artists-songs-albums-5587799/": {
+    "file": "pages/47ccf2d6e23d.txt",
+    "fetched_at": "2026-12-12T16:33:17.541576+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  }
+}
