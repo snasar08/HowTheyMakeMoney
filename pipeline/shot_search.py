@@ -417,7 +417,102 @@ JOINT_PARTNERS = 3         # w31 (from HANDS H20): earlier shots a still-repeate
 JOINT_K = 3                # candidates rendered per partner
 JOINT_ROUNDS = 3           # rounds of the second search after a partner moved
 JOINT_MIN_ROUNDS = 4       # rounds of the first search before the partner round may claim its share of the time
-JOINT_FRAC = 0.30          # share of the search window kept for the partner round while a repeat is open
+JOINT_FRAC = 0.40          # share of the search window kept for the partner round + the re-plan while a repeat is open (w32: was 0.30; the three cloud runs w29-w31 ended their search with 500-1000 s of the 3000 s budget unused, the re-plan needs a few renders)
+REPLAN_ROUNDS = 3          # w32 (from HANDS H21 _replan): re-plan rounds after the search + the partner round, each with the measured repeat pairs forbidden
+REPLAN_REACH = (0, 2, 99)  # who may move: the parts of the pairs only, then the comp parts 2 places around them, then every comp part
+REPLAN_CANDS = 12          # compositions per free part the allocator may choose from (the planner's own ranking, filtered)
+REPLAN_NODES = 30000       # search nodes of one allocation
+PAIR_EL = 4.0              # w32: a pair is told apart by the gate when the MEASURED lens heights differ by this much. Measured on the 164 (shot, most alike earlier shot) pairs of the cloud runs w28-w31 (redbull / switch / mms): 27 of the 30 pairs with SSIM > 0.41 stood < 4 deg apart in height, none of the 9 above 0.45 stood >= 4 deg apart, while the camera YAW differed by 27-158 deg in all of them (yaw is no lever of the SSIM repeat)
+
+
+def replan_alloc(parts: list, forbid: list, seeds: set, reach: int, part_el: dict, tier_el: dict, tried: set | None = None, lines: list | None = None) -> dict | None:
+    """w32 (the plan-level repair, ported in spirit from HANDS H21 framing_slots.assign_global(forbid=, free=)): re-allocate the compositions of the comp parts so every FORBIDDEN pair (part a, part b: the render measured them as one picture) stands >= PAIR_EL degrees apart in measured lens height
+    (a part that stays keeps its measured height, a part that moves is estimated by its tier's measured median), with the plan rules the original plan met kept (the repeat keys unique, the height gap to the same-line same-kind shots next to it, not the same background + height + place as the next part).
+    Only the parts within `reach` comp parts of a seed may move, the fewest changes first (a pair member must move). -> {part index: new composition} or None when no legal allocation exists. Pure: no render."""
+    cp = [i for i, q in enumerate(parts) if q.get("comp")]
+    pos = {i: n for n, i in enumerate(cp)}
+    seeds = {x for x in seeds if x in pos}
+    free = [i for i in cp if any(abs(pos[i] - pos[x]) <= reach for x in seeds)]
+    if not free or not forbid:
+        return None
+    tried = tried if tried is not None else set()
+    cur = {i: dict(parts[i]["comp"]) for i in cp}
+
+    def est(i: int, comp: dict, moved: bool) -> float:
+        if not moved and part_el.get(i) is not None:
+            return part_el[i]
+        return (tier_el or {}).get(wf.tier_key(comp), wf.el_deg(comp))
+
+    meta_all = [(str((lines[parts[i]["line"]] if lines else {}).get("pic", "")), parts[i]["kind"], parts[i]["line"]) for i in cp]
+    cands: dict = {}
+    for i in free:
+        n = pos[i]
+        used = [cur[j] for j in cp[:n]]
+        pic = meta_all[n][0]
+        keys = {wp.repeat_key(cur[j], parts[j]) for j in cp if j != i}
+        pkeys = {kk for j in cp[:n] for kk in wp.same_pic_keys(cur[j], parts[j], meta_all[pos[j]][0])}
+        cands[i] = [c for c in wf.comp_rank(used, len(used), meta_all[:n], pic, parts[i]["kind"], parts[i]["line"])
+                    if wp.repeat_key(c, parts[i]) not in keys and not any(kk in pkeys for kk in wp.same_pic_keys(c, parts[i], pic)) and wp.key(c) != wp.key(cur[i])][:REPLAN_CANDS]
+
+    def near(i: int) -> list:
+        same = [j for j in cp if j != i and parts[j].get("line") == parts[i].get("line") and parts[j].get("kind") == parts[i].get("kind")]
+        return [j for j in same if j < i][-2:] + [j for j in same if j > i][:2]
+
+    apart0 = {(i, j): wf.el_apart(cur[i], cur[j]) for i in free for j in near(i)}
+    nodes = [0]
+
+    def legal(i: int, c: dict, asg: dict) -> bool:
+        comp = {j: asg.get(j, cur[j]) for j in cp}
+        comp[i] = c
+        if any(apart0[(i, j)] and not wf.el_apart(c, comp[j]) for j in near(i)):      # the plan's own height gap to the neighbours of its line stays
+            return False
+        if any(wp.repeat_key(c, parts[i]) == wp.repeat_key(comp[j], parts[j]) for j in cp if j != i):
+            return False
+        nxt = next((comp[j] for j in cp if j > i), None)
+        prv = next((comp[j] for j in reversed(cp) if j < i), None)
+        if any(o_ and (c["bg"], c["h"], c["pos"]) == (o_["bg"], o_["h"], o_["pos"]) for o_ in (nxt, prv)):
+            return False
+        for a_, b_ in forbid:      # a forbidden pair whose members are both settled must stand apart in measured height
+            if i in (a_, b_) and a_ in comp and b_ in comp:
+                o = b_ if i == a_ else a_
+                if o in asg or o not in free:
+                    ei = est(i, c, True)
+                    eo = est(o, comp[o], o in asg)
+                    if abs(ei - eo) < PAIR_EL:
+                        return False
+        return True
+
+    def leaf_ok(asg: dict) -> bool:
+        return all(a_ in asg or b_ in asg for a_, b_ in forbid if a_ in cur and b_ in cur) and all(
+            abs(est(a_, asg.get(a_, cur[a_]), a_ in asg) - est(b_, asg.get(b_, cur[b_]), b_ in asg)) >= PAIR_EL for a_, b_ in forbid if a_ in cur and b_ in cur)
+
+    def dfs(k: int, asg: dict, left: int) -> dict | None:
+        nodes[0] += 1
+        if nodes[0] > REPLAN_NODES:
+            return None
+        if k == len(free):
+            return dict(asg) if asg and leaf_ok(asg) and tuple(sorted((j, wp.key(c)) for j, c in asg.items())) not in tried else None
+        i = free[k]
+        r = dfs(k + 1, asg, left)      # keep first: the fewest parts move
+        if r:
+            return r
+        if left:
+            for c in cands[i]:
+                if legal(i, c, asg):
+                    asg[i] = c
+                    r = dfs(k + 1, asg, left - 1)
+                    del asg[i]
+                    if r:
+                        return r
+        return None
+
+    for budget in range(1, min(len(free), 5) + 1):
+        out = dfs(0, {}, budget)
+        if out:
+            return out
+    return None
+
+
 
 
 def _plan_ok(reel: Reel, pi: int, c: dict) -> bool:
@@ -534,6 +629,77 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
             rep["partners"] = {"tried": part, "moved": moved}
             return bool(moved) and not rep.get("stopped")
 
+        def replan_stage() -> None:
+            """w32 (ported in spirit from HANDS H21 shot_search._replan): the search + the partner round could not cure a repeat, so the repair moves to the PLAN. The pairs the render MEASURED as one picture (a still-repeated shot + the earlier shots it looks like) are FORBIDDEN pairs of
+            replan_alloc (they must stand >= PAIR_EL degrees apart in measured lens height; the pair members move, then their neighbours, then every comp part); only the shots whose composition changed (+ the later acts of their lines, whose camera reads the earlier acts) are rendered, the whole gate judges the result,
+            and the re-plan stays ONLY when it leaves fewer repeats (or as many with fewer fails) and no new non-repeat fail; a rejected re-plan adds the pairs it showed to the forbidden set of the next round"""
+            nonlocal v
+            from contextlib import ExitStack
+            forbid: list = []
+            tried_sig: set = set()
+            for rnd in range(REPLAN_ROUNDS):
+                by = fails_of(v)
+                rep_shots = [i for i in sorted(by) if i is not None and 0 <= i < len(reel.shots) and any(r in by[i] for r in REPEAT_RULES)]
+                if not rep_shots or rep.get("stopped"):
+                    return
+                like = looks_like(v)
+                parts = reel.full["parts"]
+                for i in rep_shots:
+                    for j in dict.fromkeys(like.get(i, []) + partners(reel, v, i)):
+                        pj, pi_ = reel.part(j), reel.part(i)
+                        if j < i and pj is not None and pi_ is not None and parts[pj].get("comp") and parts[pi_].get("comp") and (pj, pi_) not in forbid:
+                            forbid.append((pj, pi_))
+                if not forbid:
+                    return
+                els, tier_el = measured_els(reel)
+                part_el = {reel.part(j): e for j, e in els.items() if reel.part(j) is not None}
+                seeds = {x for pr_ in forbid for x in pr_}
+                alloc = None
+                for reach in REPLAN_REACH:
+                    alloc = replan_alloc(parts, forbid, seeds, reach, part_el, tier_el, tried_sig, reel.full["lines"])
+                    if alloc:
+                        break
+                if not alloc:
+                    rep.setdefault("replan", []).append({"round": rnd, "pairs": [list(x) for x in forbid], "result": "no legal allocation"})
+                    return
+                tried_sig.add(tuple(sorted((j, wp.key(c)) for j, c in alloc.items())))
+                assign = {pi: {"comp": dict(c), "off": parts[pi].get("off", 0.0)} for pi, c in alloc.items()}
+                changed = sorted(i for i in range(len(reel.shots)) if reel.part(i) in assign)
+                lines_ch = {reel.shots[i]["world"]["line"]: i for i in reversed(changed)}      # the first changed shot of each line: its later acts read its camera (similar_shot)
+                follow = [i for i in range(len(reel.shots)) if reel.shots[i]["world"]["line"] in lines_ch and i > lines_ch[reel.shots[i]["world"]["line"]] and reel.part(i) is not None and reel.full["parts"][reel.part(i)].get("kind") == "act"]
+                shots_r = sorted(set(changed) | set(follow))
+                frames = sorted({f for i in shots_r for f in reel.of[i]})
+                if not fits(frames):
+                    rep["stopped"] = f"deadline in the re-plan (round {rnd})"
+                    return
+                cur_rep, cur_total = _repeats(v["fails"]), len(v["fails"])
+                d, probes = render_cached(apply(reel.props, assign), frames, cache, render, scale, src, stats, par=slots)
+                if d is None or not all(any(q.get("f") == f for q in probes) for f in frames):
+                    rep.setdefault("replan", []).append({"round": rnd, "pairs": [list(x) for x in forbid], "changed": changed, "result": "render incomplete"})
+                    return
+                with ExitStack() as es:
+                    for i in shots_r:
+                        es.enter_context(reel.trial(i, d, probes))
+                    vj = reel.verdict()
+                    seen = looks_like(vj)
+                score = (_repeats(vj["fails"]), len(vj["fails"]))
+                worse = {k_ for k_ in _new_fail_keys(vj, v) if k_[1] not in REPEAT_RULES}
+                kept = score < (cur_rep, cur_total) and not worse
+                log(f"[shot_search] replan {rnd}: forbidden pairs {forbid}, parts moved {sorted(assign)} (shots {changed}, +{len(follow)} followers): repeats {cur_rep} -> {score[0]}, fails {cur_total} -> {score[1]}{'' if kept else ' (not kept)'}")
+                rep.setdefault("replan", []).append({"round": rnd, "pairs": [list(x) for x in forbid], "changed": changed, "picks": {str(pi): c["comp"] for pi, c in assign.items()}, "fails": f"{cur_total}->{score[1]}", "repeats": f"{cur_rep}->{score[0]}", "kept": kept})
+                if kept:
+                    reel.props = apply(reel.props, assign)
+                    reel.full, reel.shots = wp.share(reel.props), reel.props["ah"]["shots"]
+                    reel.put(d, probes, frames)
+                    v = reel.verdict()
+                    rep["accepted"].append({"shot": changed[0], "part": sorted(assign)[0], "pick": {str(pi): c["comp"] for pi, c in assign.items()}, "fails": f"{cur_total}->{len(v['fails'])}", "was": [], "replan": True})
+                else:
+                    for i, js in seen.items():      # what the rejected plan showed: those pairs are forbidden from now on too
+                        for j in js:
+                            pj, pi_ = reel.part(j), reel.part(i)
+                            if j < i and pj is not None and pi_ is not None and parts[pj].get("comp") and parts[pi_].get("comp") and (pj, pi_) not in forbid:
+                                forbid.append((pj, pi_))
+
         for stage in (0, 1):      # w31 (from HANDS H20): stage 1 = the partner round (a repeat is a PAIR), then a short second search of the shots still repeated
             if stage == 1:
                 if not joint_stage():
@@ -605,6 +771,8 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                     break
                 if not took and not any(by[i] and any(r in by[i] for r in REPEAT_RULES) for i in todo if i in by):      # a whole round took nothing: another round of the next-ranked candidates rarely pays, except for a repeat (Dec 11: mms round 0 took nothing, 3 repeats stayed; the next candidates span other cells)
                     break
+        if _repeats(v["fails"]) and not rep.get("stopped"):      # w32: a repeat that survived the search and the partner round is repaired at the plan level
+            replan_stage()
         final = fails_of(v)
         rep["unresolved"] = sorted(i for i in final if i is not None)
         rep["final"] = _count(v)

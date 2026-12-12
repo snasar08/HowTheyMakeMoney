@@ -595,7 +595,7 @@ const makeCore = (w: WorldFull): Core => {
     let from: V3, look: V3;
     // round 8 composition (python world_parts comp): the background the camera looks onto behind the hero, the camera height, the hero's place in the frame, the size class
     const cp = part.kind === "act" && !ln.tilt ? part.comp : undefined;
-    let cdy = NaN, clookUp = 0, csd = 0, ck = 1, pyPrev = NaN;      // pyPrev: the camera yaw round the pad of this line's previous act (the gate's similar_shot compares it)
+    let cdy = NaN, clookUp = 0, csd = 0, ck = 1; let pyPrev: number[] = [], pySide: number[] = [];      // pyPrev: the camera yaw round the pad of every act this shot is compared with (the gate's similar_shot: the last 2 shots; w32), pySide: the side of each of them the part is planned on
     if (cp) {
       stn.grp.updateMatrixWorld(true);
       const Hw = [c.x + hm.pos[0], c.z + hm.pos[2]], bb = new THREE.Box3(); stn.piece.main.forEach((o) => bb.expandByObject(o)); const tc = bb.getCenter(new THREE.Vector3());
@@ -608,13 +608,15 @@ const makeCore = (w: WorldFull): Core => {
       cdy = { low: -0.05, eye: 0.08, high: 0.34 }[cp.h] ?? 0.08; if (cp.bg === "sky") { cdy = -0.12; clookUp = 0.27; } else if (cp.h === "low") clookUp = 0.06;
       csd = { L: 0.07, C: 0, R: -0.07 }[cp.pos] ?? 0; ck = { near: 0.92, mid: 1, far: 1.25 }[cp.size] ?? 1;
       if (!noRef) {      // similar_shot: against the previous act of this line the camera azimuth round the pad differs >= 28 degrees: step the azimuth (inside the front half) until it does
-        const pv = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).slice(-1)[0];
-        if (pv) {
+        // w32: the gate compares a shot with the previous TWO shots of its line (not only the previous act): redbull 4 / 5 / 6 (yaw 0.63, 0.0, 0.11: shot 6 stood 6 degrees from shot 4's camera after it only left shot 5's), mms 3 / 4, 11 / 12
+        const pvs = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).slice(-1).concat(PARTS.filter((q) => q.a < part.a).slice(-2).filter((q) => q.line === best && q.kind === "act")).filter((q, n, ar) => ar.indexOf(q) === n);
+        if (pvs.length) {
           const yw = (pp: number) => { const d0 = DCAM * ck, cs0 = Math.sqrt(1 - cdy * cdy); return Math.atan2(hm.pos[0] + Math.sin(pp) * d0 * cs0, hm.pos[2] + Math.cos(pp) * d0 * cs0); };
-          const ps = shotAt(pv.a + pv.n / 2, best), py = Math.atan2(ps.from[0] - c.x, ps.from[2] - c.z);
-          pyPrev = py;
-          const gap = (pp: number) => Math.abs(wrapA(yw(pp) - py));
+          const pys = pvs.map((pv) => { const ps = shotAt(pv.a + pv.n / 2, best); return Math.atan2(ps.from[0] - c.x, ps.from[2] - c.z); });
+          pyPrev = pys;
+          const gap = (pp: number) => Math.min(...pys.map((py) => Math.abs(wrapA(yw(pp) - py))));
           if (gap(ph) < 0.5) { let bp = ph, bg = gap(ph); for (const dd of [0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) { const q = frontPh(ph + dd, hm.face); if (gap(q) > bg) { bg = gap(q); bp = q; } } ph = bp; }
+          pySide = pys.map((py) => (wrapA(yw(ph) - py) >= 0 ? 1 : -1));      // w32: ONE side of each earlier camera for the whole shot (frame independent: the mid-shot hero): redbull w30 shot 6 swung from -0.67 to +0.9 across shot 5's 0.0, so the gate's median yaw (the mean of its 2 frames) landed on it
         }
       }
     }
@@ -727,8 +729,8 @@ const makeCore = (w: WorldFull): Core => {
           if (best2) from = best2; }
         // Dec 12 w30 (mms w29 shots 3 / 4: two acts of one line 1 deg apart = similar_shot; the follow / fit / swing above re-clamp the azimuth the step-away chose): a GUARANTEE on the FINAL lens. Against the previous act of this line the camera yaw round the pad must differ >= 0.5 rad (28 deg; the gate's
         // similar_shot is 25), so the smallest swing round the look point (front half, the fit's margin held, no more blocked rays than now) that makes it so is taken
-        if (part.kind === "act" && Number.isFinite(pyPrev)) {
-          const yawOf = (fr: V3) => Math.atan2(fr[0] - c.x, fr[2] - c.z), gapOf = (fr: V3) => Math.abs(wrapA(yawOf(fr) - pyPrev));
+        if (part.kind === "act" && pyPrev.length) {
+          const yawOf = (fr: V3) => Math.atan2(fr[0] - c.x, fr[2] - c.z), gapOf = (fr: V3) => Math.min(...pyPrev.map((py, k) => pySide[k] * wrapA(yawOf(fr) - py)));      // signed: >= 0.5 on the planned side of EVERY compared camera
           if (gapOf(from) < 0.5) {
             const px = look[0], pz = look[2], h0 = occ.length ? hitsOf(from) : 0; let bestC: V3 | null = null, bestG = gapOf(from);
             sep: for (const sc of [1, 0.85]) for (const dl of [0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2, 1.5, -1.5, 1.9, -1.9]) {
