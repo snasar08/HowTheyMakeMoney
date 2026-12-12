@@ -1,0 +1,131 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "obj_small",
+   "shot": 0,
+   "frame": 5,
+   "detail": "step object covers 7.6% of the frame (< 15%)"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 0,
+   "frame": 5,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 2,
+   "frame": 48,
+   "detail": "step object covers 4.4% of the frame (< 15%)"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 2,
+   "frame": 48,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 4,
+   "frame": 96,
+   "detail": "step object covers 3.7% of the frame (< 15%)"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 4,
+   "frame": 96,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 4,
+   "frame": 104,
+   "detail": "a forearm shows 2.3 x the hand's size on screen (28% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 10,
+   "frame": 247,
+   "detail": "the object shows only 1 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 10,
+   "frame": 247,
+   "detail": "a forearm shows 2.3 x the hand's size on screen (20% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "unsupported",
+   "shot": 10,
+   "frame": 247,
+   "detail": "floating in mid-air, neither held nor resting: part#7 base 0.04 m over the table, nearest hand 21 cm; part#8 base 0.05 m over the table, nearest hand 20 cm; part#9 base 0.07 m over the table, nearest hand 18 cm"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 19,
+   "frame": 649,
+   "detail": "a forearm shows 1.7 x the hand's size on screen (14% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 21,
+   "frame": 730,
+   "detail": "looks like shot 11: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 96,
+   "detail": "insert shows the same object as the earlier insert of shot 0 (height 0.130 / 0.130 m, width 0.69 / 0.66 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 193,
+   "detail": "insert shows the same object as the earlier insert of shot 6 (height 0.357 / 0.357 m, width 0.24 / 0.24 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 423,
+   "detail": "insert shows the same object as the earlier insert of shot 12 (height 0.388 / 0.388 m, width 0.69 / 0.69 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 549,
+   "detail": "insert shows the same object as the earlier insert of shot 12 (height 0.388 / 0.388 m, width 0.69 / 0.69 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 649,
+   "detail": "insert shows the same object as the earlier insert of shot 12 (height 0.388 / 0.388 m, width 0.69 / 0.69 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 690,
+   "detail": "insert shows the same object as the earlier insert of shot 15 (height 0.238 / 0.238 m, width 0.63 / 0.63 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.008,
+  "hands_fails": 18,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (79 s left, a round takes 517 s)"
+}

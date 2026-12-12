@@ -1,0 +1,313 @@
+[toon] director: script, 7 sentences
+[plan] content/scripts/227-hands-grilled-cheese.json: planned with the current planner (22 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 10 s of 3000 s
+planpix 12 frames: bundle 35.0s, page+frames 166.7s
+planpix 16 frames: bundle 34.0s, page+frames 187.2s
+planpix 16 frames: bundle 35.0s, page+frames 188.9s
+[plan_pix] 22 of 22 shots drawn in 224.5 s: plan-time fails [(0, 'obj_small'), (0, 'product_generic'), (2, 'arm_floating'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (4, 'forearm_long'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'obj_occluded'), (4, 'object_cut'), (4, 'product_generic'), (4, 'repeated_object'), (5, 'object_buried'), (6, 'idle_hands'), (6, 'object_cut'), (6, 'product_generic'), (8, 'repeated_object'), (9, 'hands_unlevel'), (9, 'object_buried'), (10, 'forearm_long'), (10, 'idle_hands'), (10, 'obj_small'), (10, 'object_cut'), (10, 'product_generic'), (11, 'hands_unlevel'), (12, 'idle_hands'), (12, 'near_intrusion'), (12, 'obj_occluded'), (12, 'obj_small'), (12, 'object_cut'), (12, 'product_generic'), (13, 'hands_unlevel'), (13, 'result_invisible'), (14, 'idle_hands'), (14, 'near_intrusion'), (14, 'obj_occluded'), (14, 'object_cut'), (14, 'repeated_object'), (15, 'hands_empty'), (15, 'obj_occluded'), (15, 'obj_small'), (15, 'object_cut'), (15, 'product_generic'), (17, 'idle_hands'), (17, 'near_intrusion'), (17, 'obj_occluded'), (17, 'object_cut'), (17, 'repeated_object'), (18, 'hands_unlevel'), (19, 'arm_floating'), (19, 'forearm_long'), (19, 'idle_hands'), (19, 'obj_occluded'), (19, 'obj_small'), (19, 'object_cut'), (19, 'product_generic'), (19, 'repeated_object'), (20, 'hand_giant'), (20, 'hands_empty'), (20, 'obj_small'), (20, 'object_cut'), (20, 'product_generic'), (20, 'repeated_object'), (21, 'repeated_shot'), (21, 'result_invisible')]
+planpix 36 frames: bundle 1.1s, page+frames 414.0s
+planpix 36 frames: bundle 1.0s, page+frames 421.3s
+planpix 36 frames: bundle 1.1s, page+frames 461.3s
+planpix 36 frames: bundle 1.7s, page+frames 429.2s
+planpix 36 frames: bundle 1.9s, page+frames 439.1s
+planpix 36 frames: bundle 1.3s, page+frames 420.4s
+planpix 6 frames: bundle 1.3s, page+frames 65.5s
+planpix 36 frames: bundle 1.9s, page+frames 185.8s
+[plan_pix] repair pass 0: targets [4, 5, 8, 9, 10, 12, 14, 17, 19, 20, 21, 2, 0, 3, 1, 6, 7] (11 failing), 129 candidates asked, 129 drawn, plan fails 17 (8 a shot, est 1071 s of 1161 s)
+[plan_pix] pass 0: repaired [4, 17, 20]; plan fails now [(4, 'forearm_long'), (4, 'repeated_object'), (5, 'object_buried'), (8, 'repeated_object'), (9, 'object_buried'), (10, 'forearm_long'), (12, 'near_intrusion'), (14, 'near_intrusion'), (14, 'repeated_object'), (17, 'repeated_object'), (19, 'forearm_long'), (19, 'repeated_object'), (20, 'repeated_object'), (21, 'repeated_shot')]
+[plan_pix] repair pass 1: no time (76 s left, 11 shots x 3 candidates need 294 s)
+[budget] plan_pix done: 1319 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 31.5s
+bundle 31.7s
+bundle 31.8s
+still 13 27.2s
+still 17 30.8s
+still 30 31.5s
+still 34 28.8s
+still 42 29.4s
+still 79 30.3s
+still 57 31.8s
+still 123 29.0s
+still 69 31.8s
+still 81 29.7s
+still 94 29.1s
+still 164 31.7s
+still 104 29.3s
+still 126 29.3s
+still 205 30.0s
+still 126 29.6s
+still 164 29.3s
+still 253 27.8s
+bundle 21.3s
+still 30 11.3s
+still 75 11.6s
+still 116 11.4s
+still 156 10.7s
+bundle 7.1s
+bundle 7.4s
+bundle 7.5s
+still 13 30.2s
+still 15 31.4s
+still 14 32.0s
+still 36 30.0s
+still 41 32.3s
+still 38 32.4s
+still 59 25.3s
+still 62 27.8s
+still 67 39.1s
+still 82 30.4s
+still 86 28.6s
+still 93 28.9s
+still 105 29.1s
+still 110 28.4s
+still 119 29.1s
+still 128 29.2s
+still 134 30.4s
+bundle 9.8s
+still 145 25.7s
+bundle 8.0s
+bundle 10.3s
+still 17 25.3s
+still 22 25.0s
+still 24 38.6s
+still 46 29.5s
+still 60 29.5s
+still 65 31.0s
+still 75 31.6s
+still 98 27.6s
+still 106 29.1s
+still 104 31.0s
+still 136 31.0s
+still 147 29.3s
+still 174 28.6s
+still 133 29.3s
+still 188 29.2s
+still 212 27.6s
+still 162 28.8s
+bundle 9.1s
+bundle 8.1s
+still 229 21.4s
+bundle 10.7s
+still 31 27.0s
+still 24 28.6s
+still 24 31.0s
+still 83 35.0s
+still 65 33.2s
+still 64 28.3s
+still 106 29.2s
+still 135 31.2s
+still 104 28.3s
+still 147 26.2s
+still 187 28.3s
+still 144 38.6s
+still 188 29.7s
+still 239 28.1s
+still 184 29.4s
+still 229 30.3s
+still 291 29.3s
+bundle 6.7s
+still 224 16.6s
+still 24 13.8s
+still 65 11.2s
+still 106 11.3s
+still 147 11.2s
+still 188 11.4s
+bundle 4.2s
+still 15 11.5s
+still 41 11.2s
+still 66 11.0s
+still 90 12.0s
+bundle 4.2s
+still 24 11.3s
+still 65 11.5s
+still 106 11.2s
+bundle 4.2s
+still 22 11.4s
+still 62 10.8s
+[shot_search] round 0: 22 candidates (22 rendered, 0 cached, 0 failed), unresolved [0, 2, 4, 8, 10, 14, 17, 19, 20, 21]
+[shot_search] round 1: 59 candidates (81 rendered, 0 cached, 0 failed), unresolved [0, 2, 4, 8, 10, 14, 17, 19, 20, 21]
+[shot_search] round 2: 14 candidates (85 rendered, 0 cached, 0 failed), unresolved [0, 2, 4, 8, 10, 14, 17, 19, 20, 21]
+[shot_search] replan 0: forbidden pairs [(11, 21), (9, 21), (16, 21)], shots moved [11, 21]: unresolved [0, 2, 4, 8, 10, 14, 17, 19, 20, 21] -> [0, 2, 4, 8, 10, 14, 17, 19, 20, 21] (score (10, 7, 14) -> (10, 7, 14))
+[shot_search] replan 1: forbidden pairs [(11, 21), (9, 21), (16, 21)], shots moved [11, 21]: unresolved [0, 2, 4, 8, 10, 14, 17, 19, 20, 21] -> [0, 2, 4, 8, 10, 14, 17, 19, 20, 21] (score (10, 7, 14) -> (10, 7, 14))
+[shot_search] replan 2: forbidden pairs [(11, 21), (9, 21), (16, 21)], shots moved [11, 21]: unresolved [0, 2, 4, 8, 10, 14, 17, 19, 20, 21] -> [0, 2, 4, 8, 10, 14, 17, 19, 20, 21] (score (10, 7, 14) -> (10, 7, 14))
+[shot_search] {"changed": [0, 10], "unresolved": [0, 2, 4, 8, 10, 14, 17, 19, 20, 21], "rounds": 3, "stopped": "deadline in round 2: 14 of 59 candidates affordable", "renders": 90, "cached": 0, "failed": 0, "skipped": 18, "seconds": 1024.4, "per_still": 28.6}
+[budget] search done: 2343 s of 3000 s
+bundle 4.4s
+still 5 11.7s
+still 13 11.5s
+still 27 11.6s
+still 34 11.5s
+still 48 11.8s
+still 57 12.1s
+still 73 11.5s
+still 81 11.5s
+still 96 11.9s
+still 104 11.9s
+still 119 11.2s
+still 126 11.4s
+still 141 12.1s
+still 151 12.1s
+still 168 11.3s
+still 176 11.3s
+still 193 12.1s
+still 203 12.0s
+still 220 11.4s
+still 228 11.6s
+still 247 12.1s
+still 260 12.1s
+still 285 11.5s
+still 298 11.5s
+still 326 12.4s
+still 344 12.5s
+still 376 11.9s
+still 393 11.9s
+still 423 11.2s
+still 437 11.3s
+still 464 12.3s
+still 478 12.5s
+still 505 11.3s
+still 519 11.2s
+still 549 11.1s
+still 567 11.2s
+still 600 11.4s
+still 618 11.3s
+still 649 11.4s
+still 663 11.6s
+still 690 11.3s
+still 704 11.5s
+still 730 10.9s
+still 744 10.8s
+[gates] deadline before autofix round 1 (79 s left, a round takes 517 s)
+[budget] gate done: 2861 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 44,
+ "fails": [
+  {
+   "rule": "obj_small",
+   "shot": 0,
+   "frame": 5,
+   "detail": "step object covers 7.6% of the frame (< 15%)"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 0,
+   "frame": 5,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 2,
+   "frame": 48,
+   "detail": "step object covers 4.4% of the frame (< 15%)"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 2,
+   "frame": 48,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 4,
+   "frame": 96,
+   "detail": "step object covers 3.7% of the frame (< 15%)"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 4,
+   "frame": 96,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 4,
+   "frame": 104,
+   "detail": "a forearm shows 2.3 x the hand's size on screen (28% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 10,
+   "frame": 247,
+   "detail": "the object shows only 1 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 10,
+   "frame": 247,
+   "detail": "a forearm shows 2.3 x the hand's size on screen (20% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "unsupported",
+   "shot": 10,
+   "frame": 247,
+   "detail": "floating in mid-air, neither held nor resting: part#7 base 0.04 m over the table, nearest hand 21 cm; part#8 base 0.05 m over the table, nearest hand 20 cm; part#9 base 0.07 m over the table, nearest hand 18 cm"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 19,
+   "frame": 649,
+   "detail": "a forearm shows 1.7 x the hand's size on screen (14% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 21,
+   "frame": 730,
+   "detail": "looks like shot 11: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 96,
+   "detail": "insert shows the same object as the earlier insert of shot 0 (height 0.130 / 0.130 m, width 0.69 / 0.66 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 193,
+   "detail": "insert shows the same object as the earlier insert of shot 6 (height 0.357 / 0.357 m, width 0.24 / 0.24 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 423,
+   "detail": "insert shows the same object as the earlier insert of shot 12 (height 0.388 / 0.388 m, width 0.69 / 0.69 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 549,
+   "detail": "insert shows the same object as the earlier insert of shot 12 (height 0.388 / 0.388 m, width 0.69 / 0.69 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 649,
+   "detail": "insert shows the same object as the earlier insert of shot 12 (height 0.388 / 0.388 m, width 0.69 / 0.69 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 690,
+   "detail": "insert shows the same object as the earlier insert of shot 15 (height 0.238 / 0.238 m, width 0.63 / 0.63 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.008,
+  "hands_fails": 18,
+  "jersey_colour_warnings": 0
+ }
+}
