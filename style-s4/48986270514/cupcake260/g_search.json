@@ -1,0 +1,102 @@
+{
+ "changed": [
+  6
+ ],
+ "unresolved": [
+  4,
+  6,
+  8,
+  10,
+  14
+ ],
+ "rounds": 4,
+ "pred": {
+  "1": {
+   "err": [
+    -0.003,
+    0.003,
+    0.002
+   ],
+   "ok": true
+  },
+  "3": {
+   "err": [
+    0.003,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  },
+  "5": {
+   "err": [
+    -0.003,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  },
+  "7": {
+   "err": [
+    0.004,
+    0.003,
+    0.002
+   ],
+   "ok": true
+  },
+  "9": {
+   "err": [
+    -0.001,
+    0.002,
+    0.002
+   ],
+   "ok": true
+  },
+  "11": {
+   "err": [
+    0.001,
+    0.003,
+    0.002
+   ],
+   "ok": true
+  },
+  "13": {
+   "err": [
+    -0.001,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  },
+  "15": {
+   "err": [
+    0.001,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  }
+ },
+ "joint": {
+  "partners": [
+   2
+  ],
+  "moved": [],
+  "unresolved": [
+   4,
+   6,
+   8,
+   10,
+   14
+  ]
+ },
+ "replan": {
+  "round": 0,
+  "result": "no repeated MID to forbid: the unresolved shots are 4 (insert/decorate), 6 (insert/decorate), 8 (insert/decorate), 10 (insert/decorate), 14 (insert/decorate)"
+ },
+ "renders": 118,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 769.4,
+ "per_still": 17.7,
+ "shots": 7
+}

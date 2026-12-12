@@ -1,0 +1,328 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/260-hands-decorate-cupcake.json: planned with the current planner (16 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 8 s of 3000 s
+planpix 8 frames: bundle 24.9s, page+frames 67.0s
+planpix 12 frames: bundle 25.3s, page+frames 80.4s
+planpix 12 frames: bundle 25.3s, page+frames 82.0s
+[plan_pix] 16 of 16 shots drawn in 107.8 s: plan-time fails [(1, 'hands_unlevel'), (2, 'arm_floating'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'unsupported'), (3, 'hands_unlevel'), (4, 'idle_hands'), (4, 'obj_small'), (4, 'object_cut'), (4, 'product_generic'), (4, 'repeated_object'), (5, 'hands_unlevel'), (5, 'object_buried'), (6, 'repeated_shot'), (7, 'hands_unlevel'), (8, 'idle_hands'), (8, 'near_intrusion'), (8, 'obj_occluded'), (8, 'object_cut'), (8, 'repeated_object'), (8, 'unsupported'), (9, 'hands_unlevel'), (9, 'result_invisible'), (10, 'arm_floating'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'object_cut'), (10, 'repeated_object'), (10, 'unsupported'), (11, 'hands_unlevel'), (11, 'result_invisible'), (12, 'repeated_object'), (12, 'repeated_shot'), (13, 'hands_unlevel'), (13, 'result_invisible'), (14, 'idle_hands'), (14, 'near_intrusion'), (14, 'repeated_object'), (14, 'repeated_shot'), (14, 'unsupported'), (15, 'hands_unlevel')]
+planpix 36 frames: bundle 0.8s, page+frames 233.3s
+planpix 36 frames: bundle 0.8s, page+frames 240.3s
+planpix 36 frames: bundle 0.7s, page+frames 245.7s
+planpix 32 frames: bundle 1.0s, page+frames 148.8s
+planpix 36 frames: bundle 1.1s, page+frames 161.0s
+[plan_pix] repair pass 0: targets [4, 5, 6, 8, 10, 12, 14, 2, 0, 3, 1] (7 failing), 88 candidates asked, 88 drawn, plan fails 12 (8 a shot, est 714 s of 1279 s)
+[plan_pix] pass 0: repaired [10, 14]; plan fails now [(4, 'repeated_object'), (5, 'object_buried'), (6, 'repeated_shot'), (8, 'near_intrusion'), (8, 'repeated_object'), (10, 'repeated_object'), (12, 'repeated_object'), (12, 'repeated_shot'), (14, 'repeated_object')]
+planpix 36 frames: bundle 0.7s, page+frames 239.4s
+planpix 36 frames: bundle 0.8s, page+frames 242.3s
+planpix 36 frames: bundle 0.7s, page+frames 244.6s
+planpix 30 frames: bundle 0.9s, page+frames 136.3s
+planpix 36 frames: bundle 1.1s, page+frames 151.9s
+[plan_pix] repair pass 1: targets [4, 5, 6, 8, 10, 12, 14, 2, 0, 3, 1] (7 failing), 87 candidates asked, 87 drawn, plan fails 9 (8 a shot, est 714 s of 875 s)
+[plan_pix] pass 1: repaired [8, 10, 12, 14]; plan fails now [(4, 'repeated_object'), (5, 'object_buried'), (6, 'repeated_shot'), (8, 'repeated_object'), (10, 'repeated_object'), (12, 'repeated_object'), (14, 'repeated_object')]
+[budget] plan_pix done: 920 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 21.9s
+bundle 21.9s
+bundle 22.0s
+still 13 15.6s
+still 17 16.5s
+still 30 17.5s
+still 34 16.9s
+still 43 17.6s
+still 79 18.5s
+still 60 18.5s
+still 70 18.1s
+still 129 17.7s
+still 88 15.5s
+still 95 17.8s
+still 178 17.0s
+still 116 14.5s
+still 135 11.8s
+still 141 12.7s
+still 184 12.1s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 23.3s
+bundle 23.3s
+bundle 25.2s
+still 17 15.4s
+still 17 17.8s
+still 17 18.1s
+still 46 17.1s
+still 46 17.7s
+still 46 17.4s
+still 75 17.1s
+still 75 17.5s
+still 75 17.5s
+still 104 16.1s
+still 104 18.1s
+still 104 17.6s
+still 133 16.8s
+still 133 15.3s
+still 133 16.9s
+still 162 18.3s
+still 162 16.5s
+still 162 16.4s
+bundle 5.7s
+bundle 5.0s
+bundle 4.4s
+still 30 16.5s
+still 30 17.6s
+still 30 17.0s
+still 80 17.1s
+still 80 17.6s
+still 80 20.4s
+still 130 19.1s
+still 130 16.3s
+still 130 16.6s
+still 180 17.8s
+still 180 16.3s
+still 180 17.3s
+still 230 16.7s
+still 230 16.3s
+still 230 16.5s
+still 280 16.8s
+still 280 17.4s
+still 280 15.8s
+bundle 5.0s
+bundle 5.0s
+bundle 5.1s
+still 17 16.2s
+still 17 17.9s
+still 17 19.0s
+still 46 15.8s
+still 46 18.9s
+still 46 19.2s
+still 75 15.1s
+still 75 15.8s
+still 75 16.7s
+still 104 17.4s
+still 104 15.1s
+still 104 17.3s
+still 133 18.4s
+still 133 18.8s
+still 133 17.0s
+still 162 17.3s
+still 162 18.3s
+still 162 16.4s
+bundle 5.8s
+bundle 3.6s
+still 30 9.8s
+still 30 10.9s
+still 80 13.2s
+still 80 12.0s
+still 130 11.9s
+still 130 11.4s
+still 180 12.8s
+still 180 11.3s
+still 230 12.0s
+still 230 12.2s
+still 280 12.0s
+still 280 11.6s
+bundle 5.2s
+bundle 5.3s
+bundle 5.4s
+still 17 16.7s
+still 17 17.5s
+still 17 18.8s
+still 46 15.7s
+still 46 15.4s
+still 46 17.2s
+still 75 18.3s
+still 75 18.3s
+still 75 17.7s
+still 104 17.1s
+still 104 17.9s
+still 104 17.7s
+still 133 17.0s
+still 133 17.8s
+still 133 17.2s
+still 162 17.2s
+still 162 19.7s
+still 162 18.4s
+bundle 5.7s
+bundle 3.6s
+still 30 11.3s
+still 30 11.6s
+still 80 12.0s
+still 80 11.5s
+still 130 12.2s
+still 130 11.9s
+still 180 11.4s
+still 180 12.3s
+still 230 12.2s
+still 230 11.4s
+still 280 12.0s
+still 280 11.3s
+bundle 3.6s
+bundle 3.7s
+still 18 11.7s
+still 18 12.0s
+still 49 11.5s
+still 49 12.3s
+still 80 11.8s
+still 80 10.9s
+[shot_search] round 0: 16 candidates (16 rendered, 0 cached, 0 failed), unresolved [4, 6, 8, 10, 12, 14]
+[shot_search] round 1: 36 candidates (52 rendered, 0 cached, 0 failed), unresolved [4, 6, 8, 10, 14]
+[shot_search] round 2: 30 candidates (82 rendered, 0 cached, 0 failed), unresolved [4, 6, 8, 10, 14]
+[shot_search] round 3: 30 candidates (112 rendered, 0 cached, 0 failed), unresolved [4, 6, 8, 10, 14]
+[shot_search] replan 0 skipped: no repeated MID to forbid: the unresolved shots are 4 (insert/decorate), 6 (insert/decorate), 8 (insert/decorate), 10 (insert/decorate), 14 (insert/decorate)
+[shot_search] {"changed": [6], "unresolved": [4, 6, 8, 10, 14], "rounds": 4, "renders": 118, "cached": 0, "failed": 0, "seconds": 769.4, "per_still": 17.7}
+[budget] search done: 1690 s of 3000 s
+bundle 2.7s
+still 5 6.2s
+still 13 6.2s
+still 27 7.3s
+still 34 7.4s
+still 49 7.5s
+still 60 7.4s
+still 79 6.6s
+still 88 6.6s
+still 106 7.9s
+still 116 7.8s
+still 133 7.5s
+still 141 7.5s
+still 158 7.0s
+still 168 7.1s
+still 186 6.8s
+still 194 6.8s
+still 211 7.2s
+still 221 7.3s
+still 238 6.9s
+still 246 6.9s
+still 268 6.4s
+still 286 6.4s
+still 318 7.1s
+still 335 7.2s
+still 367 7.2s
+still 385 7.1s
+still 417 7.4s
+still 434 7.4s
+still 466 6.5s
+still 484 6.6s
+still 516 7.2s
+still 533 6.9s
+[gates] round 0: fails [('forearm_long', 4), ('unsupported', 13), ('obj_occluded', 13), ('repeated_shot', 4), ('repeated_shot', 6), ('repeated_shot', 8), ('repeated_shot', 10), ('repeated_shot', 14)] -> autofix ['shot 4: work surface -> cloth + backdrop -> #80294c + place -> table, table layout rect (a repeated insert: the surround changes, not only the camera)', 'shot 6: work surface -> wood + backdrop -> #ffd23f + place -> shelf, table layout round (a repeated insert: the surround changes, not only the camera)', 'shot 8: work surface -> cloth + backdrop -> #e84a8a + place -> window, table layout round (a repeated insert: the surround changes, not only the camera)', 'shot 10: work surface -> wood + backdrop -> #ffd23f + place -> counter, table layout L (a repeated insert: the surround changes, not only the camera)', 'shot 13: camera -> actmidV', 'shot 14: work surface -> mat + backdrop -> #e84a8a + place -> table, table layout round (a repeated insert: the surround changes, not only the camera)', 'shot 4: candidate 0 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 4: candidate 1 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 4: candidate 2 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 4: candidate 3 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 6: candidate 0 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 6: candidate 1 refused (a plan rule breaks: [("insert backdrop #e#a#a repeats the previous insert\'s", 8), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13)])', 'shot 6: candidate 2 refused (a plan rule breaks: [("insert backdrop #e#a#a repeats the previous insert\'s", 8), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13)])', 'shot 6: candidate 3 refused (a plan rule breaks: [("insert backdrop #e#a#a repeats the previous insert\'s", 8), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13)])', 'shot 8: candidate 0 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 8: candidate 1 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 8: candidate 2 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 8: candidate 3 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 10: candidate 0 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 10: candidate 1 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 10: candidate 2 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 10: candidate 3 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 14: candidate 0 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 14: candidate 1 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 14: candidate 2 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])', 'shot 14: candidate 3 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 13), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 15)])']
+bundle 2.5s
+still 5 6.3s
+still 13 6.3s
+still 27 7.0s
+still 34 6.9s
+still 49 7.3s
+still 60 7.4s
+still 79 6.7s
+still 88 6.6s
+still 106 7.2s
+still 116 7.3s
+still 133 7.6s
+still 141 7.8s
+still 158 7.0s
+still 168 7.0s
+still 186 6.9s
+still 194 6.9s
+still 211 6.9s
+still 221 7.0s
+still 238 7.2s
+still 246 7.2s
+still 268 7.2s
+still 286 7.3s
+still 318 7.4s
+still 335 7.3s
+still 367 7.4s
+still 385 7.4s
+still 417 7.6s
+still 434 7.7s
+still 466 6.2s
+still 484 6.5s
+still 516 7.2s
+still 533 7.1s
+[budget] gate done: 2149 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 32,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 4,
+   "frame": 106,
+   "detail": "a forearm shows 1.7 x the hand's size on screen (16% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "unsupported",
+   "shot": 13,
+   "frame": 417,
+   "detail": "floating in mid-air, neither held nor resting: part#3 base 0.44 m over the table, nearest hand 4 cm"
+  },
+  {
+   "rule": "obj_occluded",
+   "shot": 13,
+   "frame": 417,
+   "detail": [
+    {
+     "name": "CylinderGeometry",
+     "area": 0.152
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.152
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.081
+    }
+   ]
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 106,
+   "detail": "insert shows the same object as the earlier insert of shot 0 (height 0.258 / 0.254 m, width 0.18 / 0.15 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 158,
+   "detail": "insert shows the same object as the earlier insert of shot 0 (height 0.258 / 0.254 m, width 0.18 / 0.15 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 211,
+   "detail": "insert shows the same object as the earlier insert of shot 2 (height 0.315 / 0.328 m, width 0.16 / 0.14 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 268,
+   "detail": "insert shows the same object as the earlier insert of shot 2 (height 0.328 / 0.328 m, width 0.14 / 0.14 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 466,
+   "detail": "insert shows the same object as the earlier insert of shot 8 (height 0.307 / 0.315 m, width 0.18 / 0.16 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 516,
+   "detail": "same composition as shot 13 (looks like shot 13): his head box (0.14, 0.08, 0.24) vs (-0.14, 0.08, 0.24) mirror-folded, camera 4 vs 4 deg up, the same round table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.008,
+  "hands_fails": 9,
+  "jersey_colour_warnings": 0
+ }
+}
