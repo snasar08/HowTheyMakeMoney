@@ -1,7 +1,7 @@
 {
   "https://sneakernews.com/2026/12/08/nike-caitlin-1-sea-of-red-kansas-city-chiefs-ih7423-601/": {
     "file": "pages/c320f8a3901c.txt",
-    "fetched_at": "2026-12-12T19:10:38.745312+00:00",
+    "fetched_at": "2026-12-12T19:11:17.171264+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
@@ -13,5 +13,44 @@
     "status": 200,
     "final_url": "https://hypebeast.com/2026/9/nike-caitlin-1-chiefs-ih7423-601-first-look-release-info",
     "content_type": "text/html; charset=UTF-8"
+  },
+  "https://sneakernews.com/2026/09/22/nike-caitlin-1-kansas-city-chiefs-sea-of-red-ih7423-601/": {
+    "file": "pages/aa4e3654979b.txt",
+    "fetched_at": "2026-12-12T19:11:17.582096+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.sneakerfiles.com/nike-caitlin-1-chiefs/": {
+    "file": "pages/6d176a4c02c8.txt",
+    "fetched_at": "2026-12-12T19:11:17.935407+00:00",
+    "ok": true,
+    "chars": 5461,
+    "status": 200,
+    "final_url": "https://www.sneakerfiles.com/nike-caitlin-1-chiefs/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://justfreshkicks.com/nike-caitlin-1-sea-of-red-ih7423-601/": {
+    "file": "pages/5e06ae17e8a4.txt",
+    "fetched_at": "2026-12-12T19:11:18.563778+00:00",
+    "ok": true,
+    "chars": 5880,
+    "status": 200,
+    "final_url": "https://justfreshkicks.com/nike-caitlin-1-sea-of-red-ih7423-601/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://sneakerbardetroit.com/nike-caitlin-1-sea-of-red-ih7423-601/": {
+    "file": "pages/c6802725261d.txt",
+    "fetched_at": "2026-12-12T19:11:19.040432+00:00",
+    "ok": true,
+    "chars": 2957,
+    "status": 200,
+    "final_url": "https://sneakerbardetroit.com/nike-caitlin-1-sea-of-red-ih7423-601/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.soleretriever.com/sneaker-release-dates/nike/caitlin-1/nike-caitlin-1-sea-of-red-ih7423-601": {
+    "file": "pages/eb1c19dd2db5.txt",
+    "fetched_at": "2026-12-12T19:11:20.007857+00:00",
+    "ok": false,
+    "error": "HTTP 403"
   }
 }
