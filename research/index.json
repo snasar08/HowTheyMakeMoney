@@ -1,0 +1,74 @@
+{
+  "https://en.wikipedia.org/wiki/Scottie_Barnes": {
+    "file": "pages/84ab5eea31bb.txt",
+    "fetched_at": "2026-12-12T18:54:32.732957+00:00",
+    "ok": true,
+    "chars": 45447,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Scottie_Barnes",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.spotrac.com/nba/player/_/id/76594/scottie-barnes": {
+    "file": "pages/2d8533ab1bd0.txt",
+    "fetched_at": "2026-12-12T18:54:33.255501+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.spotrac.com/nba/player/_/id/76594/scottie-barnes",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Toronto_Raptors": {
+    "file": "pages/ad0dbc3c454e.txt",
+    "fetched_at": "2026-12-12T18:54:33.705898+00:00",
+    "ok": true,
+    "chars": 140802,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Toronto_Raptors",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/NBA_salary_cap": {
+    "file": "pages/607a722ff5bc.txt",
+    "fetched_at": "2026-12-12T18:54:34.471562+00:00",
+    "ok": true,
+    "chars": 82269,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/NBA_salary_cap",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/2026%E2%80%9327_Toronto_Raptors_season": {
+    "file": "pages/8d9d931f8c3a.txt",
+    "fetched_at": "2026-12-12T18:54:34.902992+00:00",
+    "ok": true,
+    "chars": 21493,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Toronto_Raptors_season",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.espn.com/nba/player/gamelog/_/id/4683021/scottie-barnes": {
+    "file": "pages/6c13779fcfd8.txt",
+    "fetched_at": "2026-12-12T18:54:35.627468+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.espn.com/nba/player/gamelog/_/id/4683021/scottie-barnes",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.espn.com/nba/team/schedule/_/name/tor": {
+    "file": "pages/dcae7078e40c.txt",
+    "fetched_at": "2026-12-12T18:54:35.978598+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.espn.com/nba/team/schedule/_/name/tor",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.basketball-reference.com/players/b/barnesc01/gamelog/2027": {
+    "file": "pages/964fb01c7c31.txt",
+    "fetched_at": "2026-12-12T18:54:36.293177+00:00",
+    "ok": true,
+    "chars": 14295,
+    "status": 200,
+    "final_url": "https://www.basketball-reference.com/players/b/barnesc01/gamelog/2027",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
