@@ -1,0 +1,105 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 8,
+   "frame": 412,
+   "detail": "his head box [-0.932, -0.56, 1.104, 0.528] is only 95% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 8,
+   "frame": 428,
+   "detail": "his head box [-0.956, -0.546, 1.116, 0.557] is only 94% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 653,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 671,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 472,
+   "detail": "shot 9 looks like shot 1: blurred-picture difference 30.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 775,
+   "detail": "shot 15 looks like shot 0: blurred-picture difference 33.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 1: blurred-picture difference 31.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.5,
+  "hero_pct_median": 62.949999999999996,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.207,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "face_cut": [
+     8
+    ],
+    "repeated_shot": [
+     9,
+     15,
+     16
+    ],
+    "sit_idle": [
+     13
+    ]
+   },
+   "autofix": [
+    "shot 13: seated picture cut without the paper in the frame -> the act's own camera",
+    "shot 9: repeated picture - moved to the zone 'premiere' of his world",
+    "shot 15: repeated picture - moved to the zone 'set' of his world",
+    "shot 16: repeated picture - moved to the zone 'premiere' of his world",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 14"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_cut": [
+     8
+    ],
+    "repeated_shot": [
+     9,
+     15,
+     16
+    ],
+    "sit_idle": [
+     13
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
