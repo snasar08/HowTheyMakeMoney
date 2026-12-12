@@ -1,0 +1,171 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 19,
+   "frame": 899,
+   "detail": {
+    "name": "SphereGeometry",
+    "area": 0.099,
+    "dist": 6.67
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 19,
+   "frame": 899,
+   "detail": {
+    "name": "SphereGeometry",
+    "area": 0.099,
+    "dist": 6.67
+   }
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 761,
+   "detail": "his head sits where it did in shot 12 (centre -0.27,0.15 vs -0.42,0.15; size 0.20 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 19,
+   "frame": 899,
+   "detail": "1 face(s) cut by the frame edge at [[1.04, -0.45]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 19,
+   "frame": 910,
+   "detail": "1 face(s) cut by the frame edge at [[0.95, -0.45]]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 536,
+   "detail": "looks like shot 8: SSIM 0.61 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 50.099999999999994,
+  "small_shots": [],
+  "occlusions": 2,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.188,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.076,
+   0.152,
+   0.185
+  ],
+  "2": [
+   0.237,
+   0.065,
+   0.16
+  ],
+  "3": [
+   -0.423,
+   0.049,
+   0.182
+  ],
+  "4": [
+   -0.366,
+   0.356,
+   0.242
+  ],
+  "5": [
+   -0.276,
+   0.021,
+   0.163
+  ],
+  "6": [
+   -0.018,
+   0.104,
+   0.181
+  ],
+  "7": [
+   -0.028,
+   0.334,
+   0.254
+  ],
+  "8": [
+   -0.104,
+   -0.039,
+   0.146
+  ],
+  "9": [
+   -0.411,
+   -0.046,
+   0.143
+  ],
+  "10": [
+   -0.466,
+   0.017,
+   0.161
+  ],
+  "11": [
+   -0.427,
+   0.252,
+   0.215
+  ],
+  "12": [
+   -0.422,
+   0.15,
+   0.181
+  ],
+  "13": [
+   -0.44,
+   -0.039,
+   0.144
+  ],
+  "14": [
+   -0.066,
+   0.299,
+   0.242
+  ],
+  "15": [
+   -0.274,
+   0.154,
+   0.199
+  ],
+  "16": [
+   -0.235,
+   0.035,
+   0.167
+  ],
+  "17": [
+   -0.238,
+   -0.041,
+   0.145
+  ],
+  "18": [
+   -0.268,
+   0.309,
+   0.235
+  ],
+  "19": [
+   -0.449,
+   -0.039,
+   0.143
+  ],
+  "20": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ }
+}
