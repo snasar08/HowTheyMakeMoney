@@ -1,0 +1,50 @@
+{
+  "https://www.foodbusinessnews.net/articles/31432-the-hershey-co-to-acquire-built-brands": {
+    "file": "pages/192b96c1c36d.txt",
+    "fetched_at": "2026-12-12T16:19:20.737208+00:00",
+    "ok": true,
+    "chars": 4636,
+    "status": 200,
+    "final_url": "https://www.foodbusinessnews.net/articles/31432-the-hershey-co-to-acquire-built-brands",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.just-food.com/news/hershey-expands-protein-portfolio-with-2-8bn-built-brands-purchase/": {
+    "file": "pages/b77e531c1cbb.txt",
+    "fetched_at": "2026-12-12T16:19:21.451619+00:00",
+    "ok": true,
+    "chars": 11364,
+    "status": 200,
+    "final_url": "https://www.just-food.com/news/hershey-expands-protein-portfolio-with-2-8bn-built-brands-purchase/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.fooddive.com/news/hershey-buy-protein-bar-maker-built-for-28b-snacking/876247/": {
+    "file": "pages/018c0990319d.txt",
+    "fetched_at": "2026-12-12T16:19:21.875136+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.cspdailynews.com/snacks-candy/hershey-agrees-buy-protein-bar-maker-built-brands-28b": {
+    "file": "pages/8841c0776e68.txt",
+    "fetched_at": "2026-12-12T16:19:22.223736+00:00",
+    "ok": true,
+    "chars": 9040,
+    "status": 200,
+    "final_url": "https://www.cspdailynews.com/snacks-candy/hershey-agrees-buy-protein-bar-maker-built-brands-28b",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.sltrib.com/news/2026/12/08/hershey-buy-utah-brand-built/": {
+    "file": "pages/881c396af79f.txt",
+    "fetched_at": "2026-12-12T16:19:22.754041+00:00",
+    "ok": true,
+    "chars": 6464,
+    "status": 200,
+    "final_url": "https://www.sltrib.com/news/2026/12/08/hershey-buy-utah-brand-built/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.benzinga.com/m-a/26/12/63827750/hershey-wants-bigger-bite-of-americas-protein-bar-market": {
+    "file": "pages/c05a6d200869.txt",
+    "fetched_at": "2026-12-12T16:19:23.357083+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  }
+}
