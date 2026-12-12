@@ -1,0 +1,27 @@
+{
+ "ran": true,
+ "need": {
+  "rooms": [
+   "subway53400s"
+  ],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  }
+ },
+ "rooms": [
+  "subway53400s"
+ ],
+ "inserts": [],
+ "skipped": [],
+ "seconds": 930,
+ "left": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  }
+ }
+}
