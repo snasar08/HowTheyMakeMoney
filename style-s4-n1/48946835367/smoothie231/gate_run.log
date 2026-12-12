@@ -1,0 +1,215 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/231-hands-fruit-smoothie.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 12 s of 3000 s
+planpix 10 frames: bundle 39.3s, page+frames 162.8s
+planpix 12 frames: bundle 33.5s, page+frames 180.1s
+planpix 12 frames: bundle 43.8s, page+frames 172.4s
+[plan_pix] 17 of 17 shots drawn in 217.0 s: plan-time fails [(2, 'idle_hands'), (2, 'obj_small'), (2, 'unsupported'), (3, 'hands_unlevel'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (5, 'unsupported'), (6, 'repeated_shot'), (8, 'hands_unlevel'), (9, 'idle_hands'), (9, 'near_intrusion'), (9, 'obj_small'), (9, 'object_cut'), (9, 'unsupported'), (10, 'hands_unlevel'), (10, 'repeated_shot'), (11, 'idle_hands'), (11, 'near_intrusion'), (11, 'obj_occluded'), (11, 'object_cut'), (11, 'repeated_object'), (13, 'floating_prop'), (13, 'hands_unlevel'), (13, 'spout_hidden'), (14, 'idle_hands'), (14, 'result_invisible'), (15, 'idle_hands'), (15, 'repeated_shot'), (15, 'unsupported'), (15, 'work_hidden'), (16, 'repeated_shot')]
+planpix 36 frames: bundle 1.1s, page+frames 512.7s
+planpix 36 frames: bundle 1.1s, page+frames 518.5s
+planpix 36 frames: bundle 1.2s, page+frames 518.9s
+planpix 16 frames: bundle 1.0s, page+frames 153.5s
+planpix 36 frames: bundle 2.1s, page+frames 257.9s
+[plan_pix] repair pass 0: targets [6, 9, 10, 11, 15, 16, 0, 2, 7, 1, 8, 14] (6 failing), 80 candidates asked, 80 drawn, plan fails 8 (8 a shot, est 714 s of 1166 s)
+[plan_pix] pass 0: repaired []; plan fails now [(6, 'repeated_shot'), (9, 'near_intrusion'), (10, 'repeated_shot'), (11, 'near_intrusion'), (11, 'repeated_object'), (15, 'repeated_shot'), (15, 'work_hidden'), (16, 'repeated_shot')]
+[plan_pix] repair pass 1: skipped, pass 0 fixed 0 of 6 failing shots; the render search takes the time
+[budget] plan_pix done: 1009 s of 3000 s
+bundle 7.0s
+bundle 7.4s
+bundle 7.5s
+still 13 31.7s
+still 24 36.0s
+still 29 38.1s
+still 34 34.4s
+still 65 36.8s
+still 77 36.1s
+still 57 35.0s
+still 121 34.3s
+still 105 36.4s
+still 81 33.1s
+still 162 35.7s
+still 144 36.5s
+still 112 35.7s
+still 202 34.1s
+still 182 34.2s
+still 145 27.0s
+still 226 19.7s
+bundle 7.5s
+bundle 7.6s
+bundle 7.7s
+still 24 31.7s
+still 22 36.1s
+still 28 37.2s
+still 65 35.7s
+still 60 35.6s
+still 76 35.9s
+still 106 34.2s
+still 98 35.2s
+still 124 35.4s
+still 147 34.9s
+still 168 37.8s
+still 142 40.9s
+still 188 34.6s
+still 208 36.5s
+still 190 41.1s
+still 229 36.6s
+still 248 31.6s
+still 238 32.6s
+bundle 13.2s
+bundle 8.5s
+still 24 22.4s
+still 24 23.3s
+still 64 15.6s
+still 104 13.5s
+still 145 13.2s
+still 186 13.6s
+still 227 13.6s
+bundle 6.9s
+bundle 7.6s
+bundle 7.6s
+still 22 35.9s
+still 24 38.4s
+still 28 39.6s
+still 60 34.4s
+still 65 34.9s
+still 76 34.5s
+still 104 33.9s
+still 106 33.9s
+still 120 36.6s
+still 152 33.5s
+still 160 34.5s
+still 147 38.3s
+still 200 37.2s
+still 188 35.0s
+still 200 36.6s
+still 248 37.2s
+still 240 35.8s
+still 229 37.1s
+bundle 7.8s
+still 24 13.1s
+still 65 13.1s
+still 106 13.4s
+still 147 13.6s
+still 188 12.8s
+bundle 7.3s
+bundle 7.4s
+bundle 7.5s
+still 28 35.7s
+still 22 36.4s
+still 24 37.4s
+still 66 34.1s
+still 65 35.8s
+still 76 38.2s
+still 114 39.0s
+still 120 36.7s
+still 106 38.5s
+still 162 27.1s
+still 160 26.5s
+still 210 24.5s
+still 200 24.7s
+bundle 7.1s
+bundle 7.3s
+bundle 7.8s
+still 22 33.4s
+still 11 36.0s
+still 11 36.7s
+still 65 36.0s
+still 41 35.4s
+still 30 36.5s
+still 113 35.2s
+still 49 36.4s
+still 78 37.1s
+still 161 35.4s
+still 115 33.7s
+still 68 34.3s
+bundle 4.3s
+still 11 13.7s
+still 41 13.8s
+still 80 13.1s
+[shot_search] round 0: 17 candidates (17 rendered, 0 cached, 0 failed), unresolved [6, 10, 11, 15, 16]
+[shot_search] round 1: 25 candidates (42 rendered, 0 cached, 0 failed), unresolved [6, 10, 11, 15, 16]
+[shot_search] round 2: 23 candidates (65 rendered, 0 cached, 0 failed), unresolved [10, 11, 15, 16]
+[shot_search] round 3: 13 candidates (78 rendered, 0 cached, 0 failed), unresolved [10, 11, 15, 16]
+[shot_search] joint: partner 1 -> candidate 1: unresolved [11, 16]
+[shot_search] replan 0: forbidden pairs [(3, 16), (10, 16)], shots moved [1, 4, 16]: unresolved [11, 16] -> [11, 13, 16] (score (2, 2, 2) -> (3, 3, 3))
+[shot_search] replan 1: forbidden pairs [(3, 16), (10, 16)], shots moved [1, 4, 16]: unresolved [11, 16] -> [11, 13, 16] (score (2, 2, 2) -> (3, 3, 3))
+[shot_search] replan 2: forbidden pairs [(3, 16), (10, 16)], shots moved [1, 4, 16]: unresolved [11, 16] -> [11, 13, 16] (score (2, 2, 2) -> (3, 3, 3))
+[shot_search] {"changed": [6], "unresolved": [11, 16], "rounds": 4, "renders": 93, "cached": 0, "failed": 0, "seconds": 1203.0, "per_still": 33.6}
+[budget] search done: 2212 s of 3000 s
+bundle 4.3s
+still 5 11.9s
+still 13 12.2s
+still 27 13.8s
+still 34 13.6s
+still 48 13.7s
+still 57 13.8s
+still 73 13.1s
+still 81 12.9s
+still 99 14.0s
+still 112 13.8s
+still 134 14.2s
+still 145 14.2s
+still 167 14.0s
+still 181 14.1s
+still 208 14.3s
+still 222 14.5s
+still 248 13.5s
+still 262 13.7s
+still 288 14.0s
+still 301 14.1s
+still 326 13.1s
+still 339 13.2s
+still 367 12.5s
+still 383 12.4s
+still 415 14.0s
+still 432 13.8s
+still 464 14.3s
+still 480 14.3s
+still 510 13.6s
+still 524 13.2s
+still 551 14.0s
+still 565 14.2s
+still 591 13.5s
+still 605 13.4s
+[gates] deadline before autofix round 1 (260 s left, a round takes 468 s)
+[budget] gate done: 2680 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 551,
+   "detail": "looks like shot 1: SSIM 0.50 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 591,
+   "detail": "looks like shot 3: SSIM 0.51 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 367,
+   "detail": "insert shows the same object as the earlier insert of shot 7 (height 0.449 / 0.449 m, width 0.20 / 0.20 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 3,
+  "jersey_colour_warnings": 0
+ }
+}
