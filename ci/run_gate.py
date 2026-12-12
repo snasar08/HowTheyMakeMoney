@@ -36,6 +36,30 @@ def sheet(prefix: str, frames: list[int], out: str) -> int:
     return len(got)
 
 
+def _hard_stop(prefix: str, shots: list, why: str) -> None:
+    """Dec 12 (w40, cloud 48987686209: crayola was CANCELLED at the workflow's 60 min and left NO verdict): the job's hard clock. Called from a timer thread when the job is still running at hard_min; it writes an honest FAILING verdict
+    (rule out_of_time, never a pass) + the sheet of the stills that exist, kills the render children and ends the process with exit 0, so the collect step always has g_gates.json / g_sheet.jpg to publish. Every reel gets a verdict."""
+    try:
+        try:
+            fl = [f for f in qg.auto_frames(shots)]
+        except Exception:  # noqa: BLE001
+            fl = []
+        n = sheet(prefix, fl, f"{prefix}sheet.jpg") if fl else 0
+        v = {"ok": False, "round": 0, "quick": False, "fails": [{"rule": "out_of_time", "why": why, "stills": n, "expected": len(fl)}], "summary": {"out_of_time": 1}}
+        Path(f"{prefix}gates.json").write_text(json.dumps(v, indent=1, default=str), encoding="utf-8")
+        print(f"[budget] HARD STOP: {why}; verdict out_of_time written ({n}/{len(fl)} stills)", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"[budget] hard stop failed: {type(e).__name__}: {e}", flush=True)
+    try:
+        if os.name != "nt":
+            import subprocess
+            subprocess.run(["pkill", "-9", "-P", str(os.getpid())], timeout=20, check=False)
+    except Exception:  # noqa: BLE001
+        pass
+    sys.stdout.flush()
+    os._exit(0)
+
+
 def reels(job: dict) -> list[dict]:
     """every reel of a job file as a flat job dict (defaults from the top level); the single-reel format gives one"""
     base = {k: v for k, v in job.items() if k != "reels"}
@@ -88,6 +112,13 @@ def main() -> int:
     budget = float(job.get("budget_min") or os.environ.get("GATE_BUDGET_MIN") or 32) * 60
     slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
     tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
+    hard = float(job.get("hard_min") or os.environ.get("GATE_HARD_MIN") or 0) * 60 or budget + 360.0      # the workflow gives the job 60 min, its setup (checkout, npm, apt, browser) ~5 and the collect step ~1: the script's hard end is hard_min (default budget + 6 min, never past 52 min)
+    hard = min(hard, 52 * 60.0)
+    import threading
+    Path(prefix).parent.mkdir(parents=True, exist_ok=True)
+    _t = threading.Timer(max(1.0, T0 + hard - time.time()), _hard_stop, args=(prefix, shots, f"still running at {hard:.0f} s (budget {budget:.0f} s)"))
+    _t.daemon = True
+    _t.start()
     reuse = None
     if job.get("plan"):      # Dec 10 (WORLD): the plan-time framing (world_plan.solve: measuring runs of the real camera, ~7 tiny renders) runs in the job, for props written with WORLD_PLAN=0 (no local render needed)
         from pipeline import world_plan as wpl
@@ -152,6 +183,7 @@ def main() -> int:
             except Exception:
                 pass
         print(f"[gate] render_failed: {n}/{len(fl)} stills, probe {len(pr or [])}", flush=True)
+    _t.cancel()
     print(json.dumps({"ok": v["ok"], "quick": v.get("quick"), "stills": n, "fails": v["fails"][:30], "summary": v["summary"]}, indent=1, default=str))
     return 0
 

@@ -1,0 +1,205 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "images": {},
+  "look": "afterhour",
+  "id": "273",
+  "slug": "world-krispy-kreme-doughnuts",
+  "company": "Krispy Kreme",
+  "title": "1.63 Billion Krispy Kreme Doughnuts",
+  "name_card": "What if you lined up a year of Krispy Kreme doughnuts",
+  "name_sub": "Krispy Kreme, 1.63 billion in 2022",
+  "description": "What if you laid a year of Krispy Kreme doughnuts side by side? Krispy Kreme sold about 1.63 billion doughnuts worldwide in 2022 (Restaurant Business, via The Takeout). Our math, a made-up way to picture it: 1,630,000,000 / 365 = about 4.5 million a day, and 1,630,000,000 / 31,536,000 seconds = about 52 a second. At an assumed 9 cm wide each (our estimate of one doughnut, not a Krispy Kreme figure): 1,630,000,000 x 9 cm = about 147,000 km, about 3.7 trips around the Earth (40,075 km each). The 2022 figure is the latest we checked.\n\nSources:\n- The Takeout: How Krispy Kreme sold 1.63 billion doughnuts in 2022 (citing Restaurant Business): https://thetakeout.com/krispy-kreme-sold-1-63-billion-doughnuts-in-2022-sales-1850123533\n\n#shorts #krispykreme #doughnuts #whatif #howtheymakemoney",
+  "tags": [
+    "krispykreme",
+    "doughnuts",
+    "donuts",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time the hot light is on, remember:",
+  "cta": "Glazed or filled? Pick one.",
+  "cta_question": "Glazed or filled?",
+  "first_comment": "Going with glazed. Glazed or filled? 👇",
+  "hud_label": "DOUGHNUTS SOLD IN 2022",
+  "hero": {
+    "skin": "f1c27d",
+    "hair": "short",
+    "hair_color": "1d140e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "006747",
+    "pants": "2b2f3a",
+    "shoes": "ffffff",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "Krispy Kreme sold about 1.63 billion doughnuts in 2022.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "pile of doughnuts",
+          "move": "push",
+          "card": {
+            "text": "1.63 BILLION",
+            "kind": "screen",
+            "sub": "DOUGHNUTS IN 2022"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is about 4.5 million doughnuts every day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "kitchen",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "kitchen",
+          "mood": "calm",
+          "things": [],
+          "view": "ms",
+          "picture": "factory making more doughnuts",
+          "move": "orbit",
+          "card": {
+            "text": "4.5 MILLION",
+            "kind": "screen",
+            "sub": "DOUGHNUTS A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "And about 52 doughnuts every single second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "nervous",
+          "things": [],
+          "view": "cu",
+          "picture": "giant clock",
+          "move": "orbit",
+          "card": {
+            "text": "52 A SECOND",
+            "kind": "screen",
+            "sub": "EVERY SECOND"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "If each doughnut is about 9 centimeters wide, a year of them makes about 147,000 kilometers.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "dazed",
+          "things": [],
+          "view": "face",
+          "picture": "row of doughnuts stretching away",
+          "move": "fly",
+          "card": {
+            "text": "ABOUT 147,000 KM",
+            "kind": "screen",
+            "sub": "IF A DOUGHNUT IS 9 CM"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That wraps around the Earth about 3.7 times.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "ring of doughnuts round the Earth",
+          "move": "orbit",
+          "card": {
+            "text": "ABOUT 3.7 LAPS",
+            "kind": "screen",
+            "sub": "AROUND EARTH"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "The Takeout: How Krispy Kreme sold 1.63 billion doughnuts in 2022 (citing Restaurant Business)",
+      "url": "https://thetakeout.com/krispy-kreme-sold-1-63-billion-doughnuts-in-2022-sales-1850123533"
+    }
+  ],
+  "brand": {
+    "name": "Krispy Kreme",
+    "colors": [
+      "#00704a",
+      "#e31837",
+      "#ffffff",
+      "#f5e6c8"
+    ],
+    "props": [
+      "donut"
+    ],
+    "wall_text": [
+      "KRISPY KREME",
+      "DOUGHNUTS"
+    ],
+    "hq": "factory",
+    "centerpiece": "donut",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}

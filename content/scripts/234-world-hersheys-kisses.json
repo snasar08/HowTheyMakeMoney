@@ -189,15 +189,15 @@
       "#8b5a2b"
     ],
     "props": [
-      "candy",
-      "candy"
+      "kiss",
+      "kiss"
     ],
     "wall_text": [
       "HERSHEY'S",
       "KISSES"
     ],
     "hq": "factory",
-    "centerpiece": "candy",
+    "centerpiece": "kiss",
     "hq_details": [
       "conveyor",
       "sorter",

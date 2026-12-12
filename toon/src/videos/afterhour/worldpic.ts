@@ -83,6 +83,11 @@ const PROPS: Record<string, PropFn> = {
   donut: (c, k) => { const g = new THREE.Group(); const a = ms(g, new THREE.TorusGeometry(0.5, 0.22, 10, 18), T("#d9a066"), 0, 0.3, 0); a.rotation.x = PI / 2; const b = ms(g, new THREE.TorusGeometry(0.5, 0.2, 10, 18), T(c[k % c.length]), 0, 0.4, 0); b.rotation.x = PI / 2; return g; },
   brick: (c, k) => { const g = new THREE.Group(); const col = T(c[k % c.length]); bx(g, 1.1, 0.6, 0.7, col, 0, 0.3, 0); cy(g, 0.14, 0.14, 0.14, col, -0.28, 0.67, 0, 8); cy(g, 0.14, 0.14, 0.14, col, 0.28, 0.67, 0, 8); return g; },
   candy: (c, k) => { const g = new THREE.Group(); const m = sp(g, 0.42, T(c[k % c.length]), 0, 0.3, 0); m.scale.y = 0.62; return g; },
+  // Dec 12 w40: a chocolate KISS-style drop (silver foil TEARDROP: wide flat base, round shoulder, pointed peak, plus a small white paper plume standing on the tip, brand-colour stripe on it): shape + colours only, no logo; ~0.86 tall, base 0.7 wide
+  kiss: (c, k) => { const g = new THREE.Group(), foil = c.find((x) => x.toLowerCase() !== "#ffffff" && lum(x) > 0.5 && lum(x) < 0.9) ?? "#c9ced6", ink = c.find((x) => lum(x) < 0.3) ?? "#5c2e1a";
+    const prof = [[0, 0], [0.36, 0], [0.4, 0.06], [0.38, 0.16], [0.3, 0.28], [0.19, 0.42], [0.1, 0.54], [0.05, 0.62], [0, 0.67]].map(([x, y]) => new THREE.Vector2(x, y));
+    ms(g, new THREE.LatheGeometry(prof, 18), T(dim(foil, 0.2)), 0, 0, 0); cy(g, 0.41, 0.41, 0.05, T(ink), 0, 0.025, 0, 18);
+    bx(g, 0.03, 0.26, 0.2, T("#f4f0e6"), 0, 0.78, 0).rotation.z = 0.12; bx(g, 0.034, 0.05, 0.14, T(ink), 0.005, 0.8, 0).rotation.z = 0.12; return g; },
   cookie: () => { const g = new THREE.Group(); cy(g, 0.55, 0.55, 0.14, T("#2a1a14"), 0, 0.1, 0, 20); cy(g, 0.5, 0.5, 0.1, T("#fff4e0"), 0, 0.24, 0, 20); cy(g, 0.55, 0.55, 0.14, T("#2a1a14"), 0, 0.38, 0, 20); return g; },
   coin: (c, k) => { const g = new THREE.Group(); cy(g, 0.5, 0.5, 0.12, T(c[k % c.length]), 0, 0.5, 0, 22).rotation.x = PI / 2; return g; },
   card: (c, k) => { const g = new THREE.Group(); bx(g, 0.9, 1.25, 0.06, T(c[k % c.length]), 0, 0.65, 0); bx(g, 0.9, 0.18, 0.07, T(c[(k + 1) % c.length]), 0, 0.9, 0); return g; },
@@ -306,7 +311,7 @@ const workRowAt = (g: THREE.Group, th: WTheme, phi: number, A: V3, B: V3) => {
   let last = carryCycle(0, A, B, phi);
   return { heroAt: (t: number): Hero => { last = carryCycle(t, A, B, phi); return withReach(last, 0, mh); }, tick: () => { near.forEach((p) => { p.visible = last.placed; }); }, tools: [heap, ...near] as THREE.Object3D[] };
 };
-const PROP_H: Record<string, number> = { brick: 0.6, can: 1.3, donut: 0.62, candy: 0.27, cookie: 0.5, coin: 1.0, card: 1.25, box: 0.84, gpu: 0.8, crayon: 1.0, bottle: 1.24, sneaker: 0.55, toycar: 0.5 };
+const PROP_H: Record<string, number> = { brick: 0.6, can: 1.3, donut: 0.62, candy: 0.27, kiss: 0.72, cookie: 0.5, coin: 1.0, card: 1.25, box: 0.84, gpu: 0.8, crayon: 1.0, bottle: 1.24, sneaker: 0.55, toycar: 0.5 };
 /** Dec 11 w18: the layer height of a STACKED copy (scale 1): the table value, else the measured height of the flat copy (a console is ~0.6, not 1.0: no gaps / overlaps in a column) */
 const _phc: Record<string, number> = {};
 const propH = (pr: string, cols: string[]): number => { if (PROP_H[pr] !== undefined) return PROP_H[pr]; if (_phc[pr] === undefined) { const bb = new THREE.Box3().setFromObject(unit(pr, cols, 0, 1.2, true)); _phc[pr] = Math.max(0.15, bb.max.y - bb.min.y); } return _phc[pr]; };

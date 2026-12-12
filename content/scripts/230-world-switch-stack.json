@@ -26,7 +26,7 @@
   "first_comment": "Going with Switch. Switch or PlayStation? 👇",
   "scenes": [
     {
-      "narration": "Every Switch ever sold, stacked, reaches 2,200 kilometers up. But how can a game console get that tall?",
+      "narration": "Every Switch ever sold, stacked, reaches about 2,200 kilometers up, if each is about 14 millimeters thick. But how can a game console get that tall?",
       "visual": {
         "type": "lowpoly",
         "set": "launch",
@@ -49,7 +49,7 @@
           "card": {
             "text": "2,200 KM",
             "kind": "sign",
-            "sub": "UP"
+            "sub": "ABOUT, UP"
           },
           "mood": "shock",
           "view": "low",
@@ -130,7 +130,7 @@
       ]
     },
     {
-      "narration": "Lay them end to end instead? 27,196 kilometers.",
+      "narration": "Lay them end to end instead, and it is about 27,196 kilometers.",
       "visual": {
         "type": "lowpoly",
         "set": "city",
@@ -140,7 +140,7 @@
           "boxes"
         ],
         "stat": "27,196 KM",
-        "stat_sub": "Switches end to end"
+        "stat_sub": "about, Switches end to end"
       },
       "toon": [
         {
@@ -152,20 +152,12 @@
           "mood": "scheme",
           "view": "wide",
           "picture": "row of handhelds",
-          "move": "fly"
-        },
-        {
-          "place": "beach",
-          "things": [
-            "globe"
-          ],
+          "move": "fly",
           "card": {
-            "text": "27,196 KM",
-            "kind": "screen"
-          },
-          "mood": "shock",
-          "picture": "globe with a tape",
-          "move": "pullout"
+            "text": "ABOUT 27,196 KM",
+            "kind": "screen",
+            "sub": "END TO END"
+          }
         }
       ]
     },

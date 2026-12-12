@@ -65,7 +65,7 @@ DEFAULT_THEME = dict(sky=["#10264f", "#9fc7ff"], pad="#3b6a8a", rim="#ffd23f", a
 LANDMARKS = [(r"\bearth|planet|globe\b", "globe"), (r"\brocket|space station|orbit\b", "rocket"), (r"\bstadium\b", "stadium"), (r"\bfactor(?:y|ies)\b", "factory"),
              (r"\beiffel|tower\b", "eiffeltower"), (r"\bplane|flight|airline\b", "plane"), (r"\bhouses?|homes?\b", "house"), (r"\byacht|ship|boat\b", "yacht"),
              (r"\bsatellites?\b", "satellite"), (r"\brollercoaster|theme park\b", "rollercoaster")]
-PROP_WORDS = [(r"\bcans?\b", "can"), (r"\bdoughnuts?|donuts?\b", "donut"), (r"\bbricks?|lego\b", "brick"), (r"\bpizzas?\b", "pizza"), (r"\bcookies?|oreos?\b", "cookie"),
+PROP_WORDS = [(r"\bkiss(?:es)?\b", "kiss"), (r"\bcans?\b", "can"), (r"\bdoughnuts?|donuts?\b", "donut"), (r"\bbricks?|lego\b", "brick"), (r"\bpizzas?\b", "pizza"), (r"\bcookies?|oreos?\b", "cookie"),
               (r"m&m|\bcandy|candies\b", "candy"), (r"\bcards?\b", "card"), (r"\bcoins?|dollars?|bills?\b", "coin"), (r"\bswitch(?:es)?|consoles?\b", "console"),
               (r"\bpackages?|boxes\b", "box"), (r"\bcrayons?\b", "crayon"), (r"\bbottles?\b|ketchup", "bottle"),
               (r"\bsneakers?|shoes?|kicks|chucks?\b", "sneaker"), (r"hot wheels|toy cars?|matchbox", "toycar")]
@@ -217,7 +217,7 @@ def r0(ho: float) -> float:
 
 
 # props a brand block may name (worldpic.ts PROPS + the things library): anything else is a missing part
-PROP_NAMES = {"can", "donut", "brick", "candy", "cookie", "coin", "card", "box", "gpu", "crayon", "bottle", "sneaker", "toycar"} | set(PART_ACTS)
+PROP_NAMES = {"can", "donut", "brick", "candy", "cookie", "coin", "card", "box", "gpu", "crayon", "bottle", "sneaker", "toycar", "kiss"} | set(PART_ACTS)
 ALIASES = {"space station": "satellite", "nintendo switch": "handheld", "switch": "handheld", "hybrid console": "handheld", "handheld console": "handheld", "tablet console": "handheld"}
 PIC_RULES = [(r"ring|lap|circle|orbit|around", "ringearth"), (r"globe|earth|planet|world|tape|measure", "earth"),
              (r"pile|mountain|heap|sold|bake|billion|million|made|factory output", "pile"), (r"line|row|road|queue|stretch|path|chain", "line"),
@@ -274,6 +274,7 @@ def missing_parts(script_or_lines) -> list:
 def _label(entry: dict, text: str) -> str:
     """The number the line SAYS, verbatim (no card text the narration does not contain); at most one label per line, <= LABEL_MAX chars."""
     ms_ = [x for x in NUM.finditer(text or "") if not re.fullmatch(r"(?:19|20)\d\d", x.group(0).strip())]
+    ms_ = ([x for x in ms_ if not SIZE_RX.search(x.group(0))] if any(re.search(r"[a-z%]", x.group(0), re.I) and not SIZE_RX.search(x.group(0)) for x in ms_) else ms_)      # Dec 12 (w40): "if each can is about 6.6 centimeters wide ... 23 times": the ONE-item size said as an assumption is not the number of the line
     m = next((x for x in sorted(ms_, key=lambda y: -len(y.group(0))) if re.search(r"[a-z%]", x.group(0), re.I)), ms_[0] if ms_ else None)     # prefer the number with a unit
     if not m:
         return ""
@@ -482,7 +483,7 @@ def scale_class(qv: float) -> str:
 # round 7 (Sam's eye check of lego6: empty forearms floating beside a tower / truck / mountain / rocket): a forearm insert shows the hero HANDLING a small object, so the planner may cut an insert only
 # for an object smaller than INSERT_MAX_CM; every big payoff (tower, truck, mountain, rocket, factory) gets a wide / medium shot with the hero acting beside it
 INSERT_MAX_CM = 40.0
-PROP_CM = {"brick": 3.2, "can": 12.0, "donut": 10.0, "candy": 3.0, "cookie": 8.0, "coin": 2.5, "card": 8.6, "box": 20.0, "gpu": 30.0, "crayon": 9.0, "bottle": 20.0, "sneaker": 30.0, "toycar": 7.5}      # real size of one story prop
+PROP_CM = {"brick": 3.2, "can": 12.0, "donut": 10.0, "candy": 3.0, "kiss": 2.2, "cookie": 8.0, "coin": 2.5, "card": 8.6, "box": 20.0, "gpu": 30.0, "crayon": 9.0, "bottle": 20.0, "sneaker": 30.0, "toycar": 7.5}      # real size of one story prop
 SMALL_PICS = {"line"}      # pictures whose insert is ONE item of the row held in both hands (worldpic.ts Piece.grip)
 
 
@@ -502,7 +503,7 @@ UNIT_M = {"km": 1000.0, "kilometer": 1000.0, "kilometers": 1000.0, "kilometre": 
 
 def dist_metres(label: str):
     """a distance label ("14.4 KM", "9.6 MM", "5,256 KM") in metres, or None (not a distance: "1.5 MILLION", "40 %", years ...)"""
-    m = re.match(r"\s*([\d,]*\.?\d+)\s*([a-z]+)", str(label or "").strip().lower())
+    m = re.match(r"\s*(?:(?:about|around|roughly|nearly|almost)\s+|[~≈]\s*)?([\d,]*\.?\d+)\s*([a-z]+)", str(label or "").strip().lower())      # Dec 12 (w40): "ABOUT 600,000 KM" / "~600,000 KM" is the same distance
     f = UNIT_M.get(m.group(2)) if m else None
     if not f:
         return None
@@ -602,12 +603,53 @@ def lint_world(script: dict) -> list:
             errs.append(f"world line {i}: label too long")
         if ln["label"] and re.sub(r"\D", "", ln["label"]) and re.sub(r"\D", "", ln["label"]) not in re.sub(r"[^\d]", "", text.replace(",", "")) :
             errs.append(f"world line {i}: label number {ln['label']!r} is not in the narration")
+    errs += number_honesty(script, plan, lines, sc)
     prop = (plan.get("world_theme") or {}).get("prop", "brick")
     for q in world_parts(sc, lines, prop):      # round 7: a forearm insert only for an object smaller than INSERT_MAX_CM
         if q["kind"] == "insert" and not insert_ok(lines[q["line"]], prop):
             errs.append(f"world line {q['line']}: insert on a big object ({lines[q['line']]['pic']!r} is not under {INSERT_MAX_CM:.0f} cm): empty forearms beside it; use a wide / medium shot")
     if plan["total"]:
         errs += check_world(lines, camera_track(lines, plan["total"]))
+    return errs
+
+
+HEDGE_RX = re.compile(r"\b(?:about|roughly|nearly|almost|approximately|estimated)\b|[~≈]", re.I)      # ("around" is no hedge: "around the Earth")
+ASSUME_RX = re.compile(r"\b(?:say|suppose|assume|assuming|imagine|if each|if every|let\'s say)\b", re.I)      # a sentence that SAYS it is an assumption ("Say each can is 12 centimeters tall")
+CARD_HEDGE_RX = re.compile(r"\b(?:about|roughly|nearly|almost|estimate|estimated|our math|assumed)\b|[~≈]", re.I)      # what a CARD may say to mark an estimate
+FACT_M = (40075000.0, 384400000.0, 8849.0)      # Earth round, Earth to the Moon, Everest: sourced constants, not count x size
+SIZE_RX = re.compile(r"\d[\d.,]*\s*(?:centimet\w+|cm|millimet\w+|mm|inch\w*|feet|foot|metres?|meters?)\b", re.I)
+LAP_RX = re.compile(r"\blaps?\b|\btimes around\b|\btrips? around\b", re.I)
+DERIVED_PICS = {"line", "earth", "ringearth", "stack"}      # a row / ring / tower of the story prop: its length = count x ONE prop's size, never a counted fact
+SIZE_SOURCE_RX = re.compile(r"assum|estimat|wikipedia|length|dimension|spec|\bsize\b", re.I)
+
+
+def number_honesty(script: dict, plan: dict, lines: list, sc: list) -> list:
+    """Dec 12 (w40, Sam's channel rule: never invent numbers; w39 converse '600,000 KM' / '15 TIMES' and hotwheels '53,000 KM' came from an ASSUMED 30 cm shoe / 7.5 cm car stated nowhere): a distance or lap count drawn from a row / ring / tower of the story prop is
+    COUNT x ONE PROP'S SIZE, an estimate. It must (1) be said with a hedge (about / around / roughly / nearly) in the line, (2) carry a hedge ('ABOUT' or '~') on its card (text or sub), (3) have the ONE prop's size said in the narration on or before that line
+    ("if each shoe is about 30 centimeters ...": number + length unit + hedge in one sentence), and (4) the description must say where that size comes from (assumed / estimate, or a size source). Moon / Earth / mountain distances are facts and are not touched."""
+    errs, desc = [], str(script.get("description", "")) + " " + " ".join(str(x.get("title", "")) for x in (script.get("sources") or []) if isinstance(x, dict))
+    sized = None      # index of the first narration line that states ONE prop's size with a hedge
+    for i, e in enumerate(sc):
+        t = str(e.get("text", ""))
+        if sized is None and SIZE_RX.search(t) and (HEDGE_RX.search(t) or ASSUME_RX.search(t)):
+            sized = i
+    for i, ln in enumerate(lines):
+        t = str(sc[i].get("text", ""))
+        card = sc[i].get("card") if isinstance(sc[i].get("card"), dict) else {}
+        shown = " ".join(str(card.get(k, "")) for k in ("text", "sub")) + " " + str(ln.get("label", ""))      # what the viewer reads on the board
+        qv = ln.get("qv")
+        if qv and (any(abs(qv - f) / f < 0.03 for f in FACT_M) or qv <= 1.0):      # a sourced constant, or ONE item's own size (<= 1 m: "9 CM", "12 CM")
+            continue
+        if ln.get("pic") not in DERIVED_PICS or not (label_kind(str(ln.get("label", ""))) == "distance" or (LAP_RX.search(shown + " " + t) and re.search(r"\d", shown))):
+            continue
+        if not HEDGE_RX.search(t):
+            errs.append(f"world line {i}: number_honesty: {ln.get('label')!r} is count x one {ln.get('pic')} item's size (an estimate) but the sentence has no hedge: say 'about' / 'roughly' / 'nearly'")
+        if not CARD_HEDGE_RX.search(shown):
+            errs.append(f"world line {i}: number_honesty: the card for {ln.get('label')!r} must say ABOUT (or ~) in its text or sub: it is an estimate, not a sourced figure")
+        if sized is None or sized > i:
+            errs.append(f"world line {i}: number_honesty: {ln.get('label')!r} needs ONE item's size said first, with a hedge, in the narration (e.g. 'If each shoe is about 30 centimeters ...' on or before this line): the size is an assumption the viewer must hear")
+    if any(True for ln in lines if ln.get("pic") in DERIVED_PICS and (label_kind(str(ln.get("label", ""))) == "distance")) and not SIZE_SOURCE_RX.search(desc):
+        errs.append("world: number_honesty: the description must say where the one-item size comes from ('assumed', 'estimate', or a source about its size)")
     return errs
 
 

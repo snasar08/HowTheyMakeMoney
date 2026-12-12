@@ -1,0 +1,205 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "images": {},
+  "look": "afterhour",
+  "id": "272",
+  "slug": "world-oreo-cookies",
+  "company": "Oreo",
+  "title": "34 Billion Oreos a Year Wrap the Earth",
+  "name_card": "What if you lined up a year of Oreo cookies",
+  "name_sub": "Oreo, 34 billion a year",
+  "description": "What if you laid a year of Oreo cookies side by side? Mondelez says about 34 billion Oreo cookies are sold each year, about 92 million a day (2020 Guinness World Record release). Our math, a made-up way to picture it: 34,000,000,000 / 365 = about 93 million a day, and 34,000,000,000 / 31,536,000 seconds = about 1,080 a second (more than 1,000). A day of cookies at an assumed 4.5 cm wide each (our estimate of one cookie, not a Mondelez figure): 92,000,000 x 4.5 cm = about 4,100 km. A year: 34,000,000,000 x 4.5 cm = about 1,530,000 km, about 38 trips around the Earth (40,075 km each).\n\nSources:\n- Mondelez International: Twist, Lick, Dunk (about 34 billion Oreo cookies a year, 92 million a day): https://ir.mondelezinternational.com/news-releases/news-release-details/twist-lick-dunk-mondelez-international-sets-guinness-world\n\n#shorts #oreo #cookies #whatif #howtheymakemoney",
+  "tags": [
+    "oreo",
+    "cookies",
+    "snacks",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time you twist an Oreo, remember:",
+  "cta": "Twist it or dunk it? Pick one.",
+  "cta_question": "Twist or dunk?",
+  "first_comment": "Going with twist. Twist or dunk? 👇",
+  "hud_label": "OREOS SOLD PER YEAR",
+  "hero": {
+    "skin": "8d5524",
+    "hair": "short",
+    "hair_color": "1d140e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "0057b8",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "Oreo sells about 34 billion cookies every year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "pile of cookies",
+          "move": "push",
+          "card": {
+            "text": "34 BILLION",
+            "kind": "screen",
+            "sub": "COOKIES A YEAR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is about 92 million cookies every day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "kitchen",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "kitchen",
+          "mood": "calm",
+          "things": [],
+          "view": "ms",
+          "picture": "factory making more cookies",
+          "move": "orbit",
+          "card": {
+            "text": "92 MILLION",
+            "kind": "screen",
+            "sub": "COOKIES A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "And more than 1,000 cookies every single second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "nervous",
+          "things": [],
+          "view": "cu",
+          "picture": "giant clock",
+          "move": "orbit",
+          "card": {
+            "text": "1,000+ A SECOND",
+            "kind": "screen",
+            "sub": "EVERY SECOND"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "If each cookie is about 4.5 centimeters wide, a day of them makes about 4,100 kilometers.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "dazed",
+          "things": [],
+          "view": "face",
+          "picture": "row of cookies stretching away",
+          "move": "fly",
+          "card": {
+            "text": "ABOUT 4,100 KM",
+            "kind": "screen",
+            "sub": "IF A COOKIE IS 4.5 CM"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "A whole year of them wraps around the Earth about 38 times.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "ring of cookies round the Earth",
+          "move": "orbit",
+          "card": {
+            "text": "ABOUT 38 LAPS",
+            "kind": "screen",
+            "sub": "AROUND EARTH"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Mondelez International: Twist, Lick, Dunk (about 34 billion Oreo cookies sold each year, 92 million a day)",
+      "url": "https://ir.mondelezinternational.com/news-releases/news-release-details/twist-lick-dunk-mondelez-international-sets-guinness-world"
+    }
+  ],
+  "brand": {
+    "name": "Oreo",
+    "colors": [
+      "#0057b8",
+      "#ffffff",
+      "#2b1b12",
+      "#8ab4f8"
+    ],
+    "props": [
+      "cookie"
+    ],
+    "wall_text": [
+      "OREO",
+      "COOKIES"
+    ],
+    "hq": "factory",
+    "centerpiece": "cookie",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}

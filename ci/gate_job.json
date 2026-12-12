@@ -1,28 +1,24 @@
 {
  "reels": [
   {
-   "name": "mms",
-   "props": "ci/gate_props/mms.json"
-  },
-  {
-   "name": "hersheys",
-   "props": "ci/gate_props/hersheys.json"
-  },
-  {
-   "name": "heinz",
-   "props": "ci/gate_props/heinz.json"
-  },
-  {
-   "name": "crayola",
-   "props": "ci/gate_props/crayola.json"
-  },
-  {
    "name": "converse",
    "props": "ci/gate_props/converse.json"
   },
   {
    "name": "hotwheels",
    "props": "ci/gate_props/hotwheels.json"
+  },
+  {
+   "name": "crayola",
+   "props": "ci/gate_props/crayola.json"
+  },
+  {
+   "name": "oreo",
+   "props": "ci/gate_props/oreo.json"
+  },
+  {
+   "name": "krispykreme",
+   "props": "ci/gate_props/krispykreme.json"
   }
  ],
  "prefix": "gate_out/g_",
@@ -31,5 +27,6 @@
  "quick": false,
  "plan": true,
  "search": true,
- "budget_min": 50
+ "budget_min": 44,
+ "hard_min": 50
 }

@@ -14,7 +14,7 @@
   "title": "1 Billion Pairs of Chuck Taylors Sold",
   "name_card": "What if you lined up every pair of Chuck Taylors",
   "name_sub": "Converse, a billion pairs",
-  "description": "What if you lined up every Chuck Taylor All Star ever sold, the high-tops and the low-tops? Fortune (2019) reports the sneaker has sold more than a billion pairs worldwide since its 1917 launch. Our math, a made-up way to picture it: 1917 to 2019 is about 102 years, so 1,000,000,000 / 102 = about 9.8 million pairs a year (about 10 million), and 1,000,000,000 / (102 x 365) = about 27,000 pairs a day. Lined up toe to heel, 2 billion shoes at an assumed 30 cm each = 600,000,000 m = about 600,000 km, about 15 trips around the Earth (40,075 km each). Sales since 2019 are not counted.\n\nSources:\n- Fortune, Reinventing Converse (2019): https://fortune.com/2019/07/30/reinventing-converse-original-chuck-taylors-versus-vans-for-streetwear/\n\n#shorts #converse #sneakers #whatif #howtheymakemoney",
+  "description": "What if you lined up every Chuck Taylor All Star ever sold, the high-tops and the low-tops? Fortune (2019) reports the sneaker has sold more than a billion pairs worldwide since its 1917 launch. Our math, a made-up way to picture it: 1917 to 2019 is about 102 years, so 1,000,000,000 / 102 = about 9.8 million pairs a year (about 10 million), and 1,000,000,000 / (102 x 365) = about 27,000 pairs a day. Lined up toe to heel, 2 billion shoes at an assumed 30 cm each (our estimate of one shoe, not a Converse figure) = 600,000,000 m = about 600,000 km, about 15 trips around the Earth (40,075 km each). Sales since 2019 are not counted.\n\nSources:\n- Fortune, Reinventing Converse (2019): https://fortune.com/2019/07/30/reinventing-converse-original-chuck-taylors-versus-vans-for-streetwear/\n\n#shorts #converse #sneakers #whatif #howtheymakemoney",
   "tags": [
     "converse",
     "chucktaylor",
@@ -121,7 +121,7 @@
       ]
     },
     {
-      "narration": "Lay them toe to heel, and the line is 600,000 kilometers long.",
+      "narration": "If each shoe is about 30 centimeters long, two billion shoes toe to heel make a line of about 600,000 kilometers.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -139,9 +139,9 @@
           "picture": "row of sneakers stretching away",
           "move": "fly",
           "card": {
-            "text": "600,000 KM",
+            "text": "ABOUT 600,000 KM",
             "kind": "screen",
-            "sub": "TOE TO HEEL"
+            "sub": "IF A SHOE IS 30 CM"
           }
         }
       ]
@@ -165,7 +165,7 @@
           "picture": "ring of sneakers round the Earth",
           "move": "orbit",
           "card": {
-            "text": "15 LAPS",
+            "text": "ABOUT 15 LAPS",
             "kind": "screen",
             "sub": "AROUND EARTH"
           }

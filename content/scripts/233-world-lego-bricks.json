@@ -118,7 +118,7 @@
       ]
     },
     {
-      "narration": "Stack 1.5 million of them, and that is 14.4 kilometers high.",
+      "narration": "Stack 1.5 million of them, and that is about 14.4 kilometers high.",
       "visual": {
         "type": "lowpoly",
         "set": "space",
@@ -170,7 +170,7 @@
       ]
     },
     {
-      "narration": "A year of bricks reaches 5,256 kilometers, and space starts at 100.",
+      "narration": "A year of bricks reaches about 5,256 kilometers, and space starts at 100.",
       "visual": {
         "type": "lowpoly",
         "set": "space",
@@ -192,7 +192,7 @@
           "card": {
             "text": "5,256 KM",
             "kind": "screen",
-            "sub": "ONE YEAR OF BRICKS"
+            "sub": "OUR MATH, ONE YEAR"
           }
         }
       ]

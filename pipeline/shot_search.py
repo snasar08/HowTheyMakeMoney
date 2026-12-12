@@ -433,6 +433,11 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
             for i in todo:      # Dec 11 (w26): + every earlier shot the middle frame is within 0.05 SSIM of (H14 partners), not only the first one the gate names
                 if any(r in by.get(i, []) for r in ("repeated_shot", "similar_shot")):
                     like[i] = list(dict.fromkeys(like.get(i, []) + partners(reel, v, i)))
+            if rnd >= 2:      # Dec 12 (w40, hotwheels w39 shot 10 vs shot 0: 10 rounds / 50 candidates of the LATER shot, all still SSIM > 0.45 against the opener): when the later shot's own cameras are spent, the EARLIER shot it looks like is moved instead (a wide / act the repeat check names, never a shot that is failing itself)
+                for i in list(todo):
+                    for j in like.get(i, []):
+                        if j not in todo and j not in by and 0 <= j < len(reel.shots) and reel.part(j) is not None:
+                            todo.append(j)
             cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, []))) for i in todo}
             todo = [i for i in todo if cands[i]]
             if not todo:

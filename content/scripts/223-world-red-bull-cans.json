@@ -40,7 +40,7 @@
   },
   "scenes": [
     {
-      "narration": "Red Bull's year of cans circles Earth 23 times.",
+      "narration": "A year of Red Bull cans circles Earth about 23 times, if each can is about 6.6 centimeters wide.",
       "visual": {
         "type": "lowpoly",
         "set": "space",
@@ -60,7 +60,7 @@
           "card": {
             "text": "23 TIMES",
             "kind": "screen",
-            "sub": "AROUND EARTH"
+            "sub": "ABOUT, OUR MATH"
           },
           "view": "wide",
           "picture": "ring of cans around the earth",
@@ -113,7 +113,7 @@
       ]
     },
     {
-      "narration": "Then line up those 2025 cans side by side, and they stretch 922,000 kilometers.",
+      "narration": "Then line up those 2025 cans side by side, and they stretch about 922,000 kilometers.",
       "visual": {
         "type": "lowpoly",
         "set": "track",
@@ -170,7 +170,7 @@
       ]
     },
     {
-      "narration": "So the cans circle the whole planet, again and again.",
+      "narration": "So the cans circle the whole planet about 23 times.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
