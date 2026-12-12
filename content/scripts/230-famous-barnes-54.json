@@ -1,0 +1,288 @@
+{
+  "id": "230",
+  "slug": "famous-barnes-54",
+  "company": "Toronto Raptors (Scottie Barnes)",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "question",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 86,
+  "title": "Why the NBA Doesn't Pay for 54 Points",
+  "name_card": "Scottie Barnes",
+  "name_sub": "Raptors, 2026",
+  "description": "Scottie Barnes scored 54 against Charlotte on December 7, 2026, and his 225 million dollar contract works out to the same pay for every game.\n\nSources:\n- Wikipedia: Scottie Barnes\n- Basketball-Reference: Scottie Barnes 2026-27 game log\n\nFrom the cited pages: on December 7, 2026 Barnes recorded a career-high 54 points in a 117-111 Raptors win over the Charlotte Hornets, tying the franchise single-game scoring record set by Fred VanVleet in 2021; on July 8, 2024 he signed a 225 million dollar, 5-year contract extension with the Raptors; he wears No. 4. The extension could reach up to 270 million dollars only if he met the league's \"supermax\" requirements (awards, not points in one game).\n\nOur math: 225 million dollars / 5 years = 45 million dollars a year; 45 million / 82 regular-season games = about 548,800 dollars a game, rounded to about 549,000. This is an average, not his exact pay schedule. Not financial advice.\n\n#shorts #scottiebarnes #raptors #nba #howtheymakemoney",
+  "tags": [
+    "scottie barnes",
+    "raptors",
+    "nba",
+    "nba salary",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you have the best night of your life, remember:",
+  "cta": "Paycheck or 54 points? Comment your pick.",
+  "cta_question": "Paycheck or 54 points?",
+  "first_comment": "54 points for me: it should pay more than none. Paycheck or 54 points? 👇",
+  "motif": {
+    "thing": "basketball",
+    "plant": 0
+  },
+  "angle": "Shows the 54-point night from the paycheck side: a 225 million dollar contract averages about the same pay for a record night as for a quiet one.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "look": "afterhour",
+  "length_test": "short",
+  "outlier": {
+    "url": "https://en.wikipedia.org/wiki/Scottie_Barnes",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "hero": {
+    "skin": "8d5524",
+    "hair": "short",
+    "hair_color": "1a1a1a",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "c8102e",
+    "pants": "111111",
+    "shoes": "f4f4f4",
+    "chest": "RAPTORS",
+    "trim": "111111",
+    "number": "4",
+    "height": 1.15
+  },
+  "scenes": [
+    {
+      "narration": "His best night ever never changed his paycheck. Now you are Scottie Barnes.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "4",
+          "height": 1.15
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "proud",
+          "things": [
+            "basketball"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "stage",
+          "mood": "calm",
+          "card": {
+            "text": "SCOTTIE BARNES",
+            "kind": "white",
+            "sub": "RAPTORS #4"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "On December 7 you score 54 against Charlotte.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "4",
+          "height": 1.15
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "excited",
+          "things": [
+            "basketball",
+            "hoop",
+            "trophy"
+          ],
+          "card": {
+            "text": "54 POINTS",
+            "kind": "screen",
+            "sub": "DEC 7"
+          },
+          "beat": "money",
+          "crowd": 120,
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "But you signed a 225 million dollar contract. Per game, that is about 549,000 dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "4",
+          "height": 1.15
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "calm",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "$225 MILLION",
+            "kind": "screen",
+            "sub": "THE CONTRACT"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "office",
+          "mood": "shock",
+          "things": [
+            "cash"
+          ],
+          "card": {
+            "text": "$549,000 A GAME",
+            "kind": "screen",
+            "sub": "ABOUT"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Yet a night with 54 points pays the same as a night with none.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "4",
+          "height": 1.15
+        }
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "shock",
+          "things": [
+            "cashstack"
+          ],
+          "view": "face"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "The ball remembers the night. The paycheck does not.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "4",
+          "height": 1.15
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "laugh",
+          "things": [
+            "basketball"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "court",
+          "mood": "relief",
+          "things": [
+            "basketball",
+            "cash"
+          ],
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Scottie Barnes",
+      "url": "https://en.wikipedia.org/wiki/Scottie_Barnes"
+    },
+    {
+      "title": "Basketball-Reference: Scottie Barnes 2026-27 game log",
+      "url": "https://www.basketball-reference.com/players/b/barnesc01/gamelog/2027"
+    }
+  ]
+}
