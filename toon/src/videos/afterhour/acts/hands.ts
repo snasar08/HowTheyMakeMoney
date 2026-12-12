@@ -1032,8 +1032,9 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       // Dec 11 (H8, lemonade229: both arms straight sticks, he stands 0.4 m to the side of a work that sat in the middle of the table): the work first comes 0.2 m TOWARD him (sd < 0 side), so both shoulders are within reach and the elbows bend; only when his head then covers it does it slide away from him in steps
       let k = KSM, dx = hs * 0.2;
       setKs(k, dx);
-      let cv = covered(), bestCfg = { cv, k, dx };   // Dec 11 (H10): the least-covered (scale, slide) seen is kept, so a reel whose head covers the work at every step still gets the best one the slides found (not the smallest scale tried last)
-      const tryCfg = (kk: number, dd: number) => { k = kk; dx = dd; setKs(k, dx); cv = covered(); if (cv < bestCfg.cv - 1e-6) bestCfg = { cv, k, dx }; return cv <= 0.05; };
+      const cov = () => { covered(); return covered(); };   // H16 (lemonade229 shots 12 + 16, 12-13% measured while the first pass read 0.04): the first sweep of the times runs on the rig state of the previous camera / time (follow() settles the arms over a pass), so only the second sweep reads what the gate's frames show
+      let cv = cov(), bestCfg = { cv, k, dx };   // Dec 11 (H10): the least-covered (scale, slide) seen is kept, so a reel whose head covers the work at every step still gets the best one the slides found (not the smallest scale tried last)
+      const tryCfg = (kk: number, dd: number) => { k = kk; dx = dd; setKs(k, dx); cv = cov(); if (cv < bestCfg.cv - 1e-6) bestCfg = { cv, k, dx }; return cv <= 0.05; };
       if (cv > 0.05) { let ok = false;
         for (const d of [hs * 0.12, hs * 0.04, sd * 0.06, sd * 0.15, sd * 0.3, sd * 0.45, sd * 0.6, sd * 0.75, sd * 0.9, sd * 1.05, sd * 1.2]) { if (tryCfg(k, d)) { ok = true; break; } }
         for (const f of [0.8, 0.65, 0.55, 0.45]) { if (ok) break; for (const d of [dx, sd * 0.3, sd * 0.6, sd * 0.9, sd * 1.2]) { if (tryCfg(KSM * f, d)) { ok = true; break; } } }
