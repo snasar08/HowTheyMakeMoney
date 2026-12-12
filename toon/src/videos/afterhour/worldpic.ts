@@ -256,18 +256,22 @@ const actHero = (act: string, t: number, phi: number, ho: number): Hero => {
   const u = tri(t * 0.3), a = phi + (u - 0.5) * 0.7; return { pos: at(a, ho), face: a + (u < 0.5 ? 0.45 : -0.45), pose };
 };
 /** pick up a brick at A, carry it to B, put it down, walk back (T seconds). pickup -> carry -> place -> walk; `placed` flips at the moment the brick is set down */
+/** Dec 12 w41 (cloud 48999635472: converse 13 / hotwheels 14 hero_idle, oreo 11 ending_presenting; the LAST line is 3.7-5.2 s and its judged frames (25% / 60% / end of every shot) span more than the 2.05 s of a 3.5 s cycle that is work (carry + place, u 0.8-2.85; the pickup bends him over a hidden pair of hands, the walk back has none)):
+ *  CYC_X = extra seconds the cycle spends WORKING AT THE TOWER (set only by the last-line phase search below, 0 for every other line): he squares the piece on the tower top (the place pose, hands tamping) before he sets it down, so the work part of the cycle is longer and the empty walk back / the pickup stay as short as they were */
+let CYC_X = 0;
 const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.5) => {
+  const X = CYC_X, Xc = 0, TT = T + X;      // the carry keeps its pace (a slowed carry swung his hands < 0.15 hero units / 0.6 s: crayola w41 test); the whole extra goes to the work at the tower
   // Dec 11 (w16, cloud 48814139806: presenting 3 left; the only hands-empty stretch of a cycle is the walk back, and a 0.8 s walk was 57% of the probe's 1.4 s window): pickup 0-0.9, carry 0.9-1.9, place 1.9-2.9 (hands on the tower; the copy is set down at 2.5),
   // walk back 2.9-3.5 (0.6 s: under 40% of any 1.4 s window, and the first / last part of it is still within reach of the tower / crate). He turns back toward the supply during the walk back (2.9-3.3), Dec 11 w19: not before it (redbull / mms w18: at 2.65-2.9 he still reached at the tower with his face already turned away: presenting, hands 0.6-0.7 from the tool)
-  const c = Math.floor(t / T), u = t - c * T, dx = B[0] - A[0], dz = B[2] - A[2];
-  const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.9) / 0.4), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
+  const c = Math.floor(t / TT), u = t - c * TT, dx = B[0] - A[0], dz = B[2] - A[2];
+  const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.9 - X) / 0.4), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
   const dk6 = dk * 0.6, face = dk6 > 0 ? lerpA(phi, fa, dk6) : lerpA(phi, fb, -dk6);      // Dec 11 w18 (switch w17 sheet: walking away shows the back of his head): he turns only 60% of the way to his direction of travel, a 3/4 to the lens at the most, so a walk / carry never turns his face off the lens
   let pos: V3, pose: string, held = 0;
   if (u < 0.9) { pos = A; pose = "pickup"; held = sm((u - 0.5) / 0.4); }
-  else if (u < 1.9) { const k = sm((u - 0.9) / 1.0); pos = [lerp(A[0], B[0], k), A[1], lerp(A[2], B[2], k)]; pose = "carry"; held = 1; }
-  else if (u < 2.9) { pos = B; pose = "place"; held = u < 2.5 ? 1 : 0; }
-  else { const k = sm((u - 2.9) / 0.6); pos = [lerp(B[0], A[0], k), A[1], lerp(B[2], A[2], k)]; pose = "walk"; }
-  return { hero: { pos, face, pose, held } as Hero, c, u, placed: u >= 2.5 };
+  else if (u < 1.9 + Xc) { const k = sm((u - 0.9) / (1.0 + Xc)); pos = [lerp(A[0], B[0], k), A[1], lerp(A[2], B[2], k)]; pose = "carry"; held = 1; }
+  else if (u < 2.9 + X) { pos = B; pose = "place"; held = u < 2.5 + X ? 1 : 0; }
+  else { const k = sm((u - 2.9 - X) / 0.6); pos = [lerp(B[0], A[0], k), A[1], lerp(B[2], A[2], k)]; pose = "walk"; }
+  return { hero: { pos, face, pose, held } as Hero, c, u, placed: u >= 2.5 + X };
 };
 /** Dec 11 w25 (mms / redbull w24: presenting 5 + 2, hero_idle 4 at every phase of the plan search; place gaps 0.27-0.68, a pickup / carry gap up to 0.7 hero units): the supply crate and the tower stand where his HANDS land, not where his feet are.
  *  He faces 60% of the way to his path, so his arms reach ~1.8 m along that heading (measured: place 1.6-2.8 m, pickup 1.8 m): the crate / tower go there (lateral AND toward the lens), and the place pose is given the tower's top as its hand height */
@@ -278,6 +282,14 @@ const workSpots = (A: V3, B: V3, phi: number): { S: V3; K: V3 } => { const fp = 
  *  in each pose. Measured with a node harness on the real rig (headFrame): upright carry 0.3, pickup 1.8-2.6, place 2.2-2.7 with a low tower (reach <= 0.6), 1.4-1.8 at reach 0.9, 0.6-0.9 at 1.2+ */
 const leanFwd = (h: Hero): number => (h.pose === "pickup" ? 2.2 : h.pose === "place" ? (h.reach === undefined ? 0.7 : 0.5 + 2.2 * clamp((1.25 - h.reach) / 0.7, 0, 1)) : 0.3);
 /** the hero of a cycle moment with the hand height of the tower's top while he places (n copies stand on it BEFORE his own is set down) */
+/** Dec 12 w41: the cycle phase s0 (seconds added to the line time) that puts every judged moment of a line inside the work part of a cycle stretched by X: tg = the later gate frames (u 0.8 .. 2.85 + X), te = the shots' end windows (u 0.4 .. 2.95 + X); bv = the smallest margin (s) of all of them.
+ *  tlE (the last line only) adds the tie-breaks "the reel's final frame is the set-down" and "as little pickup as possible" */
+const alignCycle = (tg: number[], te: number[], tlE: number | null, X: number, TC = 3.5) => {
+  const TX = TC + X, wrapX = (v: number) => ((v % TX) + TX) % TX, scX = (u: number) => Math.min(u - 0.8, 2.85 + X - u); let bs = 0, bv = -1e9;
+  for (let c = 0; c < Math.ceil(TX / 0.05); c++) { const s0 = c * 0.05; let v = 1e9, pk = 0; for (const t of tg) { const u = wrapX(s0 + t); v = Math.min(v, scX(u)); if (u < 1.0) pk++; } for (const t of te) { const u = wrapX(s0 + t); v = Math.min(v, Math.min(u - 0.4, 2.95 + X - u)); }
+    if (tlE !== null) v += 0.05 * Math.max(-1, Math.min(0.3, scX(wrapX(s0 + tlE)))) - 0.03 * pk - 0.02 * Math.abs(wrapX(s0 + tlE) - (2.4 + X)); if (v > bv) { bs = s0; bv = v; } }
+  return { bs, bv, X };
+};
 const withReach = (cy: ReturnType<typeof carryCycle>, nTower: number, mh: number): Hero => (cy.hero.pose === "place" ? { ...cy.hero, reach: (0.05 + nTower * mh + 0.15) / HERO_K } : cy.hero);
 /** round 10 (Sam's eye check of lego9: a hero who stands / patrols with free hands is a presenter): he WORKS on the story's prop: picks a brick off a heap, carries it, sets it on a growing stack, walks back.
  *  uA / uB = screen-lateral stand points (pickup / place), v = toward the camera; the heap is within reach of the pickup, the stack within reach of the place; `last` is the cycle state of the hero's own clock (the stack grows when HE sets a brick down) */
@@ -593,11 +605,28 @@ const makeCore = (w: WorldFull): Core => {
       for (const q of ps) { if (q.kind === "insert") continue; const n = q.n, f2a = Math.max(Math.floor(n * 0.6), Math.ceil(0.73 * 30)), f2 = f2a > n - 1 ? Math.floor(n * 0.6) : f2a, f1 = Math.min(Math.floor(n * 0.25), Math.max(0, f2 - 1));
         tg.push((q.a + f2 - L[li].a) / 30); if (f1 / 30 > 0.6) tg.push((q.a + f1 - L[li].a) / 30);
         if ((n - 1) / 30 - f2 / 30 > 0.25) te.push((q.a + n - 1 - L[li].a) / 30); }      // Dec 11 w28: the probe judges the shot's END window too (limb / idle = the worse of the two): its end moment stands in work, never the walk back (u 0.4-2.95)
-      const wrap = (v: number) => ((v % TC) + TC) % TC, sc = (u: number) => Math.min(u - 0.8, 2.85 - u);
-      let bs = 0, bv = -1e9; for (let c = 0; c < 70; c++) { const s0 = c * 0.05; let v = 1e9, pk = 0; for (const t of tg) { const u = wrap(s0 + t); v = Math.min(v, sc(u)); if (u < 1.0) pk++; } for (const t of te) { const u = wrap(s0 + t); v = Math.min(v, Math.min(u - 0.4, 2.95 - u)); }
-        v += 0.05 * Math.max(-1, Math.min(0.3, sc(wrap(s0 + tlE)))) - 0.03 * pk - 0.02 * Math.abs(wrap(s0 + tlE) - 2.4); if (v > bv) { bv = v; bs = s0; } }
-      if (cyc) pc.heroAt = (t, tl, phi, ho) => h0(t + ((((bs + tl - t) % TC) + TC) % TC), tl, phi, ho);
+      // Dec 12 w41 (cloud 48999635472: converse 13 / hotwheels 14 hero_idle, oreo 11 ending_presenting): a last line of 3.7-5.2 s has judged moments 2.6-3.5 s apart, a 3.5 s cycle has 2.05 s of work: no phase fits them all (the best phase left a frame in the pickup or the walk back). The phase search first runs on the plain cycle (CYC_X 0, nothing changes for a line it solves);
+      // a line it cannot solve (some judged moment outside the work part, bv < 0) lengthens the work part (CYC_X: squaring the piece on the tower before the set-down) by 0.25 s steps up to 2.5 s, the first that puts every judged moment inside it with a 0.15 s margin (else the best)
+      const search = (X: number) => alignCycle(tg, te, tlE, X, TC);
+      let best = search(0); if (best.bv < 0) { for (let X = 0.25; X <= 2.5 + 1e-9; X += 0.25) { const r = search(X); if (r.bv > best.bv) best = r; if (r.bv >= 0.15) { best = r; break; } } }
+      const bs = best.bs, cx = best.X, TX = TC + cx;
+      if (cyc) pc.heroAt = (t, tl, phi, ho) => { CYC_X = cx; try { return h0(t + ((((bs + tl - t) % TX) + TX) % TX), tl, phi, ho); } finally { CYC_X = 0; } };
     } }
+  // Dec 12 w41 (cloud 48999635472 crayola: shot 4 presenting + hero_small + similar_shot at a pickup, shots 2-4 of a 4.8 s line judged 3.8 s apart, a plain cycle has 2.05 s of work): the planner marks a line that no plain act phase solves with ph >= 10 (world_plan STRETCH_PH, X = ph - 10 s of extra work at the tower);
+  // the renderer then runs that line's cycle stretched and aligned like the last line's (alignCycle: every judged moment inside the work part). ph is read at CALL time: the planner's candidates set it per measurement. A line with ph < 10 is untouched
+  for (let li = 0; li < L.length - 1; li++) {
+    const ps = w.parts.filter((q) => q.line === li && q.kind !== "insert"), pc = stations[li]?.piece; if (!pc || !ps.length) continue;
+    const h0 = pc.heroAt; let cyc = false; for (let k = 0; k < 14; k++) if (h0(k * 0.25, k * 0.25, L[li].phiL ?? 0.8, L[li].ho ?? 6).pose === "place") cyc = true;
+    h0(0, 0, L[li].phiL ?? 0.8, L[li].ho ?? 6); if (!cyc) continue;
+    const tg: number[] = [], te: number[] = [];
+    for (const q of ps) { const n = q.n, f2a = Math.max(Math.floor(n * 0.6), Math.ceil(0.73 * 30)), f2 = f2a > n - 1 ? Math.floor(n * 0.6) : f2a, f1 = Math.min(Math.floor(n * 0.25), Math.max(0, f2 - 1));
+      tg.push((q.a + f2 - L[li].a) / 30); if (f1 / 30 > 0.6) tg.push((q.a + f1 - L[li].a) / 30);
+      if ((n - 1) / 30 - f2 / 30 > 0.25) te.push((q.a + n - 1 - L[li].a) / 30); }
+    const cache = new Map<number, number>();
+    pc.heroAt = (t, tl, phi, ho) => { const phx = L[li].ph ?? 0; if (phx < 10) return h0(t, tl, phi, ho);
+      const X = Math.min(2.5, Math.max(0, phx - 10)); let bs = cache.get(X); if (bs === undefined) { bs = alignCycle(tg, te, null, X).bs; cache.set(X, bs); }
+      CYC_X = X; try { return h0(bs + tl, tl, phi, ho); } finally { CYC_X = 0; } };
+  }
   root.traverse((o) => { if (o.userData.bill) bills.push(o); });
   th.land.slice(0, 3).forEach((nm, k) => { try { const t = makeThing(nm), s = (55 + rnd() * 20) / t.size; t.root.scale.setScalar(s); t.root.position.set((k % 2 ? 1 : -1) * (220 + rnd() * 40), -4, -SPACING * (k * 1.6 + 1.2)); root.add(t.root); } catch { /* unknown name: skip */ } });
   for (let k = 0; k < 16; k++) { const c = sp(root, 4 + rnd() * 4, new THREE.MeshBasicMaterial({ color: night ? dim(hor, 0.9) : "#ffffff", transparent: true, opacity: night ? 0.25 : 0.85, fog: false }), (rnd() - 0.5) * 340, 20 + rnd() * 40, -rnd() * SPACING * (L.length + 1) - 30); c.scale.set(2.2, 0.7, 1.2); c.userData.gsky = true; }

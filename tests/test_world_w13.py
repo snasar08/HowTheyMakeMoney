@@ -23,4 +23,4 @@ def test_flying_and_ring_copies_are_capped():
 def test_w14_held_item_stays_below_the_chin_and_no_loose_floor_copies():
     assert "his TOP below his chin" in SRC or "TOP below his chin" in SRC
     assert "headFrame()" in SRC and "chin" in SRC
-    assert "2 * sm((u - 2.9) / 0.4)" in SRC      # w19 cycle: the turn back happens during the walk back (2.9-3.3; w18 turned at 2.65 and he reached at the tower facing away: presenting; w16 / w14 turned at 2.65 / 2.3 and showed the back of his head over the tower) ( the 3.5 s cycle; w14 turned at 2.3 and showed the back of his head over the tower)
+    assert "2 * sm((u - 2.9 - X) / 0.4)" in SRC      # w19 cycle: the turn back happens during the walk back (2.9-3.3; w18 turned at 2.65 and he reached at the tower facing away: presenting; w16 / w14 turned at 2.65 / 2.3 and showed the back of his head over the tower) ( the 3.5 s cycle; w14 turned at 2.3 and showed the back of his head over the tower)

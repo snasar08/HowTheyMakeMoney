@@ -8,7 +8,7 @@ TH = (ROOT / "toon/src/videos/afterhour/things3d.ts").read_text(encoding="utf-8"
 
 def test_carry_cycle_has_the_short_empty_walk_and_turns_at_the_end_of_the_place():
     # w16 cycle (3.5 s): pickup 0-0.9, carry 0.9-1.9, place 1.9-2.9 (copy set down at 2.5), a 0.6 s walk back; the turn is at the end of the place
-    assert "else if (u < 2.9) { pos = B; pose = \"place\"" in SRC and "sm((u - 2.9) / 0.6)" in SRC and "placed: u >= 2.5" in SRC and "sm((u - 2.9) / 0.4)" in SRC
+    assert "else if (u < 2.9 + X) { pos = B; pose = \"place\"" in SRC and "sm((u - 2.9 - X) / 0.6)" in SRC and "placed: u >= 2.5 + X" in SRC and "sm((u - 2.9 - X) / 0.4)" in SRC      # w41: X = 0 is the plain 3.5 s cycle
 
 
 def test_pile_stands_on_the_block_and_the_truck_parks_clear():

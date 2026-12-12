@@ -32,6 +32,7 @@ MAX_RUNS = 64            # Dec 11 (w11, cloud 48773975685: redbull stopped at 38
 TIGHT_FRAC = 0.3         # Dec 11 (w11): once this share of the plan window (or half of the runs) is used, no further act phase is tried for a wide that fails only by geometry: it is demoted to an act at once (cloud 48773975685: those phase tries re-measured every part of the line, redbull 8 / 10 / 13 never got a measuring run, switch 5 / 14 ended out_of_time)
 PHASE_RESERVE = 0.4      # Dec 11 (w24): a line moves to its 3rd+ act phase only while this share of the plan window is left
 PHASE_TRIES = 4          # act phases a line may try (best first) before its parts are declared unsolvable
+STRETCH_PH = (11.5, 12.5)      # Dec 12 (w41, cloud 48999635472 crayola line 1: a 4.8 s line with three judged shots, 3.8 s apart, has no plain phase: a 3.5 s carry cycle has 2.05 s of work): a ph >= 10 is a STRETCHED cycle for the line (worldpic.ts: X = ph - 10 s of extra work at the tower, the cycle aligned so every judged moment of the line is work). A line whose two best plain phases fail the hero's work rules tries these two before its 3rd / 4th plain phase
 GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the wide's DISTANCE (wk) only: the act phase does not change them, so they never move a line to its next phase
 ZOOM_GAIN = 1.03         # a dolly step must raise the best payoff fill by 3% or the line's camera is fitted (a no-op: the hero path / the box binds), the steps end
 COVER = {"body_covered", "face_covered", "face_dark"}      # Dec 11 (w17, cloud 48821670145: redbull / switch shot 11, the earth wide: body_covered + face_covered + wide_unreadable at all ~100 compositions, never demoted because the demotion needed EVERY rule to be GEOM / EDGE): a scenery mesh between the lens and him, or the lit side turned away, is a fault of the wide's camera too: it demotes like a distance fail
@@ -211,6 +212,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             geo[(c["_line"], c["_ph"])] = geo.get((c["_line"], c["_ph"]), 0) + g
     order: dict = {}      # line -> the phases best first: a line whose parts no composition can solve at its best phase moves on to the next one (lego13: the wide of the pile line passed payoff_small at 1.8 s only)
     pidx: dict = {}
+    sx: dict = {}      # line -> stretched phases (STRETCH_PH) tried so far
     for ln_i in sorted({q["line"] for _, q, _ in comp_ps}):
         order[ln_i] = sorted(phases_of(ln_i), key=lambda ph: (score.get((ln_i, ph), 99), geo.get((ln_i, ph), 0), ph))
         pidx[ln_i] = 0
@@ -440,6 +442,12 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             geo_lines = {u["line"] for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE and zoom.get(u["line"], {}).get("done") and not (demote and tight())} - act_lines      # Dec 11 (w10): ... and a wide that fails only by distance at every composition AND every ladder distance: the hero's path inside the shot is part of the fitted frame, so another phase is another frame (at most GEO_PHASES in all)
             for ln_i in sorted(act_lines | geo_lines | cam_lines):
                 if pidx[ln_i] >= 1 and deadline is not None and deadline - time.time() < PHASE_RESERVE * max(1.0, deadline - t_start):      # Dec 11 (w24): a third / fourth act phase re-measures the whole line (10-12 runs) and left the last acts of the reel never measured
+                    continue
+                if ln_i in act_lines and ln_i != last_ln and pidx[ln_i] >= 1 and sx.get(ln_i, 0) < len(STRETCH_PH):      # Dec 12 (w41): the two best plain phases failed the hero's work rules: the line's cycle gets a longer work part (STRETCH_PH) before its 3rd plain phase
+                    phase[ln_i] = lines[ln_i]["ph"] = STRETCH_PH[sx.get(ln_i, 0)]
+                    sx[ln_i] = sx.get(ln_i, 0) + 1
+                    moved = True
+                    log(f"[world_plan] line {ln_i}: no plain act phase works, trying the stretched work cycle ph {phase[ln_i]}")
                     continue
                 if pidx[ln_i] + 1 < min(PHASE_TRIES if ln_i in act_lines else GEO_PHASES, len(order[ln_i])):
                     pidx[ln_i] += 1
