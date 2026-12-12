@@ -1,0 +1,222 @@
+{
+ "id": "231",
+ "slug": "hands-fruit-smoothie",
+ "company": "Home cooking",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Make A Fruit Smoothie",
+ "name_card": "Hands-on: a fruit smoothie",
+ "name_sub": "five steps",
+ "description": "A step-by-step fruit smoothie: choose your fruit, pour in milk and orange juice, have a grown-up blend it, pour it into a glass, and enjoy it. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Smoothie https://en.wikipedia.org/wiki/Smoothie (general method; no figures used)\n\nOur math: none.\n#shorts #smoothie #howtheymakemoney",
+ "tags": [
+  "smoothie",
+  "cooking",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time you want a quick snack, remember:",
+ "cta": "Berry or banana? Pick one.",
+ "cta_question": "Berry or banana?",
+ "first_comment": "Banana for me: it makes it creamy. Which team are you?",
+ "hero": {
+  "skin": "e0ac69",
+  "hair": "short",
+  "hair_color": "2b1b10",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "c0392b",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Smoothie (general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Smoothie"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Here is how to make a fruit smoothie, in five easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e0ac69",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "c0392b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "serve",
+     "hands": "cup of smoothie"
+    }
+   ]
+  },
+  {
+   "narration": "Pour a cup of milk into the blender jar.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e0ac69",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "c0392b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "milk"
+    }
+   ]
+  },
+  {
+   "narration": "Pour in some orange juice.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e0ac69",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "c0392b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "orange juice"
+    }
+   ]
+  },
+  {
+   "narration": "Ask a grown-up to blend your smoothie until it is smooth.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e0ac69",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "c0392b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "cup of smoothie"
+    }
+   ]
+  },
+  {
+   "narration": "Pour your smoothie into a cup and enjoy it.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e0ac69",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "c0392b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "serve",
+     "hands": "cup of smoothie"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "BLEND BAR",
+  "colors": [
+   "#c0392b",
+   "#f6c344",
+   "#fff4e0"
+  ],
+  "props": [
+   "plant",
+   "books"
+  ],
+  "wall_text": [
+   "BLEND BAR",
+   "FRESH FRUIT"
+  ],
+  "hq": "cafe",
+  "centerpiece": "globe",
+  "hq_details": [
+   "window",
+   "posters"
+  ]
+ }
+}
