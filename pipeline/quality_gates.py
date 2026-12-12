@@ -646,6 +646,109 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     return done
 
 
+def _repeat_rules(verdict: dict, i: int) -> set:
+    """the rule set hands_gate.swap gets for shot i (autofix builds the same: a repeated_shot also asks for the repeated_picture swap, and WHAT repeated picks the repair)"""
+    rules = {x["rule"] for x in verdict["fails"] if x.get("shot") == i}
+    if "repeated_shot" in rules:
+        rules.add("repeated_picture")
+        why = " ".join(str(x.get("detail")) for x in verdict["fails"] if x["rule"] == "repeated_shot" and x["shot"] == i)
+        rules.add("repeated_crop" if "object-crop" in why else ("repeated_setup" if "surface + backdrop" in why else "repeated_other"))
+    return rules
+
+
+def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict) -> tuple:
+    """Dec 11 (H18, cloud 48921495710: lemonade229 ins 15 / cocoa230 mids 15 + 16 were repaired BLIND by the autofix and the repair made / kept the repeat: the autofix's table-layout change gave cocoa 15 the same round table as shot 7,
+    its look prediction said 0.20 where the gate measured 0.62). Render shot i's gate frames of the candidate `shots` and judge them with the gate's OWN repeat checks (check_repeat_hands) against the stills of every other shot.
+    -> (ok, [rules of shot i], seconds): ok = shot i repeats nothing and no other shot repeats now that did not before (base_bad)."""
+    t0 = time.time()
+    fr = sorted({int(p["f"]) for p in probes if p.get("shot") == i and p.get("f") is not None})
+    tp = f"{prefix}{tag}_"
+    cand = json.loads(json.dumps(props))
+    cand["ah"]["shots"] = shots
+    pp = f"{tp}props.json"
+    Path(pp).write_text(json.dumps(cand), encoding="utf-8")
+    try:
+        subprocess.run(["node", "scripts/stills.mjs", "AhShort", tp, ",".join(str(f) for f in fr), scale, pp], cwd=tooldir, env=env, check=False)
+        got = [p for p in load(f"{tp}probe.json") if p.get("shot") == i]
+        if len(got) != len(fr):
+            return False, ["not_rendered"], time.time() - t0
+        import shutil
+        keep = [p for p in probes if p.get("shot") != i]
+        for p in keep:
+            src = Path(f"{prefix}{p.get('f')}.jpg")
+            if src.exists() and not Path(f"{tp}{p.get('f')}.jpg").exists():
+                shutil.copy2(src, f"{tp}{p.get('f')}.jpg")
+        allp = sorted(keep + got, key=lambda q: q.get("f", 0))
+        fails = check_repeat_hands(allp, tp, shots)
+        bad = {x["shot"] for x in fails}
+        mine = [x["rule"] for x in fails if x["shot"] == i]
+        sh = [shots[i]]
+        pr = [dict(p, shot=0) for p in got]
+        other = [x["rule"] for x in check_hands(pr, sh) + check_held(pr, sh) + check_props(pr, sh) + check_face_cut(pr) + check_person_cut(pr) + check_near(pr) + check_hands_level(pr)]
+        return (i not in bad and not (bad - base_bad)), mine + other, time.time() - t0
+    finally:
+        for f in Path(tp).parent.glob(Path(tp).name + "*"):
+            try:
+                f.unlink()
+            except OSError:
+                pass
+
+
+VERIFY_K = 4               # candidates tried per repeated shot (the autofix's own first, then the next swaps of the same repair)
+
+
+def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale: str, verdict: dict, deadline: float | None, tooldir: Path, env: dict) -> list:
+    """Dec 11 (H18): after the autofix, every shot that failed repeated_shot is checked on a REAL render of its gate frames (the gate's own repeat functions against the other shots' stills) before the round ends: the autofix's candidate first,
+    then up to VERIFY_K - 1 more swaps of the same repair (each starts from the shot as it was); the first candidate that repeats nothing (and breaks no plan rule) is kept, else the one with the fewest fails. A candidate that adds a plan-time rule
+    fail (hands.plan_rule_fails: composition, object clashes...) is refused without a render. Edits props["ah"]["shots"]; -> notes for verdict["autofix"]"""
+    import copy
+    from . import hands, hands_gate
+    shots = props["ah"]["shots"]
+    notes: list = []
+    ids = sorted({x["shot"] for x in verdict["fails"] if x["rule"] == "repeated_shot" and isinstance(x.get("shot"), int) and 0 <= x["shot"] < len(shots) and (shots[x["shot"]].get("act") or {}).get("arg") is not None})
+    if not ids or os.environ.get("QG_VERIFY", "1") == "0":
+        return notes
+    base_bad = {x["shot"] for x in check_repeat_hands(probes, prefix, pre)}
+    base_plan = hands.plan_rule_fails(pre)
+    spent = []
+    for i in ids:
+        rules = _repeat_rules(verdict, i)
+        cands = [copy.deepcopy(shots[i])]      # the autofix's own change first
+        best = None
+        for k in range(VERIFY_K):
+            if k:
+                shots[i] = copy.deepcopy(pre[i])
+                try:
+                    hands_gate.swap(shots, i, _TRIED, rules)
+                except Exception as e:  # noqa: BLE001
+                    notes.append(f"shot {i}: verify swap stopped ({type(e).__name__})")
+                    break
+                cands.append(copy.deepcopy(shots[i]))
+            else:
+                shots[i] = copy.deepcopy(cands[0])
+            if hands.plan_rule_fails(shots) - base_plan:
+                notes.append(f"shot {i}: candidate {k} refused (a plan rule breaks: {sorted(hands.plan_rule_fails(shots) - base_plan)[:2]})")
+                continue
+            est = (sum(spent) / len(spent)) if spent else 40.0
+            if deadline is not None and time.time() + est + 60 > deadline:
+                notes.append(f"shot {i}: no time to verify more candidates")
+                break
+            ok, why, sec = _judge_candidate(props, shots, i, probes, prefix, f"vfy{i}_{k}", scale, base_bad, tooldir, env)
+            spent.append(sec)
+            score = (0 if ok else 1, len(why), k)
+            print(f"[verify] shot {i} candidate {k}: {'clean' if ok else 'repeats / fails ' + str(why)} ({sec:.0f} s)", flush=True)
+            if best is None or score < best[0]:
+                best = (score, copy.deepcopy(shots[i]), k)
+            if ok:
+                break
+        if best is not None:
+            shots[i] = best[1]
+            notes.append(f"shot {i}: verified on a real render, candidate {best[2]} kept ({'repeats nothing' if best[0][0] == 0 else 'still repeats: best of ' + str(len(cands))})")
+        else:
+            shots[i] = copy.deepcopy(cands[0])
+    return notes
+
+
 def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4", deadline: float | None = None) -> dict:
     """render stills with the probe, check, autofix the props file, re-render; returns the last verdict (also written to <prefix>gates.json).
     deadline (time.time(), Dec 11 cloud budget): an autofix round whose re-render (as long as the round just run) would end after it is not started: verdict["stopped"] says so, the verdict stays the last judged one."""
@@ -698,7 +801,12 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
             print(f"[gates] {verdict['stopped']}", flush=True)
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
+        pre = json.loads(json.dumps(props["ah"]["shots"]))
         verdict["autofix"] = autofix(props["ah"]["shots"], verdict)
+        try:      # H18: the repeated shots' repairs are judged on a real render (the gate's own repeat checks), not left to the autofix's predictions
+            verdict["autofix"] += verify_repeat_fixes(props, pre, probes, prefix, scale, verdict, deadline, tooldir, env)
+        except Exception as e:  # noqa: BLE001
+            print(f"[gates] verify_repeat_fixes skipped: {type(e).__name__}: {e}", flush=True)
         print(f"[gates] round {r}: fails {[(x['rule'], x['shot']) for x in verdict['fails']]} -> autofix {verdict['autofix']}", flush=True)
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
     return verdict

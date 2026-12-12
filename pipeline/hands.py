@@ -555,6 +555,20 @@ def cam_elev(view: str) -> float:
     return math.degrees(math.atan2(f[1] - lk[1], math.hypot(f[0] - lk[0], f[2] - lk[2])))
 
 
+HERO_CY, HERO_CX = 1.05, 0.4      # the hero's bounding-box centre the probe measures camEl against (height, x per side): fitted on 22 cloud mids (cocoa230 + lemonade229, H17 run 48921495710): mean error 0.3 deg, max 0.9
+
+
+def cam_elev_at(view: str, hs: int, dolly: float = 1.0, pan=None) -> float:
+    """Dec 11 (H18): the camera height the gate MEASURES (probe.ts camEl: the camera at the middle of its move, after the slot's dolly about the look point and the pan slide, above the hero's box centre).
+    cam_elev(view) is the nominal camera: cocoa230 had actmidY at 5 and 13 deg, actmidVr at -6 and +3, actmidV at 2 and -7 for the same nominal 8.3 / -3.9, so CELL_EL / comp_dist judged two mids 12 deg apart that the gate saw 1 deg apart (cocoa 15 vs 7: 6 vs 5)."""
+    import math
+    from . import facemap
+    f0, t0, lk = facemap.VIEWS[view]
+    pn = list(pan) if pan is not None and len(pan) == 3 else [0.0, 0.0, 0.0]
+    pos = [lk[i] + ((f0[i] + t0[i]) / 2 - lk[i]) * (dolly or 1.0) + pn[i] for i in range(3)]
+    return math.degrees(math.atan2(pos[1] - HERO_CY, math.hypot(pos[0] - hs * HERO_CX, pos[2])))
+
+
 def az_apart(a: str, b: str) -> bool:
     d = abs(cam_az(a) - cam_az(b)) % 360
     return min(d, 360 - d) >= INS_AZ_APART
@@ -1419,7 +1433,7 @@ def composition_repeats(shots: list) -> list:
     for i in framing_slots.mids_of(shots):
         a = shots[i]["act"]["arg"]
         sl = a.get("slot") or head_box(a["view"], a["hs"], a.get("dolly") or 1.0, a.get("pan"))
-        rows.append((i, (*sl[:3], cam_elev(a["view"]), LAY_CLASS.get(a.get("lay"), "rect"))))
+        rows.append((i, (*sl[:3], cam_elev_at(a["view"], a["hs"], a.get("dolly") or 1.0, a.get("pan")), LAY_CLASS.get(a.get("lay"), "rect"))))
         views.append(a["view"])
     bad = {x["shot"] for x in repeated_compositions(rows)}
     keys = {}
@@ -1440,7 +1454,7 @@ def composition_repeats(shots: list) -> list:
         if any(framing_slots.cell(boxes[n]) == framing_slots.cell(boxes[m]) for m in range(max(0, n - framing_slots.CELL_LOOK), n)):
             bad.add(i)
     for n, (i, c) in enumerate(rows):      # Dec 11 (H17: cloud 48914362867, cocoa 16 vs 5 SSIM 0.58, lemonade 12 vs 1 0.51): the same framing cell at ANY distance needs cameras CELL_EL deg apart in height (framing_slots.CELL_EL, measured on 70 same-cell pairs)
-        if any(framing_slots.cell(boxes[n]) == framing_slots.cell(boxes[m]) and abs(c[3] - rows[m][1][3]) < framing_slots.CELL_EL for m in range(n)):
+        if any(framing_slots.cell(boxes[n]) == framing_slots.cell(boxes[m]) and abs(cam_elev(views[n]) - cam_elev(views[m])) < framing_slots.CELL_EL for m in range(n)):
             bad.add(i)
     for n, (i, c) in enumerate(rows):      # Dec 11 (lemonade229 shot 18 vs 13, SSIM 0.52): the same camera + head slot on another table class is still the same picture
         if i not in bad and any(views[m] == views[n] and comp_dist(c, (*c2[:4], c[4])) <= 1.0 for m, (_j, c2) in enumerate(rows[:n])):

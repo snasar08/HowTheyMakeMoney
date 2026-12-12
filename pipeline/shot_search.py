@@ -376,6 +376,14 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     return rep
 
 
+REPEAT_RULES = ("repeated_shot", "same_framing", "repeated_composition", "repeated_object", "repeated_setup", "repeated_crop")
+
+
+def _repeats(fails: list) -> int:
+    """how many of a candidate's failed rules are repeat rules (a repeated picture is the one fault no later stage can mend blind)"""
+    return sum(1 for f in fails if f in REPEAT_RULES)
+
+
 def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple):
     """walk the shots in order; every shot takes its best candidate judged against the shots already taken. -> ({shot: candidate index}, {shots left with no passing candidate}, {"fails": {shot: [rules of its pick]}, "pred": {shot: the slot prediction check}})"""
     from . import framing_slots
@@ -405,7 +413,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple):
         if not evs:
             continue
         good = [e for e in evs if e[1]]
-        best = good[0] if good and good[0][0] == 0 else min(good, key=lambda e: (e[3], e[0])) if good else min(evs, key=lambda e: (e[2], e[3], e[0]))
+        best = good[0] if good and good[0][0] == 0 else min(good, key=lambda e: (e[3], e[0])) if good else min(evs, key=lambda e: (_repeats(e[4]["fails"]), e[2], e[3], e[0]))      # H18: no candidate passes everything: the one with NO repeat rule failed wins before the one with the fewest fails (cocoa230: shots 7 / 15 / 16 stayed unresolved with their repeat, a candidate with one preview-noise fail more but no repeat lost to it)
         pick[i] = best[0]
         cur[i] = pool[i][best[0]]
         earlier.append(best[4])

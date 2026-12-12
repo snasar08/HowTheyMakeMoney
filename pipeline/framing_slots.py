@@ -131,10 +131,10 @@ def choose(views: list, hs: int, earlier: list, after: list | None = None, used:
     near = list(earlier[-LOOKBACK:]) + list(after or [])
     best, best_s = None, None
     for v in views:
-        el = hands.cam_elev(v) if cls else 0.0
         for slot, sol in reach(v, hs):
             if avoid and (v, slot) in avoid:
                 continue
+            el = hands.cam_elev_at(v, hs, sol["dolly"], sol["pan"]) if cls else 0.0      # H18: the height the gate measures (dolly + pan move the camera), not the nominal one
             if prev_t is not None and not _type_ok(v, hs, sol, prev_t):
                 continue
             sc = score(sol["box"], near, earlier, used, slot, sol, comp_min(sol["box"], el, cls, earlier_c, v) if cls else 2.0)
@@ -220,32 +220,34 @@ def assign_mid_slots(shots: list) -> list:
             pool = [v for v in pool if v == view0 or hands.pour_side_ok(v)]
         cls = _table_class(arg)
         ch = choose(pool, hs, boxes, used=used, cls=cls, earlier_c=comps, prev_t=prev_t) or choose(pool, hs, boxes, used=used, cls=cls, earlier_c=comps)
-        if ch is not None and comp_min(ch["box"], hands.cam_elev(ch["view"]), cls, comps, ch["view"]) <= MARGIN:
+        if ch is not None and comp_min(ch["box"], hands.cam_elev_at(ch["view"], hs, ch["dolly"], ch["pan"]), cls, comps, ch["view"]) <= MARGIN:
             keys = {hands.mid_key(x["act"]["arg"]) for x in (shots[j] for j in mids[:n])}
             for lay, strict in [(x, True) for x in (1, 2, 0)] + [(x, False) for x in (1, 2, 0)]:      # another table class: first one whose (place, class, side) key no earlier mid has, then any
                 c2 = hands.LAY_CLASS[lay]
                 if c2 == cls or (strict and (arg.get("spot"), c2, hs) in keys):
                     continue
                 alt = choose(pool, hs, boxes, used=used, cls=c2, earlier_c=comps, prev_t=prev_t) or choose(pool, hs, boxes, used=used, cls=c2, earlier_c=comps)
-                if alt is not None and comp_min(alt["box"], hands.cam_elev(alt["view"]), c2, comps, alt["view"]) > MARGIN:
+                if alt is not None and comp_min(alt["box"], hands.cam_elev_at(alt["view"], hs, alt["dolly"], alt["pan"]), c2, comps, alt["view"]) > MARGIN:
                     ch, cls = alt, c2
                     arg["lay"] = lay
                     break
         if ch is None:
             boxes.append(hands.head_box(view0, hs, arg.get("dolly") or 1.0, arg.get("pan")))
-            comps.append((*boxes[-1], hands.cam_elev(view0), _table_class(arg), view0))
+            comps.append((*boxes[-1], hands.cam_elev_at(view0, hs, arg.get("dolly") or 1.0, arg.get("pan")), _table_class(arg), view0))
             continue
         if ch["view"] != view0:
             changed.append((i, view0, ch["view"]))
         apply(s, ch)
         prev_t = hands.type_of(ch["view"], hs, ch["dolly"], ch["pan"], ch["box"][2])
         boxes.append(ch["box"])
-        comps.append((*ch["box"], hands.cam_elev(ch["view"]), cls, ch["view"]))
+        comps.append((*ch["box"], hands.cam_elev_at(ch["view"], hs, ch["dolly"], ch["pan"]), cls, ch["view"]))
         used[ch["slot"]] = used.get(ch["slot"], 0) + 1
     return changed
 
 
 CELL_WIDE = (7, 6, 5)          # Dec 11 (H14, lemonade229 11 vs 3 / 12 vs 1, SSIM 0.48 / 0.59: the same framing cell 6-8 mids apart; 8 cells for 11 mids): the allocator first asks for NO shared cell within 7 mids (every window of 8 mids uses all 8 cells), then 6, then 5; the plan rule stays at CELL_LOOK
+# H18: CELL_EL stays on the camera's NOMINAL height tier (hands.cam_elev(view): V -4, K 3, Y 8, U 12, F 19, the labels it was measured on). With the height the gate measures (hands.cam_elev_at: dolly + pan move the camera) 11 mids need 12 deg apart per shared cell and no
+# assignment exists (cocoa230 / lemonade229 plan 10 mids = 16 shots): the planner cannot judge the picture, so a shared cell between near tiers is left to the stages that RENDER it (plan_pix repair, shot search, the verified autofix: gate SSIM on real frames); comp_dist (the gate's own rule) uses the measured height.
 CELL_EL = 12.0                 # Dec 11 (H17): 11 mids over 8 head cells force some shared cell. Measured on 21 cloud reel sheets (H10-H16, 70 same-cell mid pairs, the gate's own 32x57 SSIM): station, table class, lens side and camera did NOT separate them (spot same / different: mean 0.28 / 0.24, max 0.58 / 0.59; mirrored side: max 0.58) but the camera's HEIGHT did: same cell + camera heights < 9 deg apart = 0.36-0.59 (3 of 3 shared-cell failures of H16: 5 vs 16 cocoa -4/-4, lemonade 1 vs 12 -4/3, 4 vs 16 -4/3), >= 12 deg apart = 0.0-0.36 (the current cameras V -4, K 3, Y 8, U 12, F 19: 27 pairs, none above 0.36 of the 0.45 limit; 8 vs 19 = 11 deg read 0.48). So a shared head cell is allowed at ANY distance only between cameras >= CELL_EL deg apart (the repeat key is (cell, camera height tier), not the cell alone)
 NODE_LIMIT = 4000              # assign_global: search nodes (each filters every later mid's options: forward checking + smallest-domain-first) before it gives up (the greedy pass stays)
 
@@ -267,8 +269,8 @@ def _options(shots: list, i: int) -> list:
     lays = [lay0] + [x for x in (1, 2, 0) if x != lay0 and hands.LAY_CLASS[x] != hands.LAY_CLASS.get(lay0)]
     out = []
     for vi, v in enumerate(pool):
-        el = hands.cam_elev(v)
         for slot, sol in reach(v, hs):
+            el = hands.cam_elev_at(v, hs, sol["dolly"], sol["pan"])      # H18: measured height (dolly + pan), not nominal
             for li, lay in enumerate(lays):
                 out.append(((vi, li, abs(sol["dolly"] - 1.0) + math.sqrt(sum(p * p for p in sol["pan"]))), v, slot, sol, lay, hands.LAY_CLASS[lay], el))
     out.sort(key=lambda o: o[0])
@@ -311,7 +313,7 @@ def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = 
             return False
         if abs(na - nb) <= LOOKBACK and dist(oa[3]["box"], ob[3]["box"]) <= MARGIN:
             return False
-        if cell_el is not None and abs(oa[6] - ob[6]) < cell_el and cell(oa[3]["box"]) == cell(ob[3]["box"]):      # H17: a shared cell needs cameras of another height tier, at any distance
+        if cell_el is not None and abs(hands_.cam_elev(oa[1]) - hands_.cam_elev(ob[1])) < cell_el and cell(oa[3]["box"]) == cell(ob[3]["box"]):      # H17: a shared cell needs cameras of another height tier, at any distance
             return False
         if abs(na - nb) <= cell_look and cell(oa[3]["box"]) == cell(ob[3]["box"]):      # H13: the same framing cell within CELL_LOOK mids is one pixel picture, whatever the table
             return False
