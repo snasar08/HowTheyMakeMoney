@@ -76,8 +76,8 @@ def test_a_furniture_brand_must_show_furniture_and_the_part_must_be_drawable():
     bad["brand"]["centerpiece"] = "none"
     assert any("furniture" in e for e in lint.centerpiece_errors(bad))
     phone = json.loads(json.dumps(_script("231-build-spotify")))
-    phone["brand"].update(centerpiece="product", product="phone")
-    assert lint.centerpiece_errors(phone)      # no prod_phone: an empty plinth
+    phone["brand"].update(centerpiece="product", product="sushi")
+    assert lint.centerpiece_errors(phone)      # no sushi part: an empty plinth (Dec 12: "phone" has its prod_phone now)
 
 
 def room_kits_library():
