@@ -1,0 +1,194 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 650,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 660,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "back_only",
+   "shot": 2,
+   "frame": 127,
+   "detail": "his face points 78 deg away from the camera in every probed frame (only his back is seen)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 3,
+   "frame": 197,
+   "detail": "40% of his head is hidden behind BoxGeometry"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 11,
+   "frame": 553,
+   "detail": "his head sits where it did in shot 10 (centre -0.28,0.09 vs -0.40,0.13; size 0.18 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 504,
+   "detail": "looks like shot 8: SSIM 0.57 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 54,
+  "shots": 27,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 55.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.142,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.119,
+   0.168,
+   0.181
+  ],
+  "2": [
+   0.167,
+   0.299,
+   0.242
+  ],
+  "3": [
+   -0.372,
+   0.094,
+   0.178
+  ],
+  "4": [
+   -0.308,
+   0.336,
+   0.254
+  ],
+  "5": [
+   -0.319,
+   0.15,
+   0.198
+  ],
+  "6": [
+   -0.145,
+   -0.039,
+   0.145
+  ],
+  "7": [
+   -0.396,
+   0.07,
+   0.171
+  ],
+  "8": [
+   -0.387,
+   0.289,
+   0.234
+  ],
+  "9": [
+   -0.498,
+   -0.047,
+   0.143
+  ],
+  "10": [
+   -0.402,
+   0.126,
+   0.193
+  ],
+  "11": [
+   -0.28,
+   0.091,
+   0.177
+  ],
+  "12": [
+   -0.216,
+   -0.04,
+   0.145
+  ],
+  "13": [
+   -0.292,
+   0.207,
+   0.216
+  ],
+  "14": [
+   -0.428,
+   -0.045,
+   0.144
+  ],
+  "15": [
+   -0.021,
+   0.095,
+   0.179
+  ],
+  "16": [
+   -0.235,
+   0.188,
+   0.159
+  ],
+  "17": [
+   -0.104,
+   -0.039,
+   0.146
+  ],
+  "18": [
+   -0.473,
+   0.077,
+   0.179
+  ],
+  "19": [
+   -0.369,
+   -0.044,
+   0.144
+  ],
+  "20": [
+   0.077,
+   0.211,
+   0.217
+  ],
+  "21": [
+   -0.021,
+   0.095,
+   0.179
+  ],
+  "22": [
+   -0.427,
+   0.077,
+   0.171
+  ],
+  "23": [
+   -0.342,
+   -0.048,
+   0.141
+  ],
+  "24": [
+   -0.334,
+   0.33,
+   0.25
+  ],
+  "25": [
+   -0.205,
+   0.147,
+   0.199
+  ],
+  "26": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ }
+}
