@@ -1,0 +1,93 @@
+{
+ "baseline": {
+  "forearm_short": 2
+ },
+ "accepted": [],
+ "unresolved": [
+  10
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "rejected": [
+  {
+   "shot": 10,
+   "round": 0,
+   "cand": {
+    "off": 0.8
+   },
+   "fails_now": [
+    "detail_occluded",
+    "forearm_short"
+   ],
+   "new": [
+    "10:detail_occluded"
+   ],
+   "total": 3
+  },
+  {
+   "shot": 10,
+   "round": 0,
+   "cand": {
+    "off": 0.4
+   },
+   "fails_now": [
+    "detail_occluded"
+   ],
+   "new": [
+    "10:detail_occluded"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 10,
+   "round": 0,
+   "cand": {
+    "off": -0.4
+   },
+   "fails_now": [
+    "forearm_short"
+   ],
+   "new": [],
+   "total": 2
+  },
+  {
+   "shot": 10,
+   "round": 0,
+   "cand": {
+    "off": 1.2
+   },
+   "fails_now": [
+    "forearm_short"
+   ],
+   "new": [],
+   "total": 2
+  },
+  {
+   "shot": 10,
+   "round": 0,
+   "cand": {
+    "off": -1.2
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [
+    "10:repeated_shot"
+   ],
+   "total": 1
+  }
+ ],
+ "final": {
+  "forearm_short": 2
+ },
+ "why": {
+  "10": [
+   "forearm_short"
+  ]
+ },
+ "renders": 6,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 335.2,
+ "per_still": 25.3
+}
