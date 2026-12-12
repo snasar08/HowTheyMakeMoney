@@ -1,0 +1,642 @@
+{
+ "enabled": true,
+ "before": {
+  "fails": [
+   {
+    "rule": "repeated_shot",
+    "shot": 4,
+    "frame": null,
+    "detail": "shot 4 looks like shot 3: preview picture difference 17.3 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 6,
+    "frame": null,
+    "detail": "shot 6 looks like shot 1: preview picture difference 33.1 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 7,
+    "frame": null,
+    "detail": "shot 7 looks like shot 0: preview picture difference 28.8 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 9,
+    "frame": null,
+    "detail": "shot 9 looks like shot 5: preview picture difference 32.3 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 10,
+    "frame": null,
+    "detail": "shot 10 looks like shot 9: preview picture difference 30.6 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 11,
+    "frame": null,
+    "detail": "shot 11 looks like shot 6: preview picture difference 32.7 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 12,
+    "frame": null,
+    "detail": "shot 12 looks like shot 1: preview picture difference 19.2 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 13,
+    "frame": null,
+    "detail": "shot 13 looks like shot 7: preview picture difference 30.0 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 14,
+    "frame": null,
+    "detail": "shot 14 looks like shot 5: preview picture difference 31.0 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 16,
+    "frame": null,
+    "detail": "shot 16 looks like shot 5: preview picture difference 33.0 (< 34.0)"
+   }
+  ],
+  "near": [
+   {
+    "i": 17,
+    "j": 7,
+    "d": 34.69
+   },
+   {
+    "i": 17,
+    "j": 14,
+    "d": 35.19
+   },
+   {
+    "i": 10,
+    "j": 5,
+    "d": 35.36
+   }
+  ],
+  "frames": 18,
+  "of": 18,
+  "seconds": 0.0,
+  "per_frame": 3.46,
+  "scale": "0.1",
+  "skipped": null
+ },
+ "px_pairs": [
+  {
+   "i": 4,
+   "j": 3,
+   "d": 17.27
+  },
+  {
+   "i": 11,
+   "j": 5,
+   "d": 36.12
+  },
+  {
+   "i": 6,
+   "j": 0,
+   "d": 37.33
+  },
+  {
+   "i": 17,
+   "j": 5,
+   "d": 37.65
+  },
+  {
+   "i": 16,
+   "j": 5,
+   "d": 37.97
+  },
+  {
+   "i": 11,
+   "j": 10,
+   "d": 38.21
+  },
+  {
+   "i": 6,
+   "j": 1,
+   "d": 38.3
+  },
+  {
+   "i": 6,
+   "j": 2,
+   "d": 38.52
+  },
+  {
+   "i": 8,
+   "j": 2,
+   "d": 39.15
+  },
+  {
+   "i": 17,
+   "j": 2,
+   "d": 39.32
+  },
+  {
+   "i": 17,
+   "j": 0,
+   "d": 39.34
+  },
+  {
+   "i": 17,
+   "j": 11,
+   "d": 39.7
+  },
+  {
+   "i": 12,
+   "j": 1,
+   "d": 39.74
+  },
+  {
+   "i": 8,
+   "j": 6,
+   "d": 40.1
+  },
+  {
+   "i": 14,
+   "j": 5,
+   "d": 40.4
+  },
+  {
+   "i": 7,
+   "j": 6,
+   "d": 41.57
+  },
+  {
+   "i": 5,
+   "j": 0,
+   "d": 41.84
+  },
+  {
+   "i": 9,
+   "j": 5,
+   "d": 42.42
+  },
+  {
+   "i": 11,
+   "j": 0,
+   "d": 42.92
+  },
+  {
+   "i": 13,
+   "j": 5,
+   "d": 43.19
+  },
+  {
+   "i": 15,
+   "j": 5,
+   "d": 43.6
+  },
+  {
+   "i": 15,
+   "j": 9,
+   "d": 44.13
+  },
+  {
+   "i": 17,
+   "j": 6,
+   "d": 44.18
+  },
+  {
+   "i": 2,
+   "j": 0,
+   "d": 44.39
+  },
+  {
+   "i": 13,
+   "j": 0,
+   "d": 44.39
+  },
+  {
+   "i": 11,
+   "j": 6,
+   "d": 45.47
+  },
+  {
+   "i": 16,
+   "j": 9,
+   "d": 45.5
+  },
+  {
+   "i": 17,
+   "j": 7,
+   "d": 45.54
+  },
+  {
+   "i": 17,
+   "j": 13,
+   "d": 45.87
+  },
+  {
+   "i": 12,
+   "j": 7,
+   "d": 45.98
+  },
+  {
+   "i": 11,
+   "j": 8,
+   "d": 46.31
+  },
+  {
+   "i": 15,
+   "j": 13,
+   "d": 46.81
+  },
+  {
+   "i": 8,
+   "j": 1,
+   "d": 47.56
+  },
+  {
+   "i": 14,
+   "j": 0,
+   "d": 47.62
+  },
+  {
+   "i": 14,
+   "j": 6,
+   "d": 47.7
+  },
+  {
+   "i": 10,
+   "j": 2,
+   "d": 47.94
+  },
+  {
+   "i": 17,
+   "j": 12,
+   "d": 48.64
+  },
+  {
+   "i": 17,
+   "j": 10,
+   "d": 48.72
+  },
+  {
+   "i": 14,
+   "j": 11,
+   "d": 48.75
+  },
+  {
+   "i": 13,
+   "j": 11,
+   "d": 48.77
+  },
+  {
+   "i": 17,
+   "j": 15,
+   "d": 48.83
+  },
+  {
+   "i": 16,
+   "j": 14,
+   "d": 48.96
+  },
+  {
+   "i": 11,
+   "j": 2,
+   "d": 48.99
+  },
+  {
+   "i": 14,
+   "j": 8,
+   "d": 49.21
+  },
+  {
+   "i": 12,
+   "j": 6,
+   "d": 49.56
+  },
+  {
+   "i": 10,
+   "j": 5,
+   "d": 49.66
+  },
+  {
+   "i": 15,
+   "j": 0,
+   "d": 49.84
+  }
+ ],
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": null,
+   "detail": "shot 4 looks like shot 3: preview picture difference 17.3 (< 34.0)"
+  }
+ ],
+ "repaired": [
+  {
+   "shot": 9,
+   "from": {
+    "zi": 4,
+    "view": "ms",
+    "pic": "face"
+   },
+   "to": {
+    "zi": 0,
+    "view": "ms",
+    "pic": "face"
+   },
+   "min_distance": 42.4
+  },
+  {
+   "shot": 10,
+   "from": {
+    "zi": 1,
+    "view": "ms",
+    "pic": "face"
+   },
+   "to": {
+    "zi": 3,
+    "view": "ms",
+    "pic": "face"
+   },
+   "min_distance": 40.2
+  },
+  {
+   "shot": 11,
+   "from": {
+    "zi": 3,
+    "view": "ms",
+    "pic": null
+   },
+   "to": {
+    "zi": 3,
+    "view": "ms",
+    "pic": null
+   },
+   "min_distance": 36.1
+  },
+  {
+   "shot": 12,
+   "from": {
+    "zi": 2,
+    "view": "msL",
+    "pic": "wide"
+   },
+   "to": {
+    "zi": 2,
+    "view": "msL",
+    "pic": "wide"
+   },
+   "min_distance": 39.7
+  },
+  {
+   "shot": 14,
+   "from": {
+    "zi": 1,
+    "view": "ms",
+    "pic": null
+   },
+   "to": {
+    "zi": 2,
+    "view": "ms",
+    "pic": null
+   },
+   "min_distance": 40.4
+  },
+  {
+   "shot": 6,
+   "from": {
+    "zi": 3,
+    "view": "ms",
+    "pic": "wide"
+   },
+   "to": {
+    "zi": 3,
+    "view": "ms",
+    "pic": "wide"
+   },
+   "min_distance": 37.3
+  },
+  {
+   "shot": 13,
+   "from": {
+    "zi": 4,
+    "view": "ms",
+    "pic": "wide"
+   },
+   "to": {
+    "zi": 3,
+    "view": "ms",
+    "pic": null
+   },
+   "min_distance": 42.3
+  },
+  {
+   "shot": 16,
+   "from": {
+    "zi": 5,
+    "view": "ms",
+    "pic": null
+   },
+   "to": {
+    "zi": 1,
+    "view": "ms",
+    "pic": null
+   },
+   "min_distance": 38.0
+  },
+  {
+   "shot": 7,
+   "from": {
+    "zi": 0,
+    "view": "ms",
+    "pic": "wide"
+   },
+   "to": {
+    "zi": 3,
+    "view": "ms",
+    "pic": "wide"
+   },
+   "min_distance": 41.6
+  }
+ ],
+ "cand_stats": [
+  {
+   "pass": 0,
+   "shot": 4,
+   "tried": 12,
+   "drawn": 12,
+   "far": 6,
+   "best": 16.5,
+   "over_min": 0
+  },
+  {
+   "pass": 0,
+   "shot": 6,
+   "tried": 6,
+   "drawn": 6,
+   "far": 6,
+   "best": 29.1,
+   "over_min": 0
+  },
+  {
+   "pass": 0,
+   "shot": 7,
+   "tried": 10,
+   "drawn": 10,
+   "far": 6,
+   "best": 23.4,
+   "over_min": 0
+  },
+  {
+   "pass": 0,
+   "shot": 9,
+   "tried": 12,
+   "drawn": 12,
+   "far": 6,
+   "best": 42.4,
+   "over_min": 11
+  },
+  {
+   "pass": 0,
+   "shot": 10,
+   "tried": 12,
+   "drawn": 12,
+   "far": 6,
+   "best": 40.2,
+   "over_min": 7
+  },
+  {
+   "pass": 0,
+   "shot": 11,
+   "tried": 12,
+   "drawn": 12,
+   "far": 6,
+   "best": 36.1,
+   "over_min": 6
+  },
+  {
+   "pass": 0,
+   "shot": 12,
+   "tried": 11,
+   "drawn": 11,
+   "far": 6,
+   "best": 39.7,
+   "over_min": 1
+  },
+  {
+   "pass": 0,
+   "shot": 13,
+   "tried": 10,
+   "drawn": 10,
+   "far": 6,
+   "best": 21.2,
+   "over_min": 0
+  },
+  {
+   "pass": 0,
+   "shot": 14,
+   "tried": 6,
+   "drawn": 6,
+   "far": 6,
+   "best": 40.4,
+   "over_min": 6
+  },
+  {
+   "pass": 0,
+   "shot": 16,
+   "tried": 6,
+   "drawn": 6,
+   "far": 6,
+   "best": 15.0,
+   "over_min": 0
+  },
+  {
+   "pass": 1,
+   "shot": 4,
+   "tried": 17,
+   "drawn": 17,
+   "far": 17,
+   "best": 34.8,
+   "over_min": 0
+  },
+  {
+   "pass": 1,
+   "shot": 6,
+   "tried": 22,
+   "drawn": 22,
+   "far": 17,
+   "best": 37.3,
+   "over_min": 20
+  },
+  {
+   "pass": 1,
+   "shot": 7,
+   "tried": 20,
+   "drawn": 20,
+   "far": 17,
+   "best": 33.4,
+   "over_min": 0
+  },
+  {
+   "pass": 1,
+   "shot": 13,
+   "tried": 20,
+   "drawn": 20,
+   "far": 17,
+   "best": 42.3,
+   "over_min": 6
+  },
+  {
+   "pass": 1,
+   "shot": 16,
+   "tried": 17,
+   "drawn": 17,
+   "far": 17,
+   "best": 38.0,
+   "over_min": 17
+  },
+  {
+   "pass": 2,
+   "shot": 4,
+   "tried": 17,
+   "drawn": 17,
+   "far": 17,
+   "best": 33.4,
+   "over_min": 0
+  },
+  {
+   "pass": 2,
+   "shot": 7,
+   "tried": 40,
+   "drawn": 40,
+   "far": 40,
+   "best": 41.6,
+   "over_min": 38
+  }
+ ],
+ "after": {
+  "fails": [
+   {
+    "rule": "repeated_shot",
+    "shot": 4,
+    "frame": null,
+    "detail": "shot 4 looks like shot 3: preview picture difference 17.3 (< 34.0)"
+   }
+  ],
+  "near": [],
+  "frames": 18,
+  "of": 18,
+  "seconds": 0.0,
+  "per_frame": 2.92,
+  "scale": "0.1",
+  "skipped": null
+ },
+ "seconds": 183.0,
+ "stats": {
+  "frames": 302,
+  "sec": 882.8,
+  "pages": 15,
+  "cached": 159
+ }
+}
