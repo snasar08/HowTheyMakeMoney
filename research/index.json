@@ -28,19 +28,19 @@
   },
   "https://en.help.roblox.com/hc/en-us/articles/203313410-All-About-Robux": {
     "file": "pages/58aa56af5748.txt",
-    "fetched_at": "2026-12-12T18:59:19.854881+00:00",
+    "fetched_at": "2026-12-12T19:06:07.321958+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
   "https://en.help.roblox.com/hc/en-us/articles/115005566223-Developer-Exchange-Program": {
     "file": "pages/4cdc9187ae54.txt",
-    "fetched_at": "2026-12-12T18:59:20.275631+00:00",
+    "fetched_at": "2026-12-12T19:06:07.756769+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
   "https://en.help.roblox.com/hc/en-us/articles/203314410-Roblox-Gift-Cards": {
     "file": "pages/10a1f5a0469d.txt",
-    "fetched_at": "2026-12-12T18:59:20.617716+00:00",
+    "fetched_at": "2026-12-12T19:06:08.096510+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
@@ -55,19 +55,19 @@
   },
   "https://en.help.roblox.com/hc/en-us/articles/4412882558740": {
     "file": "pages/9e707e8d510f.txt",
-    "fetched_at": "2026-12-12T18:59:21.404790+00:00",
+    "fetched_at": "2026-12-12T19:06:08.433719+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
   "https://en.help.roblox.com/hc/en-us/articles/203313410": {
     "file": "pages/4bae57fe898b.txt",
-    "fetched_at": "2026-12-12T18:59:21.744312+00:00",
+    "fetched_at": "2026-12-12T19:06:08.769017+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
   "https://en.help.roblox.com/hc/en-us/articles/115001388806": {
     "file": "pages/d745c428a0bf.txt",
-    "fetched_at": "2026-12-12T18:59:22.081723+00:00",
+    "fetched_at": "2026-12-12T19:06:09.104462+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
@@ -100,7 +100,7 @@
   },
   "https://en.help.roblox.com/hc/en-us/articles/203314420": {
     "file": "pages/1f20ff910541.txt",
-    "fetched_at": "2026-12-12T18:59:23.555417+00:00",
+    "fetched_at": "2026-12-12T19:06:09.453712+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
@@ -115,8 +115,74 @@
   },
   "https://corp.roblox.com/newsroom/2025/09/new-devex-rate": {
     "file": "pages/2b9f27261a09.txt",
-    "fetched_at": "2026-12-12T18:59:24.424500+00:00",
+    "fetched_at": "2026-12-12T19:06:09.839256+00:00",
     "ok": false,
     "error": "HTTP 404"
+  },
+  "https://www.roblox.com/giftcards": {
+    "file": "pages/d577c6b6842f.txt",
+    "fetched_at": "2026-12-12T19:06:11.283995+00:00",
+    "ok": true,
+    "chars": 7383,
+    "status": 200,
+    "final_url": "https://www.roblox.com/giftcards",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.help.roblox.com/hc/en-us/articles/203313380-How-do-I-buy-Robux": {
+    "file": "pages/25717a8a495b.txt",
+    "fetched_at": "2026-12-12T19:06:12.302057+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.gamesradar.com/how-much-is-robux-roblox/": {
+    "file": "pages/464676c0cd36.txt",
+    "fetched_at": "2026-12-12T19:06:12.639413+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.dexerto.com/roblox/how-much-robux-cost-3138541/": {
+    "file": "pages/f423624b3772.txt",
+    "fetched_at": "2026-12-12T19:06:14.356162+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.pocketgamer.com/roblox/how-much-does-robux-cost/": {
+    "file": "pages/0751fa5c8358.txt",
+    "fetched_at": "2026-12-12T19:06:15.891624+00:00",
+    "ok": true,
+    "chars": 3408,
+    "status": 200,
+    "final_url": "https://www.pocketgamer.com/roblox/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://create.roblox.com/docs/production/monetization/developer-exchange-us-18": {
+    "file": "pages/74d9e6faf939.txt",
+    "fetched_at": "2026-12-12T19:06:16.499332+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://create.roblox.com/docs/production/monetization/economics-fees": {
+    "file": "pages/6095f649d562.txt",
+    "fetched_at": "2026-12-12T19:06:17.698877+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.thegamer.com/roblox-robux-price-cost-conversion/": {
+    "file": "pages/286f2ce7eca5.txt",
+    "fetched_at": "2026-12-12T19:06:18.863161+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.ign.com/wikis/roblox/Robux": {
+    "file": "pages/4029811cd8e2.txt",
+    "fetched_at": "2026-12-12T19:06:19.493030+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://roblox.fandom.com/wiki/Robux": {
+    "file": "pages/396f8c327e64.txt",
+    "fetched_at": "2026-12-12T19:06:20.394923+00:00",
+    "ok": false,
+    "error": "HTTP 403"
   }
 }
