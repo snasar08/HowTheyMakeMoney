@@ -1,0 +1,412 @@
+{
+  "id": "223",
+  "slug": "plan-hershey-protein",
+  "company": "Hershey",
+  "format": "story",
+  "story_mode": "plan",
+  "length_test": "long",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "statement",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 88,
+  "title": "Candy Giant Pays $2.8B for a Gym Bar",
+  "name_card": "You are Hershey",
+  "name_sub": "a made-up plan",
+  "description": "You're Hershey, the chocolate giant, and you just agreed to buy a protein bar maker. The deal is real news: on December 3, 2026, Hershey announced it will buy Built Brands for about 2.8 billion dollars in cash, plus up to 400 million dollars more in contingent payments. Everything after that (the gym robot, the candy aisle in the gym, the dumbbell bars, the lifter) is a made-up plan for fun, not Hershey news and not anything Hershey has said or planned.\n\nSources:\n- Food Business News: The Hershey Co. to acquire Built Brands (Dec 3 2026): https://www.foodbusinessnews.net/articles/31432-the-hershey-co-to-acquire-built-brands\n- Just Food: Hershey expands protein portfolio with $2.8bn Built Brands purchase (Dec 3 2026): https://www.just-food.com/news/hershey-expands-protein-portfolio-with-2-8bn-built-brands-purchase/\n- CSP Daily News: Hershey agrees to buy protein-bar maker Built Brands for $2.8B: https://www.cspdailynews.com/snacks-candy/hershey-agrees-buy-protein-bar-maker-built-brands-28b\n- Deseret News: What company is buying Built Brands for $2.8 billion? (Dec 3 2026): https://www.deseret.com/business/2026/12/03/hershey-company-acquire-built-brands-proteint-bars-utah-company-byu-football/\n\nReal (from the cited pages): Hershey agreed to buy Built Brands, a Utah maker of protein bars and puffs founded in 2018, for about 2.8 billion dollars in cash, with up to 400 million dollars more in contingent payments; Built is expected to make about 500 million dollars in net sales in calendar 2026; the deal is expected to close early in 2027. Not financial advice.\n\n#shorts #hershey #proteinbar #howtheymakemoney",
+  "tags": [
+    "hershey",
+    "built bars",
+    "protein bar",
+    "plan",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "THE PLAN",
+  "loop": "So next time you walk past the candy aisle, remember:",
+  "cta": "Candy aisle or protein aisle? Pick one.",
+  "cta_question": "Candy aisle or protein aisle?",
+  "first_comment": "Candy aisle for me: the lifter still picked the chocolate bar. Candy or protein? 👇",
+  "hero": {
+    "skin": "d9a577",
+    "hair": "short",
+    "hair_color": "3a2a1e",
+    "beard": "none",
+    "outfit": "suit",
+    "shirt": "4b2e1e",
+    "pants": "4b2e1e",
+    "shoes": "c0c0c0",
+    "chest": "HERSHEY",
+    "trim": "c0c0c0",
+    "tie": "c0c0c0",
+    "height": 1.05
+  },
+  "motif": {
+    "thing": "chocolate",
+    "plant": 1
+  },
+  "angle": "Treats the $2.8 billion protein-bar buy as the candy giant moving into the gym aisle, then plays out an imagined chase that ends back at a chocolate bar.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "look": "afterhour",
+  "outlier": {
+    "url": "https://www.foodbusinessnews.net/articles/31432-the-hershey-co-to-acquire-built-brands",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "scenes": [
+    {
+      "narration": "You sell candy, but you buy protein bars. You're Hershey, the chocolate giant, and you hold a candy bar.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1e",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "4b2e1e",
+          "pants": "4b2e1e",
+          "shoes": "c0c0c0",
+          "chest": "HERSHEY",
+          "trim": "c0c0c0",
+          "tie": "c0c0c0",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "shock",
+          "things": [
+            "chocolate"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "store",
+          "mood": "proud",
+          "brand": {
+            "name": "HERSHEY",
+            "bg": "#4b2e1e",
+            "fg": "#c0c0c0"
+          },
+          "beat": "sign",
+          "things": [
+            "chocolate"
+          ],
+          "view": "wide",
+          "crowd": 10
+        }
+      ]
+    },
+    {
+      "narration": "In December 2026, you agree to buy Built Brands. It makes protein bars. Now it expects about 500 million dollars in sales. But the price is 2.8 billion dollars in cash.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1e",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "4b2e1e",
+          "pants": "4b2e1e",
+          "shoes": "c0c0c0",
+          "chest": "HERSHEY",
+          "trim": "c0c0c0",
+          "tie": "c0c0c0",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "scheme",
+          "card": {
+            "text": "DEC 2026",
+            "kind": "flip",
+            "sub": "DEAL"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "gym",
+          "mood": "calm",
+          "things": [
+            "box",
+            "dumbbell"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "showroom",
+          "mood": "excited",
+          "things": [
+            "box"
+          ],
+          "card": {
+            "text": "$500 MILLION",
+            "kind": "screen",
+            "sub": "BUILT SALES, 2026 (EXPECTED)"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "boardroom",
+          "mood": "proud",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$2.8 BILLION",
+            "kind": "screen",
+            "sub": "CASH PRICE"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Here's your made-up plan. Lifters want protein, so you follow them to the gym.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gym",
+        "action": "walk",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1e",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "4b2e1e",
+          "pants": "4b2e1e",
+          "shoes": "c0c0c0",
+          "chest": "HERSHEY",
+          "trim": "c0c0c0",
+          "tie": "c0c0c0",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "calm",
+          "card": {
+            "text": "MADE-UP PLAN",
+            "kind": "sign"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "gym",
+          "mood": "excited",
+          "things": [
+            "dumbbell"
+          ],
+          "view": "wide",
+          "crowd": 20
+        }
+      ]
+    },
+    {
+      "narration": "Still not enough? You hire a robot to spot every lifter.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gym",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1e",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "4b2e1e",
+          "pants": "4b2e1e",
+          "shoes": "c0c0c0",
+          "chest": "HERSHEY",
+          "trim": "c0c0c0",
+          "tie": "c0c0c0",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "gym",
+          "mood": "nervous",
+          "view": "face"
+        },
+        {
+          "place": "gym",
+          "mood": "scheme",
+          "things": [
+            "robot"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Still not enough? You build a candy aisle inside the gym.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1e",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "4b2e1e",
+          "pants": "4b2e1e",
+          "shoes": "c0c0c0",
+          "chest": "HERSHEY",
+          "trim": "c0c0c0",
+          "tie": "c0c0c0",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "stern",
+          "view": "face"
+        },
+        {
+          "place": "gym",
+          "mood": "scheme",
+          "things": [
+            "chocolate"
+          ],
+          "view": "wide",
+          "crowd": 30
+        }
+      ]
+    },
+    {
+      "narration": "Still not enough? You glue tiny dumbbells onto every chocolate bar.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gym",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1e",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "4b2e1e",
+          "pants": "4b2e1e",
+          "shoes": "c0c0c0",
+          "chest": "HERSHEY",
+          "trim": "c0c0c0",
+          "tie": "c0c0c0",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "showroom",
+          "mood": "nervous",
+          "view": "face"
+        },
+        {
+          "place": "showroom",
+          "mood": "scheme",
+          "things": [
+            "dumbbell",
+            "chocolate"
+          ],
+          "view": "cu"
+        }
+      ]
+    },
+    {
+      "narration": "But a lifter walks past it all. He takes the plain chocolate bar from your hand. Candy wins again.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1e",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "4b2e1e",
+          "pants": "4b2e1e",
+          "shoes": "c0c0c0",
+          "chest": "HERSHEY",
+          "trim": "c0c0c0",
+          "tie": "c0c0c0",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "gym",
+          "mood": "shock",
+          "view": "face"
+        },
+        {
+          "place": "store",
+          "mood": "dazed",
+          "things": [
+            "chocolate"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "store",
+          "mood": "laugh",
+          "things": [
+            "chocolate"
+          ],
+          "view": "face"
+        }
+      ],
+      "twist": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Food Business News: The Hershey Co. to acquire Built Brands",
+      "url": "https://www.foodbusinessnews.net/articles/31432-the-hershey-co-to-acquire-built-brands"
+    },
+    {
+      "title": "Just Food: Hershey expands protein portfolio with $2.8bn Built Brands purchase",
+      "url": "https://www.just-food.com/news/hershey-expands-protein-portfolio-with-2-8bn-built-brands-purchase/"
+    },
+    {
+      "title": "CSP Daily News: Hershey agrees to buy protein-bar maker Built Brands for $2.8B",
+      "url": "https://www.cspdailynews.com/snacks-candy/hershey-agrees-buy-protein-bar-maker-built-brands-28b"
+    },
+    {
+      "title": "Deseret News: What company is buying Built Brands for $2.8 billion?",
+      "url": "https://www.deseret.com/business/2026/12/03/hershey-company-acquire-built-brands-proteint-bars-utah-company-byu-football/"
+    }
+  ]
+}
