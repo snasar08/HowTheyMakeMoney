@@ -1,0 +1,156 @@
+{
+ "unsolvable": [
+  {
+   "part": 3,
+   "shot": 3,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:clock",
+   "rules": [
+    "face_cut",
+    "head_edge"
+   ],
+   "tried": 112
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 3,
+   "pic": "stack",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 66
+  }
+ ],
+ "phase": {
+  "0": 2.4,
+  "1": 1.2,
+  "2": 0.0,
+  "3": 1.8,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:clock",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "line": 2,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "line": 3,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 146
+  },
+  {
+   "rule": "head_edge",
+   "shot": 3,
+   "frame": 146
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 146
+  },
+  {
+   "rule": "head_edge",
+   "shot": 3,
+   "frame": 146
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 10,
+   "frame": 446
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.25,
+   0
+  ],
+  "2": [
+   0.0,
+   null
+  ],
+  "4": [
+   0.26,
+   3
+  ],
+  "5": [
+   0.26,
+   3
+  ],
+  "6": [
+   0.35,
+   1
+  ],
+  "8": [
+   0.24,
+   3
+  ],
+  "9": [
+   0.37,
+   2
+  ],
+  "11": [
+   0.36,
+   1
+  ],
+  "12": [
+   0.28,
+   3
+  ]
+ },
+ "repeat_risk": {
+  "6": [
+   0.35,
+   1
+  ],
+  "9": [
+   0.37,
+   2
+  ],
+  "11": [
+   0.36,
+   1
+  ],
+  "12": [
+   0.28,
+   3
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 29,
+ "ok": false
+}

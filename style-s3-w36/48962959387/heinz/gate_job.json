@@ -1,0 +1,23 @@
+{
+ "reels": [
+  {
+   "name": "hersheys",
+   "props": "ci/gate_props/hersheys.json"
+  },
+  {
+   "name": "crayola",
+   "props": "ci/gate_props/crayola.json"
+  },
+  {
+   "name": "heinz",
+   "props": "ci/gate_props/heinz.json"
+  }
+ ],
+ "prefix": "gate_out/g_",
+ "frames": "auto",
+ "rounds": 0,
+ "quick": false,
+ "plan": true,
+ "search": true,
+ "budget_min": 50
+}
