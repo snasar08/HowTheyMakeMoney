@@ -954,21 +954,33 @@ const B: Record<ThingName, Builder> = {
     to(o, 0.585, 0.05, hot, 0, 0.9, 0, [PI / 2, 0, 0]);
     for (let i = 0; i < 4; i++) { const a = (i / 4) * PI * 2 + PI / 4 + PI / 2; const f = new THREE.Group(); f.rotation.y = a; o.add(f); ext(f, [[0, 0], [0.7, -0.25], [0.7, 0.3], [0.3, 1.3], [0, 1.4]], 0.07, hot, 0.0, 0.7, 0, [0, 0, 0], 0).position.x = 0.7 + 0.1; }
     cy(o, 0.28, 0.36, 0.25, "#454a58", 0, 0.5, 0);
-    // big round cargo hatch: dark disc + steel rim, three plain sneakers in profile (toe sideways) heaped inside, two more spilling over the lower rim
-    cy(o, 0.5, 0.5, 0.2, "#2a2c3a", 0, 1.85, 0.5, [PI / 2, 0, 0], 28);
-    to(o, 0.5, 0.075, "#8a97a8", 0, 1.85, 0.6, [0, 0, 0]);
+    // big cargo bay: steel frame + dark panel, three chunky plain sneakers (side view) stacked inside, two more spilling out below, two tumbling out of the nose
+    rbx(o, 1.1, 1.62, 0.16, 0.08, "#8a97a8", 0, 1.9, 0.56);
+    rbx(o, 0.94, 1.46, 0.18, 0.06, "#2a2c3a", 0, 1.9, 0.58);
     const cols = ["#ff3b3b", "#ffd21f", "#2bb5ff", "#46d36a", "#ff7ad9", "#ff9a1f", "#a259ff"];
-    const put1 = (i: number, x: number, y: number, z: number, ry: number, rz: number, sc = 3.2) => { const sh = B.shoe(cols[i % cols.length], undefined).g; sh.scale.setScalar(sc); sh.position.set(x, y, z); sh.rotation.set(0, ry, rz); o.add(sh); return sh; };
-    put1(0, 0.0, 1.55, 0.66, PI / 2, 0.05); put1(1, 0.0, 1.9, 0.68, -PI / 2, -0.05); put1(2, 0.0, 2.22, 0.66, PI / 2, 0.05);
-    put1(5, -0.1, 1.25, 0.95, PI / 2 - 0.3, -0.1); put1(6, 0.15, 1.2, 0.98, -PI / 2 + 0.3, 0.1);          // spilling over the lower rim
-    const fall: THREE.Object3D[] = [put1(1, 0.15, 3.0, 0.3, 0.6, 0.3, 2.6), put1(2, -0.2, 3.3, 0.2, -0.5, -0.4, 2.6)];   // tumbling out of the nose cone
+    const big = (col: string) => {                                                                          // one big sneaker, toe to +x, about 0.85 long
+      const h = new THREE.Group();
+      rbx(h, 0.86, 0.12, 0.34, 0.05, "#f4f4f4", 0, 0.06, 0);                                               // sole
+      rbx(h, 0.4, 0.34, 0.32, 0.1, col, -0.2, 0.26, 0);                                                     // heel / ankle
+      rbx(h, 0.5, 0.2, 0.32, 0.09, col, 0.15, 0.2, 0);                                                      // toe box
+      sp(h, 0.17, "#ffffff", 0.34, 0.2, 0, [1.1, 0.8, 1.0], 14);                                            // toe cap
+      bx(h, 0.2, 0.05, 0.3, "#ffffff", 0.0, 0.36, 0, [0, 0, -0.5]);                                         // tongue
+      for (let i = 0; i < 3; i++) bx(h, 0.04, 0.03, 0.3, "#ffffff", 0.04 + i * 0.08, 0.3 - i * 0.03, 0, [0, 0, -0.5]);   // laces
+      bx(h, 0.2, 0.06, 0.3, "#2a2c3a", -0.3, 0.43, 0);                                                      // dark collar
+      bx(h, 0.6, 0.03, 0.01, "#ffffff", -0.02, 0.17, 0.165);                                                // side stripe
+      return h;
+    };
+    const put1 = (i: number, x: number, y: number, z: number, ry: number, rz: number, sc = 1) => { const sh = big(cols[i % cols.length]); sh.scale.setScalar(sc); sh.position.set(x, y, z); sh.rotation.set(0, ry, rz); o.add(sh); return sh; };
+    put1(0, -0.05, 1.3, 0.74, 0, 0.0); put1(1, 0.05, 1.68, 0.74, PI, 0.0); put1(2, -0.05, 2.06, 0.74, 0, 0.0); put1(4, 0.05, 2.44, 0.74, PI, 0.0);
+    put1(5, -0.2, 0.95, 0.9, 0.5, -0.5); put1(6, 0.25, 0.85, 0.95, PI - 0.4, 0.3);                          // spilling out below the bay
+    const fall: THREE.Object3D[] = [put1(1, 0.15, 3.0, 0.3, 0.6, 0.3, 0.7), put1(2, -0.2, 3.3, 0.2, -0.5, -0.4, 0.7)];   // tumbling out of the nose cone
     const fl = new THREE.Group(); fl.userData.skip = 1; fl.position.y = 0.4; o.add(fl);
     const f1 = cone(fl, 0.27, 1.5, glowMat("#ff8a1f", 1.8), 0, -0.7, 0, [PI, 0, 0], 12); const f2 = cone(fl, 0.15, 1.0, glowMat("#fff0a0", 2.4), 0, -0.5, 0, [PI, 0, 0], 12);
     return { g, tick: (t) => { const k = 1 + 0.18 * Math.sin(t * 38) + 0.1 * Math.sin(t * 23); f1.scale.set(1 - (k - 1) * 0.4, k, 1 - (k - 1) * 0.4); f2.scale.set(1, 1 + 0.25 * Math.sin(t * 31 + 1), 1); o.position.y = Math.sin(t * 2.4) * 0.03; o.rotation.z = Math.sin(t * 1.8) * 0.015; fall.forEach((f, i) => { const u = ((t * 0.5 + i * 0.5) % 1); f.position.set(0.15 - i * 0.35 + u * (i ? -0.5 : 0.6), 3.1 - u * 1.3, 0.3 + u * 0.6); f.rotation.set(u * 5, 0.6 - i, 0.3 + u * 6); }); } };
   },
   // Dec 12 (v3): a chunky school backpack three-quarter view: blue rounded body with a domed top, big navy front pocket with an arched gold zipper, orange top grab handle, orange shoulder straps looping out behind, side bottle pocket
   backpack: (c) => {
-    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.85; const col = c ?? "#2f7bff", dark = "#17358f", acc = "#ff8a1f", gold = "#ffd21f";
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.85; const col = c ?? "#1f5fd6", dark = "#0f2a73", acc = "#e8740c", gold = "#ffc400";
     const body = new THREE.Group(); body.position.y = 0.04; o.add(body);
     rbx(body, 0.62, 0.62, 0.32, 0.1, col, 0, 0.34, 0);                                                      // main body
     sp(body, 0.31, col, 0, 0.62, 0, [1, 0.85, 0.52], 22);                                                   // domed top
@@ -981,7 +993,7 @@ const B: Record<ThingName, Builder> = {
     sp(body, 0.06, "#7fd6ff", -0.37, 0.45, 0.03, [0.9, 1.5, 0.9], 10);                                      // bottle top peeking out
     to(body, 0.11, 0.035, acc, 0, 0.84, 0, [0, 0, 0], PI);                                                  // top grab handle
     bx(body, 0.07, 0.05, 0.07, acc, -0.11, 0.84, 0); bx(body, 0.07, 0.05, 0.07, acc, 0.11, 0.84, 0);
-    for (const x of [-0.17, 0.17]) { const pts = [[x, 0.8, -0.1], [x, 0.9, -0.3], [x, 0.6, -0.5], [x, 0.22, -0.42], [x, 0.06, -0.2], [x, 0.05, -0.1]].map((a) => new THREE.Vector3(a[0], a[1], a[2])); put(body, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.045, 8), acc); }   // shoulder straps looping out the back
+    for (const x of [-0.17, 0.17]) { const pts = [[x, 0.8, -0.1], [x, 0.9, -0.3], [x, 0.6, -0.5], [x, 0.22, -0.42], [x, 0.06, -0.2], [x, 0.05, -0.1]].map((a) => new THREE.Vector3(a[0], a[1], a[2])); put(body, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.032, 8), acc); }   // shoulder straps looping out the back
     bx(body, 0.5, 0.06, 0.3, dark, 0, 0.03, 0);                                                             // base
     return { g, tick: (t) => { body.position.y = 0.04 + Math.abs(Math.sin(t * 2.5)) * 0.03; body.rotation.z = Math.sin(t * 2.5) * 0.03; } };
   },
