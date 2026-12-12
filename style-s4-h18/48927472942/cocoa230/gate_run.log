@@ -1,0 +1,214 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/230-hands-hot-chocolate.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 39 s of 3000 s
+planpix 10 frames: bundle 36.5s, page+frames 146.2s
+planpix 12 frames: bundle 36.9s, page+frames 162.9s
+planpix 12 frames: bundle 35.3s, page+frames 166.5s
+[plan_pix] 17 of 17 shots drawn in 202.6 s: plan-time fails [(1, 'object_buried'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'unsupported'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (5, 'unsupported'), (5, 'work_hidden'), (7, 'hands_unlevel'), (7, 'repeated_shot'), (8, 'idle_hands'), (8, 'near_intrusion'), (8, 'obj_occluded'), (8, 'object_cut'), (8, 'product_generic'), (8, 'unsupported'), (9, 'hands_unlevel'), (9, 'result_invisible'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'object_cut'), (10, 'unsupported'), (11, 'hands_unlevel'), (11, 'result_invisible'), (12, 'repeated_object'), (13, 'hands_unlevel'), (14, 'idle_hands'), (15, 'repeated_shot'), (16, 'idle_hands'), (16, 'repeated_shot'), (16, 'result_invisible')]
+planpix 36 frames: bundle 1.2s, page+frames 465.0s
+planpix 36 frames: bundle 1.1s, page+frames 472.9s
+planpix 36 frames: bundle 1.1s, page+frames 474.4s
+planpix 10 frames: bundle 1.6s, page+frames 142.2s
+planpix 36 frames: bundle 1.7s, page+frames 356.2s
+planpix 36 frames: bundle 1.6s, page+frames 355.3s
+[plan_pix] repair pass 0: targets [1, 5, 7, 8, 10, 12, 15, 16, 4, 3, 2, 6, 0, 14] (8 failing), 95 candidates asked, 95 drawn, plan fails 8 (8 a shot, est 714 s of 1154 s)
+[plan_pix] pass 0: repaired [10]; plan fails now [(1, 'object_buried'), (5, 'work_hidden'), (7, 'repeated_shot'), (8, 'near_intrusion'), (12, 'repeated_object'), (15, 'repeated_shot'), (16, 'repeated_shot')]
+planpix 14 frames: bundle 1.1s, page+frames 198.2s
+planpix 16 frames: bundle 1.0s, page+frames 210.2s
+planpix 16 frames: bundle 1.2s, page+frames 212.3s
+[plan_pix] repair pass 1: targets [1, 5, 7, 8, 12, 15, 16] (7 failing), 23 candidates asked, 23 drawn, plan fails 7 (3 a shot, est 267 s of 307 s)
+[plan_pix] pass 1: repaired [10]; plan fails now [(1, 'object_buried'), (5, 'work_hidden'), (7, 'repeated_shot'), (8, 'near_intrusion'), (12, 'repeated_object'), (15, 'repeated_shot'), (16, 'repeated_shot')]
+[budget] plan_pix done: 1304 s of 3000 s
+bundle 32.7s
+bundle 36.1s
+bundle 38.4s
+still 11 27.6s
+still 13 29.3s
+still 15 32.8s
+still 30 31.7s
+still 36 33.0s
+still 41 32.9s
+still 49 30.5s
+still 67 29.7s
+still 59 33.6s
+still 68 33.9s
+still 91 31.1s
+still 82 29.0s
+still 91 35.4s
+still 113 31.9s
+still 105 31.3s
+still 117 33.0s
+still 135 31.7s
+still 126 33.1s
+bundle 7.9s
+bundle 7.8s
+bundle 7.2s
+still 13 32.7s
+still 18 33.0s
+still 18 33.1s
+still 35 31.2s
+still 49 31.0s
+still 45 32.5s
+still 62 31.9s
+still 80 31.6s
+still 70 31.6s
+still 92 31.6s
+still 111 31.9s
+still 95 32.0s
+still 122 33.9s
+still 120 32.1s
+still 142 33.8s
+still 152 29.6s
+still 145 31.3s
+still 170 31.6s
+bundle 8.7s
+bundle 7.8s
+bundle 7.1s
+still 15 28.8s
+still 15 31.8s
+still 18 34.2s
+still 40 33.5s
+still 41 31.8s
+still 49 32.9s
+still 65 30.7s
+still 70 31.8s
+still 80 30.6s
+still 90 31.0s
+still 101 32.7s
+still 108 32.1s
+still 118 30.4s
+still 134 29.9s
+still 132 30.7s
+still 149 33.1s
+still 160 29.8s
+still 163 34.5s
+bundle 10.2s
+bundle 8.6s
+bundle 8.3s
+still 18 27.4s
+still 30 31.3s
+still 29 32.8s
+still 46 31.6s
+still 80 30.5s
+still 78 30.9s
+still 71 30.5s
+still 130 36.6s
+still 127 32.7s
+still 96 30.7s
+still 180 30.5s
+still 176 31.3s
+still 121 31.1s
+still 244 31.8s
+still 230 37.3s
+still 146 31.8s
+bundle 12.0s
+still 325 30.7s
+still 279 29.8s
+bundle 9.3s
+bundle 9.5s
+still 48 25.4s
+still 73 31.6s
+still 24 32.2s
+still 129 28.4s
+still 195 22.3s
+still 210 21.5s
+still 268 22.9s
+still 316 21.2s
+still 309 20.9s
+still 438 21.0s
+still 350 22.2s
+still 560 20.2s
+still 391 14.6s
+bundle 7.1s
+bundle 7.2s
+bundle 7.6s
+still 73 32.8s
+still 30 33.1s
+still 15 35.3s
+still 195 31.6s
+still 80 33.9s
+still 40 32.7s
+still 317 31.7s
+still 130 31.8s
+still 65 32.2s
+still 439 31.9s
+still 105 29.9s
+still 180 32.4s
+still 512 30.9s
+still 155 32.2s
+still 273 31.1s
+[shot_search] round 0: 85 candidates (85 rendered, 0 cached, 0 failed), unresolved [7, 12, 15, 16]
+[shot_search] round 1: 15 candidates (100 rendered, 0 cached, 0 failed), unresolved [7, 15, 16]
+[shot_search] {"changed": [12], "unresolved": [7, 15, 16], "rounds": 2, "stopped": "deadline in round 1: 15 of 19 candidates affordable", "renders": 100, "cached": 0, "failed": 0, "seconds": 1154.1, "per_still": 33.5}
+[budget] search done: 2458 s of 3000 s
+bundle 4.2s
+still 5 11.0s
+still 13 11.1s
+still 27 12.7s
+still 34 13.0s
+still 48 13.8s
+still 57 13.8s
+still 73 12.5s
+still 81 12.5s
+still 97 12.5s
+still 108 12.7s
+still 126 12.8s
+still 135 12.8s
+still 152 12.2s
+still 163 12.6s
+still 182 12.5s
+still 191 12.5s
+still 208 11.9s
+still 219 12.0s
+still 238 13.1s
+still 247 12.9s
+still 265 12.5s
+still 276 12.7s
+still 295 12.8s
+still 304 12.7s
+still 326 12.9s
+still 344 13.0s
+still 376 12.1s
+still 393 12.2s
+still 433 12.6s
+still 461 12.6s
+still 524 12.3s
+still 567 12.3s
+still 626 13.3s
+still 640 13.2s
+[gates] deadline before autofix round 1 (49 s left, a round takes 433 s)
+[budget] gate done: 2891 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 524,
+   "detail": "looks like shot 5: SSIM 0.47 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 626,
+   "detail": "looks like shot 5: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 2,
+  "jersey_colour_warnings": 0
+ }
+}
