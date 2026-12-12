@@ -1,0 +1,56 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 472,
+   "detail": "shot 9 looks like shot 2: blurred-picture difference 31.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.5,
+  "hero_pct_median": 58.05,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.193,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "repeated_shot": [
+     9,
+     13,
+     16
+    ]
+   },
+   "autofix": [
+    "shot 9: repeated picture - moved to the zone 'edit' of his world",
+    "shot 13: repeated picture - moved to the zone 'edit' of his world",
+    "shot 16: repeated picture - moved to the zone 'edit' of his world",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 16: the fix is undone - it would break plan rule 'look_repeat' at shot 16",
+    "shot 9: verified on a real render, candidate 0 kept (still repeats / fails: the best of 5)",
+    "shot 13: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 16: verified on a real render, candidate 5 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "repeated_shot": [
+     9
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
