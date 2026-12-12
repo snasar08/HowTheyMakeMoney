@@ -19,7 +19,7 @@
   },
   "https://www.uscurrency.gov/currency/security-features": {
     "file": "pages/f96bf167d51f.txt",
-    "fetched_at": "2026-12-12T16:23:31.058493+00:00",
+    "fetched_at": "2026-12-12T16:53:23.427422+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -49,5 +49,65 @@
     "status": 200,
     "final_url": "https://www.bep.gov/currency/faqs",
     "content_type": "text/html; charset=utf-8"
+  },
+  "https://nrf.com/blog/consumers-remain-the-bright-spot-heading-into-the-holidays": {
+    "file": "pages/ee0d02852529.txt",
+    "fetched_at": "2026-12-12T16:53:24.097882+00:00",
+    "ok": true,
+    "chars": 7442,
+    "status": 200,
+    "final_url": "https://nrf.com/blog/consumers-remain-the-bright-spot-heading-into-the-holidays",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.retail-insight-network.com/news/us-holiday-retail-sales-forecast-to-reach-us1-013-trillion-in-2026/": {
+    "file": "pages/c497c90097cd.txt",
+    "fetched_at": "2026-12-12T16:53:24.834072+00:00",
+    "ok": true,
+    "chars": 12151,
+    "status": 200,
+    "final_url": "https://www.retail-insight-network.com/news/us-holiday-retail-sales-forecast-to-reach-us1-013-trillion-in-2026/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.retailtouchpoints.com/news/will-2026-holiday-sales-reach-1-trillion-nrf-says-yes/621759/": {
+    "file": "pages/d5d52959a4e5.txt",
+    "fetched_at": "2026-12-12T16:53:25.315233+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://en.wikipedia.org/wiki/Eiffel_Tower": {
+    "file": "pages/b115cb8f84e9.txt",
+    "fetched_at": "2026-12-12T16:53:25.772667+00:00",
+    "ok": true,
+    "chars": 95959,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/United_States_one-hundred-dollar_bill": {
+    "file": "pages/a2618887555f.txt",
+    "fetched_at": "2026-12-12T16:53:26.259049+00:00",
+    "ok": true,
+    "chars": 34277,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/United_States_one-hundred-dollar_bill",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.federalreserve.gov/faqs/how-long-is-the-life-span-of-us-paper-money.htm": {
+    "file": "pages/2c1d38a5e776.txt",
+    "fetched_at": "2026-12-12T16:53:26.658876+00:00",
+    "ok": true,
+    "chars": 11113,
+    "status": 200,
+    "final_url": "https://www.federalreserve.gov/faqs/how-long-is-the-life-span-of-us-paper-money.htm",
+    "content_type": "text/html"
+  },
+  "https://en.wikipedia.org/wiki/Sleigh": {
+    "file": "pages/6557cdfadf9b.txt",
+    "fetched_at": "2026-12-12T16:53:27.106891+00:00",
+    "ok": true,
+    "chars": 13382,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Sleigh",
+    "content_type": "text/html; charset=UTF-8"
   }
 }
