@@ -34,12 +34,26 @@ def head_at(s: dict, frac: float) -> tuple[float, float, float] | None:
     return c[0], c[1], abs(t[1] - c[1])
 
 
+_MODEL_SKIP = ("slots", "tried", "slot")      # planner bookkeeping: the camera / head model never reads them
+_HEAD_MEMO: dict = {}
+
+
+def model_key(s: dict) -> str:
+    """what the Python camera mirror can read of a shot (everything but the planner's own slot bookkeeping): the memo key of the pure per-shot model results"""
+    return repr([(k, v) for k, v in s.items() if k not in _MODEL_SKIP])      # (dict order: the same shot built in another order is only a cache miss)
+
+
 def head_box(s: dict) -> tuple[float, float, float] | None:
-    """median over the gate's two frames, the way check_framing medians a shot's probed frames"""
+    """median over the gate's two frames, the way check_framing medians a shot's probed frames.
+    Dec 12 (B19, ikea230 cloud 48951705861: the plan stage took 1076 s against 188 s, so the plan repair had no time left and the reel failed 31): the planner asks this for every (shot, lens) pair over and over (ranked_slots, palette_clash, rescue_unfit, act swaps), so the result is memoised on what the model reads of the shot"""
+    k = model_key(s)
+    if k in _HEAD_MEMO:
+        return _HEAD_MEMO[k]
     hs = [h for h in (head_at(s, f) for f in PROBE_AT) if h]
-    if not hs:
-        return None
-    box = tuple(statistics.median(h[i] for h in hs) for i in range(3))
+    box = tuple(statistics.median(h[i] for h in hs) for i in range(3)) if hs else None
+    if len(_HEAD_MEMO) > 40000:
+        _HEAD_MEMO.clear()
+    _HEAD_MEMO[k] = box
     return box
 
 
@@ -102,6 +116,20 @@ FACE_ACTS = ("show_product", "play_game", "carry_in", *facemap.ACT_FACE)      # 
 
 
 def face_angle(s: dict, frac: float) -> float | None:
+    """memoised on what the model reads of the shot (see head_box); the work is _face_angle"""
+    k = (model_key(s), frac)
+    if k in _FACE_MEMO:
+        return _FACE_MEMO[k]
+    if len(_FACE_MEMO) > 40000:
+        _FACE_MEMO.clear()
+    _FACE_MEMO[k] = r = _face_angle(s, frac)
+    return r
+
+
+_FACE_MEMO: dict = {}
+
+
+def _face_angle(s: dict, frac: float) -> float | None:
     """degrees between where his face points (root -> mouth) and the camera: the probe's face.ang, from the plan (facemap._camof + the act's facing). None for shots the model does not cover"""
     import math
     act = s.get("act") or {}

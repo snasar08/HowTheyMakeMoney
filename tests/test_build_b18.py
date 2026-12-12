@@ -53,3 +53,16 @@ def test_act_swap_candidates_are_judged_by_the_whole_plan_fit(monkeypatch):
     monkeypatch.setattr(framing, "palette_clash", lambda *x, **k: False)
     monkeypatch.setattr(framing, "near_close", lambda *x, **k: True)
     assert toon.act_swap_candidates(shots, 1) == []
+
+
+def test_b19_head_box_and_face_angle_are_memoised_and_follow_the_shot():
+    """Dec 12 (B19, cloud 48951705861: the ikea230 plan stage took 1076 s, the plan repair had no time left): head_box / face_angle are memoised on what the model reads; a changed lens is a new key"""
+    from pipeline import framing
+    d = json.loads((__import__("pathlib").Path(__file__).resolve().parents[1] / "content/scripts/230-build-ikea.json").read_text(encoding="utf-8"))
+    from pipeline import toon
+    s = next(o for o in toon.ah_shots(toon.make_plan(d), search=False) if o.get("build") and o.get("alt") and o.get("chars") and framing.head_box(o))
+    a = framing.head_box(s)
+    assert framing.head_box(dict(s)) == a and framing.head_box(s) == a
+    b = framing.head_box(dict(s, alt={**s["alt"], "yaw": -s["alt"].get("yaw", 0.4) - 0.3}))
+    assert b != a
+    assert framing.model_key(dict(s, slots=[1], tried=[2], slot=3)) == framing.model_key(s)
