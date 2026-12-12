@@ -1,0 +1,469 @@
+{
+  "id": "237",
+  "slug": "story-vanvleet-undrafted",
+  "company": "Fred VanVleet",
+  "format": "story",
+  "story_mode": "history",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 87,
+  "title": "Why 0 Teams Drafted a 54-Point Scorer",
+  "name_card": "You are Fred VanVleet",
+  "name_sub": "a true story",
+  "description": "You're Fred VanVleet, and on draft night your phone never rings.\n\nSources:\n- Wikipedia: Fred VanVleet\n- Wikipedia: Scottie Barnes\n\nFrom the cited pages: VanVleet went undrafted in the 2016 NBA draft after declining two Development League offers, then signed with the Toronto Raptors; the Raptors won their first NBA championship in 2019; in November 2020 he signed a four-year, $85 million deal, the largest ever for an undrafted free agent until the next year; on February 2, 2021 he scored a career-high 54 points against the Orlando Magic, a franchise record and the most ever by an undrafted NBA player (previous best 53, Moses Malone); on July 7, 2023 he signed a three-year, $130 million deal with the Houston Rockets; Scottie Barnes, the fourth overall pick in 2021, tied the 54-point record on December 7, 2026. VanVleet was not selected in the 2016 NBA draft after declining two offers to play in the NBA Development League at 20,000 dollars a year for two years from teams interested in drafting him in the second round. Not financial advice.\n\n#shorts #fredvanvleet #raptors #nba #howtheymakemoney",
+  "tags": [
+    "fred vanvleet",
+    "raptors",
+    "undrafted",
+    "nba",
+    "story",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time your phone stays quiet, remember:",
+  "cta": "VanVleet or Barnes? Comment your pick.",
+  "cta_question": "VanVleet or Barnes?",
+  "first_comment": "VanVleet for me: nobody drafted him and he still scored 54. VanVleet or Barnes? 👇",
+  "motif": {
+    "thing": "phone",
+    "plant": 0
+  },
+  "angle": "Answers the title from the source: he went undrafted because he turned down two teams' 20,000-dollar minor league offers, then the bet paid 85M, 130M and a 54-point record only a No. 4 pick could tie.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "look": "afterhour",
+  "length_test": "long",
+  "outlier": {
+    "url": "https://en.wikipedia.org/wiki/Scottie_Barnes",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "hero": {
+    "skin": "7a4a2b",
+    "hair": "short",
+    "hair_color": "1a1a1a",
+    "beard": "full",
+    "outfit": "kit",
+    "shirt": "c8102e",
+    "pants": "111111",
+    "shoes": "f4f4f4",
+    "chest": "RAPTORS",
+    "trim": "111111",
+    "number": "23",
+    "height": 0.95
+  },
+  "scenes": [
+    {
+      "narration": "On draft night, your phone never rings. You are Fred VanVleet, and no team picks you.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "7a4a2b",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "5",
+          "height": 0.95
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "nervous",
+          "things": [
+            "phone"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "stage",
+          "mood": "sad",
+          "card": {
+            "text": "DRAFT NIGHT",
+            "kind": "sign",
+            "sub": "NO CALL"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "But Toronto signs you anyway.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "7a4a2b",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "5",
+          "height": 0.95
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "excited",
+          "things": [
+            "basketball"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then you help Toronto win its first championship.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "7a4a2b",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "5",
+          "height": 0.95
+        }
+      },
+      "toon": [
+        {
+          "place": "stage",
+          "mood": "laugh",
+          "things": [
+            "trophy"
+          ],
+          "crowd": 150,
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "So Toronto gives you 85 million dollars. That was the biggest deal ever for an undrafted player.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "7a4a2b",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "5",
+          "height": 0.95
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "proud",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "$85 MILLION",
+            "kind": "screen",
+            "sub": "TORONTO DEAL"
+          },
+          "beat": "money",
+          "view": "ms"
+        },
+        {
+          "place": "showroom",
+          "mood": "proud",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "UNDRAFTED RECORD DEAL",
+            "kind": "paper"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Now you score 54 against Orlando. No undrafted player had ever scored more.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "7a4a2b",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "5",
+          "height": 0.95
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "excited",
+          "things": [
+            "basketball",
+            "hoop"
+          ],
+          "card": {
+            "text": "54 POINTS",
+            "kind": "screen",
+            "sub": "VS ORLANDO"
+          },
+          "crowd": 120,
+          "view": "wide"
+        },
+        {
+          "place": "court",
+          "mood": "shock",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "MOST BY AN UNDRAFTED PLAYER",
+            "kind": "paper"
+          },
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "Next, Houston pays you 130 million dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "mansion",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "7a4a2b",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "5",
+          "height": 0.95
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "happy",
+          "things": [
+            "goldbar"
+          ],
+          "card": {
+            "text": "$130 MILLION",
+            "kind": "screen",
+            "sub": "HOUSTON DEAL"
+          },
+          "beat": "money",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "This week, Scottie Barnes scores 54 too. The No. 4 pick only ties your record.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "7a4a2b",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "5",
+          "height": 0.95
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "shock",
+          "things": [
+            "basketball"
+          ],
+          "card": {
+            "text": "SCOTTIE BARNES",
+            "kind": "white",
+            "sub": "54 POINTS"
+          },
+          "view": "face"
+        },
+        {
+          "place": "court",
+          "mood": "laugh",
+          "things": [
+            "trophy"
+          ],
+          "view": "face"
+        }
+      ],
+      "twist": false
+    },
+    {
+      "narration": "Yet nobody drafted you for a reason. Two teams offered you a minor league deal at 20,000 dollars a year. You said no.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "7a4a2b",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "5",
+          "height": 0.95
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "things": [
+            "phone"
+          ],
+          "mood": "scheme",
+          "view": "ms"
+        },
+        {
+          "place": "office",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "$20,000 A YEAR",
+            "kind": "screen"
+          },
+          "mood": "stern",
+          "view": "ms"
+        },
+        {
+          "place": "garage",
+          "things": [
+            "phone"
+          ],
+          "mood": "proud",
+          "view": "face"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "So your phone stayed quiet, because you said no first.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "7a4a2b",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "full",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "RAPTORS",
+          "trim": "111111",
+          "number": "5",
+          "height": 0.95
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "things": [
+            "phone",
+            "trophy"
+          ],
+          "mood": "proud",
+          "view": "wide"
+        }
+      ],
+      "twist": false
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Fred VanVleet",
+      "url": "https://en.wikipedia.org/wiki/Fred_VanVleet"
+    },
+    {
+      "title": "Wikipedia: Scottie Barnes",
+      "url": "https://en.wikipedia.org/wiki/Scottie_Barnes"
+    }
+  ]
+}
