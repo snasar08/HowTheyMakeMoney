@@ -113,7 +113,7 @@ def act_top_down_bad(s: dict) -> bool:
 def fix_act_top_down(s: dict) -> bool:
     """lower the act cut's camera (alt.dy -0.15 a step, never under -0.9) until elevation + head pitch is inside the gate's top_down bound"""
     changed = False
-    for _ in range(8):
+    for _ in range(14):      # (Dec 11 L25: 8 steps ran out half way from dy 0.3 to the floor and back off to k 1.1: a camera planned 48 deg above a bent-over head stayed 0.3 deg over the bound)
         if not act_top_down_bad(s):
             break
         a = _alt(s)
@@ -164,7 +164,7 @@ def pic_cam_bad(s: dict) -> bool:
     return far or pic_elevation(s["wr"]) > PIC_EL_MAX + 0.5 or pic_tiny(s) or pic_pitch_el(s) > TOP_DOWN_EFF + 0.5
 
 
-PIC_NO_MID = ("sign_at_desk", "count_cash", "paint_banner", "raise_trophy")      # Dec 11 (L24, picture-camera calibration: count_cash mid = idle ALL 5.9 s, the bill-counting hands sit at desk level under the chin / over the big face line; raise_trophy mid = idle 1.1 s runs, the pump is overhead above the tracked frame (re-measured with the pump lowered to 2.0 m: still idle, so the mid stays banned; the wide picture measures clean); paint_banner mid: its banner stands 0.6 - 1.4 m to his side, outside a tracked mid frame); Dec 11 (L16: a pin map / a ranking board stands 0.9 m beside him, a mid close-up holds him OR the board, and its fit snapped every mid variant to one camera = act_type_repeat taylor 10; the wide + face pictures stay). Dec 11 (L15, cloud 48784326267 jokic 13 no_person): a SEATED work act (the paper lies on the desk beside him, 1 m or more off his centre) has no mid close-up: a k 0.45 mid (about 1 m of the scene across the frame) holds him OR the paper, trucking to the paper slid him out of the frame, and keeping him in leaves sit_idle. Its wide holds both (messi 1), its face picture shows him faced to the lens
+PIC_NO_MID = ("sign_at_desk", "count_cash", "paint_banner", "raise_trophy", "slap_card")      # Dec 11 (L25, exact camera sweep of oprah 6 over all 6 mid cameras x both mirror sides: slap_card mid is clean only 23 - 30% of the act time, the board stands 0.9 m beside him and a tight mid frame holds him or the board, never his slapping hand; wide 61 - 91%); Dec 11 (L24, picture-camera calibration: count_cash mid = idle ALL 5.9 s, the bill-counting hands sit at desk level under the chin / over the big face line; raise_trophy mid = idle 1.1 s runs, the pump is overhead above the tracked frame (re-measured with the pump lowered to 2.0 m: still idle, so the mid stays banned; the wide picture measures clean); paint_banner mid: its banner stands 0.6 - 1.4 m to his side, outside a tracked mid frame); Dec 11 (L16: a pin map / a ranking board stands 0.9 m beside him, a mid close-up holds him OR the board, and its fit snapped every mid variant to one camera = act_type_repeat taylor 10; the wide + face pictures stay). Dec 11 (L15, cloud 48784326267 jokic 13 no_person): a SEATED work act (the paper lies on the desk beside him, 1 m or more off his centre) has no mid close-up: a k 0.45 mid (about 1 m of the scene across the frame) holds him OR the paper, trucking to the paper slid him out of the frame, and keeping him in leaves sit_idle. Its wide holds both (messi 1), its face picture shows him faced to the lens
 
 
 def pic_banned(ptype, kind) -> bool:

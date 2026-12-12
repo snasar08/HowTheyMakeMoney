@@ -4,6 +4,7 @@ Stills only: no voice / TTS (the props carry the shot timings), no upload, no po
 Exit code is always 0 when the job RAN (the verdict is in <prefix>gates.json); 2 only when the job file is bad.
 Several reels (Dec 10, parallel cloud gates): {"reels": [{"name": "a", "props": "...", "frames": "auto", ...}, ...], "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": false}
   top-level keys are the defaults of every reel; a reel may override props / prefix / frames / rounds / quick; "name" defaults to the props file name. The single-reel format above is one reel.
+Dec 11 (L25): {"scan_fix": false} turns the exact act-time scan + repair (pipeline/scan_fix.py) off (default on).
 Job time (Dec 11, LIVE): {"plan_pix": false} turns the plan-time pixel check off (default on: pipeline/shot_search.px_check -> <prefix>plan.json). {"budget_min": 32} - the render search (run_live) stops when its next chunk of candidates plus the confirm render would pass the budget (the worst shots are served first, the best plan so far stays), RENDER_SLOTS (set by the workflow, 3) = parallel
   stills.mjs processes for the search AND the confirm render. The log prints [budget] lines with the time each phase took.
 usage: python ci/run_gate.py [ci/gate_job.json] [--reel N]    run reel N (default 0)
@@ -102,6 +103,19 @@ def main() -> int:
             shots = pj["ah"]["shots"]
         Path(f"{prefix}plan.json").write_text(json.dumps(px, indent=1, default=str), encoding="utf-8")
         tick("plan check done")
+    if job.get("scan_fix", True) and time.time() - T0 < budget - 420:      # Dec 11 (L25): the EXACT act-time scan of every hero cut in its own camera (pipeline/scan_fix.py): the take starts where both gate frames are clean (idle / insert product rules), a cut with no clean start takes another camera; never fatal
+        try:
+            from pipeline import scan_fix as sf
+            pj = json.loads(Path(props).read_text(encoding="utf-8"))
+            import tempfile
+            rep = sf.repair(pj, work=Path(tempfile.mkdtemp(prefix="scan_fix_")))
+            Path(props).write_text(json.dumps(pj), encoding="utf-8")
+            Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
+            Path(f"{prefix}scan_fix.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+            shots = pj["ah"]["shots"]
+        except Exception as e:  # noqa: BLE001
+            print(f"[scan_fix] skipped: {type(e).__name__}: {e}", flush=True)
+        tick("scan fix done")
     frames = job.get("frames", "auto")
     if frames == "auto":      # two frames per shot (25% and 60%), the same set the local gate runs use
         frames = ",".join(str(s["a"] + int(s["n"] * k)) for s in shots for k in (0.25, 0.6))

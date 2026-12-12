@@ -189,7 +189,7 @@ const slap_card: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const starTex = textMat(256, 112, (g) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 112); g.fillStyle = "#2f8a4e"; g.fillRect(0, 0, 256, 16); g.fillStyle = "#f0b81c"; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 40, a = -PI / 2 + i * PI / 5; g.lineTo(128 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.closePath(); g.fill(); });
   const OFFS: [number, number][] = [[0.3, 0.35], [-0.3, 0.1], [0.6, 0.5], [-0.6, 0.2], [0.3, 0.4], [-0.3, 0.0], [0.6, 0.45], [-0.6, 0.15]];      // (x from his own slot, y = 1.3 + dy: the extra cards go on the upper rows, chest height and up: in a face / mid picture only a hand above 0.95 m counts as seen)
   const EXTRA = 8, extra = Array.from({ length: EXTRA }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.18), starTex); m.visible = false; G.add(m); return m; });
-  const xTarget = (k: number) => { const o = OFFS[k % OFFS.length]; return new Vec(Math.min(0.9 + 1.25, Math.max(0.9 - 1.25, target.x + o[0])), 1.3 + o[1], -0.28); };
+  const xTarget = (k: number) => { const o = OFFS[k % OFFS.length]; return new Vec(Math.min(0.9 + 1.25, Math.max(0.9 - 1.25, target.x + o[0])), 0.85 + 0.6 * o[1], -0.28); };      // Dec 11 (L25, exact camera scan oprah 6: a mid picture measured idle from 2 s on, the slaps at 1.3 - 1.8 m sat behind his big head from every side camera): the extra slaps are at 0.85 - 1.15 m, under his chin
   const T1 = 0.9, T2 = 1.7, T3 = T2 + 0.4, PERC = 0.9;
   return { tick(t) {
     const w = seg(t, 0, T1), he: Expr = t < T2 ? "focus" : "grin";
@@ -199,7 +199,7 @@ const slap_card: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     hero.root.position.set(c.heroAt[0] + bodyX, c.heroAt[1], c.heroAt[2] + (k < 0 ? mix(0.5, 0.1, w) : 0.1));
     const pose = t < T1 ? "walk" : "stand"; hero.set(t, pose, he);
     const wc = (v: THREE.Vector3) => world(c, v), hxw = hero.root.position.x - c.heroAt[0];
-    const lft = k >= 0 && k % 2 === 1, pile = new Vec(hxw + (lft ? -0.35 : 0.5), 1.25, 0.3);      // the card pile on the hip of the working hand
+    const lft = k >= 0 && k % 2 === 1, pile = new Vec(hxw + (lft ? -0.35 : 0.5), 1.0, 0.3);      // the card pile on the hip of the working hand
     if (t < T2 - 0.12) {      // the first card: carried to his own slot and slapped there
       const hand = lerpV(wc(new Vec(0.55, 0.95, 0.2)), wc(new Vec(target.x - 0.05, target.y - 0.12, 0.2)), seg(t, T1 - 0.1, T2 - 0.12));
       card.position.copy(hand).sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])).add(new Vec(0.05, 0.05, 0.1));
@@ -213,12 +213,12 @@ const slap_card: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
         const hit = wc(new Vec(xt.x - 0.05, xt.y - 0.1, 0.2)), a = seg(u, 0, 0.5), b = seg(u, 0.62, 1);
         const hand = lerpV(lerpV(wc(pile), hit, a), wc(pile), b).add(new Vec(0, 0.12 * Math.sin(PI * a) * (1 - b), 0));
         armW(hero, lft ? "l" : "r", hand, lft ? [-1, -0.6, -0.3] : [1, -0.6, -0.3]);
-        armW(hero, lft ? "r" : "l", wc(new Vec(hxw + (lft ? 0.5 : -0.35), 1.25 + 0.08 * Math.sin(t * 9), 0.3)), lft ? [1, -0.6, -0.3] : [-1, -0.6, -0.3]);      // the free hand holds the stack and fans the next card
+        armW(hero, lft ? "r" : "l", wc(new Vec(hxw + (lft ? 0.5 : -0.35), 1.0 + 0.08 * Math.sin(t * 9), 0.3)), lft ? [1, -0.6, -0.3] : [-1, -0.6, -0.3]);      // the free hand holds the stack and fans the next card
       }
     }
     extra.forEach((m, i) => {      // mesh i shows the latest card k' <= k with k' % EXTRA == i: in the working hand until its slap, on the board after
       if (k < i) { m.visible = false; return; }
-      const kk = k - ((((k - i) % EXTRA) + EXTRA) % EXTRA), tg = xTarget(kk), flying = kk === k && u < 0.55, pk = new Vec(hxw + (kk % 2 ? -0.35 : 0.5), 1.25, 0.3);
+      const kk = k - ((((k - i) % EXTRA) + EXTRA) % EXTRA), tg = xTarget(kk), flying = kk === k && u < 0.55, pk = new Vec(hxw + (kk % 2 ? -0.35 : 0.5), 1.0, 0.3);
       m.visible = true; m.position.copy(flying ? lerpV(pk.clone().add(new Vec(0.05, 0.05, 0.1)), tg.clone().add(new Vec(0, 0, 0.12)), seg(u, 0, 0.5)) : tg.clone().add(new Vec(0, 0, 0.02)));
     });
     const fa = t - (T2 - 0.12); (flash.material as THREE.MeshBasicMaterial).opacity = fa > 0 && fa < 0.25 ? 0.9 * (1 - fa / 0.25) : 0; flash.scale.setScalar(1 + Math.max(0, fa) * 3);

@@ -36,7 +36,7 @@ def test_planned_face_pictures_of_oprah_4_and_13_are_fixed_by_the_plan_rules():
 
 
 def test_count_cash_act_cut_is_planned_below_the_top_down_bound():
-    s = copy.deepcopy(_shots("messi")[14])
+    s = copy.deepcopy(next(x for r in ("taylor", "jokic", "oprah", "messi") for x in _shots(r) if (x.get("act") or {}).get("kind") == "count_cash" and x.get("chars") and not x.get("pic") and not x.get("insert")))      # (Dec 11 L25: a count_cash act cut of whichever gate reel has one: messi 14 is a trophy cut since L24 re-planned the props)
     s["alt"] = {"k": 0.6, "yaw": -0.6, "dy": 0.3, "dx": -0.4}      # the planned camera of messi 14 in cloud 48757456625
     assert framing_rules.act_top_down_bad(s)      # lens 13 deg above his mouth + head bent 28 = 41 (> 34)
     assert framing_rules.fix_shot(s)
@@ -49,6 +49,8 @@ def test_spinning_act_is_never_sampled_with_his_back_to_the_lens():
     for k in ("pic", "insert", "fr", "pk"):
         s.pop(k, None)
     s["alt"] = {"k": 0.6, "yaw": 0.05, "dy": 0.3, "dx": 0.0}
+    s["act"] = {**s["act"], "kind": "mocap_suit"}      # (Dec 11 L25: oprah 6 is a ranking-board cut now, the spin is judged on the same cut as a mocap_suit one: the mocap suit only plays on an acting line, no gate reel has one)
+    s["t0"] = 48
     assert s["act"]["kind"] == "mocap_suit" and s["t0"] == 48 and act_judge.turn_bad(s)      # gate frame 333 = act time 2.57 s, mid-spin (face 82 deg off)
     assert [e["rule"] for e in act_judge.turn_errors([s])] == ["act_turn"]
     act_judge.fix_turn(s)

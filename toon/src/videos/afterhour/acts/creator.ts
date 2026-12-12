@@ -795,7 +795,7 @@ const post_video: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActR
   hero.root.rotation.y = 0.35; hero.root.position.set(H[0] - 0.05, H[1], H[2]);      // Dec 11 (L21): he faces the lens (was turned 0.8 rad to the phone: his torso hid the working arm from every camera on the other side)
   const G = group(root, H[0], H[1], H[2]);
   const P = group(G, 0.82, 0.08, -0.05); P.rotation.y = -0.4; blob(G, 0.9, 0.87, -0.05);      // (Dec 11 L21: 0.45 m nearer, the phone sat at the picture edge and the hands that work it were out of frame)
-  const W = 0.95, Hh = 1.85, T = 0.09, PY = Hh / 2 + 0.3;      // Dec 11 (L21): raised 0.25 m and the buttons drawn in the middle of the glass, so both hands work at chest height and up (a hand below the chest is outside a face / mid picture)
+  const W = 0.95, Hh = 1.85, T = 0.09, PY = Hh / 2 + 0.0;      // Dec 11 (L21): raised 0.25 m and the buttons drawn in the middle of the glass, so both hands work at chest height and up (a hand below the chest is outside a face / mid picture)
   const ph = group(P, 0, PY, 0); ph.rotation.x = -0.1;
   bx(ph, W, Hh, T, "#181a24", 0, 0, 0, 0.025);
   bx(P, 0.16, 0.1, 0.4, "#181a24", 0, 0.1, -0.3, 0.015); bx(P, 0.14, 0.26, 0.1, "#181a24", 0, 0.22, -0.06, 0.015);

@@ -2162,8 +2162,10 @@ def live_picture_cycle(shots: list) -> int:
             r = (gi * 2) % len(order) if order else 0      # each line of the same act starts one step further round the cycle
             order = order[r:] + order[:r]
 
+            solo_wide = kind not in PIC_PERFORM and all(framing_rules.pic_banned(x, kind) for x in ("face", "mid"))      # Dec 11 (L25, serena 10-12: a 3-cut paint_banner line had no picture left, its face + mid are banned and the reel's wides were spent): an act whose ONLY legal picture is the wide may take wides past the reel's cap (each still a new camera variant)
+
             def wide_ok(t):      # (the wides still owed to the carded lines to come are kept back)
-                return led["wide"] + led["crowd"] + max(0, n_lines - gc[0]) < wide_cap and led[t] < len(WIDE_VARIANTS if t == "wide" else CROWD_VARIANTS)
+                return led[t] < len(WIDE_VARIANTS if t == "wide" else CROWD_VARIANTS) and (solo_wide or led["wide"] + led["crowd"] + max(0, n_lines - gc[0]) < wide_cap)
 
             if carded:
                 if led["wide"] + led["crowd"] < wide_cap and led["wide"] < len(WIDE_VARIANTS):
@@ -2608,8 +2610,13 @@ LIVE_MODEL_RX = re.compile(r"\b(buil[dt]\w*|found\w*|start(?:s|ed)?|began|begin\
 LIVE_OWN_WORK = {"music": ("sing_stage", "guitar"), "creator": ("post_video",), "tech": ("type_code",), "film": ("post_video",)}      # (Dec 11 L16: a film / TV hero films himself; the mocap suit only on a line about acting / animation / scenes, room_kits.LIVE_LINE_ACTS)
 
 
+LIVE_MOCAP_RX = re.compile(r"\b(mo(?:tion)?[- ]?cap(?:ture)?|mocap|acts?|actors?|actress\w*|acting|acted|movies?|films?|filmed|filming|roles?|cast|casting|scenes?|stunts?|animat\w*|cartoons?|directors?|directed|screen(?:play|writer)?|blockbusters?|sequels?|studios?|oscars?|hollywood|performance capture)\b", re.I)      # Dec 11 (L25, oprah 10 / 16: a polka-dot mocap jumpsuit jumped on "highest-rated talk show" and "first Black woman billionaire"): the mocap suit answers a line about acting / movies / animation, nothing else
+
+
 def live_act_fits_line(act: str, line: str) -> bool:
     """False when a writer's act answers a line it does not belong to (watch_counter without a screen number, raise_trophy without an award)"""
+    if act == "mocap_suit":      # (an empty line = an old props file / a bare plan stub: no opinion)
+        return bool(LIVE_MOCAP_RX.search(line or "")) if (line or "").strip() else True
     if act == "watch_counter":
         return bool(LIVE_SCREEN_RX.search(line or ""))
     if act == "raise_trophy":

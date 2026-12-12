@@ -307,7 +307,7 @@ export function probeFrame(p: ProbeIn) {
     });
     if (un.length) out.unnamed = un.sort((a, b) => b.area - a.area).slice(0, 3); }
   // ---- the product piece (userData.product: the food in his hand): how big it is in the frame
-  { const pb = new THREE.Box3(), tmp = new THREE.Box3(); let any = false, nx0 = 9, nx1 = -9, ny0 = 9, ny1 = -9, nfront = true;
+  const productStats = (): Record<string, unknown> | null => { const pb = new THREE.Box3(), tmp = new THREE.Box3(); let any = false, nx0 = 9, nx1 = -9, ny0 = 9, ny1 = -9, nfront = true;
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let q: THREE.Object3D | null = o, hit = false; for (; q; q = q.parent) if (q.userData.product) { hit = true; break; } if (!hit) return; tmp.setFromObject(m, true); if (!tmp.isEmpty()) { pb.union(tmp); any = true; const mb2 = ndcBox(tmp, cam); nx0 = Math.min(nx0, mb2.x0); nx1 = Math.max(nx1, mb2.x1); ny0 = Math.min(ny0, mb2.y0); ny1 = Math.max(ny1, mb2.y1); nfront = nfront && mb2.front; } });      // Dec 11 (L15, taylor 5 object_cut: the guitar turned 0.95 rad + leaning 0.5 rad had a world box 3 x its silhouette - the AABB of every rotated mesh's AABB poked 5% under the frame while the picture showed it whole): the PRECISE box of every mesh (the transformed vertices), projected mesh by mesh and united IN THE FRAME (the world AABB of the whole turned guitar, projected, was 0.1 - 0.2 larger on every side than anything drawn)
     if (any) { const nb = { x0: nx0, x1: nx1, y0: ny0, y1: ny1, front: nfront }; void pb;
       let sleeveOver = 0, armVis = 0;   // Dec 4 (ported from style-s4, c8d922d): a rig sleeve may cover <= 10% of the product's box (the first 0.12 m past the hand is the hand itself)
@@ -332,7 +332,11 @@ export function probeFrame(p: ProbeIn) {
         for (let iy = 0; iy < NY2; iy++) for (let ix = 0; ix < NX2; ix++) { nd2.set(-1 + ((ix + 0.5) / NX2) * 2, -1 + ((iy + 0.5) / NY2) * 2); rc2.setFromCamera(nd2, cam); const h1 = rc2.intersectObjects(all, false)[0]; if (!h1) continue;
           for (let q: THREE.Object3D | null = h1.object; q; q = q.parent) if (q.userData.product) { pvis++; break; } }
         pvis /= NX2 * NY2; }
-      out.product = { vis: +pvis.toFixed(3), colours: cols.size, blank: +blank.toFixed(2), sleeve: +sleeveOver.toFixed(3), arm: +armVis.toFixed(3),  area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; } }
+      return { vis: +pvis.toFixed(3), colours: cols.size, blank: +blank.toFixed(2), sleeve: +sleeveOver.toFixed(3), arm: +armVis.toFixed(3),  area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; } return null; };
+  { const ps = productStats(); if (ps) out.product = ps;
+    if (p.scan && ps && Array.isArray((out as Record<string, unknown>).scan)) {      // Dec 11 (L25, taylor 5: the guitar insert measured product_generic / product_small / object_cut at act time 3.6 - 4.2 s): the act-time scan carries the product rules too (pv = visible share, bx = the box, bl = the plain face share, pc = colours) so a take can start where the insert is right
+      for (const r of (out as Record<string, unknown>).scan as Record<string, unknown>[]) { p.poseAt(r.t as number); scene.updateMatrixWorld(true); const q = productStats() as { vis: number; box: number[]; blank: number; colours: number; sleeve: number; arm: number } | null; r.pv = q ? q.vis : -1; r.bx = q ? q.box : null; r.bl = q ? q.blank : 0; r.pc = q ? q.colours : 0; r.sl = q ? q.sleeve : 0; r.ar = q ? q.arm : 0; }
+      p.poseAt(p.tl); scene.updateMatrixWorld(true); } }
   // ---- Dec 4 (Nintendo: the walk-through camera sat inside the door): the camera must never be inside any solid mesh's bounds
   { const ins: { name: string; geo: string; size: number }[] = [];
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return;

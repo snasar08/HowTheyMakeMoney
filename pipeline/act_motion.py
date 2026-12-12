@@ -69,6 +69,10 @@ def cam_key(shot: dict) -> list:
 
 def row_for(kind: str, shot: dict | None) -> dict | None:
     """the measured row of this act seen from THIS shot's act camera (the nearest calibrated one: a hand overhead is out of a tight camera's picture = idle there, in a wide one it is seen); the OR row when no camera is near"""
+    if shot and shot.get("_row"):      # Dec 11 (L25): the EXACT scan of this very camera (pipeline/scan_fix.py), kept only while the shot still has the camera it was scanned with
+        from . import scan_fix
+        if shot.get("_row_sig") == scan_fix.sig(shot):
+            return {t: (3 if int(v["i"]) else 0) for t, v in shot["_row"].items()}
     rows = cams().get(kind) or []
     pr = (pics().get(kind) or {}).get(str((shot or {}).get("pic") or ""))
     if pr:      # Dec 11 (L23): this picture kind was measured with its own camera
