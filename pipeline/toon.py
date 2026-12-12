@@ -381,7 +381,7 @@ def _lib_model_names() -> set:
 
 AH_ALL_THINGS = AH_ALL_THINGS | _lib_model_names()
 AH_LANDMARK = {"fountain", "dome"}
-AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel", "fountain"}
+AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel", "fountain", "rocketshoes"}
 AH_CROWD = [{"body": c, "hat": "hair", "hair": h, "skin": sk} for c, h, sk in (("#e86a6a", "#3a2a20", "#e8bf94"), ("#5ad0d8", "#8a5a2a", "#84492a"), ("#8bc34a", "#1a1a1a", "#f3cfbf"),
             ("#b48ae0", "#3a2a20", "#c28a46"), ("#f2a33a", "#5a3b2a", "#32180e"), ("#4a7bd0", "#1a1a1a", "#a8683a"))]   # Nov 26: palette tones, no white heads
 
@@ -419,7 +419,9 @@ def ah_models() -> dict:
     return _AH_MODELS
 
 
-AH_CODE_WORDS = [("bubblewrap", r"\bbubble ?wrap(?:s|ped)?\b"),
+AH_CODE_WORDS = [("backpack", r"\bback ?packs?\b|\bschool bags?\b"),
+                 ("rocketshoes", r"\brockets? (?:full of|packed with|loaded with|stuffed with|filled with) (?:shoes|sneakers)\b"),
+                 ("bubblewrap", r"\bbubble ?wrap(?:s|ped)?\b"),
                  ("frisbee", r"\bfrisbees?\b|\bflying discs?\b"),
                  ("wallpaper_roll", r"\bwallpapers?\b"),
                  ("shower_curtain", r"\bshower curtains?\b"),
@@ -1929,6 +1931,8 @@ def ah_shots(plan: dict) -> list:
         # Nov 16 (Sam: "he hasn't played basketball"): a line that DOES something gets a real mini-scene (`act`)
         thing_names = list(sc.get("things") or []) + list(sc.get("props") or [])
         line_txt = sc.get("text") or sc.get("line") or ""
+        if "rocketshoes" in [str(t) for t in thing_names]:          # Nov 28: the shoe rocket is the whole picture: no separate shoe/rocket beside it
+            thing_names = ["rocketshoes"] + [t for t in thing_names if str(t) not in ("rocketshoes", "rocket", "shoe", "springshoe")]
         if not AH_TIME_RX.search(line_txt):                         # a clock / calendar only for a real date or time ("in 2019", "3 a.m.")
             thing_names = [t for t in thing_names if str(t).lower() not in AH_TIME_THINGS]
         if not outro and not sc.get("act") and not (sc.get("action") and sc.get("action") != "stand"):   # Nov 26: show only what the line says
@@ -1940,6 +1944,8 @@ def ah_shots(plan: dict) -> list:
             act = None                                              # no sport act for a non-athlete, and no repeat act in the outro
         if act and ctx.get("sport") and ah_actions.act_sports(act) and ctx["sport"] not in ah_actions.act_sports(act):
             act = None                                              # Nov 28: a tennis player never dunks, a gymnast never sprints: another sport's act is dropped (the default below plays his own)
+        if "rocketshoes" in [str(t) for t in thing_names]:
+            act = None                                              # Nov 28: the rocket of shoes IS the picture; the launch act would add a second, plain rocket
         if sc.get("act") == "none":
             act = None                                              # a script can opt a line out of its auto act (123: "a garage, a laptop" is not hammering a house)
         default_set = None
@@ -2044,6 +2050,8 @@ def ah_shots(plan: dict) -> list:
                 thing_names = [t for t in thing_names if str(t) not in ("ball", "basketball", "soccerball")]
         elif aset == "pitch" or ctx.get("soccer"):    # Nov 18: soccer gets a soccer ball, never a basketball / American football
             thing_names = ["soccerball" if str(t) in ("ball", "basketball") else t for t in thing_names]  # an explicit "football" stays (085: The Rock, Canadian football)
+        if "rocketshoes" in [str(t) for t in thing_names]:   # Nov 28: no separate shoe/rocket in front of or behind the shoe rocket
+            thing_names = ["rocketshoes"] + [t for t in thing_names if str(t) not in ("rocketshoes", "rocket", "shoe", "springshoe")]
         things, seen = [], set()
         own = ah_actions.ACT_OWN_PROPS.get(act, set()) if act else set()   # the act brings this prop itself
         if not thing_names and (ctx["gamer"] or ctx["famous"]) and not (sc.get("card") or act):   # Nov 17: show what the line talks about
