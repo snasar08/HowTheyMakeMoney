@@ -1,0 +1,243 @@
+planpix 2 frames: bundle 41.1s, page+frames 58.7s
+planpix 8 frames: bundle 38.5s, page+frames 109.1s
+planpix 8 frames: bundle 39.4s, page+frames 113.6s
+bundle 6.7s
+bundle 7.5s
+bundle 7.7s
+still 12 30.9s
+still 10 34.8s
+still 11 34.0s
+still 29 29.3s
+still 26 32.7s
+still 25 34.6s
+still 61 32.8s
+still 55 35.3s
+still 54 38.1s
+still 77 34.1s
+still 71 37.9s
+still 70 36.3s
+still 109 33.6s
+still 101 33.3s
+still 103 35.4s
+still 125 33.1s
+still 117 35.3s
+still 123 33.6s
+still 157 38.9s
+still 149 29.0s
+still 160 38.0s
+still 166 34.7s
+still 174 40.3s
+still 181 38.0s
+still 198 35.7s
+still 197 40.0s
+still 221 40.1s
+still 214 35.3s
+still 201 40.4s
+still 242 38.8s
+still 246 35.0s
+still 215 37.0s
+still 278 32.2s
+still 262 34.9s
+still 227 32.2s
+still 294 25.9s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 589 s, 35.8 s a still), unresolved [0, 1, 2, 4, 7, 9, 10, 11, 12, 13, 14, 16, 17]
+[shot_search]   why: {"0": ["idle"], "1": ["idle"], "2": ["idle"], "4": ["repeated_shot"], "7": ["repeated_shot"], "9": ["repeated_shot"], "10": ["back_view", "repeated_shot"], "11": ["idle", "repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["repeated_shot"], "16": ["idle", "idle", "repeated_shot"], "17": ["repeated_shot"]}
+planpix 36 frames: bundle 1.2s, page+frames 82.5s
+planpix 36 frames: bundle 1.1s, page+frames 89.2s
+planpix 36 frames: bundle 1.1s, page+frames 129.9s
+planpix 36 frames: bundle 1.7s, page+frames 65.2s
+planpix 36 frames: bundle 1.4s, page+frames 70.3s
+planpix 8 frames: bundle 2.1s, page+frames 30.3s
+bundle 6.9s
+bundle 7.5s
+bundle 7.6s
+still 10 34.5s
+still 10 34.2s
+still 13 35.4s
+still 33 33.1s
+still 25 34.3s
+still 25 37.4s
+still 67 27.1s
+still 54 35.4s
+still 54 34.5s
+still 84 29.6s
+still 70 36.2s
+still 70 34.6s
+still 114 29.4s
+still 103 34.7s
+still 103 37.4s
+still 129 32.0s
+still 123 33.2s
+still 123 36.8s
+still 158 39.8s
+still 157 29.3s
+still 157 28.1s
+still 174 35.5s
+still 174 29.2s
+still 174 28.8s
+still 207 35.8s
+still 204 33.7s
+still 204 33.0s
+still 219 33.6s
+still 227 36.8s
+still 219 34.6s
+still 261 29.4s
+still 248 37.7s
+still 248 39.2s
+still 278 28.4s
+still 264 32.5s
+still 264 29.0s
+[shot_search] round 1: 23 candidates (36 rendered, 0 cached, 0 failed, 5 skipped by the clock; 1177 s, 35.0 s a still), unresolved [0, 2, 4, 7, 9, 10, 11, 13, 14, 16, 17]
+[shot_search]   why: {"0": ["idle"], "2": ["idle"], "4": ["repeated_shot"], "7": ["repeated_shot"], "9": ["repeated_shot"], "10": ["back_view", "repeated_shot"], "11": ["idle"], "13": ["repeated_shot"], "14": ["repeated_shot"], "16": ["idle", "idle", "repeated_shot"], "17": ["repeated_shot"]}
+[shot_search] {"changed": [1, 12], "unresolved": [0, 2, 4, 7, 9, 10, 11, 13, 14, 16, 17], "rounds": 2, "stopped": "deadline in round 1: 23 of 36 candidates affordable (worst shots first)", "failing": [0, 2, 4, 9, 10, 11, 14, 16], "renders": 36, "cached": 0, "failed": 0, "skipped": 5, "seconds": 1177.0, "per_still": 35.0}
+[budget] search done: 1177 s of 1920 s
+[plan_pix] 18 previews of 18 shots in 0.0 s (3.63 s a frame): repeated_shot at plan time [4, 9, 10, 14, 16], near [(7, 0, 34.21), (17, 14, 34.61), (13, 7, 34.64), (13, 2, 35.08), (13, 5, 35.62)]
+planpix 10 frames: bundle 1.1s, page+frames 57.2s
+planpix 11 frames: bundle 1.1s, page+frames 59.6s
+planpix 11 frames: bundle 1.1s, page+frames 60.6s
+[plan_pix] pass 0: candidates [(4, 14, 8, 16.5, 0), (9, 14, 8, 36.4, 8), (10, 14, 8, 42.5, 3), (14, 14, 8, 36.8, 2), (16, 14, 8, 33.6, 0)] (shot, tried, far, best distance, >= 35)
+[plan_pix] pass 1: candidates [(4, 17, 17, 16.5, 0)] (shot, tried, far, best distance, >= 35)
+[plan_pix] pass 2: candidates [(4, 0, 0, None, 0)] (shot, tried, far, best distance, >= 35)
+[plan_pix] repaired [9, 10, 14]; repeated_shot at plan time now [4]
+[budget] plan check done: 1249 s of 1920 s
+bundle 6.8s
+bundle 7.6s
+bundle 7.7s
+still 10 35.0s
+still 54 36.8s
+still 25 36.9s
+still 123 38.3s
+still 103 38.3s
+still 70 40.8s
+still 221 37.9s
+still 160 38.8s
+still 181 39.6s
+still 294 29.4s
+still 278 30.0s
+still 242 35.5s
+still 367 37.9s
+still 338 37.4s
+still 323 36.9s
+still 429 35.2s
+still 413 34.5s
+still 383 35.5s
+still 510 33.9s
+still 478 35.9s
+still 461 39.1s
+still 574 39.6s
+still 558 38.3s
+still 526 38.7s
+still 623 29.6s
+still 655 32.9s
+still 606 30.2s
+still 719 37.3s
+still 703 39.4s
+still 671 33.0s
+still 791 42.4s
+still 768 42.2s
+still 751 41.0s
+still 821 38.7s
+still 809 39.0s
+still 795 37.4s
+bundle 6.9s
+bundle 7.3s
+bundle 7.7s
+still 10 32.1s
+still 25 36.6s
+still 54 37.7s
+still 70 38.5s
+still 123 35.9s
+still 103 37.9s
+still 160 37.6s
+still 221 36.0s
+still 181 38.9s
+still 294 30.3s
+still 278 29.9s
+still 242 35.9s
+still 367 37.8s
+still 323 37.4s
+still 338 37.6s
+still 429 34.1s
+still 413 35.6s
+still 383 37.1s
+still 510 34.4s
+still 478 37.1s
+still 461 38.2s
+still 574 39.9s
+still 558 38.0s
+still 526 39.2s
+still 655 33.0s
+still 623 30.8s
+still 606 30.5s
+still 719 37.1s
+still 671 34.6s
+still 703 38.1s
+still 791 40.7s
+still 768 41.6s
+still 751 42.4s
+still 821 37.6s
+still 809 36.8s
+still 795 37.0s
+[budget] gate done: 2154 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "motion 0.093 m / 0.6 s, body 0.33 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 123,
+   "detail": "face cut: arms 0.062 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 574,
+   "detail": "mid cut: arms 0.027 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 791,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 0.77 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 795,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 0.92 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 8: blurred-picture difference 33.9 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 56.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ }
+}

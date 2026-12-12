@@ -1,0 +1,108 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "motion 0.093 m / 0.6 s, body 0.33 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 123,
+   "detail": "face cut: arms 0.062 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 574,
+   "detail": "mid cut: arms 0.027 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 791,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 0.77 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 795,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 0.92 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 8: blurred-picture difference 33.9 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 56.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     0,
+     2,
+     11,
+     16
+    ],
+    "repeated_shot": [
+     4,
+     12
+    ]
+   },
+   "autofix": [
+    "shot 12: repeats shot 8's act in the same zone - the line plays 'stamp_papers' instead of 'soccer_dribble'",
+    "shot 4: repeated picture - swing camera to the other side",
+    "shot 0: IDLE - not in the act_motion table: the take moved on to 0.9 s",
+    "shot 2: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 11: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 16: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 0: the fix is undone - it would break plan rule 'sit_window' at shot 0",
+    "shot 2: the fix is undone - it would break plan rule 'act_idle_plan' at shot 2",
+    "shot 11: the fix is undone - it would break plan rule 'act_idle_plan' at shot 11",
+    "shot 12: the fix is undone - it would break plan rule 'act_idle_plan' at shot 12",
+    "shot 16: the fix is undone - it would break plan rule 'act_type_repeat' at shot 16",
+    "shot 11: IDLE - the act changes to 'stamp_papers' (the start could not cure it without breaking a plan rule)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "idle": [
+     0,
+     2,
+     11,
+     16
+    ],
+    "repeated_shot": [
+     4,
+     12
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
