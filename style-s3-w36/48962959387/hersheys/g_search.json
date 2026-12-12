@@ -1,0 +1,48 @@
+{
+ "baseline": {
+  "repeated_shot": 2,
+  "head_edge": 1
+ },
+ "accepted": [
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "high",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails": "3->2",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  2,
+  10
+ ],
+ "rounds": 10,
+ "scale": "0.4",
+ "final": {
+  "head_edge": 1,
+  "repeated_shot": 1
+ },
+ "why": {
+  "2": [
+   "head_edge"
+  ],
+  "10": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 33,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1173.6,
+ "per_still": 20.4
+}
