@@ -1,0 +1,114 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "motion 0.093 m / 0.6 s, body 0.33 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 54,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0.1 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 7,
+   "frame": 367,
+   "detail": "no headroom: his head box [-1.017, -0.059, 0.787, 0.764] touches the frame edge (> 0.97)"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 606,
+   "detail": "wide cut: arms 0.194 m / 0.6 s (body-relative), body 0 m, hands 0.03 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 623,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.13 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 12,
+   "frame": 594,
+   "detail": "act 'paint_banner' measures idle at act time [2.0, 2.57, 3.2] s in a wide cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.6 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 56.75,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 4,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_idle_plan": [
+     12
+    ],
+    "face_cut": [
+     7
+    ],
+    "idle": [
+     0,
+     1,
+     12
+    ],
+    "repeated_shot": [
+     4
+    ],
+    "subject_occluded": [
+     7
+    ]
+   },
+   "autofix": [
+    "shot 7: picture variant hides something - the next unused camera variant",
+    "shot 4: repeated picture - swing camera to the other side",
+    "shot 0: IDLE - not in the act_motion table: the take moved on to 0.9 s",
+    "shot 1: IDLE - not in the act_motion table: the take moved on to 2.2 s",
+    "shot 12: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 0: the fix is undone - it would break plan rule 'sit_window' at shot 0",
+    "shot 4: verified on a real render, candidate 0 kept (still repeats: the best of 4)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_idle_plan": [
+     12
+    ],
+    "face_cut": [
+     7
+    ],
+    "idle": [
+     0,
+     1,
+     12
+    ],
+    "repeated_shot": [
+     4
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
