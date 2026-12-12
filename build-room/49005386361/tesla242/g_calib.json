@@ -1,0 +1,30 @@
+{
+ "ran": true,
+ "need": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [
+    "prod_car"
+   ],
+   "noflat": []
+  },
+  "acts": []
+ },
+ "rooms": [],
+ "inserts": [
+  "prod_car"
+ ],
+ "acts": [],
+ "skipped": [],
+ "seconds": 494,
+ "left": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  },
+  "acts": []
+ }
+}

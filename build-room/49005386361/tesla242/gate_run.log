@@ -1,0 +1,268 @@
+[toon] director: script, 10 sentences
+[plan] content/scripts/242-build-tesla.json: planned with the current planner (24 shots)
+[toon] director: script, 10 sentences
+bundle 17.1s
+[warning] [.WebGL-0x9d4003b2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 11 13.7s
+[warning] [.WebGL-0x3b84003b9a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 26 12.8s
+[warning] [.WebGL-0x2264003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 39 12.4s
+[warning] [.WebGL-0x3114003b5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 55 11.8s
+[warning] [.WebGL-0xf9c003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 70 12.1s
+[warning] [.WebGL-0x3a9c003be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 83 11.9s
+[warning] [.WebGL-0x316c003be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 99 10.1s
+[warning] [.WebGL-0x2294003c1a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 114 9.9s
+[warning] [.WebGL-0x2e34003be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 127 9.9s
+[warning] [.WebGL-0x132c003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 143 11.6s
+[warning] [.WebGL-0x8b4003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 158 11.8s
+[warning] [.WebGL-0x3154003be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 171 11.5s
+[warning] [.WebGL-0x3484003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 187 11.0s
+[warning] [.WebGL-0x3ba4003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 202 11.1s
+[warning] [.WebGL-0x3604003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 215 11.3s
+[insert_fit] prod_car       two_hands frames [{'m': 0.556, 'vis': 0.071, 'sleeve': 0.031, 'arm': 0.408}, {'m': 0.583, 'vis': 0.079, 'sleeve': 0.008, 'arm': 0.404}, {'m': 0.611, 'vis': 0.086, 'sleeve': 0.008, 'arm': 0.399}]  window (0.7943, 0.8798460275855454)
+[insert_fit] prod_car       side34    frames [{'m': 0.528, 'vis': 0.067, 'sleeve': 0.066, 'arm': 0.351}, {'m': 0.556, 'vis': 0.065, 'sleeve': 0.076, 'arm': 0.394}, {'m': 0.583, 'vis': 0.081, 'sleeve': 0.065, 'arm': 0.358}]  window (0.7579, 0.8418489635435533)
+[insert_fit] prod_car       shelf     frames [{'m': 0.556, 'vis': 0.07, 'sleeve': 0.073, 'arm': 0.395}, {'m': 0.583, 'vis': 0.079, 'sleeve': 0.073, 'arm': 0.396}, {'m': 0.611, 'vis': 0.087, 'sleeve': 0.073, 'arm': 0.384}]  window (0.7943, 0.8736279565419213)
+[insert_fit] prod_car       shoulder  frames [{'m': 0.639, 'vis': 0.09, 'sleeve': 0.032, 'arm': 0.368}, {'m': 0.667, 'vis': 0.102, 'sleeve': 0.012, 'arm': 0.377}, {'m': 0.694, 'vis': 0.109, 'sleeve': 0.01, 'arm': 0.355}]  window (0.9079581151832462, 0.9906009906014859)
+[insert_fit] prod_car       overhead  frames [{'m': 0.5, 'vis': 0.03, 'sleeve': 0.036, 'arm': 0.387}, {'m': 0.528, 'vis': 0.032, 'sleeve': 0.0, 'arm': 0.374}, {'m': 0.556, 'vis': 0.037, 'sleeve': 0.0, 'arm': 0.36}]  window None
+[toon] director: script, 10 sentences
+bundle 4.2s
+[warning] [.WebGL-0x37dc003b5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 11 12.0s
+[warning] [.WebGL-0x3674003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 26 12.0s
+[warning] [.WebGL-0xb24003be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 39 12.2s
+[warning] [.WebGL-0x484003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 55 11.9s
+[warning] [.WebGL-0xf64003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 70 12.0s
+[warning] [.WebGL-0x44003b6000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 83 12.0s
+[warning] [.WebGL-0x2d64003bda00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 99 9.9s
+[warning] [.WebGL-0x2ebc003bda00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 114 9.8s
+[warning] [.WebGL-0x318c003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 127 9.9s
+[warning] [.WebGL-0xe5c003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 143 12.3s
+[warning] [.WebGL-0x3b3c003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 158 11.9s
+[warning] [.WebGL-0xae4003b6000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 171 12.2s
+[insert_fit] prod_car       two_hands frames [{'m': 0.889, 'vis': 0.175, 'sleeve': 0.033, 'arm': 0.405}, {'m': 0.944, 'vis': 0.192, 'sleeve': 0.015, 'arm': 0.4}, {'m': 0.972, 'vis': 0.211, 'sleeve': 0.015, 'arm': 0.395}]  window (0.8263706806282721, 0.8882995716717744)
+[insert_fit] prod_car       side34    frames [{'m': 0.889, 'vis': 0.172, 'sleeve': 0.063, 'arm': 0.383}, {'m': 1, 'vis': 0.172, 'sleeve': 0.065, 'arm': 0.392}, {'m': 0.944, 'vis': 0.211, 'sleeve': 0.061, 'arm': 0.394}]  window None
+[insert_fit] prod_car       shelf     frames [{'m': 0.889, 'vis': 0.164, 'sleeve': 0.069, 'arm': 0.386}, {'m': 0.944, 'vis': 0.188, 'sleeve': 0.065, 'arm': 0.395}, {'m': 0.972, 'vis': 0.203, 'sleeve': 0.064, 'arm': 0.397}]  window None
+[insert_fit] prod_car       shoulder  frames [{'m': 0.861, 'vis': 0.164, 'sleeve': 0.033, 'arm': 0.365}, {'m': 0.917, 'vis': 0.187, 'sleeve': 0.017, 'arm': 0.368}, {'m': 0.944, 'vis': 0.202, 'sleeve': 0.017, 'arm': 0.341}]  window (0.9102785340314137, 0.9751342537841781)
+[toon] director: script, 10 sentences
+bundle 4.4s
+[warning] [.WebGL-0x2b24003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 11 12.2s
+[warning] [.WebGL-0x121c003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 26 12.3s
+[warning] [.WebGL-0x3b4003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 55 11.8s
+[warning] [.WebGL-0xc04003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 70 11.7s
+[warning] [.WebGL-0x31cc003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 99 9.9s
+[warning] [.WebGL-0x1124003be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 114 9.8s
+[warning] [.WebGL-0x144003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 143 12.3s
+[warning] [.WebGL-0x1cd4003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 158 12.0s
+[warning] [.WebGL-0xbd4003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 187 12.0s
+[warning] [.WebGL-0x21d4003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 202 12.3s
+[insert_fit] prod_car       two_hands flat [0.185, 0.178]  window (0.8263706806282721, 0.8882995716717744)
+[insert_fit] prod_car       side34    flat [0.192, 0.116]  window None
+[insert_fit] prod_car       shelf     flat [0.183, 0.316]  window None
+[insert_fit] prod_car       shoulder  flat [0.159, 0.172]  window (0.9102785340314137, 0.9751342537841781)
+[insert_fit] prod_car       overhead  flat [0.313, 0.306]  window None
+[calibrate] {"ran": true, "rooms": [], "inserts": ["prod_car"], "skipped": [], "seconds": 494}
+[toon] director: script, 10 sentences
+[plan] content/scripts/242-build-tesla.json: planned again after the calibration with the current planner (24 shots)
+[budget] calibration done: 528 s of 3000 s
+[plan] 0 plan-rule fails
+[budget] plan done: 528 s of 3000 s
+planpix 16 frames: bundle 9.7s, page+frames 185.6s
+planpix 16 frames: bundle 9.1s, page+frames 191.8s
+planpix 16 frames: bundle 9.6s, page+frames 195.8s
+[plan_pix] 24 previews of 24 shots in 206.1 s (11.94 s a frame): gate rules at plan time [('repeated_shot', 3), ('repeated_shot', 5), ('repeated_shot', 13), ('repeated_shot', 20), ('repeated_shot', 21), ('same_zone', 5), ('same_zone', 13), ('same_zone', 17), ('same_framing', 2), ('same_framing', 4), ('same_framing', 7), ('same_framing', 8), ('same_framing', 16), ('same_framing', 17)]
+planpix 48 frames: bundle 1.2s, page+frames 463.2s
+planpix 48 frames: bundle 1.2s, page+frames 497.7s
+planpix 48 frames: bundle 1.3s, page+frames 519.0s
+planpix 48 frames: bundle 1.4s, page+frames 521.8s
+planpix 48 frames: bundle 1.6s, page+frames 512.8s
+planpix 48 frames: bundle 1.6s, page+frames 495.2s
+planpix 18 frames: bundle 1.7s, page+frames 206.1s
+planpix 48 frames: bundle 2.3s, page+frames 407.6s
+planpix 48 frames: bundle 2.1s, page+frames 400.8s
+[plan_pix] repair pass 0 shot 1 (fails ['near_intrusion', 'occlusion', 'unnamed_big_object']): 10 candidates, 10 drawn, 8 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': 0.6, 'dy': 0.2, 'dx': -0.5, 'fr': 0.58}, 't0': 18}
+[plan_pix] repair pass 0 shot 2 (fails ['face_hidden', 'same_framing']): 10 candidates, 10 drawn, 4 cut the window's fails, 6 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': 0.6, 'dy': 0.1, 'dx': 0.5, 'fr': 0.42}, 't0': 12}
+[plan_pix] repair pass 0 shot 3 (fails ['repeated_shot', 'sit_no_seat']): 5 candidates, 5 drawn, 3 cut the window's fails, 1 no gain, 1 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.2, 'yaw': -0.5, 'dy': -0.35, 'dx': 0.0}, 't0': 30}
+[plan_pix] repair pass 0 shot 4 (fails ['occlusion', 'same_framing']): 10 candidates, 10 drawn, 8 cut the window's fails, 2 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': -0.6, 'dy': 0.2, 'dx': 0.0, 'fr': 0.58}, 't0': 51}
+[plan_pix] repair pass 0 shot 5 (fails ['repeated_shot', 'same_zone']): 10 candidates, 10 drawn, 3 cut the window's fails, 3 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.4, 'yaw': 0.6, 'dy': 0.0, 'dx': -0.5, 'fr': 0.3}, 't0': 81}
+[plan_pix] repair pass 0 shot 6 (fails ['product_small']): 5 candidates, 5 drawn, 2 cut the window's fails, 1 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': None, 't0': 9}
+[plan_pix] repair pass 0 shot 7 (fails ['product_not_presented', 'same_framing']): 5 candidates, 5 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 8 (fails ['idle', 'same_framing']): 10 candidates, 10 drawn, 1 cut the window's fails, 3 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': -0.4, 'dy': 0.15, 'dx': 0.5, 'fr': 0.5}, 't0': 81}
+[plan_pix] repair pass 0 shot 11 (fails ['card_over_sign', 'edge_on_slab', 'occlusion']): 10 candidates, 10 drawn, 9 cut the window's fails, 1 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': 0.25, 'dy': 0.0, 'dx': -0.5, 'fr': 0.42, 'camY': 0.35}, 't0': None}
+[plan_pix] repair pass 0 shot 13 (fails ['repeated_shot', 'same_zone']): 10 candidates, 10 drawn, 7 cut the window's fails, 2 no gain, 1 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.2, 'yaw': -0.25, 'dy': 0.05, 'dx': 0.0, 'fr': 0.38}, 't0': None}
+[plan_pix] repair pass 0 shot 14 (fails ['town_missing']): 12 candidates, 12 drawn, 6 cut the window's fails, 4 no gain, 2 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': -0.25, 'dy': 0.0, 'dx': 0.5, 'fr': 0.42, 'camY': 0.35}, 't0': None}
+[plan_pix] repair pass 0 shot 16 (fails ['same_framing']): 11 candidates, 11 drawn, 2 cut the window's fails, 4 no gain, 1 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 17 (fails ['same_framing', 'same_zone']): 9 candidates, 9 drawn, 2 cut the window's fails, 4 no gain, 2 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': 0.6, 'dy': 0.0, 'dx': -0.5, 'fr': 0.42, 'camY': 0.35}, 't0': 180}
+[plan_pix] repair pass 0 shot 20 (fails ['repeated_shot']): 10 candidates, 10 drawn, 3 cut the window's fails, 6 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.2, 'yaw': 0.25, 'dy': 0.05, 'dx': 0.0, 'fr': 0.38}, 't0': None}
+[plan_pix] repair pass 0 shot 21 (fails ['repeated_shot']): 10 candidates, 10 drawn, 0 cut the window's fails, 6 no gain, 1 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 23 (fails ['face_cut']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 0 (partner []): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 10 (partner []): 10 candidates, 10 drawn, 0 cut the window's fails, 2 no gain, 5 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 9 (partner []): 10 candidates, 10 drawn, 0 cut the window's fails, 4 no gain, 3 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 12 (partner []): 10 candidates, 10 drawn, 4 cut the window's fails, 4 no gain, 2 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 15 (partner []): 7 candidates, 7 drawn, 0 cut the window's fails, 2 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 18 (partner []): 9 candidates, 9 drawn, 0 cut the window's fails, 4 no gain, 5 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 19 (partner []): 9 candidates, 9 drawn, 0 cut the window's fails, 6 no gain, 3 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': 0.25, 'dy': 0.1, 'dx': 0.0, 'fr': 0.42}, 't0': 180}
+[plan_pix] repair pass 0 shot 22 (partner []): 9 candidates, 9 drawn, 0 cut the window's fails, 6 no gain, 1 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1: no time: 64 s left, a preview page of 4 shots x 3 candidates needs 211 s
+[plan_pix] repaired [1, 11, 2, 13, 17, 4, 5, 8, 3, 6, 14, 20, 19]; gate rules at plan time now [('same_framing', 7), ('same_framing', 14)]
+[budget] plan check done: 2214 s of 3000 s
+bundle 4.2s
+still 10 14.3s
+still 25 14.2s
+still 64 10.8s
+still 95 10.8s
+still 146 11.2s
+still 167 10.8s
+still 210 11.5s
+still 216 11.6s
+still 251 11.6s
+still 257 11.9s
+still 291 11.6s
+still 297 11.5s
+[warning] [.WebGL-0x3e0c03c37400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 332 12.4s
+[warning] [.WebGL-0x5403e6a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 338 12.4s
+still 373 12.1s
+still 379 11.9s
+still 413 11.3s
+still 419 11.4s
+still 454 11.2s
+still 466 11.6s
+still 504 11.4s
+still 515 11.4s
+still 553 11.9s
+still 557 12.0s
+still 590 12.4s
+still 594 12.4s
+still 627 11.4s
+still 631 11.4s
+still 664 11.9s
+still 670 12.4s
+still 705 11.8s
+still 711 11.7s
+still 745 11.8s
+still 751 11.6s
+still 786 13.5s
+still 792 13.2s
+still 827 12.4s
+still 833 12.6s
+still 867 11.4s
+still 873 11.6s
+still 908 12.0s
+still 916 11.8s
+still 952 11.6s
+still 960 11.5s
+still 986 12.2s
+still 997 12.2s
+still 1019 14.1s
+still 1030 13.7s
+bundle 4.3s
+still 373 12.6s
+still 379 12.8s
+[verify] shot 7 candidate 0: repeats / fails ['same_framing', 'same_framing'] (31 s)
+bundle 4.3s
+still 373 12.5s
+still 379 12.5s
+[verify] shot 7 candidate 1: repeats / fails ['repeated_shot', 'same_framing', 'same_framing'] (31 s)
+bundle 4.2s
+still 373 12.5s
+still 379 12.4s
+[verify] shot 7 candidate 2: repeats / fails ['repeated_shot', 'same_framing', 'same_framing'] (30 s)
+bundle 4.2s
+still 373 11.9s
+still 379 12.0s
+[verify] shot 7 candidate 3: repeats / fails ['same_framing', 'same_framing'] (29 s)
+bundle 4.2s
+still 504 12.0s
+still 515 11.7s
+[verify] shot 10 candidate 0: repeats / fails ['same_zone'] (29 s)
+bundle 4.2s
+still 504 11.5s
+still 515 11.5s
+[verify] shot 10 candidate 1: repeats / fails ['repeated_shot'] (29 s)
+[budget] gate done: 2975 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 48,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 413,
+   "detail": "motion 0.138 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 419,
+   "detail": "motion 0.138 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 7,
+   "frame": 373,
+   "detail": "his head sits where it did in shot 5 (centre -0.30,0.04 vs -0.18,0.05; size 0.17 vs 0.17): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 14,
+   "frame": 664,
+   "detail": "his head sits where it did in shot 13 (centre -0.38,0.08 vs -0.29,0.02; size 0.17 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 504,
+   "detail": "looks like shot 8: SSIM 0.60 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 51.900000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.138,
+  "jersey_colour_fails": 0
+ }
+}

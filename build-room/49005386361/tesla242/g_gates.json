@@ -1,0 +1,168 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 413,
+   "detail": "motion 0.138 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 419,
+   "detail": "motion 0.138 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 7,
+   "frame": 373,
+   "detail": "his head sits where it did in shot 5 (centre -0.30,0.04 vs -0.18,0.05; size 0.17 vs 0.17): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 14,
+   "frame": 664,
+   "detail": "his head sits where it did in shot 13 (centre -0.38,0.08 vs -0.29,0.02; size 0.17 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 504,
+   "detail": "looks like shot 8: SSIM 0.60 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 51.900000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.138,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.038,
+   0.245,
+   0.227
+  ],
+  "2": [
+   0.255,
+   0.068,
+   0.166
+  ],
+  "3": [
+   -0.334,
+   0.189,
+   0.221
+  ],
+  "4": [
+   -0.361,
+   0.368,
+   0.251
+  ],
+  "5": [
+   -0.185,
+   0.049,
+   0.171
+  ],
+  "7": [
+   -0.298,
+   0.042,
+   0.166
+  ],
+  "8": [
+   -0.389,
+   0.194,
+   0.211
+  ],
+  "9": [
+   -0.48,
+   -0.047,
+   0.143
+  ],
+  "10": [
+   -0.361,
+   0.104,
+   0.186
+  ],
+  "11": [
+   0.003,
+   0.095,
+   0.179
+  ],
+  "12": [
+   0.026,
+   -0.038,
+   0.146
+  ],
+  "13": [
+   -0.291,
+   0.021,
+   0.162
+  ],
+  "14": [
+   -0.378,
+   0.082,
+   0.175
+  ],
+  "15": [
+   -0.27,
+   0.213,
+   0.214
+  ],
+  "16": [
+   -0.279,
+   0.063,
+   0.145
+  ],
+  "17": [
+   -0.175,
+   0.093,
+   0.178
+  ],
+  "18": [
+   -0.312,
+   0.329,
+   0.251
+  ],
+  "19": [
+   -0.405,
+   0.08,
+   0.179
+  ],
+  "20": [
+   -0.408,
+   0.022,
+   0.16
+  ],
+  "21": [
+   -0.062,
+   0.296,
+   0.242
+  ],
+  "22": [
+   -0.485,
+   -0.038,
+   0.143
+  ],
+  "23": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ }
+}
