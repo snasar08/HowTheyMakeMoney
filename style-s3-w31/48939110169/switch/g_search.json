@@ -1,0 +1,100 @@
+{
+ "baseline": {
+  "repeated_shot": 5
+ },
+ "accepted": [
+  {
+   "shot": 4,
+   "part": 4,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "low",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails": "5->3",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 8,
+   "part": 8,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "low",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": -0.12
+   },
+   "fails": "3->3",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "low",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 1.1
+   },
+   "fails": "3->2",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 2,
+   "part": 2,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": 0.55
+   },
+   "fails": "2->1",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  7
+ ],
+ "rounds": 10,
+ "scale": "0.4",
+ "partners": {
+  "tried": [
+   5,
+   6
+  ],
+  "moved": []
+ },
+ "final": {
+  "repeated_shot": 1
+ },
+ "why": {
+  "7": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 37,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 982.3,
+ "per_still": 16.7
+}
