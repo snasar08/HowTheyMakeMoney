@@ -1,0 +1,157 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/260-hands-decorate-cupcake.json: planned with the current planner (16 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 13 s of 3000 s
+planpix 8 frames: bundle 34.8s, page+frames 103.9s
+planpix 12 frames: bundle 27.9s, page+frames 127.0s
+planpix 12 frames: bundle 34.7s, page+frames 125.4s
+[plan_pix] 16 of 16 shots drawn in 160.6 s: plan-time fails [(1, 'idle_hands'), (1, 'result_invisible'), (1, 'unsupported'), (2, 'idle_hands'), (2, 'unsupported'), (2, 'work_hidden'), (3, 'idle_hands'), (3, 'unsupported'), (3, 'work_hidden'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'obj_occluded'), (4, 'obj_small'), (4, 'object_cut'), (4, 'product_generic'), (5, 'hands_unlevel'), (5, 'result_invisible'), (6, 'near_intrusion'), (7, 'hands_unlevel'), (8, 'idle_hands'), (8, 'obj_small'), (8, 'object_cut'), (8, 'product_generic'), (8, 'unsupported'), (9, 'hands_unlevel'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'obj_occluded'), (10, 'object_cut'), (10, 'unsupported'), (11, 'hands_unlevel'), (13, 'hands_unlevel'), (13, 'near_intrusion'), (13, 'result_invisible'), (14, 'idle_hands'), (14, 'unsupported'), (15, 'unsupported')]
+planpix 36 frames: bundle 0.9s, page+frames 387.0s
+planpix 36 frames: bundle 0.8s, page+frames 390.2s
+planpix 36 frames: bundle 0.9s, page+frames 390.7s
+planpix 24 frames: bundle 1.5s, page+frames 93.5s
+[plan_pix] repair pass 0: targets [2, 3, 4, 6, 10, 13, 1, 0, 8, 11, 9] (6 failing), 66 candidates asked, 66 drawn, plan fails 6 (8 a shot, est 714 s of 1221 s)
+[plan_pix] pass 0: repaired [4, 10]; plan fails now [(2, 'work_hidden'), (3, 'work_hidden'), (6, 'near_intrusion'), (13, 'near_intrusion')]
+planpix 30 frames: bundle 0.9s, page+frames 330.6s
+planpix 32 frames: bundle 0.9s, page+frames 334.8s
+planpix 32 frames: bundle 0.9s, page+frames 339.4s
+[plan_pix] repair pass 1: targets [2, 3, 6, 13, 1, 0, 4, 11, 9] (4 failing), 47 candidates asked, 47 drawn, plan fails 4 (8 a shot, est 339 s of 729 s)
+[plan_pix] pass 1: repaired [4, 10]; plan fails now [(2, 'work_hidden'), (3, 'work_hidden'), (6, 'near_intrusion'), (13, 'near_intrusion')]
+[budget] plan_pix done: 1009 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 28.2s
+bundle 28.3s
+bundle 28.5s
+still 13 27.5s
+still 17 28.3s
+still 30 28.2s
+still 34 25.6s
+still 43 26.4s
+still 79 28.1s
+still 70 27.2s
+still 129 27.3s
+still 60 30.7s
+still 178 26.9s
+still 88 27.1s
+still 95 29.3s
+still 116 21.6s
+still 135 21.4s
+still 184 19.1s
+still 141 19.4s
+[shot_search] round 0: 16 candidates (16 rendered, 0 cached, 0 failed), unresolved []
+[shot_search] {"changed": [], "unresolved": [], "rounds": 1, "renders": 16, "cached": 0, "failed": 0, "seconds": 181.9, "per_still": 31.5}
+[budget] search done: 1191 s of 3000 s
+bundle 17.0s
+still 5 10.6s
+still 13 10.9s
+still 27 10.3s
+still 34 10.2s
+still 49 11.5s
+still 60 11.7s
+still 79 10.5s
+still 88 10.5s
+still 106 12.2s
+still 116 12.1s
+still 133 11.0s
+still 141 11.1s
+still 158 11.3s
+still 168 11.3s
+still 186 10.5s
+still 194 10.5s
+still 211 10.9s
+still 221 11.0s
+still 238 11.1s
+still 246 11.1s
+still 268 11.3s
+still 286 11.4s
+still 318 11.1s
+still 335 11.1s
+still 367 10.4s
+still 385 10.6s
+still 417 11.8s
+still 434 11.6s
+still 466 10.7s
+still 484 10.6s
+still 516 10.6s
+still 533 10.7s
+[gates] round 0: fails [('obj_occluded', 13), ('near_intrusion', 6)] -> autofix ['shot 6: camera -> acthIf', 'shot 13: camera -> actmidV']
+bundle 3.5s
+still 5 10.2s
+still 13 10.5s
+still 27 10.0s
+still 34 10.1s
+still 49 11.3s
+still 60 11.2s
+still 79 10.3s
+still 88 10.2s
+still 106 11.9s
+still 116 12.0s
+still 133 10.8s
+still 141 10.9s
+still 158 10.2s
+still 168 10.0s
+still 186 10.4s
+still 194 10.3s
+still 211 10.9s
+still 221 10.7s
+still 238 10.8s
+still 246 10.7s
+still 268 10.9s
+still 286 10.9s
+still 318 10.7s
+still 335 10.7s
+still 367 10.3s
+still 385 10.2s
+still 417 11.2s
+still 434 11.3s
+still 466 10.6s
+still 484 10.6s
+still 516 10.9s
+still 533 10.6s
+[budget] gate done: 1908 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 32,
+ "fails": [
+  {
+   "rule": "obj_occluded",
+   "shot": 13,
+   "frame": 417,
+   "detail": [
+    {
+     "name": "BoxGeometry",
+     "area": 0.131
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.131
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.336
+    }
+   ]
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 417,
+   "detail": "looks like shot 2: SSIM 0.89 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.008,
+  "hands_fails": 2,
+  "jersey_colour_warnings": 0
+ }
+}

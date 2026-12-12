@@ -1,0 +1,47 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "obj_occluded",
+   "shot": 13,
+   "frame": 417,
+   "detail": [
+    {
+     "name": "BoxGeometry",
+     "area": 0.131
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.131
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.336
+    }
+   ]
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 417,
+   "detail": "looks like shot 2: SSIM 0.89 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.008,
+  "hands_fails": 2,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 1,
+ "quick": false
+}
