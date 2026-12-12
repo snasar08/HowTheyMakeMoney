@@ -1,0 +1,392 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 502,
+   "detail": "card text is 6.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 833,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.164,
+    "dist": 3.5
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 833,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.164,
+    "dist": 3.5
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 833,
+   "detail": {
+    "name": "PlaneGeometry",
+    "area": 0.122,
+    "dist": 3.48
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 851,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.167,
+    "dist": 3.6
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 851,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.167,
+    "dist": 3.6
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 851,
+   "detail": {
+    "name": "PlaneGeometry",
+    "area": 0.125,
+    "dist": 3.58
+   }
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 5,
+   "frame": 241,
+   "detail": "shot 5 repeats act 'tennis_forehand' within 3 cuts of shot 4 with the same shot type 'face': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 9,
+   "frame": 423,
+   "detail": "shot 9 repeats act 'raise_trophy' within 3 cuts of shot 8 with the same shot type 'wide': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 15,
+   "frame": 724,
+   "detail": "shot 15 repeats act 'tennis_backhand' within 3 cuts of shot 13 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 12,
+   "frame": 607,
+   "detail": "his head reads blue-grey (hue 164 deg, saturation 0.50): skin is warm (hue 0-65), the zone's light turned it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 10,
+   "frame": 502,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 15 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 17,
+   "frame": 833,
+   "detail": "top-down: the lens is 15 deg above his head and his head is bent 24 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 12,
+   "frame": 607,
+   "detail": {
+    "geo": "TorusGeometry",
+    "area": 0.065,
+    "at": [
+     1.1,
+     2,
+     0.7
+    ],
+    "size": [
+     0.74,
+     0.66,
+     0.4
+    ],
+    "chain": [
+     "Mesh:TorusGeometry@0,0,0x1#d8342c",
+     "Group@0,0.66,0x1",
+     "Group@1.66,1.71,0.95x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 12,
+   "frame": 607,
+   "detail": {
+    "geo": "TorusGeometry",
+    "area": 0.065,
+    "at": [
+     1.1,
+     2,
+     0.7
+    ],
+    "size": [
+     0.74,
+     0.66,
+     0.4
+    ],
+    "chain": [
+     "Mesh:TorusGeometry@0,0,0x1#151018",
+     "Mesh:TorusGeometry@0,0,0x1#d8342c",
+     "Group@0,0.66,0x1",
+     "Group@1.66,1.71,0.95x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 833,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.054,
+    "at": [
+     0.2,
+     0.8,
+     1
+    ],
+    "size": [
+     0.32,
+     0.45,
+     0.18
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0.33,0x1#1d2a8b",
+     "Group@0.02,0.5,0.88x1",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 833,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.054,
+    "at": [
+     0.2,
+     0.8,
+     1
+    ],
+    "size": [
+     0.32,
+     0.45,
+     0.18
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0,0x1.04#151018",
+     "Mesh:CylinderGeometry@0,0.33,0x1#1d2a8b",
+     "Group@0.02,0.5,0.88x1",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 17,
+   "frame": 833,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 851,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.053,
+    "at": [
+     0.2,
+     0.8,
+     1
+    ],
+    "size": [
+     0.32,
+     0.45,
+     0.18
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0.33,0x1#1d2a8b",
+     "Group@0.02,0.52,0.95x1",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 851,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.053,
+    "at": [
+     0.2,
+     0.8,
+     1
+    ],
+    "size": [
+     0.32,
+     0.45,
+     0.18
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0,0x1.04#151018",
+     "Mesh:CylinderGeometry@0,0.33,0x1#1d2a8b",
+     "Group@0.02,0.52,0.95x1",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 17,
+   "frame": 851,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 3,
+   "frame": 182,
+   "detail": "shot 3 looks like shot 0: blurred-picture difference 29.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 451,
+   "detail": "shot 9 looks like shot 4: blurred-picture difference 32.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 31.3,
+  "hero_pct_median": 57.75,
+  "small_shots": [],
+  "occlusions": 6,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.195,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_type_repeat": [
+     5,
+     9,
+     15
+    ],
+    "back_view": [
+     10,
+     17
+    ],
+    "card_hidden": [
+     17
+    ],
+    "card_small": [
+     10
+    ],
+    "head_grey": [
+     12
+    ],
+    "occlusion": [
+     17
+    ],
+    "repeated_shot": [
+     3,
+     9
+    ],
+    "unnamed_big_object": [
+     12,
+     17
+    ]
+   },
+   "autofix": [
+    "shot 17: swing camera + drop foreground people",
+    "shot 10: wide picture camera nearer / straighter (k 0.595, a -0.06) - tiny hero or filmed from behind",
+    "shot 17: back view, camera yaw 0.0",
+    "shot 12: his head read grey / violet in this zone - moved to the zone 'locker'",
+    "shots [17, 18]: act draws an unnamed object - 'laptop_chart' instead",
+    "shot 3: repeated picture - moved to the zone 'gym' of his world",
+    "shot 9: repeated picture - moved to the zone 'locker' of his world",
+    "shot 17: framing - camera pulled back (k 1.0)",
+    "shot 3: the fix is undone - it would break plan rule 'act_idle_plan' at shot 3",
+    "shot 10: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 18: the fix is undone - it would break plan rule 'pic_framing' at shot 18",
+    "shot 3: verified on a real render, candidate 0 kept (still repeats / fails: the best of 3)",
+    "shot 9: no time to verify more candidates",
+    "shot 9: verified on a real render, candidate 0 kept (still repeats / fails: the best of 4)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_type_repeat": [
+     5,
+     9,
+     15
+    ],
+    "back_view": [
+     10,
+     17
+    ],
+    "card_hidden": [
+     17
+    ],
+    "card_small": [
+     10
+    ],
+    "head_grey": [
+     12
+    ],
+    "occlusion": [
+     17
+    ],
+    "repeated_shot": [
+     3,
+     9
+    ],
+    "unnamed_big_object": [
+     12,
+     17
+    ]
+   }
+  }
+ ],
+ "quick": false
+}

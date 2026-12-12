@@ -1,0 +1,587 @@
+[act_motion] {"need": [], "done": [], "skipped": [], "seconds": 0}
+[budget] act calibration done: 0 s of 1920 s
+planpix 5 frames: bundle 34.5s, page+frames 83.4s
+planpix 8 frames: bundle 28.7s, page+frames 93.2s
+planpix 8 frames: bundle 34.8s, page+frames 95.3s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 29.5s
+bundle 29.8s
+bundle 29.8s
+still 13 23.7s
+still 10 24.0s
+still 10 25.7s
+still 25 21.4s
+still 31 23.2s
+still 25 26.1s
+still 54 22.7s
+still 64 22.3s
+still 54 23.6s
+still 70 24.2s
+still 80 24.1s
+still 70 25.9s
+still 102 27.4s
+still 112 30.9s
+still 106 29.1s
+still 119 25.5s
+still 128 30.5s
+still 130 31.8s
+still 151 27.5s
+still 160 24.8s
+still 167 28.2s
+still 167 26.3s
+still 176 27.3s
+still 182 26.9s
+still 200 27.3s
+still 208 22.4s
+still 209 27.0s
+still 224 23.9s
+still 218 28.1s
+still 224 25.1s
+still 252 27.8s
+still 257 37.2s
+still 251 32.3s
+still 270 26.2s
+still 275 40.5s
+still 266 29.9s
+bundle 31.4s
+still 13 12.6s
+still 31 12.8s
+still 57 10.9s
+still 62 10.9s
+still 78 10.8s
+still 90 11.0s
+[shot_search] round 0: 21 candidates (21 rendered, 0 cached, 0 failed, 0 skipped by the clock; 574 s, 27.8 s a still), unresolved [3, 6, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20]
+[shot_search]   why: {"3": ["idle"], "6": ["repeated_shot"], "9": ["idle"], "10": ["card_small", "back_view"], "11": ["idle"], "12": ["unnamed_big_object", "unnamed_big_object", "head_grey"], "13": ["repeated_shot"], "15": ["repeated_shot"], "16": ["repeated_shot"], "17": ["occlusion", "occlusion", "occlusion", "occlusion", "occlusion", "occlusion", "unnamed_big_object", "unnamed_big_object", "card_hidden", "unnamed_big_object", "unnamed_big_object", "card_hidden", "back_view", "repeated_shot"], "18": ["repeated_shot"], "19": ["repeated_shot"], "20": ["repeated_shot"]}
+planpix 36 frames: bundle 0.9s, page+frames 68.4s
+planpix 36 frames: bundle 1.0s, page+frames 89.7s
+planpix 36 frames: bundle 1.0s, page+frames 107.3s
+planpix 10 frames: bundle 1.9s, page+frames 20.2s
+planpix 36 frames: bundle 1.2s, page+frames 82.6s
+bundle 6.5s
+bundle 6.6s
+bundle 6.6s
+still 12 24.0s
+still 13 24.4s
+still 4 25.9s
+still 28 22.8s
+still 31 25.3s
+still 9 26.6s
+still 61 18.6s
+still 65 25.8s
+still 28 23.5s
+still 79 21.5s
+still 44 23.8s
+still 83 24.6s
+still 113 23.9s
+still 77 25.8s
+still 114 27.7s
+still 131 23.5s
+still 95 21.8s
+still 129 28.0s
+still 162 28.2s
+still 129 26.9s
+still 158 27.6s
+still 177 28.1s
+still 147 25.4s
+still 174 26.8s
+still 206 26.6s
+still 178 27.5s
+still 207 28.7s
+still 222 27.0s
+still 193 27.7s
+still 225 30.4s
+still 255 27.5s
+still 222 27.8s
+still 251 27.0s
+still 273 26.2s
+bundle 9.7s
+still 238 25.4s
+still 256 22.3s
+still 12 15.4s
+still 28 11.0s
+still 61 12.4s
+still 79 12.4s
+still 105 11.1s
+still 110 11.1s
+still 129 10.0s
+still 145 9.9s
+[shot_search] round 1: 34 candidates (43 rendered, 0 cached, 0 failed, 12 skipped by the clock; 1143 s, 25.8 s a still), unresolved [3, 6, 9, 10, 12, 13, 17, 18]
+[shot_search]   why: {"3": ["idle"], "6": ["repeated_shot"], "9": ["idle"], "10": ["card_small", "back_view"], "12": ["unnamed_big_object", "unnamed_big_object", "head_grey"], "13": ["repeated_shot"], "17": ["occlusion", "occlusion", "occlusion", "occlusion", "occlusion", "occlusion", "unnamed_big_object", "unnamed_big_object", "card_hidden", "unnamed_big_object", "unnamed_big_object", "card_hidden", "back_view", "repeated_shot"], "18": ["repeated_shot"]}
+[shot_search] {"changed": [3, 9, 11, 15, 19], "unresolved": [3, 6, 9, 10, 12, 13, 17, 18], "rounds": 2, "stopped": "deadline in round 1: 34 of 55 candidates affordable (worst shots first)", "failing": [3, 6, 9, 10, 12, 13, 17, 18], "renders": 43, "cached": 0, "failed": 0, "skipped": 12, "seconds": 1143.0, "per_still": 25.8}
+[budget] search done: 1143 s of 1920 s
+[plan_pix] 21 previews of 21 shots in 0.0 s (3.66 s a frame): repeated_shot at plan time [6, 13, 17, 18], near [(18, 17, 35.6)]
+planpix 16 frames: bundle 0.9s, page+frames 42.8s
+planpix 15 frames: bundle 1.0s, page+frames 52.6s
+planpix 16 frames: bundle 0.9s, page+frames 78.6s
+[plan_pix] pass 0: candidates [(6, 13, 10, 38.5, 11), (13, 12, 10, 34.6, 0), (17, 11, 10, 38.9, 10), (18, 16, 10, 31.9, 0)] (shot, tried, far, best distance, >= 35), partners []
+planpix 23 frames: bundle 1.0s, page+frames 37.9s
+planpix 23 frames: bundle 1.1s, page+frames 40.6s
+planpix 23 frames: bundle 1.1s, page+frames 49.5s
+[plan_pix] pass 1: candidates [(0, 20, 14, 29.6, 0), (7, 20, 14, 27.8, 0), (13, 15, 14, 42.7, 6), (18, 18, 14, 30.1, 0)] (shot, tried, far, best distance, >= 35), partners [0, 7]
+planpix 26 frames: bundle 0.9s, page+frames 44.4s
+planpix 26 frames: bundle 0.9s, page+frames 54.8s
+planpix 26 frames: bundle 1.0s, page+frames 56.2s
+[plan_pix] pass 2: candidates [(7, 46, 40, 30.1, 0), (18, 42, 40, 44.9, 11)] (shot, tried, far, best distance, >= 35), partners [7]
+[plan_pix] repaired [6, 17, 13, 18]; repeated_shot at plan time now []
+[budget] plan check done: 1344 s of 1920 s
+bundle 5.9s
+bundle 6.5s
+bundle 6.6s
+still 302 28.1s
+still 602 32.7s
+still 2 32.4s
+still 1202 29.2s
+still 902 27.7s
+still 1502 34.0s
+still 2102 21.1s
+still 1802 24.4s
+still 2402 24.9s
+still 3002 30.4s
+still 2702 31.0s
+still 3302 30.9s
+still 3902 23.0s
+still 3602 24.6s
+still 4202 31.1s
+still 4802 23.3s
+still 4502 23.1s
+still 5750 24.1s
+still 5102 51.3s
+still 5402 41.4s
+[scan_fix] {"scanned": 20, "moved": [3, 9], "camera": [], "unresolved": [], "renders": 20}
+[budget] scan fix done: 1557 s of 1920 s
+bundle 5.6s
+bundle 6.1s
+bundle 6.1s
+still 54 28.4s
+still 10 31.0s
+still 25 32.0s
+still 70 28.4s
+still 130 31.0s
+still 106 32.0s
+still 167 28.5s
+still 209 29.3s
+still 182 28.4s
+still 224 27.5s
+still 266 32.8s
+still 251 31.9s
+still 294 23.8s
+still 338 20.7s
+still 309 25.6s
+still 354 24.2s
+still 403 26.1s
+still 386 25.8s
+still 435 28.7s
+still 484 28.4s
+still 451 28.4s
+still 502 30.2s
+still 554 29.0s
+still 536 30.7s
+still 589 24.1s
+still 640 22.0s
+still 607 23.3s
+still 656 24.1s
+still 704 28.8s
+still 688 30.5s
+still 736 27.9s
+still 784 25.3s
+still 752 24.7s
+still 800 21.7s
+still 851 44.9s
+still 885 31.8s
+still 833 44.3s
+still 929 26.7s
+still 934 30.5s
+still 903 29.5s
+still 962 21.8s
+still 950 14.6s
+bundle 3.6s
+still 167 11.9s
+still 182 12.4s
+[verify] shot 3 candidate 0: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.7s
+still 167 12.0s
+still 182 12.3s
+[verify] shot 3 candidate 1: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.7s
+still 167 11.9s
+still 182 12.4s
+[verify] shot 3 candidate 2: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.9s
+still 435 11.7s
+still 451 12.1s
+[verify] shot 9 candidate 0: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.7s
+still 435 12.1s
+still 451 12.2s
+[verify] shot 9 candidate 1: repeats / fails ['repeated_shot'] (32 s)
+bundle 3.5s
+still 435 11.9s
+still 451 12.3s
+[verify] shot 9 candidate 2: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.5s
+still 435 9.6s
+still 451 9.3s
+[verify] shot 9 candidate 3: repeats / fails ['repeated_shot'] (26 s)
+bundle 5.8s
+bundle 6.2s
+bundle 6.7s
+still 54 25.6s
+still 25 30.9s
+still 10 32.9s
+still 130 31.3s
+still 70 30.6s
+still 106 33.3s
+still 209 28.7s
+still 167 29.7s
+still 182 29.7s
+still 266 34.3s
+still 224 28.0s
+still 251 32.8s
+still 338 20.8s
+still 294 24.3s
+still 309 24.0s
+still 403 25.7s
+still 354 23.8s
+still 386 27.5s
+still 484 28.7s
+still 435 28.1s
+still 451 28.0s
+still 554 32.1s
+still 502 30.9s
+still 536 29.7s
+still 640 22.9s
+still 589 23.2s
+still 607 23.6s
+still 656 24.0s
+still 704 30.1s
+still 688 31.6s
+still 736 25.1s
+still 784 24.2s
+still 752 24.4s
+still 800 21.3s
+still 851 44.8s
+still 885 34.3s
+still 833 43.9s
+still 929 27.6s
+still 934 30.9s
+still 903 29.7s
+still 962 22.8s
+still 950 15.7s
+bundle 3.6s
+still 167 11.7s
+still 182 12.1s
+[verify] shot 3 candidate 0: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.6s
+still 167 11.8s
+still 182 12.2s
+[verify] shot 3 candidate 1: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.6s
+still 167 12.2s
+still 182 11.9s
+[verify] shot 3 candidate 2: repeats / fails ['repeated_shot'] (31 s)
+[budget] gate done: 2694 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 502,
+   "detail": "card text is 6.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 833,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.164,
+    "dist": 3.5
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 833,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.164,
+    "dist": 3.5
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 833,
+   "detail": {
+    "name": "PlaneGeometry",
+    "area": 0.122,
+    "dist": 3.48
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 851,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.167,
+    "dist": 3.6
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 851,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.167,
+    "dist": 3.6
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 851,
+   "detail": {
+    "name": "PlaneGeometry",
+    "area": 0.125,
+    "dist": 3.58
+   }
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 5,
+   "frame": 241,
+   "detail": "shot 5 repeats act 'tennis_forehand' within 3 cuts of shot 4 with the same shot type 'face': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 9,
+   "frame": 423,
+   "detail": "shot 9 repeats act 'raise_trophy' within 3 cuts of shot 8 with the same shot type 'wide': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 15,
+   "frame": 724,
+   "detail": "shot 15 repeats act 'tennis_backhand' within 3 cuts of shot 13 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 12,
+   "frame": 607,
+   "detail": "his head reads blue-grey (hue 164 deg, saturation 0.50): skin is warm (hue 0-65), the zone's light turned it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 10,
+   "frame": 502,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 15 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 17,
+   "frame": 833,
+   "detail": "top-down: the lens is 15 deg above his head and his head is bent 24 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 12,
+   "frame": 607,
+   "detail": {
+    "geo": "TorusGeometry",
+    "area": 0.065,
+    "at": [
+     1.1,
+     2,
+     0.7
+    ],
+    "size": [
+     0.74,
+     0.66,
+     0.4
+    ],
+    "chain": [
+     "Mesh:TorusGeometry@0,0,0x1#d8342c",
+     "Group@0,0.66,0x1",
+     "Group@1.66,1.71,0.95x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 12,
+   "frame": 607,
+   "detail": {
+    "geo": "TorusGeometry",
+    "area": 0.065,
+    "at": [
+     1.1,
+     2,
+     0.7
+    ],
+    "size": [
+     0.74,
+     0.66,
+     0.4
+    ],
+    "chain": [
+     "Mesh:TorusGeometry@0,0,0x1#151018",
+     "Mesh:TorusGeometry@0,0,0x1#d8342c",
+     "Group@0,0.66,0x1",
+     "Group@1.66,1.71,0.95x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 833,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.054,
+    "at": [
+     0.2,
+     0.8,
+     1
+    ],
+    "size": [
+     0.32,
+     0.45,
+     0.18
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0.33,0x1#1d2a8b",
+     "Group@0.02,0.5,0.88x1",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 833,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.054,
+    "at": [
+     0.2,
+     0.8,
+     1
+    ],
+    "size": [
+     0.32,
+     0.45,
+     0.18
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0,0x1.04#151018",
+     "Mesh:CylinderGeometry@0,0.33,0x1#1d2a8b",
+     "Group@0.02,0.5,0.88x1",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 17,
+   "frame": 833,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 851,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.053,
+    "at": [
+     0.2,
+     0.8,
+     1
+    ],
+    "size": [
+     0.32,
+     0.45,
+     0.18
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0.33,0x1#1d2a8b",
+     "Group@0.02,0.52,0.95x1",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 851,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.053,
+    "at": [
+     0.2,
+     0.8,
+     1
+    ],
+    "size": [
+     0.32,
+     0.45,
+     0.18
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0,0x1.04#151018",
+     "Mesh:CylinderGeometry@0,0.33,0x1#1d2a8b",
+     "Group@0.02,0.52,0.95x1",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 17,
+   "frame": 851,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 3,
+   "frame": 182,
+   "detail": "shot 3 looks like shot 0: blurred-picture difference 29.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 451,
+   "detail": "shot 9 looks like shot 4: blurred-picture difference 32.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 31.3,
+  "hero_pct_median": 57.75,
+  "small_shots": [],
+  "occlusions": 6,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.195,
+  "jersey_colour_fails": 0
+ }
+}
