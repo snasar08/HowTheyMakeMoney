@@ -1,0 +1,1114 @@
+{
+ "id": "106-the-coin-in-the-oven",
+ "status": "draft",
+ "title": "The Coin In The Oven",
+ "description": "Kit keeps his coins in a jar that never seems to grow, so he takes them to the bank. Then he sees whose oven they were baking in.",
+ "tags": [
+  "animated short film",
+  "how money works",
+  "money for kids",
+  "2d animation",
+  "silent film",
+  "how they make money",
+  "saving",
+  "bank",
+  "interest"
+ ],
+ "angle": "Shows saving from the lender's side: a bank pays you extra because your coins are lent to a baker who uses them and pays back a little more, so a saved coin is a coin at work in someone else's oven.",
+ "reveal": "While Kit sees only an empty shelf, the clerk lends his coins to Rae the baker, her bread sells, and she pays back more than she took: the extra coin in Kit's jar is Rae's thank you.",
+ "reveal_beat": 12,
+ "cast": {
+  "kit": {
+   "skin": "#c98b5e",
+   "band": "#2a8a6a"
+  },
+  "rae": {
+   "skin": "#6e4328",
+   "cap": "#f2efe8"
+  },
+  "clerk": {
+   "skin": "#f0c9a0",
+   "tie": "#3a5a9a"
+  },
+  "c1": {
+   "skin": "#8c5a3a",
+   "band": "#7a4aa8"
+  },
+  "hero": {
+   "skin": "#c98b5e",
+   "band": "#2a8a6a"
+  }
+ },
+ "grid": 0.833333,
+ "bpm": 72,
+ "pedal": 38,
+ "prog_dark": [
+  [
+   38,
+   41,
+   45
+  ],
+  [
+   34,
+   38,
+   41
+  ],
+  [
+   31,
+   34,
+   38
+  ],
+  [
+   33,
+   36,
+   40
+  ]
+ ],
+ "prog_hope": [
+  [
+   38,
+   42,
+   45
+  ],
+  [
+   43,
+   47,
+   50
+  ],
+  [
+   34,
+   38,
+   41
+  ],
+  [
+   40,
+   43,
+   47
+  ]
+ ],
+ "arp_dark": [
+  [
+   50,
+   53,
+   57,
+   62
+  ],
+  [
+   46,
+   50,
+   53,
+   58
+  ],
+  [
+   43,
+   46,
+   50,
+   55
+  ],
+  [
+   45,
+   48,
+   52,
+   57
+  ]
+ ],
+ "arp_hope": [
+  [
+   57,
+   62,
+   66,
+   69
+  ],
+  [
+   55,
+   59,
+   62,
+   67
+  ],
+  [
+   53,
+   57,
+   62,
+   65
+  ],
+  [
+   52,
+   55,
+   59,
+   64
+  ]
+ ],
+ "arp_pattern": [
+  0,
+  2,
+  1,
+  3,
+  1,
+  0,
+  3,
+  2
+ ],
+ "wishlist": [
+  "an oven prop for the bakery set",
+  "a bank window / counter set",
+  "a coin that travels along an arc between two sets"
+ ],
+ "spoilers": {
+  "things": [],
+  "words": [
+   "EXTRA",
+   "THANK YOU"
+  ]
+ },
+ "beats": [
+  {
+   "s": 3.3333,
+   "set": "black",
+   "say": [
+    {
+     "t": "Kit's coins sat very still.",
+     "delay": 0.4,
+     "until": 3.0,
+     "at": "mid",
+     "bold": true,
+     "size": 46
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 5.0,
+   "set": "store",
+   "music": "drone",
+   "fade": 20,
+   "cam": {
+    "from": [
+     640,
+     440,
+     1.3
+    ],
+    "to": [
+     640,
+     440,
+     1.4
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "kit",
+     "x": 480,
+     "pose": "stand",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "BALLS"
+    },
+    {
+     "name": "ball",
+     "x": 800,
+     "y": 470,
+     "s": 1.8
+    }
+   ],
+   "say": [
+    {
+     "t": "He wanted the ball in the shop.",
+     "delay": 1.0,
+     "until": 4.8,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 5.0,
+   "set": "couch",
+   "arg": {
+    "nolamp": 1,
+    "lamp": 0
+   },
+   "cam": {
+    "from": [
+     740,
+     440,
+     1.4
+    ],
+    "to": [
+     740,
+     440,
+     1.5
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "kit",
+     "x": 640,
+     "pose": "sit",
+     "expr": "neutral"
+    }
+   ],
+   "things": [
+    {
+     "name": "jar",
+     "x": 1000,
+     "y": 548,
+     "s": 1.3,
+     "v": 0.35
+    }
+   ],
+   "say": [
+    {
+     "t": "The jar was not full enough.",
+     "delay": 1.0,
+     "until": 4.8,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 2.5,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ]
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": 0.35
+    }
+   ],
+   "sfx": [
+    [
+     "coin",
+     0.4
+    ]
+   ]
+  },
+  {
+   "s": 5.0,
+   "set": "store",
+   "music": "pulse96",
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.4
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "rae",
+     "x": 900,
+     "pose": "stand",
+     "expr": "tired",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 600,
+     "y": 300,
+     "s": 1.0,
+     "text": "BREAD"
+    },
+    {
+     "name": "bag",
+     "x": 760,
+     "y": 470,
+     "s": 1.0
+    }
+   ],
+   "say": [
+    {
+     "t": "Rae the baker needed a new oven.",
+     "delay": 1.0,
+     "until": 4.8,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 2.5,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ]
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": 0.0
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     0.4
+    ]
+   ]
+  },
+  {
+   "s": 5.0,
+   "set": "street",
+   "cam": {
+    "from": [
+     686,
+     429,
+     1.15
+    ],
+    "to": [
+     686,
+     429,
+     1.22
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "kit",
+     "x": 380,
+     "pose": "walk",
+     "expr": "smile",
+     "y": 538,
+     "to": [
+      900,
+      538
+     ]
+    }
+   ],
+   "things": [
+    {
+     "name": "jar",
+     "hand": 0,
+     "s": 0.8,
+     "v": 0.35
+    }
+   ],
+   "say": [
+    {
+     "t": "Kit took his coins to the bank.",
+     "delay": 1.2,
+     "until": 5.0,
+     "at": "low",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": [
+    [
+     "steps",
+     0.2
+    ]
+   ]
+  },
+  {
+   "s": 5.0,
+   "set": "office",
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "kit",
+     "x": 520,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "clerk",
+     "x": 900,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "BANK"
+    },
+    {
+     "name": "jar",
+     "hand": 0,
+     "s": 0.8,
+     "v": 0.35
+    }
+   ],
+   "say": [
+    {
+     "t": "Leave them here. They will grow.",
+     "delay": 1.2,
+     "until": 5.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": [
+    [
+     "register",
+     3.4
+    ]
+   ]
+  },
+  {
+   "s": 3.3333,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ]
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": [
+      0.0,
+      0.35
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "coin",
+     0.3
+    ],
+    [
+     "coin",
+     0.9
+    ],
+    [
+     "coin",
+     1.5
+    ]
+   ]
+  },
+  {
+   "s": 3.3333,
+   "set": "calendar",
+   "arg": {
+    "start": 2,
+    "cross": 12,
+    "crossDt": 0.2,
+    "crossT0": 0.3
+   },
+   "music": "tick",
+   "cam": {
+    "from": [
+     640,
+     360,
+     1.0
+    ]
+   },
+   "say": [
+    {
+     "t": "Weeks passed.",
+     "delay": 0.6,
+     "until": 3.4,
+     "at": "low",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": [
+    [
+     "tick",
+     0.0
+    ]
+   ]
+  },
+  {
+   "s": 5.0,
+   "set": "couch",
+   "arg": {
+    "nolamp": 1,
+    "lamp": 0
+   },
+   "music": "drone",
+   "cam": {
+    "from": [
+     740,
+     440,
+     1.4
+    ],
+    "to": [
+     740,
+     440,
+     1.5
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "kit",
+     "x": 640,
+     "pose": "sit",
+     "expr": "tired"
+    }
+   ],
+   "things": [
+    {
+     "name": "jar",
+     "x": 1000,
+     "y": 548,
+     "s": 1.3,
+     "v": 0.0
+    }
+   ],
+   "say": [
+    {
+     "t": "Nothing grew that he could see.",
+     "delay": 1.0,
+     "until": 4.8,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 5.0,
+   "set": "office",
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "kit",
+     "x": 520,
+     "pose": "stand",
+     "expr": "shock"
+    },
+    {
+     "look": "clerk",
+     "x": 900,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "BANK"
+    }
+   ],
+   "say": [
+    {
+     "t": "Where does the extra come from?",
+     "delay": 1.0,
+     "until": 4.8,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.1667,
+   "set": "office",
+   "music": "pulse96",
+   "cam": {
+    "from": [
+     740,
+     440,
+     1.4
+    ],
+    "to": [
+     740,
+     440,
+     1.48
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "clerk",
+     "x": 600,
+     "pose": "sit",
+     "expr": "smile"
+    },
+    {
+     "look": "rae",
+     "x": 930,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "jar",
+     "x": 800,
+     "y": 520,
+     "s": 1.2,
+     "v": 0.35
+    },
+    {
+     "name": "coin",
+     "hand": 1,
+     "s": 1.0
+    }
+   ],
+   "sfx": [
+    [
+     "register",
+     0.6
+    ],
+    [
+     "coin",
+     1.6
+    ],
+    [
+     "coin",
+     2.0
+    ],
+    [
+     "coin",
+     2.4
+    ]
+   ]
+  },
+  {
+   "s": 4.1667,
+   "set": "store",
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.4
+    ],
+    "to": [
+     700,
+     440,
+     1.5
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "rae",
+     "x": 900,
+     "pose": "stand",
+     "expr": "grin",
+     "dir": -1
+    },
+    {
+     "look": "c1",
+     "x": 520,
+     "pose": "stand",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 600,
+     "y": 300,
+     "s": 1.0,
+     "text": "BREAD"
+    },
+    {
+     "name": "bag",
+     "x": 760,
+     "y": 470,
+     "s": 1.0
+    },
+    {
+     "name": "coin",
+     "hand": 0,
+     "s": 0.8
+    }
+   ],
+   "sfx": [
+    [
+     "coin",
+     0.8
+    ],
+    [
+     "register",
+     1.4
+    ]
+   ]
+  },
+  {
+   "s": 2.5,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ]
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": [
+      0.1,
+      0.7
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "coin",
+     0.2
+    ],
+    [
+     "coin",
+     0.8
+    ],
+    [
+     "coin",
+     1.4
+    ],
+    [
+     "coin",
+     2.0
+    ]
+   ]
+  },
+  {
+   "s": 4.1667,
+   "set": "office",
+   "cam": {
+    "from": [
+     740,
+     440,
+     1.4
+    ],
+    "to": [
+     740,
+     440,
+     1.48
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "clerk",
+     "x": 600,
+     "pose": "sit",
+     "expr": "smile"
+    },
+    {
+     "look": "rae",
+     "x": 930,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "jar",
+     "x": 800,
+     "y": 520,
+     "s": 1.2,
+     "v": 0.55
+    },
+    {
+     "name": "coin",
+     "hand": 1,
+     "s": 1.0
+    }
+   ],
+   "sfx": [
+    [
+     "coin",
+     0.8
+    ],
+    [
+     "coin",
+     1.6
+    ],
+    [
+     "coin",
+     2.4
+    ],
+    [
+     "register",
+     3.2
+    ]
+   ]
+  },
+  {
+   "s": 5.0,
+   "set": "office",
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "kit",
+     "x": 520,
+     "pose": "stand",
+     "expr": "shock"
+    },
+    {
+     "look": "clerk",
+     "x": 900,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "BANK"
+    },
+    {
+     "name": "jar",
+     "hand": 0,
+     "s": 0.8,
+     "v": 0.45
+    }
+   ],
+   "say": [
+    {
+     "t": "The extra was Rae's thank you.",
+     "delay": 1.2,
+     "until": 5.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": [
+    [
+     "coin",
+     0.6
+    ]
+   ]
+  },
+  {
+   "s": 3.3333,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ]
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": [
+      0.35,
+      0.45
+     ]
+    },
+    {
+     "name": "coin",
+     "x": 600,
+     "y": 380,
+     "s": 1.8
+    }
+   ],
+   "sfx": [
+    [
+     "coin",
+     0.8
+    ],
+    [
+     "ping",
+     1.6
+    ]
+   ]
+  },
+  {
+   "s": 5.0,
+   "set": "street",
+   "music": "finale",
+   "cam": {
+    "from": [
+     686,
+     429,
+     1.1
+    ],
+    "to": [
+     686,
+     429,
+     1.18
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "kit",
+     "x": 640,
+     "pose": "stand",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 260,
+     "y": 330,
+     "s": 1.0,
+     "text": "BANK"
+    },
+    {
+     "name": "sign",
+     "x": 1020,
+     "y": 330,
+     "s": 1.0,
+     "text": "BREAD"
+    },
+    {
+     "name": "coin",
+     "x": 640,
+     "y": 380,
+     "s": 1.4
+    }
+   ],
+   "say": [
+    {
+     "t": "Saved coins are never asleep.",
+     "delay": 1.4,
+     "until": 5.0,
+     "at": "low",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": [
+    [
+     "ping",
+     0.4
+    ]
+   ],
+   "fadeOut": 16
+  },
+  {
+   "s": 7.5,
+   "set": "black",
+   "music": "title",
+   "card": {
+    "big": "THE COIN IN THE OVEN",
+    "line": "Where do saved coins go?",
+    "fs": 84,
+    "sy": 1.15,
+    "tagAt": 2.4,
+    "outAt": 7.0,
+    "outLen": 1.0
+   },
+   "sfx": [
+    [
+     "boom",
+     0.0,
+     {
+      "dur": 5
+     }
+    ]
+   ]
+  }
+ ]
+}

@@ -465,7 +465,7 @@
      "t": "Someone made the game. Someone got paid.",
      "delay": 1.0,
      "until": 4.2,
-     "at": "top",
+     "at": "low",
      "bold": true,
      "size": 40
     }
@@ -538,9 +538,9 @@
    ],
    "cam": {
     "from": [
-     760,
-     440,
-     1.8
+     712,
+     420,
+     2.5
     ]
    },
    "chars": [
@@ -610,9 +610,9 @@
    ],
    "cam": {
     "from": [
-     760,
-     440,
-     1.8
+     712,
+     420,
+     2.5
     ]
    },
    "chars": [
@@ -682,9 +682,9 @@
    ],
    "cam": {
     "from": [
-     760,
-     440,
-     1.8
+     712,
+     420,
+     2.5
     ]
    },
    "chars": [
@@ -985,7 +985,7 @@
      "t": "Somewhere, someone always does.",
      "delay": 1.4,
      "until": 5.6,
-     "at": "top",
+     "at": "low",
      "bold": true,
      "size": 40
     }
