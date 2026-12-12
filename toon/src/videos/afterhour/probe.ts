@@ -238,6 +238,23 @@ export function probeFrame(p: ProbeIn) {
     for (const hn of ["l", "r"] as const) { const hv2 = new THREE.Vector3(); hero.hand(hn).getWorldPosition(hv2); for (const o of tools) { if (!visibleChain(o)) continue; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) continue; gap = Math.min(gap, bb.distanceToPoint(hv2) / sc1); } }
     out.gapNow = +gap.toFixed(2);
   }
+  // ---- Dec 12 w43 hang (WORLD w42 oreo shot 6 / hotwheels shot 4 / krispykreme shot 2: he stands upright with both arms hanging beside the row, the gate passed it: root TRAVEL (a walk to the crate) and a hand within 0.25 of a tool lying at his feet both count as work):
+  //  the fraction of 5 samples over the last 0.6 s (the frame's own instant when the shot is younger) in which BOTH arms hang straight down (shoulder -> hand within HANG_ANG of vertical, arm fully extended) with the hands at hip height or higher (>= 0.3 of the mouth's height above the floor: bent over a low crate they are at the floor):
+  //  a standing / walking-with-dead-arms pose. A carry (arms forward, bent), a place / pickup (bent over, or arms reaching) and a swing past 30 deg are not "hanging", so work never reads as hang
+  if (p.world && !p.insert && p.world.kind !== "insert") {
+    const HANG_ANG = 30, HAND_MIN = 0.3, N = 5, win = Math.min(0.6, Math.max(0, p.tl)); let dn = 0, tsum = 0;
+    for (let i = 0; i < N; i++) {
+      p.poseAt(Math.max(0, p.tl - win * (1 - i / (N - 1)))); hero.root.updateMatrixWorld(true);
+      const mo = hero.mouth().clone(), rp = hero.root.getWorldPosition(new THREE.Vector3()); let ok = true, hs = 9;      // standing arms-down hands hang at hip height (~0.45 of the mouth's height); bent over a low crate / tower they are at the floor
+      for (const hn of ["l", "r"] as const) {
+        const h = hero.hand(hn), el = h.parent!, sh = el.parent!, hv = new THREE.Vector3(), ev = new THREE.Vector3(), sv = new THREE.Vector3(); h.getWorldPosition(hv); el.getWorldPosition(ev); sh.getWorldPosition(sv);
+        const d = hv.clone().sub(sv), len = d.length(), arm = sv.distanceTo(ev) + ev.distanceTo(hv), ang = Math.acos(Math.max(-1, Math.min(1, -d.y / Math.max(1e-6, len)))) * 180 / Math.PI;
+        hs = Math.min(hs, (hv.y - rp.y) / Math.max(0.1, mo.y - rp.y)); if (ang > HANG_ANG || len < 0.8 * arm) ok = false;
+      }
+      if (hs < HAND_MIN) ok = false; tsum += hs; if (ok) dn++;
+    }
+    p.poseAt(p.tl); out.hang = +(dn / N).toFixed(2); out.hangH = +(tsum / N).toFixed(2);
+  }
   out.idleM = +idleM.toFixed(3); out.armHeld = armHeld; out.tl = +p.tl.toFixed(2);
   out.idle = idleM < IDLE_MIN;
   // ---- text panels fully on screen

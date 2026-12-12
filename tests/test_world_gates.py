@@ -85,3 +85,12 @@ def test_ending_presenting_fails_a_hero_facing_the_lens_with_the_reel():
     assert "ending_presenting" not in rules(facing=0.973, limb=0.6, pose="carry")      # hands at work
     ends = check([probe(line=0), probe(line=1, shot=1, facing=0.99, limb=0.05, pose="carry")])["fails"]
     assert [f["shot"] for f in ends if f["rule"] == "ending_presenting"] == [1]      # only the last line is the ending
+
+
+def test_arms_hanging_beside_the_work_is_idle_even_when_the_root_travels():
+    """Dec 12 w43 (w42 oreo / hotwheels / krispykreme): upright with both arms hanging down for >= 80% of the last 0.6 s is a standing hero, whatever the root travel / hand-near-tool numbers say"""
+    assert "hero_idle" in rules(pose="pickup", motion=3.7, limb=0.2, hang=1.0, onObj=1.0)
+    assert "hero_idle" in rules(pose="walk", motion=3.7, limb=0.2, hang=0.8)
+    assert "hero_idle" not in rules(pose="carry", motion=3.7, limb=0.6, hang=0.4)
+    assert "hero_idle" not in rules(pose="carry", motion=3.7, limb=0.6)      # an old probe without the field
+    assert "hero_idle" not in rules(pose="jump", hang=1.0, motion=3.7, limb=0.6)

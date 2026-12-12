@@ -852,8 +852,10 @@ const makeCore = (w: WorldFull): Core => {
     for (const b of bills) b.lookAt(cam);      // text labels face the camera
     stations.forEach((s, i) => { const gr = s.piece.grip; if (gr) { gr.visible = isIns && i === cur; const gp = gr.getWorldPosition(tmpA); gr.rotation.set(0.35 + 0.12 * Math.sin(t * 2.2), Math.atan2(cam.x - gp.x, cam.z - gp.z) - s.grp.rotation.y, 0); } });
     if (isIns) { const Dt = stations[cur].piece.detail, c0 = stations[cur].grp.position, Pi = new THREE.Vector3(c0.x + Dt.c[0], c0.y + Dt.c[1], c0.z + Dt.c[2]), dm = stations[cur].piece.dmain ?? stations[cur].piece.main;
-      placeForearms(cam, Pi, Dt.d, (f - L[cur].a) / 30, dm);
-      const gr0 = stations[cur].piece.grip; if (gr0) { holdGrip(gr0); placeForearms(cam, Pi, Dt.d, (f - L[cur].a) / 30, dm); } }
+      // Dec 12 w44 (ported from w43): arms sized for the camera's REAL distance to the detail point, not the nominal Dt.d (w42 converse shot 10 frame 525 forearm_short: the lens had drifted ~15%, fixed-length forearms ended above the bottom edge)
+      const dR = cam.distanceTo(Pi), dA = dR > 1 ? dR : Dt.d;
+      placeForearms(cam, Pi, dA, (f - L[cur].a) / 30, dm);
+      const gr0 = stations[cur].piece.grip; if (gr0) { holdGrip(gr0); placeForearms(cam, Pi, dA, (f - L[cur].a) / 30, dm); } }
     { const hp = stations[cur].hero.root.getWorldPosition(new THREE.Vector3()); key.target.position.set(hp.x, hp.y + 2.5, hp.z); key.position.set(cam.x + 5, cam.y + 7, cam.z + 3); }
     stations.forEach((s, i) => {
       s.grp.scale.setScalar(Math.max(0.001, pop((f - s.t0) / 14))); s.grp.visible = f >= s.t0 - 1 && i >= cur;       // a pad we have left is gone: the wide shots never fly through it
