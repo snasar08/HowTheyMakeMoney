@@ -1,0 +1,36 @@
+{
+ "ran": true,
+ "need": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [
+    "prod_car"
+   ],
+   "noflat": []
+  },
+  "acts": [
+   "ins:show_product:prod_car",
+   "carry_box"
+  ]
+ },
+ "rooms": [],
+ "inserts": [
+  "prod_car"
+ ],
+ "acts": [
+  "ins:show_product:prod_car",
+  "carry_box"
+ ],
+ "skipped": [],
+ "seconds": 361,
+ "left": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  },
+  "acts": []
+ }
+}
