@@ -1,0 +1,137 @@
+{
+ "baseline": {
+  "presenting": 6,
+  "caption_over_hero": 4,
+  "ending_presenting": 3,
+  "similar_shot": 3,
+  "hero_big": 2,
+  "hero_off_frame": 2,
+  "repeated_shot": 2,
+  "face_covered": 1,
+  "face_cut": 1,
+  "head_edge": 1,
+  "vignette": 1
+ },
+ "accepted": [
+  {
+   "shot": 10,
+   "part": 10,
+   "pick": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": -1.1
+   },
+   "fails": "26->24",
+   "was": [
+    "similar_shot",
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": -1.1
+   },
+   "fails": "24->22",
+   "was": [
+    "caption_over_hero",
+    "presenting",
+    "hero_big",
+    "caption_over_hero",
+    "ending_presenting",
+    "presenting",
+    "similar_shot",
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 13,
+   "part": 13,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails": "22->21",
+   "was": [
+    "caption_over_hero",
+    "hero_off_frame",
+    "face_cut",
+    "head_edge",
+    "presenting",
+    "hero_big",
+    "hero_off_frame",
+    "ending_presenting",
+    "presenting",
+    "similar_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  7,
+  11,
+  12,
+  13
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "final": {
+  "presenting": 6,
+  "caption_over_hero": 4,
+  "ending_presenting": 3,
+  "hero_big": 2,
+  "face_covered": 1,
+  "face_cut": 1,
+  "head_edge": 1,
+  "hero_off_frame": 1,
+  "similar_shot": 1,
+  "vignette": 1
+ },
+ "why": {
+  "7": [
+   "face_covered"
+  ],
+  "11": [
+   "caption_over_hero",
+   "ending_presenting",
+   "presenting",
+   "vignette"
+  ],
+  "12": [
+   "caption_over_hero",
+   "ending_presenting",
+   "hero_big",
+   "presenting"
+  ],
+  "13": [
+   "caption_over_hero",
+   "ending_presenting",
+   "face_cut",
+   "head_edge",
+   "hero_big",
+   "hero_off_frame",
+   "presenting",
+   "similar_shot"
+  ]
+ },
+ "renders": 25,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 909.5,
+ "per_still": 24.5
+}
