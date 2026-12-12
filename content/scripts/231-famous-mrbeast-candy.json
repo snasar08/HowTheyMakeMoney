@@ -1,0 +1,303 @@
+{
+  "id": "231",
+  "slug": "famous-mrbeast-candy",
+  "company": "MrBeast",
+  "format": "famous",
+  "length_test": "short",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 90,
+  "title": "MrBeast's Videos Lose $80M. Candy Pays.",
+  "name_card": "MrBeast",
+  "name_sub": "YouTuber",
+  "hud_label": "CANDY PAYS",
+  "angle": "Shows that the biggest channel on Earth loses money on its videos and the chocolate bar in a store aisle pays for the stunts, not the sponsors or views most money channels talk about.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "description": "MrBeast's video business lost nearly 80 million dollars in 2024 on about 246 million dollars in sales, while his Feastables chocolate made 251 million dollars in sales and over 20 million dollars in profit, according to investor documents obtained by Bloomberg and repeated by What's Trending. The loss is blamed on high production costs for Beast Games. Beast Games season three premieres December 16, 2026 on Prime Video (Amazon). The company's video side and candy side are separate businesses in the reported documents. Not financial advice.\n\nSources:\n- What's Trending (citing Bloomberg): https://whatstrending.com/mrbeasts-feastables-outperforms-youtube-in-profit-achieving-251-million-in-sales/\n- Amazon: https://www.aboutamazon.com/news/entertainment/mr-beast-prime-video-beast-games-season-three\n- Wikipedia: Beast Industries: https://en.wikipedia.org/wiki/Beast_Industries\n\n#shorts #mrbeast #feastables #howtheymakemoney",
+  "tags": [
+    "mrbeast",
+    "feastables",
+    "beast games",
+    "beast industries",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you grab a chocolate bar, remember:",
+  "cta": "Videos or candy?",
+  "cta_question": "Videos or candy?",
+  "first_comment": "Candy for me: it made over 20 million dollars in profit. Videos or candy? 👇",
+  "hero": {
+    "skin": "d9a577",
+    "hair": "short",
+    "hair_color": "5a3a22",
+    "beard": "stubble",
+    "outfit": "hoodie",
+    "shirt": "2a6fdb",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "trim": "ffffff",
+    "height": 1.0
+  },
+  "motif": {
+    "thing": "chocolate",
+    "plant": 1
+  },
+  "scenes": [
+    {
+      "narration": "The biggest channel on Earth, yet it loses money.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "2a6fdb",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "studio",
+          "mood": "nervous",
+          "things": [
+            "camera"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Now you're MrBeast. But in 2024, your video business lost nearly 80 million dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "2a6fdb",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "studio",
+          "mood": "proud",
+          "things": [
+            "camera"
+          ],
+          "card": {
+            "text": "MRBEAST",
+            "kind": "sign"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "office",
+          "mood": "sad",
+          "things": [
+            "arrowdown"
+          ],
+          "card": {
+            "text": "-$80 MILLION",
+            "kind": "screen",
+            "sub": "VIDEOS, 2024"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "But walk to the candy aisle of a store.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "2a6fdb",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "excited",
+          "things": [
+            "chocolate"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "One chocolate bar there is Feastables. It made 251 million dollars in sales. Over 20 million of that is profit.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "2a6fdb",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "showroom",
+          "mood": "proud",
+          "things": [
+            "chocolate"
+          ],
+          "brand": {
+            "name": "FEASTABLES",
+            "bg": "#e4002b",
+            "fg": "#ffffff"
+          },
+          "beat": "sign",
+          "view": "ms"
+        },
+        {
+          "place": "boardroom",
+          "mood": "laugh",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$251 MILLION",
+            "kind": "screen",
+            "sub": "CANDY SALES"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "store",
+          "mood": "proud",
+          "things": [
+            "chocolate",
+            "coins"
+          ],
+          "card": {
+            "text": "+$20 MILLION",
+            "kind": "screen",
+            "sub": "CANDY PROFIT"
+          },
+          "view": "face"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "So the candy pays for the stunts. And Beast Games is back this month. Your channel loses money, but the chocolate bar pays.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "2a6fdb",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "scheme",
+          "things": [
+            "chocolate",
+            "cash"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "stage",
+          "mood": "excited",
+          "card": {
+            "text": "BEAST GAMES",
+            "kind": "sign"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "store",
+          "mood": "proud",
+          "things": [
+            "chocolate"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "What's Trending (citing Bloomberg documents)",
+      "url": "https://whatstrending.com/mrbeasts-feastables-outperforms-youtube-in-profit-achieving-251-million-in-sales/"
+    },
+    {
+      "title": "Amazon: Beast Games Season 3",
+      "url": "https://www.aboutamazon.com/news/entertainment/mr-beast-prime-video-beast-games-season-three"
+    },
+    {
+      "title": "Wikipedia: Beast Industries",
+      "url": "https://en.wikipedia.org/wiki/Beast_Industries"
+    }
+  ],
+  "outlier": {
+    "url": "https://whatstrending.com/mrbeasts-feastables-outperforms-youtube-in-profit-achieving-251-million-in-sales/",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "look": "afterhour"
+}

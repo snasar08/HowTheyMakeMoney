@@ -1,0 +1,445 @@
+{
+  "id": "233",
+  "slug": "story-rudolph",
+  "company": "Rudolph the Red-Nosed Reindeer",
+  "format": "story",
+  "story_mode": "history",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "draft",
+  "score": 88,
+  "title": "Why 2.4 Million Rudolphs Were Free",
+  "name_card": "You are Robert L. May",
+  "name_sub": "a true story",
+  "description": "You're Robert L. May, a copywriter at Montgomery Ward, and the store wants a free Christmas booklet.\n\nSources:\n- Wikipedia: Robert L. May\n- Wikipedia: Rudolph the Red-Nosed Reindeer\n- Wikipedia: Rudolph the Red-Nosed Reindeer (song)\n\nFrom the cited pages: in 1939 May, a Montgomery Ward copywriter in Chicago, wrote the Rudolph booklet as a Christmas giveaway, and 2.4 million copies were distributed; Montgomery Ward's president gave May the copyright, effective January 1, 1947; in 1948 May persuaded his brother-in-law Johnny Marks to write a song; Gene Autry recorded it in 1949 and it hit No. 1 at Christmas; the song became the second most popular Christmas tune of all time; in 1951 May left Ward's to run his own Rudolph company, but by 1958 Rudolph sales had declined and he went back to Ward's, reminding them of company policy: \"Ward's will take anything back!\" Not financial advice.\n\n#shorts #rudolph #christmas #howtheymakemoney",
+  "tags": [
+    "rudolph",
+    "robert l may",
+    "montgomery ward",
+    "christmas",
+    "story",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time a store hands you something free, remember:",
+  "cta": "Free booklet or the song? Comment your pick.",
+  "cta_question": "Free booklet or the song?",
+  "first_comment": "The song for me: Gene Autry hit number one in 1949. Free booklet or the song? 👇",
+  "motif": {
+    "thing": "lightbulb",
+    "plant": 3
+  },
+  "angle": "Shows the free giveaway as the hidden asset: the store gave 2.4 million copies away, handed the rights back, and the writer's windfall ended with him back at the same store.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "look": "afterhour",
+  "length_test": "long",
+  "outlier": {
+    "url": "https://en.wikipedia.org/wiki/Rudolph_the_Red-Nosed_Reindeer",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "hero": {
+    "skin": "e8b896",
+    "hair": "short",
+    "hair_color": "4a3022",
+    "beard": "none",
+    "outfit": "suit",
+    "shirt": "f4f4f4",
+    "pants": "3a3f4a",
+    "shoes": "2b2f3a",
+    "trim": "3a3f4a",
+    "tie": "c8102e",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "The store gave Rudolph away, yet he came back. Now you are Robert May, a Chicago copywriter. In 1939 you write ads for Montgomery Ward.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "showroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "f4f4f4",
+          "pants": "3a3f4a",
+          "shoes": "2b2f3a",
+          "trim": "3a3f4a",
+          "tie": "c8102e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "showroom",
+          "mood": "calm",
+          "brand": {
+            "name": "MONTGOMERY WARD",
+            "bg": "c8102e",
+            "fg": "ffffff",
+            "icon": "cart"
+          },
+          "things": [
+            "cash"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "office",
+          "mood": "proud",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "ROBERT MAY",
+            "kind": "white"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "office",
+          "mood": "calm",
+          "action": "type",
+          "card": {
+            "text": "1939",
+            "kind": "flip",
+            "sub": "CHICAGO"
+          },
+          "view": "cu"
+        }
+      ]
+    },
+    {
+      "narration": "But the store wants a free Christmas booklet for kids. So you write about a reindeer with a glowing red nose.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "f4f4f4",
+          "pants": "3a3f4a",
+          "shoes": "2b2f3a",
+          "trim": "3a3f4a",
+          "tie": "c8102e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "scheme",
+          "things": [
+            "books"
+          ],
+          "card": {
+            "text": "FREE BOOKLET",
+            "kind": "sign"
+          },
+          "view": "low"
+        },
+        {
+          "place": "office",
+          "mood": "excited",
+          "things": [
+            "k_holiday_reindeer",
+            "lightbulb"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Montgomery Ward hands out 2.4 million copies. Yet your story is still the store's story.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "f4f4f4",
+          "pants": "3a3f4a",
+          "shoes": "2b2f3a",
+          "trim": "3a3f4a",
+          "tie": "c8102e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [
+            "books"
+          ],
+          "card": {
+            "text": "2.4 MILLION",
+            "kind": "screen",
+            "sub": "FREE COPIES"
+          },
+          "beat": "money",
+          "view": "wide"
+        },
+        {
+          "place": "boardroom",
+          "mood": "nervous",
+          "things": [
+            "lock"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "In 1947 the store's president gives you the copyright. Free and clear.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "f4f4f4",
+          "pants": "3a3f4a",
+          "shoes": "2b2f3a",
+          "trim": "3a3f4a",
+          "tie": "c8102e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "shock",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "1947",
+            "kind": "flip",
+            "sub": "COPYRIGHT"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "office",
+          "mood": "laugh",
+          "things": [
+            "key"
+          ],
+          "card": {
+            "text": "YOURS",
+            "kind": "sign"
+          },
+          "view": "face"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "So your brother-in-law Johnny Marks writes a song. But Gene Autry records it in 1949 and it hits number one.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "f4f4f4",
+          "pants": "3a3f4a",
+          "shoes": "2b2f3a",
+          "trim": "3a3f4a",
+          "tie": "c8102e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "excited",
+          "things": [
+            "guitar"
+          ],
+          "card": {
+            "text": "JOHNNY MARKS",
+            "kind": "white"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "stage",
+          "mood": "excited",
+          "things": [
+            "mic"
+          ],
+          "card": {
+            "text": "1949",
+            "kind": "flip",
+            "sub": "GENE AUTRY"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Now it is the second most popular Christmas tune ever. In 1951 you quit the store to run Rudolph yourself.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "f4f4f4",
+          "pants": "3a3f4a",
+          "shoes": "2b2f3a",
+          "trim": "3a3f4a",
+          "tie": "c8102e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "happy",
+          "things": [
+            "radio"
+          ],
+          "card": {
+            "text": "NO. 1",
+            "kind": "screen",
+            "sub": "CHRISTMAS 1949"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "office",
+          "mood": "excited",
+          "things": [
+            "briefcase"
+          ],
+          "card": {
+            "text": "1951",
+            "kind": "flip"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But by 1958, Rudolph sales have slowed way down. So you walk back into Montgomery Ward, red nose and all. The store takes you back, because Ward's will take anything back!",
+      "visual": {
+        "type": "lowpoly",
+        "set": "showroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "f4f4f4",
+          "pants": "3a3f4a",
+          "shoes": "2b2f3a",
+          "trim": "3a3f4a",
+          "tie": "c8102e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "sad",
+          "things": [
+            "arrowdown"
+          ],
+          "card": {
+            "text": "1958",
+            "kind": "flip"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "showroom",
+          "mood": "proud",
+          "things": [
+            "lightbulb"
+          ],
+          "brand": {
+            "name": "MONTGOMERY WARD",
+            "bg": "c8102e",
+            "fg": "ffffff",
+            "icon": "cart"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "showroom",
+          "mood": "laugh",
+          "things": [
+            "lightbulb"
+          ],
+          "card": {
+            "text": "WE TAKE ANYTHING BACK",
+            "kind": "sign"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Robert L. May",
+      "url": "https://en.wikipedia.org/wiki/Robert_L._May"
+    },
+    {
+      "title": "Wikipedia: Rudolph the Red-Nosed Reindeer",
+      "url": "https://en.wikipedia.org/wiki/Rudolph_the_Red-Nosed_Reindeer"
+    },
+    {
+      "title": "Wikipedia: Rudolph the Red-Nosed Reindeer (song)",
+      "url": "https://en.wikipedia.org/wiki/Rudolph_the_Red-Nosed_Reindeer_(song)"
+    }
+  ],
+  "draft_reason": "Dec 12 p2: dropped at the blind tap test. '2.4 Million Free Rudolphs Made One Man Rich' was picked but overstates the source (May 'earned a fair amount', 91% top tax, back at Ward's by 1958); honest retitles 'Why 2.4 Million Rudolphs Were Free' and '2.4 Million Free Rudolphs Paid One Man' not picked. Script passes all checks; needs a tap-test-passing true title."
+}
