@@ -211,10 +211,15 @@ def repair(shots: list, plan: dict, rep: dict, k: int = 8, passes: int = 2, dead
     done: list = []
     gate, variants = HandsGate(), ss.hands_variants_fn(plan)
     base_rules = hands.plan_rule_fails(shots)
+    asked = 0
     for ps in range(passes):
         bad = sorted({f["shot"] for f in rep.get("fails", []) if f.get("rule") in OBJ_RULES and isinstance(f.get("shot"), int) and 0 <= f["shot"] < len(shots)})
         if not bad:
             break
+        if ps and len({d["shot"] for d in done}) * 4 < asked:      # H19 (cocoa230, cloud 48927472942: pass 0 fixed 1 of 8 failing shots in 714 s, pass 1 another 267 s and nothing, the render search then had 15 of its 19 candidates paid): a pass that cured under a quarter of what it was asked leaves the rest to the real render search
+            log(f"[plan_pix] repair pass {ps}: skipped, pass {ps - 1} fixed {len({d['shot'] for d in done})} of {asked} failing shots; the render search takes the time")
+            break
+        asked = len(bad)
         base = render(plan, shots, [(j, shots[j]) for j in range(len(shots))], slots=slots)      # (cached: the check drew them)
         pvs = {j: p for j, p in base.items() if p}
         kind = {j: record(j, shots[j], p)["kind"] for j, p in pvs.items()}

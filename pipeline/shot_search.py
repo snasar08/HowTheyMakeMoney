@@ -295,7 +295,7 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     t0 = time.time()
     gate = gate or HandsGate(float(os.environ.get("SHOT_SEARCH_SSIM", SSIM_TARGET)))
     k = k or int(os.environ.get("SHOT_SEARCH_K", "5"))
-    rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS", "2"))
+    rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS", "4"))      # H19: round 0 renders ONLY the planner's own pick of every shot, rounds 1.. the variants of the shots still unresolved (3 rounds of candidates)
     render = render or stills_renderer
     slots = slots or int(os.environ.get("RENDER_SLOTS", "1") or 1)
     cache = Cache(Path(cache_dir) if cache_dir else Path(tempfile.gettempdir()) / "shot_search" / plan_hash(plan, src_files))
@@ -324,7 +324,7 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
         want = range(n) if rnd == 0 else sorted(unresolved)
         batch = []
         for i in want:
-            vs = ([copy.deepcopy(shots[i])] if rnd == 0 else []) + list(variants(shots, i, k - 1 if rnd == 0 else k, rnd))
+            vs = [copy.deepcopy(shots[i])] if rnd == 0 else list(variants(shots, i, k, rnd))      # H19 (cocoa230, cloud 48927472942: 85 of the 100 renders of round 0 were variants of shots whose own pick the real render passes (tea228 / lemonade229 changed nothing), 1154 s, then round 1 could pay 15 of 19 candidates and shots 7 / 15 / 16 stayed repeated): the first round draws the planner's picks only, the budget goes to the shots that really fail
             for v in vs[:k + 1]:
                 key = cand_key(v, scale, fracs)
                 if key in keys[i]:
@@ -332,8 +332,8 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
                 pool[i].append(v)
                 keys[i].append(key)
                 batch.append((key, v))
-        if rnd == 0 and not any(len(pool[i]) > 1 for i in range(n)):
-            break      # nothing to search (no lever for any shot)
+        if rnd >= 1 and not batch:
+            break      # nothing left to search (no lever for the unresolved shots, or every candidate was tried)
         if deadline is not None and batch:
             room = afford() // max(1, len(fracs))
             if room < 2:
