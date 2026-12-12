@@ -922,6 +922,7 @@ def _px_summary(rep: dict) -> dict:
 
 
 VARIANTS_S = float(os.environ.get("PLAN_PIX_VARIANTS_S", "5"))
+_COST_SCALE = [1.0]      # Dec 12 (B16): measured seconds of the first preview page / plan_pix.est_seconds for it (cloud ikea230: 240 s measured against ~41 s estimated, so repair pass 0 overran its deadline by 446 s): the repair's clock uses it
 PX_RULES = ("repeated_shot", "same_framing", "same_zone")
 PX_WINDOW = 8      # shots either side of a changed shot the repeat rules can reach (repeated_shot 2 shots, same_framing 3 hero shots, same_zone 4 hero shots; inserts between them)
 
@@ -966,6 +967,7 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
     (rule, shot) pairs than the plan has now (a cure that creates a new fail elsewhere only counts when the total goes down); the best one is taken, the rest re-judged against the new plan, until nothing improves. What every shot tried is logged and returned.
     -> (rep after, [{"shot", "from", "to"}], [one log row per target])"""
     from . import plan_pix as pp
+    from . import framing
     gate = BuildGate(float(os.environ.get("SHOT_SEARCH_SSIM", SSIM_TARGET)))
     gate.bind(plan, shots, slots, lambda: (dl, 0.0))
     variants = build_variants_fn(plan)
@@ -996,7 +998,7 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
                     partners.append(j)
         targets = bad + partners
         left = None if dl is None else dl - time.time() - 8.0
-        cost = lambda n_t, k_: pp.est_seconds(n_t * k_, slots) + VARIANTS_S * n_t      # noqa: E731  (the lens list of a shot costs ~5 s of framing maths, the previews the rest)
+        cost = lambda n_t, k_: pp.est_seconds(n_t * k_, slots) * _COST_SCALE[0] + VARIANTS_S * n_t      # noqa: E731  (the lens list of a shot costs ~5 s of framing maths, the previews the rest)
         k = 12
         while k > 3 and left is not None and cost(len(targets), k) > left:
             k -= 1
@@ -1030,6 +1032,9 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
                     if pv is None:
                         continue
                     if (i, id(c)) not in judged:      # (a candidate is judged again only when a pick changed a shot near it: the window of the rules)
+                        if framing.face_ok(c) is False and framing.face_ok(shots[i]) is not False:      # Dec 12 (B16, spotify231 shot 10: the repair took a lens that turned his face 73 deg off the camera, face_hidden + back_only): a candidate never hides a face the shot showed
+                            judged[(i, id(c))] = (9, set(), True, 9.0, ["face_hidden"])
+                            continue
                         sh2 = shots[:i] + [c] + shots[i + 1:]
                         own, mine = _px_probe_rules(sh2, pv, i, prules), _px_probe_rules(shots, pvs.get(i), i, prules)
                         added = own - mine      # (B9: a rule the swapped-in shot fails and the shot it replaces did not = rejected, whatever it cures)
@@ -1103,6 +1108,11 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
         reserve = lambda: 0.0 if not confirm_frames else 6.0 + 1.25 * 3.0 * confirm_frames / max(1, min(slots, confirm_frames // 3 or 1))      # noqa: E731  (the confirm render at ~3 s a still when the search did not measure it)
         dl = None if deadline is None else deadline - reserve()
         rep = pp.check(plan, shots, slots=slots, deadline=dl)
+        try:
+            if rep.get("frames") and rep.get("seconds"):
+                _COST_SCALE[0] = max(1.0, min(8.0, float(rep["seconds"]) / max(1.0, pp.est_seconds(int(rep["frames"]), slots))))
+        except (TypeError, ValueError):
+            pass
         out["before"] = _px_summary(rep)
         out["px_pairs"], out["fails"] = rep.get("px_pairs", []), rep.get("fails", [])
         log(f"[plan_pix] {rep.get('frames')} previews of {rep.get('of')} shots in {rep.get('seconds')} s ({rep.get('per_frame')} s a frame): gate rules at plan time {[(f['rule'], f['shot']) for f in rep.get('fails', [])]}")

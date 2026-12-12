@@ -925,6 +925,11 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
     heads = {int(k): tuple(v) for k, v in (verdict.get("heads") or {}).items()}
     t_start = time.time()
     budget = float(os.environ.get("QG_VERIFY_BUDGET", VERIFY_BUDGET))
+    try:      # Dec 12 (B16): the job's ONE clock (ci/run_gate.py QG_DEADLINE, absolute): verify never renders past it; a candidate costs what the last one did (35 s before the first)
+        hard_end = float(os.environ.get("QG_DEADLINE") or 0) or None
+    except ValueError:
+        hard_end = None
+    last_cost = 35.0
     for i in ids:
         cands = [copy.deepcopy(shots[i])]      # the autofix's own change first
         best = None
@@ -932,15 +937,20 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
         slotted = bool(s0.get("build")) and not s0.get("cam") and not s0.get("insert") and not (s0.get("act") or {}).get("pins") and bool(s0.get("slots"))
         for k in range(VERIFY_K if slotted else 1):
             if k:
-                if not framing.retake(shots, i, framing.want_new_picture, heads):
+                # Dec 12 (B16, ikea230 shot 13 candidate 1: back_only): a verify candidate never hides his face (the planner's face model, same limit as the gate) - a slot that would is skipped, not rendered
+                want = lambda cur, c, _i=i: framing.want_new_picture(cur, c) and framing.face_ok(dict(shots[_i], alt=c)) is not False      # noqa: E731
+                if not framing.retake(shots, i, want, heads):
                     break
                 cands.append(copy.deepcopy(shots[i]))
             else:
                 shots[i] = copy.deepcopy(cands[0])
-            if time.time() - t_start > budget:
+            if time.time() - t_start > budget or (hard_end is not None and time.time() + last_cost > hard_end):
                 notes.append(f"shot {i}: no time to verify more candidates")
+                if k == 0:
+                    best = None      # (nothing was judged: the autofix's own change stays, as before)
                 break
             ok, why, sec = _judge_candidate(props, shots, i, probes, prefix, f"vfy{i}_{k}", scale, base_bad, tooldir, env)
+            last_cost = max(last_cost * 0.5, sec)
             print(f"[verify] shot {i} candidate {k}: {'clean' if ok else 'repeats / fails ' + str(why)} ({sec:.0f} s)", flush=True)
             score = (0 if ok else 1, len(why), k)
             if best is None or score < best[0]:

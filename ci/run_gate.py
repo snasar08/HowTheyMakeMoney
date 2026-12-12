@@ -98,6 +98,14 @@ def main() -> int:
     slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
     tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)
+    # Dec 12 (B16, cloud 48931319571: ikea230 was CANCELLED at the workflow's 60 min: plan check ended at 2832 s of 2520, the full render took 736 s more, the verify renders ~120 s): ONE clock. The confirm render (run_loop, serial, ~13 s a still on the runner) and the
+    # verify renders are reserved BEFORE the plan stages spend anything: they stop at T0 + budget - gate_s; the verify step of run_loop gets the absolute QG_DEADLINE (T0 + budget) and only renders what still fits.
+    try:
+        n_gate = len(qg.parse_frames(",".join(str(f) for f in qg.auto_frames(shots)))) if job.get("frames", "auto") == "auto" else len(qg.parse_frames(str(job["frames"])))
+    except Exception:  # noqa: BLE001
+        n_gate = 48
+    gate_s = float(job.get("gate_s_per_still", 13.0)) * n_gate + 30.0
+    os.environ["QG_DEADLINE"] = f"{T0 + budget:.0f}"
     plan_fails: list = []
     if job.get("plan"):      # the plan rules on the props' own plan + shots (no render): a fail is reported in <prefix>plan.json and stays in the verdict
         try:
@@ -114,7 +122,7 @@ def main() -> int:
         sh0 = pj["ah"]["shots"]
         n_conf = len(qg.parse_frames(",".join(str(f) for f in qg.auto_frames(sh0)))) if job.get("frames", "auto") == "auto" else len(qg.parse_frames(str(job["frames"])))
         px_reserve = float(job.get("px_reserve_s", 420)) if job.get("plan_pix", True) and job.get("plan_pix_repair", True) else 0.0      # Dec 11 (B7): the search used the whole clock (cloud 48785860190: 1394 s of 1920) and the plan repair found ~300 s left: the repair has its own seconds
-        rep = ss.run_build(sh0, pj["plan"], deadline=T0 + budget - 60 - px_reserve, confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
+        rep = ss.run_build(sh0, pj["plan"], deadline=T0 + budget - 60 - px_reserve - gate_s, confirm_frames=0, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
         Path(props).write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}search.json").write_text(json.dumps(rep, indent=1, default=str), encoding="utf-8")
@@ -126,7 +134,7 @@ def main() -> int:
             from pipeline import shot_search as ss
             pj = json.loads(Path(props).read_text(encoding="utf-8"))
             n_conf = len(qg.parse_frames(",".join(str(f) for f in qg.auto_frames(pj["ah"]["shots"])))) if job.get("frames", "auto") == "auto" else len(qg.parse_frames(str(job["frames"])))
-            px = ss.px_check(pj["ah"]["shots"], pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots, repair=bool(job.get("plan_pix_repair", True)), passes=int(job.get("plan_pix_passes", 3)))      # Dec 11 (B11): 3 repair passes (B10 ikea: pass 1 had "no time": the render search had used the clock)      # "plan_pix_repair": false = measure only (the validation runs: the gate then judges the plan the previews judged)
+            px = ss.px_check(pj["ah"]["shots"], pj["plan"], deadline=T0 + budget - 60 - gate_s, confirm_frames=0, slots=slots, repair=bool(job.get("plan_pix_repair", True)), passes=int(job.get("plan_pix_passes", 3)))      # Dec 11 (B11): 3 repair passes (B10 ikea: pass 1 had "no time": the render search had used the clock)      # "plan_pix_repair": false = measure only (the validation runs: the gate then judges the plan the previews judged)
             if px.get("repaired"):
                 Path(props).write_text(json.dumps(pj), encoding="utf-8")
                 Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")

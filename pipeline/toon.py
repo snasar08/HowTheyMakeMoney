@@ -2355,7 +2355,7 @@ def hands_on_acts(shots: list, cap: int = ACT_CAP) -> int:
             t = copy.deepcopy(o)
             set_build_act(t, sub, keep=False)
             t.pop("t0", None)
-            if fr.act_text_ok(t) or fr.lens_keeping_partner(t):
+            if (fr.act_text_ok(t) or fr.lens_keeping_partner(t)) and _face_safe_lens(t):      # (B16: never traded for a hidden face)
                 o.clear(); o.update(t)
                 n += 1
                 break
@@ -2589,6 +2589,21 @@ def ah_build(shots: list) -> None:
             swap_partner_act(shots, s)      # Dec 11 (B15, ikea230 row 6: hand_disc with the clerk hidden = he hands a disc to nobody): a partner act is NEVER drawn without its partner; no lens keeps him whole -> the line takes another fitting act
 
 
+def _face_safe_lens(t: dict) -> bool:
+    """Dec 12 (B16, spotify231 shot 10: face_hidden 73 deg + back_only on a shot an act swap touched): a swapped-in act keeps the shot's lens only when his face stays within the gate's limit at every probed frame (framing.face_ok); else the nearest of the shot's own slots
+    that does is taken (alt + slots); none does -> False = the swap is refused (never traded for a hidden face)."""
+    from . import framing as fr
+    if fr.face_ok(t):
+        return True
+    a0 = dict(t.get("alt") or {})
+    for al in sorted((dict(x) for x in t.get("slots") or []), key=lambda x: abs(float(x.get("k", 1.0)) - float(a0.get("k", 1.0))) + abs(float(x.get("yaw", 0.0)) - float(a0.get("yaw", 0.0)))):
+        if fr.face_ok(dict(t, alt=al)):
+            t["alt"] = al
+            t["slots"], t["slot"], t["tried"] = [dict(al)] + [x for x in t.get("slots") or [] if x != al], 0, []
+            return True
+    return False
+
+
 PARTNER_FREE_SUBS = {"hand_disc": ("cash_cart", "push_button", "watch_counter"), "high_five": ("cut_ribbon", "push_button", "cash_cart", "watch_counter")}      # Dec 11 (B15): acts with nobody else in them that still say "he hands over / sells / celebrates" (a cart of cash, the order button, the sales board)
 
 
@@ -2611,7 +2626,7 @@ def swap_partner_act(shots: list, s: dict) -> bool:
         t = copy.deepcopy(s)
         set_build_act(t, sub, keep=False)
         t.pop("t0", None)
-        if fr.act_text_ok(t) or fr.lens_keeping_partner(t):
+        if (fr.act_text_ok(t) or fr.lens_keeping_partner(t)) and _face_safe_lens(t):      # (B16: the swapped-in act must not turn his face from the lens either)
             s.clear(); s.update(t)
             return True
     s["noBystanders"] = True
