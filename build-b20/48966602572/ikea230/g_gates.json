@@ -1,0 +1,197 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 725,
+   "detail": "his head sits where it did in shot 12 (centre -0.34,0.09 vs -0.45,0.02; size 0.18 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 22,
+   "frame": 986,
+   "detail": "his head sits where it did in shot 19 (centre -0.40,0.03 vs -0.45,0.09; size 0.16 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 14,
+   "frame": 687,
+   "detail": "'slab' is seen edge-on and spans 53% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 55.7,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.188,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.076,
+   0.152,
+   0.185
+  ],
+  "2": [
+   0.268,
+   0.065,
+   0.16
+  ],
+  "3": [
+   -0.338,
+   0.189,
+   0.222
+  ],
+  "4": [
+   -0.359,
+   0.334,
+   0.25
+  ],
+  "5": [
+   0.0,
+   0.217,
+   0.234
+  ],
+  "6": [
+   0.028,
+   0.095,
+   0.179
+  ],
+  "7": [
+   -0.28,
+   0.207,
+   0.212
+  ],
+  "8": [
+   -0.371,
+   0.324,
+   0.251
+  ],
+  "9": [
+   -0.306,
+   -0.041,
+   0.145
+  ],
+  "10": [
+   -0.051,
+   0.092,
+   0.183
+  ],
+  "11": [
+   -0.372,
+   0.21,
+   0.212
+  ],
+  "12": [
+   -0.448,
+   0.017,
+   0.162
+  ],
+  "13": [
+   -0.206,
+   0.331,
+   0.254
+  ],
+  "14": [
+   0.0,
+   0.259,
+   0.231
+  ],
+  "15": [
+   -0.344,
+   0.085,
+   0.178
+  ],
+  "16": [
+   -0.232,
+   0.146,
+   0.199
+  ],
+  "17": [
+   -0.351,
+   0.294,
+   0.24
+  ],
+  "18": [
+   -0.164,
+   -0.04,
+   0.145
+  ],
+  "19": [
+   -0.448,
+   0.086,
+   0.176
+  ],
+  "20": [
+   -0.436,
+   -0.045,
+   0.144
+  ],
+  "21": [
+   -0.423,
+   0.324,
+   0.251
+  ],
+  "22": [
+   -0.397,
+   0.027,
+   0.162
+  ],
+  "23": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ },
+ "autofix": [
+  "shot 2: repeated picture, planner slot 2: size fr 0.42 low None yaw 0.6 dx 0.0",
+  "shot 14: a slab seen edge-on, planner slot 0: size fr 0.3 low None yaw -0.25 dx -0.5",
+  "shot 2: verified on a real render, candidate 0 kept (repeats nothing)",
+  "shot 15: verified on a real render, candidate 1 kept (still fails: best of 4)",
+  "shot 22: verified on a real render, candidate 0 kept (still fails: best of 4)"
+ ],
+ "verified_fixed": [
+  2
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 725,
+   "detail": "his head sits where it did in shot 12 (centre -0.34,0.09 vs -0.45,0.02; size 0.18 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 22,
+   "frame": 986,
+   "detail": "his head sits where it did in shot 19 (centre -0.40,0.03 vs -0.45,0.09; size 0.16 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 14,
+   "frame": 687,
+   "detail": "'slab' is seen edge-on and spans 53% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 127,
+   "detail": "looks like shot 1: SSIM 0.45 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ]
+}
