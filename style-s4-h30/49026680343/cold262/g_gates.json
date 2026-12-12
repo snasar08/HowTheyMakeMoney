@@ -1,0 +1,58 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "floating_prop",
+   "shot": 17,
+   "frame": 517,
+   "detail": "'BoxGeometry' hangs 0.85 m above the floor with nothing under it (2.8% of the frame)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 176,
+   "detail": "looks like shot 1: SSIM 0.56 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 301,
+   "detail": "insert looks like the earlier insert of shot 10: object-crop SSIM 0.66 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 389,
+   "detail": "insert looks like the earlier insert of shot 8: object-crop SSIM 0.57 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 476,
+   "detail": "insert looks like the earlier insert of shot 6: object-crop SSIM 0.57 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 248,
+   "detail": "insert shows the same object as the earlier insert of shot 6 (height 0.501 / 0.527 m, width 0.31 / 0.39 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 6,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 1,
+ "quick": false
+}
