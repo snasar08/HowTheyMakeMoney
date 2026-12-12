@@ -1,0 +1,423 @@
+{
+ "check": {
+  "frames": 19,
+  "of": 19,
+  "per_frame": 11.74,
+  "scale": "0.1",
+  "by_shot": {
+   "1": [
+    "hands_unlevel"
+   ],
+   "2": [
+    "arm_floating",
+    "idle_hands",
+    "object_cut",
+    "product_generic",
+    "unsupported"
+   ],
+   "3": [
+    "hands_unlevel",
+    "result_invisible"
+   ],
+   "4": [
+    "arm_floating",
+    "idle_hands",
+    "near_intrusion",
+    "object_cut",
+    "unsupported"
+   ],
+   "5": [
+    "result_invisible"
+   ],
+   "6": [
+    "idle_hands",
+    "obj_small",
+    "object_cut",
+    "product_generic"
+   ],
+   "8": [
+    "face_covered",
+    "idle_hands"
+   ],
+   "9": [
+    "idle_hands",
+    "repeated_shot",
+    "work_hidden"
+   ],
+   "10": [
+    "idle_hands",
+    "obj_small",
+    "object_cut",
+    "product_generic",
+    "repeated_shot"
+   ],
+   "11": [
+    "repeated_shot"
+   ],
+   "12": [
+    "hands_unlevel"
+   ],
+   "13": [
+    "idle_hands",
+    "near_intrusion",
+    "obj_occluded",
+    "object_cut",
+    "unsupported"
+   ],
+   "15": [
+    "result_invisible"
+   ],
+   "16": [
+    "idle_hands",
+    "no_pen",
+    "obj_small",
+    "object_cut",
+    "product_generic"
+   ],
+   "17": [
+    "hands_empty",
+    "obj_small",
+    "object_cut",
+    "product_generic",
+    "repeated_shot"
+   ],
+   "18": [
+    "no_pen",
+    "object_buried"
+   ]
+  },
+  "fails": [
+   {
+    "rule": "hands_unlevel",
+    "shot": 1,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "arm_floating",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "product_generic",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "unsupported",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "hands_unlevel",
+    "shot": 3,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "result_invisible",
+    "shot": 3,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "arm_floating",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "near_intrusion",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "unsupported",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "result_invisible",
+    "shot": 5,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 6,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "obj_small",
+    "shot": 6,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 6,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "product_generic",
+    "shot": 6,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "face_covered",
+    "shot": 8,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 8,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 9,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 9,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "work_hidden",
+    "shot": 9,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 10,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "obj_small",
+    "shot": 10,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 10,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "product_generic",
+    "shot": 10,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 10,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 11,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "hands_unlevel",
+    "shot": 12,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 13,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "near_intrusion",
+    "shot": 13,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "obj_occluded",
+    "shot": 13,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 13,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "unsupported",
+    "shot": 13,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "result_invisible",
+    "shot": 15,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 16,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "no_pen",
+    "shot": 16,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "obj_small",
+    "shot": 16,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 16,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "product_generic",
+    "shot": 16,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "hands_empty",
+    "shot": 17,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "obj_small",
+    "shot": 17,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 17,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "product_generic",
+    "shot": 17,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 17,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "no_pen",
+    "shot": 18,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_buried",
+    "shot": 18,
+    "frame": null,
+    "detail": "plan-time preview"
+   }
+  ],
+  "seconds": 193.4
+ },
+ "repaired": [
+  {
+   "shot": 4,
+   "view": [
+    "acthIx",
+    "acthIk"
+   ],
+   "delta": -1
+  },
+  {
+   "shot": 10,
+   "view": [
+    "acthIk",
+    "acthIA"
+   ],
+   "delta": -1
+  },
+  {
+   "shot": 11,
+   "view": [
+    "acthIF",
+    "acthIx"
+   ],
+   "delta": -1
+  },
+  {
+   "shot": 17,
+   "view": [
+    "acthIj",
+    "acthIf"
+   ],
+   "delta": -1
+  },
+  {
+   "shot": 13,
+   "view": [
+    "acthIG",
+    "acthIj"
+   ],
+   "delta": -1
+  }
+ ]
+}
