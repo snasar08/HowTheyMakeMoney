@@ -1,0 +1,256 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 650,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 660,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 3,
+   "frame": 197,
+   "detail": "40% of his head is hidden behind BoxGeometry"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 8,
+   "frame": 413,
+   "detail": "his head sits where it did in shot 7 (centre -0.46,0.02 vs -0.40,0.07; size 0.16 vs 0.17): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 11,
+   "frame": 553,
+   "detail": "his head sits where it did in shot 8 (centre -0.28,0.09 vs -0.46,0.02; size 0.18 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 127,
+   "detail": "looks like shot 1: SSIM 0.60 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 54,
+  "shots": 27,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 52.45,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.142,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.119,
+   0.168,
+   0.181
+  ],
+  "2": [
+   0.237,
+   0.065,
+   0.16
+  ],
+  "3": [
+   -0.372,
+   0.094,
+   0.178
+  ],
+  "4": [
+   -0.308,
+   0.336,
+   0.254
+  ],
+  "5": [
+   -0.392,
+   0.248,
+   0.227
+  ],
+  "6": [
+   -0.145,
+   -0.039,
+   0.145
+  ],
+  "7": [
+   -0.396,
+   0.07,
+   0.171
+  ],
+  "8": [
+   -0.463,
+   0.017,
+   0.161
+  ],
+  "9": [
+   -0.498,
+   -0.047,
+   0.143
+  ],
+  "10": [
+   -0.402,
+   0.126,
+   0.193
+  ],
+  "11": [
+   -0.28,
+   0.091,
+   0.177
+  ],
+  "12": [
+   -0.216,
+   -0.04,
+   0.145
+  ],
+  "13": [
+   -0.292,
+   0.207,
+   0.216
+  ],
+  "14": [
+   -0.428,
+   -0.045,
+   0.144
+  ],
+  "15": [
+   -0.021,
+   0.095,
+   0.179
+  ],
+  "16": [
+   -0.258,
+   0.331,
+   0.253
+  ],
+  "17": [
+   -0.104,
+   -0.039,
+   0.146
+  ],
+  "18": [
+   -0.353,
+   0.071,
+   0.177
+  ],
+  "19": [
+   -0.369,
+   -0.044,
+   0.144
+  ],
+  "20": [
+   -0.265,
+   0.284,
+   0.219
+  ],
+  "21": [
+   -0.021,
+   0.095,
+   0.179
+  ],
+  "22": [
+   -0.427,
+   0.077,
+   0.171
+  ],
+  "23": [
+   -0.342,
+   -0.048,
+   0.141
+  ],
+  "24": [
+   -0.362,
+   0.325,
+   0.248
+  ],
+  "25": [
+   -0.205,
+   0.147,
+   0.199
+  ],
+  "26": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ },
+ "autofix": [
+  "shot 5: repeated picture, planner slot 0: size fr 0.46 low None yaw 0.6 dx -0.5",
+  "shot 3: face hidden (only his back / covered), planner slot 0: size fr 0.42 low None yaw -0.25 dx 0.0",
+  "shot 8: same framing as an earlier shot, planner slot 1: size fr 0.58 low None yaw 0.25 dx 0.5",
+  "shot 11: same framing as an earlier shot, planner slot 1: size fr 0.42 low 0.35 yaw 0.6 dx -0.5",
+  "shot 13: IDLE at act time 6.5 s, the act now starts at 2.1 s (measured motion)",
+  "shot 1: partner of shot 2: no clean candidate in 6 (shot 1 stays)",
+  "shot 2: verified on a real render, candidate 0 kept (still fails: best of 5)",
+  "shot 5: verified on a real render, candidate 0 kept (repeats nothing)",
+  "shot 7: no time to verify more candidates",
+  "shot 7: partner of shot 8: no clean candidate in 2 (shot 7 stays)",
+  "shot 8: verified on a real render, candidate 3 kept (still fails: best of 8)",
+  "shot 11: no time to verify more candidates"
+ ],
+ "verified_fixed": [
+  5
+ ],
+ "verified_cleared": [],
+ "fails_before_verify": [
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 650,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 660,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 3,
+   "frame": 197,
+   "detail": "40% of his head is hidden behind BoxGeometry"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 8,
+   "frame": 413,
+   "detail": "his head sits where it did in shot 7 (centre -0.46,0.02 vs -0.40,0.07; size 0.16 vs 0.17): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 11,
+   "frame": 553,
+   "detail": "his head sits where it did in shot 8 (centre -0.28,0.09 vs -0.46,0.02; size 0.18 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 127,
+   "detail": "looks like shot 1: SSIM 0.60 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 284,
+   "detail": "looks like shot 4: SSIM 0.60 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ]
+}
