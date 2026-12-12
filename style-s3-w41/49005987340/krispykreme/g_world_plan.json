@@ -1,0 +1,110 @@
+{
+ "unsolvable": [
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 61
+  }
+ ],
+ "phase": {
+  "0": 2.4,
+  "1": 3.6,
+  "2": 3.6,
+  "3": 0.6,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 7,
+   "shot": 7,
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "line": 4,
+   "pic": "ringearth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 10,
+   "frame": 496
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.03,
+   0
+  ],
+  "2": [
+   0.05,
+   1
+  ],
+  "3": [
+   0.07,
+   1
+  ],
+  "4": [
+   0.27,
+   3
+  ],
+  "5": [
+   0.21,
+   1
+  ],
+  "6": [
+   0.23,
+   1
+  ],
+  "7": [
+   0.28,
+   1
+  ],
+  "8": [
+   0.28,
+   1
+  ],
+  "11": [
+   0.04,
+   7
+  ],
+  "12": [
+   0.12,
+   11
+  ]
+ },
+ "repeat_risk": {
+  "7": [
+   0.28,
+   1
+  ],
+  "8": [
+   0.28,
+   1
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 26,
+ "ok": false
+}
