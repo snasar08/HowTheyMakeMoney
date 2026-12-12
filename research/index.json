@@ -1,0 +1,17 @@
+{
+  "https://sneakernews.com/2026/12/08/nike-caitlin-1-sea-of-red-kansas-city-chiefs-ih7423-601/": {
+    "file": "pages/c320f8a3901c.txt",
+    "fetched_at": "2026-12-12T19:10:38.745312+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://hypebeast.com/2026/9/nike-caitlin-1-chiefs-ih7423-601-first-look-release-info": {
+    "file": "pages/2b6170d33876.txt",
+    "fetched_at": "2026-12-12T19:10:39.144197+00:00",
+    "ok": true,
+    "chars": 10720,
+    "status": 200,
+    "final_url": "https://hypebeast.com/2026/9/nike-caitlin-1-chiefs-ih7423-601-first-look-release-info",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
