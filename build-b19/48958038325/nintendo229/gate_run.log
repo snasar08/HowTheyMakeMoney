@@ -1,0 +1,140 @@
+[toon] director: script, 10 sentences
+[plan] content/scripts/229-build-nintendo.json: planned with the current planner (21 shots)
+[plan] 0 plan-rule fails
+[budget] plan done: 8 s of 2520 s
+planpix 14 frames: bundle 28.0s, page+frames 106.3s
+planpix 14 frames: bundle 28.0s, page+frames 113.3s
+planpix 14 frames: bundle 28.0s, page+frames 113.5s
+[plan_pix] 21 previews of 21 shots in 142.0 s (7.93 s a frame): gate rules at plan time [('same_zone', 19)]
+planpix 48 frames: bundle 0.7s, page+frames 315.1s
+planpix 48 frames: bundle 0.8s, page+frames 316.1s
+planpix 48 frames: bundle 0.8s, page+frames 321.7s
+planpix 48 frames: bundle 0.9s, page+frames 286.6s
+planpix 48 frames: bundle 0.9s, page+frames 294.6s
+planpix 48 frames: bundle 0.8s, page+frames 292.0s
+planpix 28 frames: bundle 1.1s, page+frames 121.0s
+planpix 48 frames: bundle 1.1s, page+frames 170.7s
+[plan_pix] repair pass 0 shot 3 (fails ['product_small']): 3 candidates, 3 drawn, 3 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': None, 't0': None}
+[plan_pix] repair pass 0 shot 5 (fails ['hands_on_product']): 15 candidates, 15 drawn, 3 cut the window's fails, 5 no gain, 4 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.2, 'yaw': 0.4, 'dy': 0.05, 'dx': 0.5, 'fr': 0.38}, 't0': 89}
+[plan_pix] repair pass 0 shot 6 (fails ['product_small', 'product_unreadable']): 5 candidates, 5 drawn, 5 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': None, 't0': None}
+[plan_pix] repair pass 0 shot 8 (fails ['product_small']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 9 (fails ['occlusion', 'product_generic']): 15 candidates, 15 drawn, 8 cut the window's fails, 5 no gain, 2 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': -0.6, 'dy': 0.1, 'dx': -0.5, 'fr': 0.42}, 't0': 45}
+[plan_pix] repair pass 0 shot 10 (fails ['product_generic']): 15 candidates, 15 drawn, 3 cut the window's fails, 6 no gain, 1 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': -0.4, 'dy': 0.15, 'dx': 0.0, 'fr': 0.5}, 't0': 89}
+[plan_pix] repair pass 0 shot 11 (fails ['product_small']): 5 candidates, 5 drawn, 4 cut the window's fails, 1 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': None, 't0': None}
+[plan_pix] repair pass 0 shot 13 (fails ['product_small']): 3 candidates, 3 drawn, 3 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': None, 't0': None}
+[plan_pix] repair pass 0 shot 15 (fails ['product_small']): 3 candidates, 3 drawn, 2 cut the window's fails, 1 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': None, 't0': None}
+[plan_pix] repair pass 0 shot 17 (fails ['product_small']): 3 candidates, 3 drawn, 2 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': None, 't0': None}
+[plan_pix] repair pass 0 shot 18 (fails ['card_over_sign']): 15 candidates, 15 drawn, 9 cut the window's fails, 4 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.4, 'yaw': 0.6, 'dy': 0.0, 'dx': -0.5, 'fr': 0.3}, 't0': None}
+[plan_pix] repair pass 0 shot 19 (fails ['same_zone']): 7 candidates, 7 drawn, 6 cut the window's fails, 1 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.4, 'yaw': -0.6, 'dy': 0.0, 'dx': 0.5, 'fr': 0.3}, 't0': 4}
+[plan_pix] repair pass 0 shot 20 (fails ['face_cut']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 2 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 4 no gain, 10 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 1 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 6 no gain, 6 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 4 (partner []): 16 candidates, 16 drawn, 0 cut the window's fails, 10 no gain, 2 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 7 (partner []): 16 candidates, 16 drawn, 0 cut the window's fails, 7 no gain, 1 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 12 (partner []): 8 candidates, 8 drawn, 1 cut the window's fails, 6 no gain, 1 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 14 (partner []): 8 candidates, 8 drawn, 0 cut the window's fails, 7 no gain, 1 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 16 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 13 no gain, 1 worse, 0 rejected for new probe rules []; taken None
+planpix 18 frames: bundle 0.8s, page+frames 117.2s
+planpix 22 frames: bundle 0.8s, page+frames 135.1s
+planpix 22 frames: bundle 0.8s, page+frames 138.2s
+[plan_pix] repair pass 1 shot 8 (fails ['product_small']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1 shot 20 (fails ['face_cut']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1 shot 7 (partner []): 16 candidates, 16 drawn, 0 cut the window's fails, 5 no gain, 3 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1 shot 6 (partner []): 3 candidates, 3 drawn, 0 cut the window's fails, 2 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1 shot 19 (partner []): 2 candidates, 2 drawn, 0 cut the window's fails, 1 no gain, 1 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1 shot 18 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 5 no gain, 6 worse, 0 rejected for new probe rules []; taken None
+planpix 16 frames: bundle 0.8s, page+frames 104.0s
+planpix 18 frames: bundle 0.7s, page+frames 111.5s
+planpix 18 frames: bundle 0.7s, page+frames 113.1s
+[plan_pix] repair pass 2 shot 8 (fails ['product_small']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 2 shot 20 (fails ['face_cut']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 2 shot 7 (partner []): 16 candidates, 16 drawn, 0 cut the window's fails, 3 no gain, 4 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 2 shot 6 (partner []): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 2 shot 19 (partner []): 2 candidates, 2 drawn, 0 cut the window's fails, 1 no gain, 1 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 2 shot 18 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 2 no gain, 11 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repaired [6, 9, 19, 3, 5, 10, 11, 13, 15, 17, 18]; gate rules at plan time now []
+[budget] plan check done: 1208 s of 2520 s
+bundle 13.8s
+still 10 9.2s
+still 25 9.2s
+still 61 7.8s
+still 89 7.8s
+still 133 7.6s
+still 149 7.6s
+[warning] [.WebGL-0x147c03844c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 187 8.1s
+[warning] [.WebGL-0x378c03db9400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 196 8.4s
+still 232 7.8s
+still 240 7.8s
+still 276 7.8s
+still 285 7.8s
+[warning] [.WebGL-0x1d3c003c3a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 321 7.9s
+[warning] [.WebGL-0xa8c03809e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 329 7.9s
+still 365 8.0s
+still 373 8.0s
+[warning] [.WebGL-0x88c03916c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 409 8.5s
+[warning] [.WebGL-0x1e64037eae00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 418 8.4s
+still 454 8.0s
+still 462 8.0s
+still 498 8.0s
+still 507 7.9s
+[warning] [.WebGL-0x7ac0373ce00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 543 6.6s
+[warning] [.WebGL-0x3e04035cb600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 555 6.8s
+still 593 7.9s
+still 604 8.0s
+[warning] [.WebGL-0x2964003bf600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 642 7.9s
+[warning] [.WebGL-0x2974003bd000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 650 7.9s
+still 686 8.4s
+still 694 8.5s
+[warning] [.WebGL-0x1efc03bcc400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 730 8.1s
+[warning] [.WebGL-0x320400383600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 742 8.2s
+still 780 7.9s
+still 791 8.0s
+[warning] [.WebGL-0x96c0390ea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 829 8.2s
+[warning] [.WebGL-0x39e4037d0600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 837 8.1s
+still 873 8.0s
+still 881 8.0s
+still 907 7.9s
+still 918 7.9s
+still 940 8.9s
+still 951 8.6s
+[budget] gate done: 1560 s of 2520 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 686,
+   "detail": "looks like shot 12: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 50.8,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.325,
+  "jersey_colour_fails": 0
+ }
+}
