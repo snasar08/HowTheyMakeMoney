@@ -1,0 +1,207 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "ringearth",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 72
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 72
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "act",
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "ending_presenting"
+   ],
+   "tried": 97
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "ending_presenting"
+   ],
+   "tried": 79
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "act",
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "idle"
+   ],
+   "tried": 53
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "act",
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "idle"
+   ],
+   "tried": 47
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "kind": "act",
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "ending_presenting"
+   ],
+   "tried": 22
+  }
+ ],
+ "phase": {
+  "0": 1.2,
+  "1": 0.0,
+  "2": 1.8,
+  "3": 3.6,
+  "4": 1.2,
+  "5": 2.4
+ },
+ "demoted": [
+  {
+   "part": 11,
+   "shot": 11,
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "ringearth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 7,
+   "shot": 7,
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "payoff_cropped"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 585
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 585
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 629
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 629
+  },
+  {
+   "rule": "ending_presenting",
+   "shot": 15,
+   "frame": 674
+  },
+  {
+   "rule": "ending_presenting",
+   "shot": 15,
+   "frame": 674
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 2,
+   "frame": 91
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 10,
+   "frame": 425
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.01,
+   0
+  ],
+  "3": [
+   0.14,
+   1
+  ],
+  "4": [
+   0.0,
+   null
+  ],
+  "5": [
+   0.28,
+   4
+  ],
+  "6": [
+   0.24,
+   5
+  ],
+  "7": [
+   0.25,
+   2
+  ],
+  "8": [
+   0.26,
+   0
+  ]
+ },
+ "repeat_risk": {},
+ "inserts": "left to the render gate",
+ "runs": 56,
+ "ok": false
+}
