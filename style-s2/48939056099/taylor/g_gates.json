@@ -1,0 +1,79 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 668,
+   "detail": "motion 0.159 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 13,
+   "frame": 633,
+   "detail": "his face reads luma 38 (< 42) on a background of 115: too dark to read in this zone's light"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 687,
+   "detail": "shot 14 looks like shot 0: blurred-picture difference 33.6 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 59.3,
+  "hero_pct_median": 72.05,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.159,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "face_dark": [
+     13
+    ],
+    "idle": [
+     14
+    ],
+    "repeated_shot": [
+     9,
+     16
+    ]
+   },
+   "autofix": [
+    "shot 9: repeated picture - moved to the zone 'stage' of his world",
+    "shot 16: repeated picture - moved to the zone 'stage' of his world",
+    "shot 13: face too dark in the zone light - moved to the zone 'stage'",
+    "shot 14: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 9: the fix is undone - it would break plan rule 'act_type_repeat' at shot 9",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 9: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 16: verified on a real render, candidate 1 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_dark": [
+     13
+    ],
+    "idle": [
+     14
+    ],
+    "repeated_shot": [
+     14
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
