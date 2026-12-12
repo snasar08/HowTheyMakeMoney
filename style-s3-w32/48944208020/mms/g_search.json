@@ -1,0 +1,156 @@
+{
+ "baseline": {
+  "repeated_shot": 3,
+  "similar_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 9,
+   "part": 9,
+   "pick": {
+    "off": 0.8
+   },
+   "fails": "4->3",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 7,
+   "part": 7,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": 0.0
+   },
+   "fails": "3->2",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "high",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": 0.55
+   },
+   "fails": "2->1",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  4
+ ],
+ "rounds": 10,
+ "scale": "0.4",
+ "partners": {
+  "tried": [
+   3
+  ],
+  "moved": []
+ },
+ "replan": [
+  {
+   "round": 0,
+   "pairs": [
+    [
+     3,
+     4
+    ]
+   ],
+   "changed": [
+    3
+   ],
+   "picks": {
+    "3": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "mid"
+    }
+   },
+   "fails": "1->3",
+   "repeats": "1->2",
+   "kept": false
+  },
+  {
+   "round": 1,
+   "pairs": [
+    [
+     3,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "changed": [
+    3
+   ],
+   "picks": {
+    "3": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "near"
+    }
+   },
+   "fails": "1->3",
+   "repeats": "1->2",
+   "kept": false
+  },
+  {
+   "round": 2,
+   "pairs": [
+    [
+     3,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "changed": [
+    3
+   ],
+   "picks": {
+    "3": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "mid"
+    }
+   },
+   "fails": "1->3",
+   "repeats": "1->2",
+   "kept": false
+  }
+ ],
+ "final": {
+  "similar_shot": 1
+ },
+ "why": {
+  "4": [
+   "similar_shot"
+  ]
+ },
+ "renders": 44,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 927.1,
+ "per_still": 13.9
+}
