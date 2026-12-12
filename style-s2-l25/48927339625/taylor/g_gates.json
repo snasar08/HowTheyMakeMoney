@@ -1,0 +1,122 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_hidden",
+   "shot": 15,
+   "frame": 733,
+   "detail": "face 85 deg off the camera"
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 733,
+   "detail": "face 85 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 240,
+   "detail": "only 13.6% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 257,
+   "detail": "the product touches or leaves the frame edge [-0.723, -0.973, 0.6, 0.744]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 434,
+   "detail": "shot 9 looks like shot 6: blurred-picture difference 25.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 477,
+   "detail": "shot 10 looks like shot 0: blurred-picture difference 19.1 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 55.3,
+  "hero_pct_median": 68.65,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.192,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     15
+    ],
+    "face_dark": [
+     1
+    ],
+    "face_hidden": [
+     15
+    ],
+    "head_grey": [
+     1
+    ],
+    "idle": [
+     14
+    ],
+    "object_cut": [
+     5
+    ],
+    "product_small": [
+     5
+    ],
+    "repeated_shot": [
+     9,
+     10
+    ]
+   },
+   "autofix": [
+    "shot 15: face hidden, camera yaw 0.0",
+    "shot 1: his head read grey / violet in this zone - moved to the zone 'stage'",
+    "shot 5: insert object cut by the frame - camera variant 2",
+    "shot 9: repeated picture - moved to the zone 'stage' of his world",
+    "shot 10: repeated picture - moved to the zone 'backstage' of his world",
+    "shot 1: face too dark in the zone light - moved to the zone 'stage_corner'",
+    "shot 14: IDLE - not in the act_motion table: the take moved on to 11.2 s",
+    "shot 5: the fix is undone - it would break plan rule 'look_repeat' at shot 7",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 7",
+    "shot 1: the fix is undone - it would break plan rule 'look_repeat' at shot 7",
+    "shot 15: the fix is undone - it would break plan rule 'act_idle_plan' at shot 15"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     15
+    ],
+    "face_hidden": [
+     15
+    ],
+    "object_cut": [
+     5
+    ],
+    "product_small": [
+     5
+    ],
+    "repeated_shot": [
+     9,
+     10
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
