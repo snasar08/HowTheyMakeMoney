@@ -1,0 +1,69 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 163,
+   "detail": "motion 0.138 m / 0.6 s"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 769,
+   "detail": "shot 16 looks like shot 6: blurred-picture difference 26.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 54.9,
+  "hero_pct_median": 65.7,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.138,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     3
+    ],
+    "repeated_shot": [
+     10,
+     15,
+     16
+    ]
+   },
+   "autofix": [
+    "shot 10: repeated picture - moved to the zone 'studio' of his world",
+    "shot 15: repeated picture - moved to the zone 'studio' of his world",
+    "shot 16: repeated picture - moved to the zone 'stage' of his world",
+    "shot 3: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 10: the fix is undone - it would break plan rule 'look_repeat' at shot 11",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 15",
+    "shot 10: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 15: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 16: verified on a real render, candidate 0 kept (still repeats: the best of 3)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "idle": [
+     3
+    ],
+    "repeated_shot": [
+     16
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
