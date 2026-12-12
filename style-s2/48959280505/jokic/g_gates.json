@@ -1,0 +1,262 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_hidden",
+   "shot": 8,
+   "frame": 402,
+   "detail": "face 73 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 447,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "text_off_screen",
+   "shot": 9,
+   "frame": 447,
+   "detail": {
+    "n": 1,
+    "off": 1,
+    "offBox": [
+     {
+      "popup": "Mesh",
+      "box": [
+       -1.388,
+       1.919,
+       0.414,
+       2.962,
+       true
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 463,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 1,
+   "frame": 42,
+   "detail": "act 'slap_card' measures idle at act time [2.2, 2.87, 3.6] s in a wide cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 4,
+   "frame": 204,
+   "detail": "act 'dribble' measures idle at act time [3.93, 4.53, 5.2] s in a act-camera cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 11,
+   "frame": 525,
+   "detail": "act 'dribble' measures idle at act time [6.3, 6.83, 7.4] s in a mid cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 8,
+   "frame": 402,
+   "detail": "face 73 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 11,
+   "frame": 536,
+   "detail": "top-down: the lens is 17 deg above his head and his head is bent 21 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 11,
+   "frame": 552,
+   "detail": "top-down: the lens is 17 deg above his head and his head is bent 21 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 626,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 8,
+   "frame": 402,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.085,
+    "at": [
+     2,
+     1.9,
+     -1.3
+    ],
+    "size": [
+     0.31,
+     3.87,
+     0.31
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,-1.17,-1.8x1#8f97a6",
+     "Group@0.85,3.08,0.12x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 8,
+   "frame": 402,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.085,
+    "at": [
+     2,
+     1.9,
+     -1.3
+    ],
+    "size": [
+     0.31,
+     3.87,
+     0.31
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0,0x1#151018",
+     "Mesh:CylinderGeometry@0,-1.17,-1.8x1#8f97a6",
+     "Group@0.85,3.08,0.12x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 552,
+   "detail": "shot 11 looks like shot 10: blurred-picture difference 32.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 597,
+   "detail": "shot 12 looks like shot 0: blurred-picture difference 32.1 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 29,
+  "hero_pct_median": 62.650000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 1,
+  "min_motion": 0.12,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_idle_plan": [
+     1,
+     4,
+     11
+    ],
+    "back_view": [
+     8,
+     11
+    ],
+    "face_hidden": [
+     8
+    ],
+    "idle": [
+     9
+    ],
+    "pic_framing": [
+     4
+    ],
+    "repeated_shot": [
+     3,
+     5,
+     11,
+     12,
+     16
+    ],
+    "sit_idle": [
+     13
+    ],
+    "text_off_screen": [
+     9
+    ],
+    "unnamed_big_object": [
+     8
+    ]
+   },
+   "autofix": [
+    "shot 8: face hidden, camera yaw 0.0",
+    "shot 9: pull back for the text panel (k 1.15)",
+    "shot 11: mid picture camera nearer / straighter (k 0.493, a 0.3) - tiny hero or filmed from behind",
+    "shot 13: seated act, camera nearer and square on the paper (k 0.576)",
+    "shots [8]: act draws an unnamed object - 'dribble' instead",
+    "shot 3: repeated picture - moved to the zone 'gym' of his world",
+    "shot 5: repeated picture - moved to the zone 'field' of his world",
+    "shot 11: repeated picture - moved to the zone 'press' of his world",
+    "shot 12: repeated picture - moved to the zone 'press' of his world",
+    "shot 16: repeated picture - moved to the zone 'press' of his world",
+    "shot 4: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 9: IDLE - not in the act_motion table: the take moved on to 6.0 s",
+    "shot 8: the fix is undone - it would break plan rule 'act_idle_plan' at shot 8",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 11: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 12: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 3: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 3: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 5: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 11: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 12: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 16: verified on a real render, candidate 1 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_idle_plan": [
+     1,
+     4,
+     11
+    ],
+    "back_view": [
+     8,
+     11
+    ],
+    "face_hidden": [
+     8
+    ],
+    "idle": [
+     9
+    ],
+    "repeated_shot": [
+     11,
+     12
+    ],
+    "sit_idle": [
+     13
+    ],
+    "text_off_screen": [
+     9
+    ],
+    "unnamed_big_object": [
+     8
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
