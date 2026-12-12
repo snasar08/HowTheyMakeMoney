@@ -1,0 +1,16 @@
+{
+ "need": [
+  "sign_contract",
+  "tennis_backhand",
+  "tennis_forehand",
+  "tennis_serve"
+ ],
+ "done": [
+  "sign_contract",
+  "tennis_backhand",
+  "tennis_forehand",
+  "tennis_serve"
+ ],
+ "skipped": [],
+ "seconds": 686
+}

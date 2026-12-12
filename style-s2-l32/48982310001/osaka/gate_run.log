@@ -1,0 +1,296 @@
+bundle 17.5s
+still 2 28.3s
+still 202 22.5s
+[warning] HEROCLIP f402 shot 400
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f402 shot 400[39m
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f402 shot 400[39m
+still 402 25.4s
+[warning] HEROCLIP f602 shot 600
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f602 shot 600[39m
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f602 shot 600[39m
+still 602 25.4s
+still 802 25.3s
+still 1002 17.1s
+still 1202 18.1s
+still 1402 18.7s
+still 1602 19.0s
+still 1802 21.9s
+still 2002 17.6s
+still 2202 10.9s
+still 2402 10.9s
+still 2602 11.0s
+still 2802 11.0s
+still 3002 10.8s
+still 3202 13.5s
+still 3402 13.1s
+still 3602 14.7s
+still 3802 13.8s
+still 4002 13.6s
+still 4202 13.9s
+still 4402 11.3s
+still 4602 10.9s
+still 4802 10.5s
+still 5002 10.8s
+still 5202 11.3s
+still 5402 13.3s
+still 5602 13.1s
+still 5802 14.2s
+still 6002 13.7s
+still 6202 13.6s
+still 6402 14.0s
+still 6602 12.4s
+still 6802 11.0s
+still 7002 10.9s
+still 7202 11.1s
+still 7402 11.1s
+still 7602 11.6s
+still 7802 15.0s
+still 8002 13.4s
+still 8202 14.3s
+still 8402 14.0s
+still 8602 14.8s
+still 8802 13.9s
+[act_motion] {"need": ["sign_contract", "tennis_backhand", "tennis_forehand", "tennis_serve"], "done": ["sign_contract", "tennis_backhand", "tennis_forehand", "tennis_serve"], "skipped": [], "seconds": 686}
+[budget] act calibration done: 686 s of 1920 s
+planpix 5 frames: bundle 9.0s, page+frames 110.8s
+planpix 8 frames: bundle 8.0s, page+frames 121.9s
+planpix 8 frames: bundle 9.0s, page+frames 124.8s
+bundle 7.1s
+bundle 7.2s
+bundle 7.2s
+still 13 27.1s
+still 10 28.2s
+still 10 35.1s
+still 31 28.1s
+still 25 27.9s
+still 25 33.6s
+still 64 27.6s
+still 54 29.6s
+still 54 33.2s
+still 80 27.5s
+still 70 31.4s
+still 70 36.5s
+still 112 40.8s
+still 102 36.0s
+still 106 40.5s
+still 119 35.9s
+still 128 40.8s
+still 130 38.0s
+still 160 29.9s
+still 151 36.3s
+still 176 27.7s
+still 167 36.6s
+still 167 36.2s
+still 208 28.7s
+still 182 35.7s
+still 200 32.2s
+still 224 29.4s
+still 209 33.2s
+still 218 33.4s
+still 257 53.8s
+still 224 39.8s
+still 252 37.6s
+still 270 35.2s
+still 251 39.6s
+still 275 48.1s
+bundle 10.9s
+still 266 27.9s
+still 13 23.3s
+still 31 14.9s
+still 57 13.1s
+still 62 13.6s
+still 78 13.7s
+still 90 13.4s
+[shot_search] round 0: 21 candidates (21 rendered, 0 cached, 0 failed, 0 skipped by the clock; 649 s, 32.6 s a still), unresolved [4, 5, 6, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+[shot_search]   why: {"4": ["idle", "back_view", "back_view"], "5": ["idle"], "6": ["repeated_shot"], "9": ["repeated_shot"], "11": ["idle", "idle", "repeated_shot"], "12": ["idle", "text_off_screen", "idle", "text_off_screen", "unnamed_big_object", "unnamed_big_object", "unnamed_big_object", "unnamed_big_object"], "13": ["repeated_shot"], "14": ["idle", "idle"], "15": ["repeated_shot"], "16": ["idle", "idle", "repeated_shot"], "17": ["occlusion", "occlusion", "occlusion", "occlusion", "occlusion", "occlusion", "idle", "unnamed_big_object", "unnamed_big_object", "card_hidden", "back_view", "back_view", "repeated_shot"], "18": ["idle", "idle", "repeated_shot"], "19": ["repeated_shot"]}
+[shot_search] {"changed": [], "unresolved": [4, 5, 6, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19], "rounds": 1, "stopped": "deadline before round 1 (522 s left, confirm needs 577 s)", "failing": [4, 5, 6, 11, 12, 13, 14, 15, 16, 17, 18, 19], "renders": 21, "cached": 0, "failed": 0, "seconds": 651.4, "per_still": 32.6}
+[budget] search done: 1338 s of 1920 s
+[plan_pix] 21 previews of 21 shots in 0.0 s (17.02 s a frame): repeated_shot at plan time [6, 11, 13, 15, 16, 17, 18, 19], near [(9, 8, 35.45)]
+[plan_pix] repaired []; repeated_shot at plan time now [6, 11, 13, 15, 16, 17, 18, 19]
+[budget] plan check done: 1338 s of 1920 s
+bundle 6.4s
+bundle 7.7s
+bundle 7.8s
+still 302 35.4s
+still 2 40.4s
+still 602 43.6s
+still 1202 35.8s
+still 902 40.4s
+still 1502 40.1s
+still 2102 29.0s
+still 1802 27.0s
+still 2402 34.1s
+still 3002 37.9s
+still 3302 37.7s
+still 3902 30.8s
+still 2702 65.9s
+still 4202 39.7s
+still 4802 31.4s
+still 3602 30.6s
+still 5750 30.0s
+still 4502 47.2s
+still 5102 63.5s
+still 5402 23.6s
+bundle 7.4s
+bundle 7.5s
+bundle 7.4s
+still 302 26.2s
+still 2 27.2s
+still 602 28.4s
+[warning] HEROCLIP f1502 shot 1500
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f1502 shot 1500[39m
+still 902 25.7s
+still 1202 27.3s
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f1502 shot 1500[39m
+still 1502 81.0s
+still 1802 69.3s
+still 2102 70.1s
+still 2402 52.3s
+still 2702 46.9s
+[scan_fix] shot 13: candidate None {'k': 1.0, 'yaw': -0.25, 'dy': 0.3, 'dx': -0.4} has no clean start
+[scan_fix] shot 13: candidate None {'k': 1.0, 'yaw': 0.45, 'dy': 0.3, 'dx': -0.4} has no clean start
+[scan_fix] shot 13: candidate None {'k': 1.0, 'yaw': -0.45, 'dy': 0.3, 'dx': -0.4} has no clean start
+[scan_fix] shot 17: candidate None {'k': 1.0, 'yaw': -0.25, 'dy': 0.1, 'dx': -0.4} has no clean start
+[scan_fix] shot 17: candidate None {'k': 1.0, 'yaw': 0.45, 'dy': 0.1, 'dx': -0.4} has no clean start
+[scan_fix] shot 17: candidate None {'k': 1.0, 'yaw': -0.45, 'dy': 0.1, 'dx': -0.4} has no clean start
+[scan_fix] shot 17: candidate None {'k': 1.0, 'yaw': 0.1, 'dy': 0.1, 'dx': -0.4} has no clean start
+[scan_fix] shot 17: candidate None {'k': 1.0, 'yaw': -0.1, 'dy': 0.1, 'dx': -0.4} has no clean start
+[scan_fix] {"scanned": 20, "moved": [5, 12, 14, 13], "camera": [13], "unresolved": [4, 11, 17, 18], "renders": 30}
+[budget] scan fix done: 1801 s of 1920 s
+bundle 6.7s
+bundle 7.6s
+bundle 7.8s
+still 54 37.2s
+still 25 39.4s
+still 10 41.4s
+still 106 42.2s
+still 130 45.7s
+still 70 40.4s
+still 182 41.3s
+still 209 41.5s
+still 167 41.5s
+still 224 40.8s
+still 266 44.0s
+still 251 44.7s
+still 294 27.6s
+still 338 28.1s
+still 309 28.3s
+still 354 31.7s
+still 403 34.9s
+still 386 34.9s
+still 435 39.6s
+still 484 36.7s
+still 451 38.2s
+still 502 38.5s
+still 554 36.7s
+still 536 37.0s
+still 589 29.4s
+still 640 29.1s
+still 607 29.9s
+still 656 30.8s
+still 704 39.8s
+still 688 40.6s
+still 736 29.2s
+still 784 30.6s
+still 752 29.1s
+still 800 24.4s
+still 851 55.7s
+still 833 54.4s
+still 885 45.6s
+still 929 34.0s
+still 934 34.3s
+still 903 36.7s
+still 962 23.1s
+still 950 22.6s
+bundle 4.2s
+still 294 11.7s
+still 309 11.5s
+[verify] shot 6 candidate 0: repeats / fails ['repeated_shot', 'idle'] (31 s)
+bundle 4.3s
+still 294 11.6s
+still 309 11.9s
+[verify] shot 6 candidate 1: repeats / fails ['repeated_shot'] (31 s)
+bundle 4.3s
+still 294 11.5s
+still 309 11.7s
+[verify] shot 6 candidate 2: clean (31 s)
+bundle 4.3s
+still 536 14.6s
+still 554 14.3s
+[verify] shot 11 candidate 0: repeats / fails ['repeated_shot'] (37 s)
+bundle 4.3s
+still 536 14.2s
+still 554 14.3s
+[verify] shot 11 candidate 1: repeats / fails ['repeated_shot'] (37 s)
+bundle 4.2s
+still 536 14.1s
+still 554 13.9s
+[verify] shot 11 candidate 2: clean (36 s)
+bundle 4.2s
+still 640 11.9s
+still 656 12.1s
+[verify] shot 13 candidate 0: repeats / fails ['repeated_shot'] (32 s)
+bundle 4.3s
+still 640 11.7s
+still 656 11.8s
+[verify] shot 13 candidate 1: clean (31 s)
+bundle 4.2s
+still 736 11.8s
+still 752 11.8s
+[verify] shot 15 candidate 0: repeats / fails ['repeated_shot'] (32 s)
+bundle 4.2s
+still 736 11.7s
+still 752 11.8s
+[verify] shot 15 candidate 1: repeats / fails ['repeated_shot'] (32 s)
+bundle 4.3s
+still 736 11.8s
+still 752 11.9s
+[verify] shot 15 candidate 2: repeats / fails ['repeated_shot'] (32 s)
+bundle 4.3s
+still 736 15.2s
+still 752 15.0s
+[verify] shot 15 candidate 3: clean (38 s)
+bundle 7.0s
+bundle 7.9s
+bundle 8.0s
+still 54 36.9s
+still 25 41.2s
+still 10 41.1s
+still 70 39.5s
+still 130 44.6s
+still 106 43.3s
+still 167 39.7s
+still 209 40.4s
+still 182 39.8s
+still 224 38.3s
+still 266 42.3s
+still 251 42.1s
+still 294 27.9s
+still 338 27.4s
+still 309 28.5s
+still 354 30.4s
+still 403 35.9s
+still 386 35.4s
+still 435 38.2s
+still 484 34.6s
+still 451 38.3s
+still 502 40.1s
+still 554 37.0s
+still 536 34.0s
+still 640 27.0s
+still 589 31.7s
+still 607 29.7s
+still 656 29.6s
+still 704 41.2s
+still 688 40.2s
+still 736 38.1s
+still 784 32.0s
+still 752 37.3s
+still 800 30.1s
+still 851 28.5s
+still 833 28.7s
+still 929 34.1s
+still 885 40.0s
+still 903 36.7s
+still 962 36.3s
+still 934 35

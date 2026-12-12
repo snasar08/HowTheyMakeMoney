@@ -1,0 +1,273 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 4,
+   "frame": 224,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0.09 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 536,
+   "detail": "face cut: arms 0.003 m / 0.6 s (body-relative), body 0 m, hands 0.04 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 554,
+   "detail": "face cut: arms 0.01 m / 0.6 s (body-relative), body 0.01 m, hands 0.04 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 688,
+   "detail": "mid cut: arms 0.154 m / 0.6 s (body-relative), body 0.13 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 704,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 0.09 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 784,
+   "detail": "motion 0.132 m / 0.6 s, body 0.11 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 800,
+   "detail": "motion 0.109 m / 0.6 s, body 0.08 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "card_small",
+   "shot": 17,
+   "frame": 851,
+   "detail": "card text is 6.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 4,
+   "frame": 199,
+   "detail": "act 'tennis_forehand' measures idle at act time [3.13, 3.63, 4.17] s in a wide cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 11,
+   "frame": 523,
+   "detail": "act 'tennis_serve' measures idle at act time [3.9, 4.5, 5.2] s in a face cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 4,
+   "frame": 199,
+   "detail": "wide picture of 'tennis_forehand': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 10,
+   "frame": 471,
+   "detail": "wide picture of 'tennis_serve': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 11,
+   "frame": 523,
+   "detail": "face picture of 'tennis_serve': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 14,
+   "frame": 676,
+   "detail": "mid picture of 'tennis_backhand': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 18,
+   "frame": 872,
+   "detail": "mid picture of 'laptop_chart' at k 0.4 (< 0.55): his bent head fills the frame width (face_cut); keep k >= 0.55"
+  },
+  {
+   "rule": "back_view",
+   "shot": 4,
+   "frame": 209,
+   "detail": "top-down: the lens is 24 deg above his head and his head is bent 22 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 4,
+   "frame": 224,
+   "detail": "top-down: the lens is 24 deg above his head and his head is bent 21 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 800,
+   "detail": "shot 16 looks like shot 3: blurred-picture difference 28.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 851,
+   "detail": "shot 17 looks like shot 10: blurred-picture difference 31.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 903,
+   "detail": "shot 18 looks like shot 7: blurred-picture difference 28.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 934,
+   "detail": "shot 19 looks like shot 7: blurred-picture difference 28.1 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 31.3,
+  "hero_pct_median": 57.95,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 7,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_idle_plan": [
+     4,
+     11,
+     17,
+     18
+    ],
+    "back_view": [
+     4,
+     17
+    ],
+    "card_hidden": [
+     17
+    ],
+    "idle": [
+     4,
+     11,
+     14,
+     16,
+     17,
+     18
+    ],
+    "occlusion": [
+     17
+    ],
+    "pic_framing": [
+     4,
+     10,
+     11,
+     14,
+     18
+    ],
+    "repeated_shot": [
+     6,
+     11,
+     13,
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    "unnamed_big_object": [
+     17
+    ]
+   },
+   "autofix": [
+    "shot 17: swing camera + drop foreground people",
+    "shot 4: wide picture camera nearer / straighter (k 0.722, a 0.54) - tiny hero or filmed from behind",
+    "shot 17: back view, camera yaw 0.0",
+    "shots [17, 18]: act draws an unnamed object - 'laptop_chart' instead",
+    "shot 6: repeated picture - moved to the zone 'field' of his world",
+    "shot 11: repeated picture - moved to the zone 'locker_corner' of his world",
+    "shot 13: repeated picture - moved to the zone 'gym' of his world",
+    "shot 15: repeated picture - moved to the zone 'gym' of his world",
+    "shot 16: repeated picture - moved to the zone 'locker' of his world",
+    "shot 17: repeated picture - moved to the zone 'press' of his world",
+    "shot 18: repeated picture - moved to the zone 'locker' of his world",
+    "shot 19: repeated picture - moved to the zone 'press' of his world",
+    "shot 4: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 10: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 11: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 14: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 18: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 17: framing - camera pulled back (k 1.0)",
+    "shot 4: IDLE - not in the act_motion table: the take moved on to 3.2 s",
+    "shot 11: IDLE - the take starts at 0.2 s (act_motion table: both gate frames move)",
+    "shot 14: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 16: IDLE - not in the act_motion table: the take moved on to 10.0 s",
+    "shot 17: IDLE - not in the act_motion table: the take moved on to 0.5 s",
+    "shot 18: IDLE - the take starts at 3.6 s (act_motion table: both gate frames move)",
+    "shot 6: the fix is undone - it would break plan rule 'act_type_repeat' at shot 6",
+    "shot 10: the fix is undone - it would break plan rule 'card_framing' at shot 10",
+    "shot 13: the fix is undone - it would break plan rule 'act_idle_plan' at shot 13",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 15",
+    "shot 16: the fix is undone - it would break plan rule 'look_repeat' at shot 16",
+    "shot 17: the fix is undone - it would break plan rule 'look_repeat' at shot 17",
+    "shot 19: the fix is undone - it would break plan rule 'look_repeat' at shot 19",
+    "shot 17: IDLE - the act changes to 'laptop_chart' (the start could not cure it without breaking a plan rule)",
+    "shot 6: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 11: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 13: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 15: verified on a real render, candidate 3 kept (repeats nothing)",
+    "shot 16: no time to verify more candidates",
+    "shot 17: no time to verify more candidates",
+    "shot 18: no time to verify more candidates",
+    "shot 19: no time to verify more candidates"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_idle_plan": [
+     4,
+     11
+    ],
+    "back_view": [
+     4
+    ],
+    "card_small": [
+     17
+    ],
+    "idle": [
+     4,
+     11,
+     14,
+     16
+    ],
+    "pic_framing": [
+     4,
+     10,
+     11,
+     14,
+     18
+    ],
+    "repeated_shot": [
+     16,
+     17,
+     18,
+     19
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
