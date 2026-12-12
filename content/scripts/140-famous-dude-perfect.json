@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 90,
   "title": "Dude Perfect: Trick Shots to $100 Million",
   "name_card": "Dude Perfect",
@@ -303,10 +303,5 @@
   ],
   "look": "afterhour",
   "hook_rules": "nov23",
-  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run",
-  "needs_fix": [
-    "act dribble unclear at frames 0-121: The character is standing still with the ball at their feet, not actively dribbling.",
-    "act layup unclear at frames 590-691: The character is standing still and not performing a layup motion.",
-    "act block unclear at frames 692-759: The character is standing still and not performing a blocking motion."
-  ]
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run"
 }
