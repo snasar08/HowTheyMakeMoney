@@ -1,0 +1,71 @@
+{
+  "https://golfmonthly.com/news/how-much-money-scottie-scheffler-caddie-made-2026": {
+    "file": "pages/99f3647a11ac.txt",
+    "fetched_at": "2026-12-12T21:20:16.253116+00:00",
+    "ok": true,
+    "chars": 13320,
+    "status": 200,
+    "final_url": "https://www.golfmonthly.com/news/how-much-money-scottie-scheffler-caddie-made-2026",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.essentiallysports.com/golf-news-how-many-pros-did-scottie-schefflers-caddie-ted-scott-beat-in-2026-earnings/": {
+    "file": "pages/2080a961938d.txt",
+    "fetched_at": "2026-12-12T21:20:17.003928+00:00",
+    "ok": false,
+    "error": "HTTP 410"
+  },
+  "https://en.wikipedia.org/wiki/Ted_Scott_(caddie)": {
+    "file": "pages/ac99ed63454d.txt",
+    "fetched_at": "2026-12-12T21:20:17.569956+00:00",
+    "ok": true,
+    "chars": 16186,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Ted_Scott_(caddie)",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://golfchannel.com/pga-tour/news/scottie-scheffler-tiger-woods-pga-tour-career-money-list": {
+    "file": "pages/f1e8e5b6be87.txt",
+    "fetched_at": "2026-12-12T21:20:18.224042+00:00",
+    "ok": true,
+    "chars": 4501,
+    "status": 200,
+    "final_url": "https://www.golfchannel.com/pga-tour/news/scottie-scheffler-tiger-woods-pga-tour-career-money-list",
+    "content_type": "text/html;charset=UTF-8"
+  },
+  "https://heavy.com/sports/golf/scottie-scheffler-caddie-ted-scott-earnings-pga-tour/": {
+    "file": "pages/790ff17b58cf.txt",
+    "fetched_at": "2026-12-12T21:20:18.812224+00:00",
+    "ok": true,
+    "chars": 9982,
+    "status": 200,
+    "final_url": "https://heavy.com/sports/golf/scottie-scheffler-caddie-ted-scott-earnings-pga-tour/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.hitc.com/how-much-money-ted-scott-has-earned-caddying-for-scottie-scheffler-in-2026-compared-to-brooks-koepka/": {
+    "file": "pages/5582bf7db7c8.txt",
+    "fetched_at": "2026-12-12T21:20:19.736915+00:00",
+    "ok": true,
+    "chars": 5744,
+    "status": 200,
+    "final_url": "https://www.hitc.com/how-much-money-ted-scott-has-earned-caddying-for-scottie-scheffler-in-2026-compared-to-brooks-koepka/",
+    "content_type": "text/html"
+  },
+  "https://www.nbcsports.com/golf/news/projecting-how-much-money-scottie-schefflers-caddie-ted-scott-made-this-season": {
+    "file": "pages/487372162558.txt",
+    "fetched_at": "2026-12-12T21:20:20.716312+00:00",
+    "ok": true,
+    "chars": 8765,
+    "status": 200,
+    "final_url": "https://www.nbcsports.com/golf/news/projecting-how-much-money-scottie-schefflers-caddie-ted-scott-made-this-season",
+    "content_type": "text/html;charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Scottie_Scheffler": {
+    "file": "pages/467be606933b.txt",
+    "fetched_at": "2026-12-12T21:20:21.609843+00:00",
+    "ok": true,
+    "chars": 104619,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Scottie_Scheffler",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
