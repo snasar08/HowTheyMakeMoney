@@ -1,0 +1,41 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "work_hidden",
+   "shot": 12,
+   "frame": 467,
+   "detail": "his head (nearer the camera) covers 12% of the step object (> 10%)"
+  },
+  {
+   "rule": "work_hidden",
+   "shot": 16,
+   "frame": 643,
+   "detail": "his head (nearer the camera) covers 13% of the step object (> 10%)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 467,
+   "detail": "looks like shot 1: SSIM 0.52 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 3,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (267 s left, a round takes 405 s)"
+}
