@@ -1,0 +1,50 @@
+{
+  "https://www.youtube.com/premium": {
+    "file": "pages/311939c83948.txt",
+    "fetched_at": "2026-12-12T16:28:47.529067+00:00",
+    "ok": true,
+    "chars": 170,
+    "status": 200,
+    "final_url": "https://www.youtube.com/premium",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://support.google.com/youtube/answer/6308116": {
+    "file": "pages/5469bc5e4487.txt",
+    "fetched_at": "2026-12-12T16:28:48.270377+00:00",
+    "ok": true,
+    "chars": 17672,
+    "status": 200,
+    "final_url": "https://support.google.com/youtube/answer/6308116",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.tubefilter.com/newsletter/youtube-is-done-paying-for-ai-slop-music/": {
+    "file": "pages/567ae028594f.txt",
+    "fetched_at": "2026-12-12T16:28:49.166137+00:00",
+    "ok": true,
+    "chars": 10094,
+    "status": 200,
+    "final_url": "https://www.tubefilter.com/newsletter/youtube-is-done-paying-for-ai-slop-music/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://blog.youtube/news-and-events/youtube-music-premium-paid-out/": {
+    "file": "pages/e18d572dabc0.txt",
+    "fetched_at": "2026-12-12T16:28:49.667073+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://en.wikipedia.org/wiki/YouTube_Premium": {
+    "file": "pages/0cd9c3668a39.txt",
+    "fetched_at": "2026-12-12T16:28:50.506763+00:00",
+    "ok": true,
+    "chars": 54781,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/YouTube_Premium",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://blog.youtube/inside-youtube/the-future-of-youtube-music-2026/": {
+    "file": "pages/edc48694b0b5.txt",
+    "fetched_at": "2026-12-12T16:28:50.960650+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  }
+}
