@@ -2790,13 +2790,19 @@ def act_swap_candidates(shots: list, i: int, forbid_acts=(), limit: int = 2, wid
     if not (o.get("build") and not o.get("cam") and not a.get("pins") and kind and kind not in CAP_FIXED and kind not in DOOR_ACTS and o.get("chars")):
         return []
     figure = any(c.get("kind") == "screen" for c in o.get("cards") or [])
-    around = {(shots[j].get("act") or {}).get("kind") for j in range(max(0, i - 2), min(len(shots), i + 3)) if j != i} | set(forbid_acts)
+    around2 = {(shots[j].get("act") or {}).get("kind") for j in range(max(0, i - 2), min(len(shots), i + 3)) if j != i}
+    around1 = {(shots[j].get("act") or {}).get("kind") for j in (i - 1, i + 1) if 0 <= j < len(shots)}
+    around = around2 | set(forbid_acts)
     used: dict = {}
     for q in shots:
         k = (q.get("act") or {}).get("kind")
         if q.get("build") and k and not (q.get("act") or {}).get("pins"):
             used[k] = used.get(k, 0) + 1
-    pool = [x for x in dict.fromkeys(tuple(ACT_SUBS.get(kind, ())) + tuple(PARTNER_FREE_SUBS.get(kind, ()))) if x != kind and x not in around and used.get(x, 0) < ACT_CAP and (x not in FIGURE_SUBS or x in ("cash_cart", "push_button") or figure)]
+    subs = tuple(dict.fromkeys(tuple(ACT_SUBS.get(kind, ())) + tuple(PARTNER_FREE_SUBS.get(kind, ()))))
+    mk_pool = lambda ar: [x for x in subs if x != kind and x not in ar and used.get(x, 0) < ACT_CAP and (x not in FIGURE_SUBS or x in ("cash_cart", "push_button") or figure)]      # noqa: E731
+    pool = mk_pool(around)
+    if not pool:      # Dec 12 (B25, spotify231 shot 9: hand_disc x3 on one line, every other free act was 2 shots away = no swap, the repeat stayed): when nothing is free outside the 2 shots either side, an act that sits 2 shots away (not the one right beside it, never a partner's act) is allowed
+        pool = mk_pool(around1 | set(forbid_acts))
     order = list(pool)
     pool = sorted(pool, key=lambda x: (x not in HANDS_ON_SUBS, used.get(x, 0), order.index(x)))
     out = []

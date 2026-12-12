@@ -76,7 +76,7 @@ def test_balance_faces_moves_a_frontal_shot_to_a_profile_slot():
 def test_no_two_close_ups_within_two_shots_in_a_planned_reel():
     for stem in ("229-build-nintendo", "230-build-ikea", "231-build-spotify"):
         shots = _plan(stem)
-        bad = [i for i, s in enumerate(shots) if s.get("alt") and framing.near_close(shots, i, s["alt"])]
+        bad = [i for i, s in enumerate(shots) if s.get("alt") and framing.is_close(s["alt"]) and framing.near_close(shots, i, s["alt"])]      # (B25: near_close also covers a wide beside a wide, which an act with a partner box cannot always avoid)
         assert not bad, (stem, bad)
 
 

@@ -152,14 +152,18 @@ def _face_angle(s: dict, frac: float) -> float | None:
     return math.degrees(math.acos(max(-1.0, min(1.0, (f[0] * c[0] + f[1] * c[1]) / (lf * lc)))))
 
 
+PRODUCT_ACTS = ("carry_in", "eat_bite")      # acts whose subject is a thing in his hands: the lens must be a medium or closer (carry_framed)
 CARRY_MIN_FR = 0.42      # a carry_in shot is framed at least a medium (hero >= 42% of the frame): the carried piece is the subject and must read
 
 
 def carry_framed(s: dict) -> bool:
     """Dec 10 (Nintendo cloud 48588032593, eye check: "the desk he carries is tiny and dark, far away in a dim corner"): a carry_in shot never takes the full-size (far) class or a low angle: the piece in his arms must be big enough to read"""
-    if (s.get("act") or {}).get("kind") != "carry_in":
+    kind = (s.get("act") or {}).get("kind")
+    if kind not in PRODUCT_ACTS:
         return True
     a = s.get("alt") or {}
+    if kind == "eat_bite":      # Dec 12 (B25, subway240 shot 4: product_small 0.056 < 0.08 on a WIDE lens, the food he bites is a small thing in a whole-room frame; the medium low-angle lens of shots 3 / 5 passed): the food is the subject, a wide lens never shows it
+        return a.get("fr") is None or float(a["fr"]) >= CARRY_MIN_FR
     return a.get("fr") is None or (float(a["fr"]) >= CARRY_MIN_FR and a.get("camY") is None)
 
 
@@ -438,13 +442,29 @@ def is_close(alt: dict | None) -> bool:
     return float((alt or {}).get("fr") or 0) >= CLOSE_FR
 
 
+WIDE_FR = 0.36      # a size class at or below this is a WIDE shot (the whole room in frame: the 0.30 base lens, the 0.34 aisle lens)
+
+
+def is_wide(alt: dict | None) -> bool:
+    fr = (alt or {}).get("fr")
+    return fr is not None and float(fr) <= WIDE_FR
+
+
 def near_close(shots: list, i: int, alt: dict) -> bool:
     """Dec 11 (IKEA build2d: repeated_shot 13 vs 12, every one of 15 candidate cameras failed it): a CLOSE-UP within 2 shots of another close-up is the same picture to the gate's 32x57 grayscale SSIM (measured, 24 stills: close next to close 16 of 22 over the 0.45 limit,
-    close-ups alone 9 of 21, any other size 8 of 40) whatever the side / swing / position: the hero fills the frame in front of the same wall. A slot that makes shot i a close-up beside another close-up is never offered."""
+    close-ups alone 9 of 21, any other size 8 of 40) whatever the side / swing / position: the hero fills the frame in front of the same wall. A slot that makes shot i a close-up beside another close-up is never offered.
+    Dec 12 (B25, cloud 49000056149 = 13 fails: subway 9 / 13, pixar 22, spotify 9 were all WIDE next to WIDE; 4 of 7 adjacent wide pairs failed repeated_shot, 0 of 15 adjacent medium pairs): the whole room is in frame in both, the card and the back wall make the same
+    luminance layout. A slot that makes shot i a WIDE shot right beside (the shot before / after) another wide one is never offered either."""
     s = shots[i]
-    if not is_close(alt) or s.get("cam") or s.get("insert") or (s.get("act") or {}).get("pins"):
+    if s.get("cam") or s.get("insert") or (s.get("act") or {}).get("pins"):
         return False
-    return any(0 <= j < len(shots) and j != i and shots[j].get("build") and not shots[j].get("cam") and not (shots[j].get("act") or {}).get("pins") and is_close(shots[j].get("alt")) for j in (i - 2, i - 1, i + 1, i + 2))
+    if is_close(alt):
+        kind, reach = is_close, (i - 2, i - 1, i + 1, i + 2)
+    elif is_wide(alt):
+        kind, reach = is_wide, (i - 1, i + 1)
+    else:
+        return False
+    return any(0 <= j < len(shots) and j != i and shots[j].get("build") and not shots[j].get("cam") and not (shots[j].get("act") or {}).get("pins") and kind(shots[j].get("alt")) for j in reach)
 
 
 def balance_faces(shots: list) -> int:
