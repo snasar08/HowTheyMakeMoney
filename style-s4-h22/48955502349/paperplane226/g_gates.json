@@ -1,0 +1,232 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "product_generic",
+   "shot": 0,
+   "frame": 5,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 5,
+   "frame": 126,
+   "detail": "a forearm shows 1.7 x the hand's size on screen (21% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 7,
+   "frame": 177,
+   "detail": "step object covers 12.1% of the frame (< 15%)"
+  },
+  {
+   "rule": "work_hidden",
+   "shot": 10,
+   "frame": 262,
+   "detail": "his head (nearer the camera) covers 11% of the step object (> 10%)"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 11,
+   "frame": 281,
+   "detail": "step object covers 14.4% of the frame (< 15%)"
+  },
+  {
+   "rule": "obj_occluded",
+   "shot": 15,
+   "frame": 451,
+   "detail": [
+    {
+     "name": "BoxGeometry",
+     "area": 0.311
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.297
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.292
+    }
+   ]
+  },
+  {
+   "rule": "object_buried",
+   "shot": 17,
+   "frame": 545,
+   "detail": "99% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 20,
+   "frame": 693,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "object_buried",
+   "shot": 20,
+   "frame": 710,
+   "detail": "99% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "object_buried",
+   "shot": 21,
+   "frame": 742,
+   "detail": "75% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 23,
+   "frame": 837,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 23,
+   "frame": 850,
+   "detail": "step object covers 14.4% of the frame (< 15%)"
+  },
+  {
+   "rule": "obj_occluded",
+   "shot": 28,
+   "frame": 1047,
+   "detail": [
+    {
+     "name": "BoxGeometry",
+     "area": 0.501
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.486
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.48
+    }
+   ]
+  },
+  {
+   "rule": "obj_occluded",
+   "shot": 29,
+   "frame": 1095,
+   "detail": [
+    {
+     "name": "CylinderGeometry",
+     "area": 0.15
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.15
+    }
+   ]
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 451,
+   "detail": "looks like shot 12: SSIM 0.58 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 27,
+   "frame": 999,
+   "detail": "looks like shot 12: SSIM 0.45 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 228,
+   "detail": "insert looks like the earlier insert of shot 7: object-crop SSIM 0.65 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 358,
+   "detail": "insert looks like the earlier insert of shot 7: object-crop SSIM 0.67 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 23,
+   "frame": 837,
+   "detail": "insert looks like the earlier insert of shot 7: object-crop SSIM 0.49 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 26,
+   "frame": 951,
+   "detail": "insert looks like the earlier insert of shot 13: object-crop SSIM 0.49 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 126,
+   "detail": "insert shows the same object as the earlier insert of shot 3 (height 0.115 / 0.115 m, width 0.31 / 0.31 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 177,
+   "detail": "insert shows the same object as the earlier insert of shot 3 (height 0.115 / 0.115 m, width 0.31 / 0.31 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 21,
+   "frame": 742,
+   "detail": "insert shows the same object as the earlier insert of shot 18 (height 0.068 / 0.068 m, width 0.31 / 0.31 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 254,
+   "detail": "same composition as shot 2 (looks like shot 2): his head box (-0.14, 0.05, 0.21) vs (0.4, 0.08, 0.21) mirror-folded, camera 12 vs 17 deg up, the same rect table: another size, height, side or table"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 404,
+   "detail": "same composition as shot 8 (looks like shot 8): his head box (-0.14, 0.32, 0.24) vs (-0.4, 0.32, 0.21) mirror-folded, camera 3 vs 1 deg up, the same rect table: another size, height, side or table"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 498,
+   "detail": "same composition as shot 2 (looks like shot 2): his head box (-0.14, 0.05, 0.21) vs (0.4, 0.08, 0.21) mirror-folded, camera 24 vs 17 deg up, the same rect table: another size, height, side or table"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 22,
+   "frame": 791,
+   "detail": "same composition as shot 8 (looks like shot 8): his head box (-0.14, 0.34, 0.24) vs (-0.4, 0.32, 0.21) mirror-folded, camera 6 vs 1 deg up, the same rect table: another size, height, side or table"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 28,
+   "frame": 1047,
+   "detail": "same composition as shot 6 (looks like shot 6): his head box (-0.4, 0.32, 0.24) vs (-0.14, 0.32, 0.21) mirror-folded, camera 17 vs 16 deg up, the same rect table: another size, height, side or table"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 29,
+   "frame": 1095,
+   "detail": "same composition as shot 8 (looks like shot 8): his head box (-0.14, 0.32, 0.21) vs (-0.4, 0.32, 0.21) mirror-folded, camera 2 vs 1 deg up, the same rect table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 60,
+  "shots": 30,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 29,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (417 s left, a round takes 608 s)"
+}
