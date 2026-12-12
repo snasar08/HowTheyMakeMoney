@@ -1,0 +1,114 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 2,
+   "frame": 112,
+   "detail": "his head box [-0.275, -0.295, 1.383, 0.5] is only 77% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 447,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 463,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "back_view",
+   "shot": 7,
+   "frame": 357,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 21 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 7,
+   "frame": 373,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 21 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 626,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 29,
+  "hero_pct_median": 56.099999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.12,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     8
+    ],
+    "idle": [
+     7,
+     9
+    ],
+    "repeated_shot": [
+     2,
+     5,
+     12
+    ],
+    "sit_idle": [
+     13
+    ]
+   },
+   "autofix": [
+    "shot 8: mid picture camera nearer / straighter (k 0.493, a 0.3) - tiny hero or filmed from behind",
+    "shot 13: seated act, camera nearer and square on the paper (k 0.68)",
+    "shot 2: repeated picture - moved to the zone 'gym' of his world",
+    "shot 5: repeated picture - moved to the zone 'gym' of his world",
+    "shot 12: repeated picture - moved to the zone 'press' of his world",
+    "shot 7: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 9: IDLE - not in the act_motion table: the take moved on to 6.0 s",
+    "shot 5: the fix is undone - it would break plan rule 'look_repeat' at shot 5",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 8: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 12: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 7: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 2: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 7: IDLE - the act changes to 'dribble' (the start could not cure it without breaking a plan rule)",
+    "shot 2: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 5: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 12: verified on a real render, candidate 2 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     7
+    ],
+    "face_cut": [
+     2
+    ],
+    "idle": [
+     9
+    ],
+    "sit_idle": [
+     13
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
