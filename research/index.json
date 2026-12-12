@@ -1,0 +1,65 @@
+{
+  "https://en.wikipedia.org/wiki/Teddy_bear_toss": {
+    "file": "pages/ac29fc1f3e59.txt",
+    "fetched_at": "2026-12-12T18:54:52.486120+00:00",
+    "ok": true,
+    "chars": 14484,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Teddy_bear_toss",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.hersheybears.com/news/hershey-bears-2026-teddy-bear-toss-collects-81-796-stuffed-animals/": {
+    "file": "pages/87586efdf858.txt",
+    "fetched_at": "2026-12-12T18:54:52.836843+00:00",
+    "ok": true,
+    "chars": 4008,
+    "status": 200,
+    "final_url": "https://www.hersheybears.com/news/hershey-bears-2026-teddy-bear-toss-collects-81-796-stuffed-animals",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.psu.edu/news/hershey/story/2025-giant-teddy-bear-toss-benefits-penn-state-health-childrens-hospital": {
+    "file": "pages/f01034faf58c.txt",
+    "fetched_at": "2026-12-12T18:54:53.406490+00:00",
+    "ok": true,
+    "chars": 2143,
+    "status": 200,
+    "final_url": "https://www.psu.edu/news/hershey/story/2025-giant-teddy-bear-toss-benefits-penn-state-health-childrens-hospital",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.oursportscentral.com/guides/teddy-bear-toss/": {
+    "file": "pages/caf3dbb4cdd3.txt",
+    "fetched_at": "2026-12-12T18:54:53.895589+00:00",
+    "ok": true,
+    "chars": 16591,
+    "status": 200,
+    "final_url": "https://www.oursportscentral.com/guides/teddy-bear-toss/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://globalnews.ca/news/11558620/kitchener-rangers-edge-london-knights-ohl-teddy-bear-toss-record": {
+    "file": "pages/93983d9c3311.txt",
+    "fetched_at": "2026-12-12T18:54:54.432964+00:00",
+    "ok": true,
+    "chars": 9557,
+    "status": 200,
+    "final_url": "https://globalnews.ca/news/11558620/kitchener-rangers-edge-london-knights-ohl-teddy-bear-toss-record/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://inquirer.com/flyers/hershey-teddy-bear-toss-record-20250109.html": {
+    "file": "pages/5f11226ed7ce.txt",
+    "fetched_at": "2026-12-12T18:54:55.263836+00:00",
+    "ok": true,
+    "chars": 24334,
+    "status": 200,
+    "final_url": "https://www.inquirer.com:443/flyers/hershey-teddy-bear-toss-record-20250109.html",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://thehockeynews.com/nhl/vancouver-canucks/players/tossing-teddies-from-kamloops-to-abbotsford-the-history-of-hockey-s-great-holiday-tradition": {
+    "file": "pages/962d8b1e8695.txt",
+    "fetched_at": "2026-12-12T18:54:56.340102+00:00",
+    "ok": true,
+    "chars": 5704,
+    "status": 200,
+    "final_url": "https://thehockeynews.com/nhl/vancouver-canucks/players/tossing-teddies-from-kamloops-to-abbotsford-the-history-of-hockey-s-great-holiday-tradition",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
