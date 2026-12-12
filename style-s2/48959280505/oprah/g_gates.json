@@ -1,0 +1,121 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 5,
+   "frame": 284,
+   "detail": "wide cut: arms 1.015 m / 0.6 s (body-relative), body 0.94 m, hands 0.16 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 653,
+   "detail": "motion 0.092 m / 0.6 s, body 0.08 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 16,
+   "frame": 801,
+   "detail": "his head box [-1.174, -0.109, 0.734, 0.877] is only 91% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 5,
+   "frame": 256,
+   "detail": "act 'slap_card' measures idle at act time [0.4, 0.93, 1.57] s in a wide cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 472,
+   "detail": "shot 9 looks like shot 6: blurred-picture difference 29.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 566,
+   "detail": "shot 11 looks like shot 6: blurred-picture difference 32.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 775,
+   "detail": "shot 15 looks like shot 6: blurred-picture difference 31.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.5,
+  "hero_pct_median": 66.4,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.092,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_idle_plan": [
+     5
+    ],
+    "face_cut": [
+     16
+    ],
+    "idle": [
+     5,
+     6,
+     13
+    ],
+    "repeated_shot": [
+     9,
+     13,
+     15
+    ]
+   },
+   "autofix": [
+    "shot 9: repeated picture - moved to the zone 'premiere' of his world",
+    "shot 13: repeated picture - moved to the zone 'edit' of his world",
+    "shot 15: repeated picture - moved to the zone 'set' of his world",
+    "shot 5: IDLE - the take starts at 5.0 s (act_motion table: both gate frames move)",
+    "shot 6: IDLE - not in the act_motion table: the take moved on to 2.1 s",
+    "shot 13: IDLE - not in the act_motion table: the take moved on to 7.5 s",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+    "shot 5: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+    "shot 6: IDLE - the act changes to 'stamp_papers' (the start could not cure it without breaking a plan rule)",
+    "shot 9: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 13: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 15: verified on a real render, candidate 2 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_idle_plan": [
+     5
+    ],
+    "face_cut": [
+     16
+    ],
+    "idle": [
+     5,
+     13
+    ],
+    "repeated_shot": [
+     9,
+     11,
+     15
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
