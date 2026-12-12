@@ -993,7 +993,9 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
         if sx.get("pic") in ("wide", "mid") and sx.get("wr"):
             wr = dict(sx["wr"])
             td = any(x["shot"] == i and x["rule"] == "back_view" and "top-down" in str(x.get("detail")) for x in verdict["fails"])      # Dec 11 (L7): a top-down lens comes DOWN (h x 0.7: 40% lower each round), not just nearer
-            wr.update({"k": round(max(0.4, float(wr.get("k", 1.0) or 1.0) * 0.85), 3), "a": round(float(wr.get("a", 0.0) or 0.0) * 0.6, 3), "h": round(max(0.2, float(wr.get("h", 1.0) or 1.0) * 0.7) if td else min(float(wr.get("h", 1.0) or 1.0), 0.9), 3), "picFix": int(wr.get("picFix", 0)) + 1})
+            tiny_m = [float(m) for x in verdict["fails"] if x["shot"] == i and x["rule"] == "hero_tiny" for m in re.findall(r"is (\d+)% of the frame height", str(x.get("detail") or ""))]
+            kf = min(0.85, min(tiny_m) / 45.0) if tiny_m else 0.85      # Dec 12 (L35, dolly 16: a 15% step left the guitar wide at 37 - 38% < 38): the camera comes in by what the gate MEASURED needs (45% target)
+            wr.update({"k": round(max(0.4, float(wr.get("k", 1.0) or 1.0) * kf), 3), "a": round(float(wr.get("a", 0.0) or 0.0) * 0.6, 3), "h": round(max(0.2, float(wr.get("h", 1.0) or 1.0) * 0.7) if td else min(float(wr.get("h", 1.0) or 1.0), 0.9), 3), "picFix": int(wr.get("picFix", 0)) + 1})
             sx["wr"] = wr
             done.append(f"shot {i}: {sx['pic']} picture camera nearer / straighter (k {wr['k']}, a {wr['a']}) - tiny hero or filmed from behind")
         elif sx.get("pic") == "face" and sx.get("fr"):
@@ -1249,7 +1251,9 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             done.append(f"shot {i}: repeated picture - swing camera to the other side")
     for i in sorted(by.get("card_small", set())):      # Dec 12 (L34, osaka 10 6.0%, kelly 10 5.3%: a wide picture of a long card text sat just under the 6% letter height and nothing ever answered card_small): the plate grows 20% a round (the letters grow with it), never past 2.1 m
         if 0 <= i < len(shots) and shots[i].get("cards"):
-            shots[i]["cards"] = [{**c, "w": round(min(2.1, float(c.get("w") or 1.6) * 1.2), 2)} for c in shots[i]["cards"]]
+            pcts = [float(m) for x in verdict["fails"] if x.get("rule") == "card_small" and x.get("shot") == i for m in re.findall(r"is ([\d.]+)%", str(x.get("detail") or ""))]
+            grow = min(1.5, max(1.15, (MIN_CARD_TEXT * 100 * 1.1) / max(1.0, min(pcts)))) if pcts else 1.2      # Dec 12 (L35, osaka 10 / 17: +20% a round left 6.0 / 5.8 / 5.9%, round 1 is the last): the plate grows by what the gate MEASURED needs (6.6% target), at least 15%
+            shots[i]["cards"] = [{**c, "w": round(min(2.1, float(c.get("w") or 1.6) * grow), 2)} for c in shots[i]["cards"]]
             done.append(f"shot {i}: card_small - the card plate grows to w {shots[i]['cards'][0]['w']}")
     from . import framing_rules
     done += framing_rules.widen(shots, verdict_fails=verdict["fails"])      # Dec 10: card_hidden / face_cut / face_covered / bystander_big on an acted cut or a pair-act wide: the camera goes back / centres on the pair
@@ -1439,7 +1443,7 @@ def _shot_rules(allp: list, tp: str, shots: list, i: int) -> set:
     return out
 
 
-def _verify_judge(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict, allow: frozenset = frozenset()) -> tuple:
+def _verify_judge(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict, allow: frozenset = frozenset(), commit: bool = True) -> tuple:
     """Dec 12 (L26; HANDS H18 _judge_candidate for LIVE): render shot i's gate frames of the candidate plan `shots` and judge them with the gate's OWN repeat check (check_repeated_shots) against the stills of every other shot
     (their stills / probes of the round just rendered). -> (ok, [rules of shot i], seconds): ok = shot i repeats nothing and no other shot repeats now that did not before (base_bad)"""
     import shutil
@@ -1467,19 +1471,34 @@ def _verify_judge(props: dict, shots: list, i: int, probes: list, prefix: str, t
         mine = [x["rule"] for x in fails if x["shot"] == i]
         other = sorted(_shot_rules(allp, tp, shots, i) - set(allow))      # (Dec 12 L30: every per-shot rule of the gate on the candidate's frames - a repeat cured by a head cut off by the frame / a hidden face / an idle hero is no cure - except what shot i failed before for another reason)
         ok = i not in bad and not (bad - base_bad) and not other
-        if ok:      # the clean candidate's frames REPLACE the old ones under the gate's own frame numbers: the next shots are judged against what ships, and the sheet / probe.json show it
-            for p in got:
-                src = Path(f"{tp}{p.get('f')}.jpg")
-                if src.exists():
-                    shutil.copy2(src, f"{prefix}{p.get('f')}.jpg")
-            _GOOD[i] = got
+        if ok and commit:      # the clean candidate's frames REPLACE the old ones under the gate's own frame numbers: the next shots are judged against what ships, and the sheet / probe.json show it
+            _verify_commit(i, tp, got, prefix)
+        elif ok:      # (Dec 12, L35: judged in a parallel batch - the frames stay until the batch picks its winner: _verify_commit / _verify_discard)
+            _PENDING[tag] = got
         return ok, mine + other, time.time() - t0
     finally:
-        for f in Path(tp).parent.glob(Path(tp).name + "*"):
-            try:
-                f.unlink()
-            except OSError:
-                pass
+        if commit or tag not in _PENDING:
+            _verify_discard(tp)
+
+
+_PENDING: dict = {}
+
+
+def _verify_commit(i: int, tp: str, got: list, prefix: str) -> None:
+    import shutil
+    for p in got:
+        src = Path(f"{tp}{p.get('f')}.jpg")
+        if src.exists():
+            shutil.copy2(src, f"{prefix}{p.get('f')}.jpg")
+    _GOOD[i] = got
+
+
+def _verify_discard(tp: str) -> None:
+    for f in Path(tp).parent.glob(Path(tp).name + "*"):
+        try:
+            f.unlink()
+        except OSError:
+            pass
 
 
 def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale: str, verdict: dict, tooldir: Path, env: dict, deadline: float | None = None) -> list:
@@ -1533,23 +1552,54 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
         cands += (acts + extra[:VERIFY_K]) if same_act else (extra[:VERIFY_K] + acts)
         best = None
         n_done = 0
+        todo: list = []
         for k, c in enumerate(cands):
             shots[i] = copy.deepcopy(c)
             if plan_keys(shots, plan) - base_plan:
                 notes.append(f"shot {i}: verify candidate {k} refused (breaks a plan rule)")
                 continue
+            todo.append((k, copy.deepcopy(c)))
+        shots[i] = copy.deepcopy(own)
+        width = max(1, min(int(os.environ.get("QG_VERIFY_PAR") or os.environ.get("RENDER_SLOTS") or 1), 3))      # Dec 12 (L35, cloud 49000548993: 5 - 8 shots a reel ended with "no time to verify more candidates", the candidates were rendered ONE at a time (37 s each) while the job has 3 render slots): a batch of `width` candidates renders at once
+        pos = 0
+        while pos < len(todo):
             est = (sum(spent) / len(spent)) if spent else 45.0
             if time.time() + est > t_end:
                 notes.append(f"shot {i}: no time to verify more candidates")
                 break
-            ok, why, sec = _verify_judge(props, shots, i, probes, prefix, f"vfy{i}_{k}", scale, base_bad, tooldir, env, allow)
-            spent.append(sec)
-            n_done += 1
-            score = (0 if ok else 1, len(why), k)
-            print(f"[verify] shot {i} candidate {k}: {'clean' if ok else 'repeats / fails ' + str(why)} ({sec:.0f} s)", flush=True)
-            if "not_rendered" not in why and (best is None or score < best[0]):
-                best = (score, copy.deepcopy(shots[i]), k)
-            if ok:
+            batch = todo[pos:pos + width]
+            pos += width
+            outs: dict = {}
+
+            def one(kc, i=i, outs=outs):
+                k, c = kc
+                sh = shots[:i] + [copy.deepcopy(c)] + shots[i + 1:]
+                outs[k] = _verify_judge(props, sh, i, probes, prefix, f"vfy{i}_{k}", scale, base_bad, tooldir, env, allow, commit=False)
+            if len(batch) == 1:
+                one(batch[0])
+            else:
+                import threading
+                ths = [threading.Thread(target=one, args=(kc,)) for kc in batch]
+                [t.start() for t in ths]
+                [t.join() for t in ths]
+            won = None
+            spent.append(max((outs.get(k) or (False, [], 0.0))[2] for k, _ in batch))      # (the wall seconds of one batch)
+            for k, c in batch:
+                ok, why, sec = outs.get(k) or (False, ["not_rendered"], 0.0)
+                n_done += 1
+                score = (0 if ok else 1, len(why), k)
+                print(f"[verify] shot {i} candidate {k}: {'clean' if ok else 'repeats / fails ' + str(why)} ({sec:.0f} s, batch of {len(batch)})", flush=True)
+                if won is None and ok:
+                    won = (k, c)
+                if "not_rendered" not in why and (best is None or score < best[0]):
+                    best = (score, copy.deepcopy(c), k)
+            for k, c in batch:      # the first clean candidate (in the planner's order) ships its frames, the other clean ones are dropped
+                tp = f"{prefix}vfy{i}_{k}_"
+                if won is not None and k == won[0] and k in outs and outs[k][0] and f"vfy{i}_{k}" in _PENDING:
+                    _verify_commit(i, tp, _PENDING.pop(f"vfy{i}_{k}"), prefix)
+                _PENDING.pop(f"vfy{i}_{k}", None)
+                _verify_discard(tp)
+            if won is not None:
                 break
         if best is not None:
             shots[i] = best[1]

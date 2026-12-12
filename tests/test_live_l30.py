@@ -24,8 +24,8 @@ def test_act_candidates_swap_the_act_or_move_the_act_time():
     m = _props("messi")
     ms = m["ah"]["shots"]
     t = toon.live_act_candidates(ms, 4, m["plan"].get("live_zones") or [], "locker", "soccer", 3, ("soccer_dribble",))      # a pitch cut whose only sport act is the one it plays: another act TIME
-    assert t and all(x["act"]["kind"] == "soccer_dribble" and x["t0"] != ms[4]["t0"] for x in t)
-    assert toon.live_act_candidates(ms, 4, [], "locker", "soccer", 3, ()) == []      # nothing repeats: no change offered
+    assert t and all(x["act"]["kind"] in ("kick", "header") for x in t)      # (Dec 12 L35: a set shot may play any approved act of his sport)
+    assert all(x["act"]["kind"] in ("kick", "header") for x in toon.live_act_candidates(ms, 4, [], "locker", "soccer", 3, ()))      # (Dec 12 L35: other approved sport acts are offered for a SET shot)
     ins = copy.deepcopy(ms[4])
     ins["act"] = dict(ins["act"], pins=2)
     assert toon.live_act_candidates([ins], 0, [], "locker", "soccer", 3, ("soccer_dribble",)) == []      # a hand insert has its own repair

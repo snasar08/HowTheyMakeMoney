@@ -107,7 +107,7 @@ def main() -> int:
         from pipeline import shot_search as ss
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
         n_conf = len(qg.parse_frames(",".join(str(s["a"] + int(s["n"] * k)) for s in pj["ah"]["shots"] for k in (0.25, 0.6)))) if job.get("frames", "auto") == "auto" else len(qg.parse_frames(str(job["frames"])))
-        px = ss.px_check(pj["ah"]["shots"], pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots)
+        px = ss.px_check(pj["ah"]["shots"], pj["plan"], deadline=T0 + min(budget - 60, budget * float(job.get("px_share") or 0.55)), confirm_frames=0, slots=slots)      # Dec 12 (L35): the plan-time repair gets up to 55% of the clock (the scan fix, the gate round and the verify renders keep the rest)
         if px.get("repaired"):
             Path(props).write_text(json.dumps(pj), encoding="utf-8")
             Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")

@@ -2103,6 +2103,19 @@ LIVE_HOOK_F = 52      # Ah.tsx HOOK_F: the first shot's card pop waits for the h
 CARD_PLAIN_PICS = (None, "wide", "crowd", "mid")
 
 
+def live_card_w(card: dict) -> float:
+    """Dec 12 (L35, osaka 10 / 17, kelly 10: 'WORLD NO. 1' / '$34 MILLION' / 'ALMOST 400' on the 1.4 m plate = 5.0 - 5.3% of the frame height, the gate wants 6%, and +20% in the last autofix round still left 5.8 - 6.0%): the biggest line of a card is WIDTH-limited,
+    so its letters grow with the plate and shrink with the character count (measured: 11 characters at w 1.4 = 5.0%). The plate is sized at plan time for 6.6% (cards.ts fits the letters to the plate), 1.4 m for a short text, never past 1.85 (a plate over the head / out of the frame
+    is card_on_face / card_hidden)."""
+    t = str(card.get("text") or "").strip()
+    lines = [x.strip() for x in t.split(chr(10))]
+    if len(lines) == 1 and not card.get("sub") and len(t) >= 13:
+        ws = t.split(); lines = [" ".join(ws[:len(ws) // 2 or 1]), " ".join(ws[len(ws) // 2 or 1:])]      # (cards.ts breaks a long plain text in two)
+    sn = re.match(r"^([$€£]?\d[\d.,]*[%kKmMbB]?)\s+([^\d\n]+)$", t)
+    n0 = max([len(sn.group(1))] if (sn and len(lines) == 1 and card.get("kind") == "screen") else [len(x) for x in lines] or [0])
+    return round(min(1.85, max(1.4, 1.4 * 6.6 / 5.0 * n0 / 11.0)), 2)
+
+
 def live_card_after_hook(shots: list) -> int:
     """Dec 11 (jokic 0 / oprah 0, cloud 48717244822: card_hidden at frames 10 and 25): the renderer holds the first shot's card until the hook title has left (Ah.tsx: the pop starts at min(52, n) frames), the title stays up for the
     whole first cut (<= 1.7 s) and the gate looks at 25% / 60% of the shot: a card planned on shot 0 is NEVER on screen at a gate frame. It moves to the first following cut of the same line that can show it (contiguous, no card, no
@@ -3359,7 +3372,8 @@ def live_act_candidates(shots: list, i: int, zones: list, field: str, sport: str
         asked = [act for rx, act in LIVE_LINE_ACTS if act not in ("SPORT", "OWN") and re.search(rx, line, re.I)]
         pool = [c for c in asked + live_alt_pool(field, sport)]
     else:
-        pool = [c for c in live_sport_acts(sport) if c not in INDOOR_ACTS]
+        ok_ = _approved_acts()
+        pool = [c for c in live_sport_acts(sport) + [a_ for a_ in ah_actions.SPORT_FAMILY.get(sport or "", []) if a_ in ok_ and a_ in LIVE_ACTION_ACTS] if c not in INDOOR_ACTS]      # Dec 12 (L35, messi 3 / 4: a soccer pitch has ONE room-proven act, so the act lever had nothing to offer): a SET shot (pitch / court, not the room) may play any approved act of his sport - verify keeps one only when its real render is clean
     pool = [c for c in dict.fromkeys(pool) if c != kind and c not in partner_acts and c not in near and c in LIVE_ACTION_ACTS and (not line or live_act_fits_line(c, line)) and (not zones or all(live_zone_allows(c, zones[z]) for z in zs))]
     out: list = []
     for c in pool:
@@ -4410,7 +4424,7 @@ def ah_shots(plan: dict, search: bool | None = None) -> list:
             cards.append({"text": b["name"].upper(), "kind": "sign", "bg": b.get("bg"), "fg": b.get("fg"), "at": [0.0, top + 0.95, -0.7], "w": 1.15})
             cards.append({**c, "at": [0.3, top + 0.35, -0.6], "w": 0.62})   # Nov 29: 0.55 cropped at the right edge in close views
         elif sc.get("card"):
-            c = framing_rules.fit_card_text(dict(sc["card"])); cards.append({**c, "at": [0.3, top + 0.5, -0.6], "w": 1.4 if act else 0.9})   # above the head, in frame (Dec 1 R1: an act shot is a wide picture: the number card is bigger so it reads on a phone, 170 "$330 MILLION")
+            c = framing_rules.fit_card_text(dict(sc["card"])); cards.append({**c, "at": [0.3, top + 0.5, -0.6], "w": live_card_w(c) if act else 0.9})   # above the head, in frame (Dec 1 R1: an act shot is a wide picture: the number card is bigger so it reads on a phone, 170 "$330 MILLION")
         elif sc.get("brand"):
             b = sc["brand"]; cards.append({"text": b["name"].upper(), "kind": "sign", "bg": b.get("bg"), "fg": b.get("fg"), "at": [0.0, top + 0.5, -0.7], "w": 1.0})
         if food_line and not outro and not act and not any(str(t).lower() in ("burger", "snack", "pizza") for t in thing_names) and re.search(r"burger|restaurant|five guys|fast[- ]?food|chain", line_txt, re.I):

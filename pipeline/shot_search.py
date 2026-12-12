@@ -625,8 +625,13 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
                 fails_now = sorted({f["shot"] for f in rep["fails"]})
                 partners = partners_of(rep, fails_now) if ps >= 1 else []      # Dec 12 (L27, ported from HANDS H20 _joint): a repeat is a PAIR - a shot no candidate can pull away from the earlier shot it repeats (pass 0 found 27 - 35 of 36 for 5 / 12 / 16) is solved TOGETHER with that partner
                 bad = sorted(set(fails_now) | set(partners))
-                if not fails_now or (dl is not None and time.time() + 20 + pp.per_frame() * (12 * len(bad) + 4) > dl):
+                if not fails_now:
                     break
+                if dl is not None:      # Dec 12 (L35, cloud 49000548993: 8 repeats x 12 candidate previews x 16 s did not fit the clock, so the repair NEVER ran on messi / osaka / dolly / kelly): a pass repairs as many of the failing shots as the clock allows (the earlier ones first) instead of none
+                    room = int((dl - time.time() - 20 - pp.per_frame() * 4) / max(1.0, pp.per_frame()) / 12)
+                    if room < 1:
+                        break
+                    bad = bad[:room]
                 base_b = broken_now(shots)
                 snap = {j: copy.deepcopy(shots[j]) for j in partners}
                 pre = (len(fails_now), len(rep.get("near") or []))
