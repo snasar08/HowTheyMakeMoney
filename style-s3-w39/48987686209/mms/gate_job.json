@@ -1,0 +1,35 @@
+{
+ "reels": [
+  {
+   "name": "mms",
+   "props": "ci/gate_props/mms.json"
+  },
+  {
+   "name": "hersheys",
+   "props": "ci/gate_props/hersheys.json"
+  },
+  {
+   "name": "heinz",
+   "props": "ci/gate_props/heinz.json"
+  },
+  {
+   "name": "crayola",
+   "props": "ci/gate_props/crayola.json"
+  },
+  {
+   "name": "converse",
+   "props": "ci/gate_props/converse.json"
+  },
+  {
+   "name": "hotwheels",
+   "props": "ci/gate_props/hotwheels.json"
+  }
+ ],
+ "prefix": "gate_out/g_",
+ "frames": "auto",
+ "rounds": 0,
+ "quick": false,
+ "plan": true,
+ "search": true,
+ "budget_min": 50
+}
