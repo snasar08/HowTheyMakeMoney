@@ -1,0 +1,48 @@
+{
+ "baseline": {
+  "repeated_shot": 2,
+  "hero_small": 1
+ },
+ "accepted": [
+  {
+   "shot": 14,
+   "part": 14,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "low",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": 1.1
+   },
+   "fails": "3->2",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  6,
+  10
+ ],
+ "rounds": 10,
+ "scale": "0.4",
+ "final": {
+  "hero_small": 1,
+  "repeated_shot": 1
+ },
+ "why": {
+  "10": [
+   "hero_small"
+  ],
+  "6": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 33,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1185.5,
+ "per_still": 20.0
+}
