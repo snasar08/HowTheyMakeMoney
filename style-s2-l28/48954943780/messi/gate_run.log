@@ -1,0 +1,378 @@
+planpix 2 frames: bundle 30.7s, page+frames 36.0s
+planpix 8 frames: bundle 30.6s, page+frames 63.2s
+planpix 8 frames: bundle 30.7s, page+frames 69.7s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 25.6s
+bundle 25.8s
+bundle 25.8s
+still 11 20.4s
+still 10 21.0s
+still 12 24.1s
+still 26 20.2s
+still 25 27.9s
+still 29 25.0s
+still 55 24.5s
+still 61 23.3s
+still 54 24.0s
+still 71 26.4s
+still 70 22.9s
+still 77 23.6s
+still 101 18.6s
+still 109 20.3s
+still 103 21.5s
+still 117 17.9s
+still 125 18.8s
+still 123 21.9s
+still 149 24.9s
+still 157 20.3s
+still 160 23.4s
+still 174 20.7s
+still 166 24.0s
+still 181 24.3s
+still 198 23.6s
+still 197 23.9s
+still 221 25.3s
+still 214 22.4s
+still 201 24.4s
+still 242 24.1s
+still 246 16.6s
+still 215 22.1s
+still 262 17.3s
+still 278 20.8s
+still 227 18.0s
+still 294 11.9s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 398 s, 24.2 s a still), unresolved [0, 1, 4, 6, 10, 11, 12, 13, 14, 15, 16, 17]
+[shot_search]   why: {"0": ["idle"], "1": ["repeated_shot"], "4": ["repeated_shot"], "6": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["repeated_shot"], "15": ["idle", "repeated_shot"], "16": ["idle", "repeated_shot"], "17": ["repeated_shot"]}
+planpix 36 frames: bundle 0.8s, page+frames 43.5s
+planpix 36 frames: bundle 0.8s, page+frames 54.1s
+planpix 36 frames: bundle 0.8s, page+frames 61.6s
+planpix 27 frames: bundle 1.0s, page+frames 33.6s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 25.7s
+bundle 26.0s
+bundle 26.0s
+still 3 21.8s
+still 3 23.5s
+still 3 25.0s
+still 7 21.9s
+still 7 23.3s
+still 7 24.6s
+still 22 20.0s
+still 22 20.1s
+still 22 19.3s
+still 37 19.4s
+still 37 20.6s
+still 37 21.1s
+still 65 25.7s
+still 65 23.8s
+still 65 21.4s
+still 80 25.7s
+still 80 23.2s
+still 80 24.0s
+still 110 23.2s
+still 110 23.5s
+still 110 24.4s
+still 126 23.9s
+still 126 23.5s
+still 126 24.6s
+still 158 22.6s
+still 158 23.1s
+still 149 23.0s
+still 174 21.4s
+still 174 21.8s
+still 153 23.5s
+still 206 18.2s
+still 206 22.2s
+still 168 19.3s
+still 222 17.7s
+still 222 20.4s
+still 183 24.4s
+bundle 26.8s
+bundle 25.4s
+bundle 23.9s
+still 12 19.8s
+still 10 18.6s
+still 11 22.2s
+still 28 24.6s
+still 25 21.9s
+still 26 21.6s
+still 53 23.4s
+still 51 25.3s
+still 47 23.3s
+still 68 22.5s
+still 55 26.8s
+still 51 24.0s
+still 89 21.6s
+still 70 20.7s
+still 66 20.2s
+still 93 22.0s
+still 85 19.6s
+still 81 20.7s
+still 108 19.6s
+still 113 27.0s
+still 109 24.0s
+still 123 19.8s
+still 128 24.4s
+still 124 25.8s
+still 143 25.2s
+still 158 23.1s
+still 145 26.2s
+still 147 27.1s
+still 174 24.4s
+still 149 25.6s
+still 162 20.8s
+still 197 21.6s
+still 165 23.0s
+still 177 23.9s
+bundle 6.9s
+still 201 21.9s
+still 180 19.9s
+still 3 11.9s
+still 7 9.5s
+still 23 10.2s
+still 38 10.3s
+still 67 9.8s
+still 82 9.7s
+[shot_search] round 1: 39 candidates (57 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1140 s, 24.0 s a still), unresolved [2, 4, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[shot_search]   why: {"2": ["repeated_shot"], "4": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["repeated_shot"], "15": ["idle", "repeated_shot"], "16": ["idle", "repeated_shot"], "17": ["repeated_shot"]}
+planpix 13 frames: bundle 0.8s, page+frames 30.8s
+planpix 13 frames: bundle 0.8s, page+frames 39.2s
+planpix 13 frames: bundle 0.8s, page+frames 39.5s
+bundle 3.6s
+bundle 3.7s
+still 13 16.9s
+still 13 17.3s
+still 33 16.7s
+still 33 17.5s
+still 68 9.2s
+still 88 9.1s
+still 123 9.9s
+still 143 10.0s
+[shot_search] round 2: 4 candidates (61 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1260 s, 23.3 s a still), unresolved [4, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[shot_search]   why: {"4": ["repeated_shot"], "7": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["repeated_shot"], "15": ["idle", "repeated_shot"], "16": ["idle", "repeated_shot"], "17": ["repeated_shot"]}
+[shot_search] {"changed": [0, 1, 2, 6, 10], "unresolved": [4, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17], "rounds": 3, "stopped": "round 2 resolved nothing", "failing": [4, 7, 9, 10, 11, 12, 13, 15, 16, 17], "renders": 61, "cached": 0, "failed": 0, "seconds": 1259.8, "per_still": 23.3}
+[budget] search done: 1260 s of 1920 s
+[plan_pix] 18 previews of 18 shots in 0.0 s (2.45 s a frame): repeated_shot at plan time [4, 7, 9, 10, 11, 12, 13, 15, 16, 17], near [(14, 5, 34.47), (17, 10, 34.77), (11, 9, 35.2)]
+planpix 24 frames: bundle 0.8s, page+frames 47.9s
+planpix 22 frames: bundle 0.8s, page+frames 50.3s
+planpix 24 frames: bundle 0.8s, page+frames 52.8s
+[plan_pix] pass 0: candidates [(4, 12, 6, 16.5, 0), (7, 11, 6, 23.4, 0), (9, 12, 6, 34.7, 0), (10, 12, 6, 34.2, 0), (11, 12, 6, 32.7, 0), (12, 7, 6, 34.4, 0), (13, 9, 6, 21.1, 0), (15, 6, 6, 44.4, 6), (16, 7, 6, 35.2, 6), (17, 0, 0, None, 0)] (shot, tried, far, best distance, >= 35), partners []
+planpix 23 frames: bundle 0.7s, page+frames 44.6s
+planpix 25 frames: bundle 0.8s, page+frames 54.4s
+planpix 25 frames: bundle 0.8s, page+frames 58.1s
+[plan_pix] pass 1: candidates [(0, 12, 6, 29.4, 0), (2, 8, 6, 26.2, 0), (3, 12, 6, 22.0, 0), (4, 6, 6, 16.5, 0), (7, 8, 6, 16.3, 0), (9, 9, 6, 46.8, 6), (10, 12, 6, 34.2, 0), (11, 12, 6, 32.7, 0), (12, 7, 6, 28.9, 0), (13, 9, 6, 33.0, 0), (17, 0, 0, None, 0)] (shot, tried, far, best distance, >= 35), partners [0, 2, 3]
+planpix 30 frames: bundle 0.8s, page+frames 46.7s
+planpix 31 frames: bundle 0.8s, page+frames 54.7s
+planpix 31 frames: bundle 0.8s, page+frames 55.1s
+[plan_pix] pass 2: candidates [(0, 18, 12, 29.4, 0), (2, 13, 12, 37.8, 12), (3, 12, 12, 22.0, 0), (4, 12, 12, 16.5, 0), (7, 12, 12, 38.0, 12), (10, 18, 12, 34.2, 0), (11, 18, 12, 32.7, 0), (12, 12, 12, 33.1, 0), (13, 12, 12, 28.9, 0), (17, 0, 0, None, 0)] (shot, tried, far, best distance, >= 35), partners [0, 2, 3]
+[plan_pix] repaired [15, 16, 9, 2, 7]; repeated_shot at plan time now [4, 10, 11, 12, 13, 17]
+[budget] plan check done: 1453 s of 1920 s
+bundle 4.7s
+bundle 4.9s
+bundle 5.0s
+still 50 20.6s
+still 250 24.2s
+still 402 25.7s
+still 602 19.9s
+still 802 22.3s
+still 1202 19.6s
+still 1002 36.8s
+still 1402 24.3s
+still 1802 17.0s
+still 1602 23.0s
+still 2002 22.7s
+still 2402 19.8s
+still 2202 18.4s
+still 2602 13.8s
+still 2802 12.3s
+[scan_fix] {"scanned": 15, "moved": [0, 2, 15], "camera": [], "unresolved": [], "renders": 15}
+[budget] scan fix done: 1575 s of 1920 s
+bundle 4.6s
+bundle 4.9s
+bundle 5.0s
+still 10 20.6s
+still 25 21.6s
+still 54 22.0s
+still 70 21.9s
+still 103 28.3s
+still 123 28.7s
+still 160 23.2s
+still 181 23.7s
+still 221 23.2s
+still 242 21.9s
+still 294 20.9s
+still 278 21.6s
+still 323 24.4s
+still 338 24.9s
+still 367 26.9s
+still 383 23.8s
+still 413 19.8s
+still 429 19.9s
+still 461 25.8s
+still 510 23.9s
+still 478 27.5s
+still 526 22.7s
+still 574 18.6s
+still 558 19.0s
+still 606 23.3s
+still 655 23.6s
+still 623 24.9s
+still 719 18.2s
+still 671 22.5s
+still 703 20.2s
+still 751 20.3s
+still 791 25.3s
+still 768 21.7s
+still 821 21.9s
+still 809 22.1s
+still 795 26.3s
+bundle 2.9s
+still 221 9.1s
+still 242 9.2s
+[verify] shot 4 candidate 0: repeats / fails ['repeated_shot'] (22 s)
+bundle 2.9s
+still 221 9.4s
+still 242 9.5s
+[verify] shot 4 candidate 1: repeats / fails ['repeated_shot'] (23 s)
+bundle 2.9s
+still 221 9.4s
+still 242 9.8s
+[verify] shot 4 candidate 2: repeats / fails ['repeated_shot'] (23 s)
+bundle 2.9s
+still 221 9.4s
+still 242 9.5s
+[verify] shot 4 candidate 3: repeats / fails ['repeated_shot'] (23 s)
+bundle 2.9s
+still 510 9.9s
+still 526 10.0s
+[verify] shot 10 candidate 0: clean (24 s)
+bundle 2.9s
+still 558 9.1s
+still 574 9.2s
+[verify] shot 11 candidate 0: clean (22 s)
+bundle 3.0s
+still 606 9.5s
+still 623 9.5s
+[verify] shot 12 candidate 0: clean (23 s)
+bundle 3.0s
+still 655 9.9s
+still 671 9.6s
+[verify] shot 13 candidate 0: repeats / fails ['repeated_shot'] (23 s)
+bundle 3.0s
+still 655 9.7s
+still 671 9.8s
+[verify] shot 13 candidate 1: clean (23 s)
+bundle 3.0s
+still 809 8.9s
+still 821 8.8s
+[verify] shot 17 candidate 0: repeats / fails ['repeated_shot'] (22 s)
+bundle 4.5s
+bundle 4.9s
+bundle 4.9s
+still 10 20.7s
+still 25 21.3s
+still 54 22.2s
+still 70 22.7s
+still 123 27.3s
+still 103 29.1s
+still 160 22.0s
+still 221 21.1s
+still 181 23.2s
+still 242 21.7s
+still 294 20.0s
+still 278 20.0s
+still 323 23.3s
+still 367 25.3s
+still 338 25.1s
+still 383 25.7s
+still 429 20.9s
+still 413 19.1s
+still 510 23.0s
+still 461 25.9s
+still 478 26.5s
+still 574 21.3s
+still 526 22.7s
+still 558 22.1s
+still 655 23.4s
+still 606 21.7s
+still 623 23.0s
+still 719 19.1s
+still 671 21.6s
+still 703 19.2s
+still 768 19.9s
+still 751 20.3s
+still 791 25.3s
+still 809 21.7s
+still 821 21.6s
+still 795 23.9s
+bundle 2.9s
+still 221 9.0s
+still 242 9.3s
+[verify] shot 4 candidate 0: repeats / fails ['repeated_shot'] (22 s)
+bundle 2.9s
+still 221 9.5s
+still 242 9.6s
+[verify] shot 4 candidate 1: repeats / fails ['repeated_shot'] (23 s)
+bundle 2.9s
+still 221 9.4s
+still 242 9.7s
+[verify] shot 4 candidate 2: repeats / fails ['repeated_shot'] (23 s)
+bundle 3.0s
+still 221 9.4s
+still 242 9.5s
+[verify] shot 4 candidate 3: repeats / fails ['repeated_shot'] (23 s)
+bundle 2.9s
+still 809 8.9s
+still 821 9.0s
+[verify] shot 17 candidate 0: repeats / fails ['repeated_shot'] (22 s)
+[budget] gate done: 2483 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 7,
+   "frame": 367,
+   "detail": "no headroom: his head box [-1.017, -0.059, 0.787, 0.764] touches the frame edge (> 0.97)"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 791,
+   "detail": "wide cut: arms 0.063 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 795,
+   "detail": "wide cut: arms 0.132 m / 0.6 s (body-relative), body 0 m, hands 0.09 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 821,
+   "detail": "shot 17 looks like shot 0: blurred-picture difference 29.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 57.4,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.063,
+  "jersey_colour_fails": 0
+ }
+}

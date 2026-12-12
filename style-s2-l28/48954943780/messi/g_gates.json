@@ -1,0 +1,110 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 7,
+   "frame": 367,
+   "detail": "no headroom: his head box [-1.017, -0.059, 0.787, 0.764] touches the frame edge (> 0.97)"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 791,
+   "detail": "wide cut: arms 0.063 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 795,
+   "detail": "wide cut: arms 0.132 m / 0.6 s (body-relative), body 0 m, hands 0.09 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 821,
+   "detail": "shot 17 looks like shot 0: blurred-picture difference 29.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 57.4,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.063,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "face_cut": [
+     7
+    ],
+    "idle": [
+     15,
+     16
+    ],
+    "repeated_shot": [
+     4,
+     10,
+     11,
+     12,
+     13,
+     17
+    ],
+    "subject_occluded": [
+     7
+    ]
+   },
+   "autofix": [
+    "shot 10: repeated picture - moved to the zone 'gym' of his world",
+    "shot 11: repeated picture - moved to the zone 'gym' of his world",
+    "shot 12: repeated picture - moved to the zone 'press' of his world",
+    "shot 13: repeated picture - moved to the zone 'locker' of his world",
+    "shot 7: picture variant hides something - the next unused camera variant",
+    "shot 4: repeated picture - swing camera to the other side",
+    "shot 17: repeated picture - swing camera to the other side",
+    "shot 15: IDLE - not in the act_motion table: the take moved on to 3.5 s",
+    "shot 16: IDLE - not in the act_motion table: the take moved on to 6.9 s",
+    "shot 10: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 10",
+    "shot 11: the fix is undone - it would break plan rule 'look_repeat' at shot 11",
+    "shot 13: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 13",
+    "shot 4: verified on a real render, candidate 0 kept (still repeats: the best of 4)",
+    "shot 10: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 11: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 12: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 13: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 17: verified on a real render, candidate 0 kept (still repeats: the best of 1)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_cut": [
+     7
+    ],
+    "idle": [
+     16
+    ],
+    "repeated_shot": [
+     4,
+     17
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
