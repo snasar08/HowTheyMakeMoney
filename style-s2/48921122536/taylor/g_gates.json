@@ -1,0 +1,89 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 668,
+   "detail": "motion 0.159 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 240,
+   "detail": "only 13.6% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 257,
+   "detail": "the product touches or leaves the frame edge [-0.723, -0.973, 0.6, 0.744]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 687,
+   "detail": "shot 14 looks like shot 11: blurred-picture difference 33.0 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 57.6,
+  "hero_pct_median": 68.25,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.159,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     14
+    ],
+    "object_cut": [
+     5
+    ],
+    "product_small": [
+     5
+    ],
+    "repeated_shot": [
+     14
+    ]
+   },
+   "autofix": [
+    "shot 5: insert object cut by the frame - camera variant 2",
+    "shot 14: repeated picture - moved to the zone 'backstage' of his world",
+    "shot 14: IDLE - not in the act_motion table: the take moved on to 11.2 s",
+    "shot 14: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+    "shot 14: IDLE - the act changes to 'paint_banner' (the start could not cure it without breaking a plan rule)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "object_cut": [
+     5
+    ],
+    "product_generic": [
+     5
+    ],
+    "product_small": [
+     5
+    ],
+    "repeated_shot": [
+     14
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "kept_round": 0,
+ "guard": "round 1 was worse (4 fails) than round 0 (4): the props, verdict and stills of round 0 are kept"
+}
