@@ -1,0 +1,156 @@
+{
+ "unsolvable": [
+  {
+   "part": 3,
+   "shot": 3,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:clock",
+   "rules": [
+    "face_cut",
+    "head_edge",
+    "hero_off_frame"
+   ],
+   "tried": 112
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 3,
+   "pic": "stack",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 68
+  }
+ ],
+ "phase": {
+  "0": 2.4,
+  "1": 1.2,
+  "2": 0.0,
+  "3": 3.0,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:clock",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "line": 2,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "line": 3,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "hero_off_frame",
+   "shot": 3,
+   "frame": 146
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 146
+  },
+  {
+   "rule": "head_edge",
+   "shot": 3,
+   "frame": 146
+  },
+  {
+   "rule": "hero_off_frame",
+   "shot": 3,
+   "frame": 146
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 146
+  },
+  {
+   "rule": "head_edge",
+   "shot": 3,
+   "frame": 146
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 10,
+   "frame": 446
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "2": [
+   0.24,
+   0
+  ],
+  "4": [
+   0.28,
+   3
+  ],
+  "5": [
+   0.27,
+   4
+  ],
+  "6": [
+   0.22,
+   1
+  ],
+  "8": [
+   0.23,
+   4
+  ],
+  "9": [
+   0.37,
+   1
+  ],
+  "11": [
+   0.26,
+   0
+  ],
+  "12": [
+   0.24,
+   9
+  ]
+ },
+ "repeat_risk": {
+  "9": [
+   0.37,
+   1
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 37,
+ "ok": false
+}
