@@ -1,0 +1,226 @@
+bundle 17.8s
+still 11 9.5s
+still 27 9.0s
+still 57 8.3s
+still 73 8.7s
+still 102 8.4s
+still 118 8.3s
+still 148 8.7s
+still 164 8.8s
+still 196 8.3s
+still 216 8.5s
+still 251 9.8s
+still 271 10.2s
+still 304 8.2s
+still 320 8.4s
+still 349 8.5s
+still 364 8.8s
+still 393 9.5s
+still 409 9.4s
+still 438 10.0s
+still 453 10.3s
+still 482 10.0s
+still 498 10.2s
+still 527 10.1s
+still 542 10.3s
+still 571 9.9s
+still 588 10.1s
+still 618 9.0s
+still 634 9.1s
+still 664 9.3s
+still 681 9.4s
+still 711 9.8s
+still 727 9.9s
+[gates] round 0: fails [('repeated_shot', 7), ('repeated_shot', 15)] -> autofix ['line 2: move -> orbit (repeated shot)', 'line 4: move -> orbit (repeated shot)', 'shot 7: camera swung (off -1.05) - similar shot', 'shot 15: camera swung (off -1.3) - similar shot']
+bundle 4.0s
+still 11 8.4s
+still 27 8.5s
+still 57 8.5s
+still 73 8.7s
+still 102 8.6s
+still 118 8.3s
+still 148 8.7s
+still 164 8.9s
+still 196 8.3s
+still 216 8.4s
+still 251 9.8s
+still 271 10.1s
+still 304 8.3s
+still 320 8.4s
+still 349 8.5s
+still 364 8.7s
+still 393 9.5s
+still 409 9.3s
+still 438 9.9s
+still 453 10.3s
+still 482 9.9s
+still 498 10.0s
+still 527 10.2s
+still 542 10.3s
+still 571 10.1s
+still 588 10.3s
+still 618 8.9s
+still 634 9.0s
+still 664 10.0s
+still 681 9.9s
+still 711 9.6s
+still 727 9.8s
+[budget] gate done: 618 s of 2046 s
+[look] 279-world-milano-cookies: 0 like_other_short vs the ledger
+{
+ "ok": false,
+ "quick": false,
+ "stills": 32,
+ "fails": [
+  {
+   "rule": "payoff_cropped",
+   "shot": 12,
+   "frame": 571,
+   "detail": "the named thing's box [-0.608, -0.448, 1.182, 0.449] touches / leaves the frame edge in a wide payoff shot"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 12,
+   "frame": 571,
+   "detail": "head circle at -0.77,-0.25 radius 0.16 x / 0.09 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 12,
+   "frame": 571,
+   "detail": "hero 23.8% of the frame height (< 24.0%; the named thing fills 36% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "back_view",
+   "shot": 12,
+   "frame": 571,
+   "detail": "his head points 59 deg (3D 59) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose carry, act walk_ring)"
+  },
+  {
+   "rule": "payoff_cropped",
+   "shot": 12,
+   "frame": 588,
+   "detail": "the named thing's box [-0.608, -0.448, 1.182, 0.449] touches / leaves the frame edge in a wide payoff shot"
+  },
+  {
+   "rule": "hero_off_frame",
+   "shot": 12,
+   "frame": 588,
+   "detail": "face at -0.99,-0.28"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 588,
+   "detail": "face circle at -0.99,-0.28 radius 0.13 x / 0.07 y reaches the frame edge"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 12,
+   "frame": 588,
+   "detail": "head circle at -0.99,-0.31 radius 0.18 x / 0.10 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 12,
+   "frame": 588,
+   "detail": "his head points 58 deg (3D 58) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose place, act walk_ring)"
+  },
+  {
+   "rule": "payoff_cropped",
+   "shot": 15,
+   "frame": 711,
+   "detail": "the named thing's box [-0.61, -0.434, 0.986, 0.35] touches / leaves the frame edge in a wide payoff shot"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 15,
+   "frame": 711,
+   "detail": "face circle at 0.87,-0.32 radius 0.13 x / 0.07 y reaches the frame edge"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 15,
+   "frame": 711,
+   "detail": "head circle at 0.87,-0.35 radius 0.19 x / 0.10 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 711,
+   "detail": "his head points 56 deg (3D 57) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose place, act walk_ring)"
+  },
+  {
+   "rule": "payoff_cropped",
+   "shot": 15,
+   "frame": 727,
+   "detail": "the named thing's box [-0.61, -0.434, 0.986, 0.35] touches / leaves the frame edge in a wide payoff shot"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 15,
+   "frame": 727,
+   "detail": "head circle at 0.83,-0.34 radius 0.18 x / 0.10 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 727,
+   "detail": "his head points 54 deg (3D 54) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose place, act walk_ring)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 349,
+   "detail": "looks like shot 3: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 664,
+   "detail": "looks like shot 5: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 23.8,
+  "hero_pct_median": 37.25,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 4,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 2,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 4,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 4,
+  "body_covered": 0,
+  "wide_unreadable": 1,
+  "ending_presenting": 0,
+  "min_motion": 0.544,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}

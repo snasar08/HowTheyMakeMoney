@@ -1,0 +1,37 @@
+[render] Blender frames: 733/733
+[render] 3D on: llvmpipe (LLVM 22.1.2, 256 bits)
+::notice::[render] repeat check:0 near-copies, 0 reused pictures
+[world_post] rendered 279-world-milano-cookies.mp4: 24.41s, 19256024 bytes
+[render] Blender frames: 733/733
+[toon] director: script, 5 sentences
+::notice title=279-world-milano-cookies eyes::score 9/10 (gemini-3.1-flash-lite); fix: Remove the extra captions that do not align with the narration to avoid confusing the viewer.
+::warning title=279-world-milano-cookies eyes::The caption 'Mint or classic?' appears on screen but is not mentioned in the narration.
+::warning title=279-world-milano-cookies eyes::The caption 'So next time you open a bag of Milanos, remember...' appears but is not mentioned in the narration.
+::notice title=279-world-milano-cookies frames::{"frames": 733, "blank_frames": 0, "longest_frozen_s": 0.4}
+::warning::279-world-milano-cookies scene scan: shot 0 @32: jump inside shot (28) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 5 @181: jump inside shot (16) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 7 @284: jump inside shot (15) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 7 @285: jump inside shot (16) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 7 @288: jump inside shot (16) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 10 @375: jump inside shot (10) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 10 @377: jump inside shot (11) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 10 @378: jump inside shot (12) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 10 @379: jump inside shot (12) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 10 @395: jump inside shot (17) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 10 @396: jump inside shot (21) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 11 @398: jump inside shot (20) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 11 @399: jump inside shot (22) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 11 @400: jump inside shot (24) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 11 @401: jump inside shot (24) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 11 @402: jump inside shot (20) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 12 @438: jump inside shot (20) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 12 @439: jump inside shot (21) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 13 @500: jump inside shot (15) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 13 @501: jump inside shot (19) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 13 @502: jump inside shot (23) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 13 @503: jump inside shot (19) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 13 @504: jump inside shot (17) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 13 @507: jump inside shot (28) - something teleports?
+::warning::279-world-milano-cookies scene scan: shot 14 @508: only 3 frames (flash cut?)
+::warning::279-world-milano-cookies scene scan: shot 20 @723: jump inside shot (15) - something teleports?
+::error title=279-world-milano-cookies blocked::not posted - guard_frames: short shot: 13 frames at 1.1s (frame 33-45); guard_frames: short shot: 13 frames at 9.2s (frame 276-288); guard_frames: short shot: 13 frames at 17.9s (frame 537-549); stills gate back_view: 4 fail(s); stills gate face_cut: 2 fail(s); stills gate head_edge: 4 fail(s); stills gate hero_off_frame: 1 fail(s); stills gate payoff_cropped: 4 fail(s); stills gate repeated_shot: 2 fail(s); stills gate wide_unreadable: 1 fail(s)
