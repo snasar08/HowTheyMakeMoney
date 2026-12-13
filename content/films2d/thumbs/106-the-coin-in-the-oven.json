@@ -1,89 +1,9 @@
 {
  "film": "106-the-coin-in-the-oven",
  "passed": true,
- "picked": 1,
- "picked_words": "HOW GROW?",
+ "picked": 0,
+ "picked_words": "ASLEEP?",
  "candidates": [
-  {
-   "words": "HOW GROW?",
-   "metrics": {
-    "words": 2,
-    "text_cap_px": 99,
-    "text_cap_px_small": 13.0,
-    "text_contrast": 7.09,
-    "face": {
-     "diam_px": 228,
-     "diam_px_small": 29.9,
-     "cx": 0.33,
-     "visible": 0.94,
-     "text_px": 0,
-     "cut": false,
-     "text_gap_px": 51
-    },
-    "expr": "despair",
-    "objects": 1,
-    "obj": {
-     "long_px": 214,
-     "long_px_small": 28.1,
-     "area_px": 32848,
-     "box": [
-      743,
-      292,
-      932,
-      506
-     ],
-     "de": 62.3
-    },
-    "ground": {
-     "skin": [
-      202,
-      139,
-      96
-     ],
-     "near": [
-      192,
-      111,
-      166
-     ],
-     "far": [
-      157,
-      57,
-      129
-     ],
-     "de_near": 52.7,
-     "de_far": 64.4,
-     "hue_dist": 67.5
-    },
-    "skin_de": 1.1,
-    "hl": {
-     "de": 128.3,
-     "ground": [
-      122,
-      38,
-      98
-     ]
-    },
-    "luma_mean": 0.314,
-    "luma_range": 0.741,
-    "jpeg_bytes": 122076,
-    "nearest_film": {
-     "name": "105-the-free-game-thumb.jpg",
-     "dist": 0.06
-    },
-    "nearest_cover": {
-     "name": "119-plan-nike.jpg",
-     "dist": 0.146
-    },
-    "sibling_min": 0.155
-   },
-   "fails": [],
-   "index": 1,
-   "frame": 30,
-   "score": 111.8,
-   "passed": true,
-   "saved_as": "106-the-coin-in-the-oven-thumb.jpg",
-   "sha1": "f5a53a6490c6a7a4c833102f6cf8802f80514993"
-  },
   {
    "words": "ASLEEP?",
    "metrics": {
@@ -161,8 +81,90 @@
    "frame": 0,
    "score": 107.2,
    "passed": true,
-   "saved_as": "106-the-coin-in-the-oven-thumb-b.jpg",
+   "saved_as": "106-the-coin-in-the-oven-thumb.jpg",
    "sha1": "f35360dfb8c3784ecdb9771253dfee6618d99659"
+  },
+  {
+   "words": "WHY MORE?",
+   "metrics": {
+    "words": 2,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 7.08,
+    "face": {
+     "diam_px": 228,
+     "diam_px_small": 29.9,
+     "cx": 0.33,
+     "visible": 0.94,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 51
+    },
+    "expr": "despair",
+    "objects": 1,
+    "obj": {
+     "long_px": 214,
+     "long_px_small": 28.1,
+     "area_px": 32848,
+     "box": [
+      743,
+      292,
+      932,
+      506
+     ],
+     "de": 62.3
+    },
+    "ground": {
+     "skin": [
+      202,
+      139,
+      96
+     ],
+     "near": [
+      192,
+      111,
+      166
+     ],
+     "far": [
+      156,
+      57,
+      128
+     ],
+     "de_near": 52.7,
+     "de_far": 64.1,
+     "hue_dist": 67.4
+    },
+    "skin_de": 1.1,
+    "hl": {
+     "de": 128.3,
+     "ground": [
+      122,
+      38,
+      98
+     ]
+    },
+    "luma_mean": 0.314,
+    "luma_range": 0.739,
+    "jpeg_bytes": 119650,
+    "nearest_film": {
+     "name": "105-the-free-game-thumb.jpg",
+     "dist": 0.058
+    },
+    "nearest_cover": {
+     "name": "119-plan-nike.jpg",
+     "dist": 0.147
+    },
+    "sibling_min": 0.157
+   },
+   "fails": [
+    "dup_film"
+   ],
+   "index": 1,
+   "frame": 30,
+   "score": 111.8,
+   "passed": false,
+   "saved_as": "106-the-coin-in-the-oven-thumb-b.jpg",
+   "sha1": "b54754552896421f555e3bf4f3c105524e20aa5b"
   },
   {
    "words": "EXTRA?",
@@ -247,5 +249,5 @@
    "sha1": "6eb8144f90e5853bba6bb8e23a2053bb2df2ca6b"
   }
  ],
- "sha1": "f5a53a6490c6a7a4c833102f6cf8802f80514993"
+ "sha1": "f35360dfb8c3784ecdb9771253dfee6618d99659"
 }
