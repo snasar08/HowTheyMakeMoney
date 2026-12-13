@@ -1,0 +1,255 @@
+planprobe 316 measurements 16.5s
+planprobe 416 measurements 17.6s
+planprobe 576 measurements 16.0s
+planprobe 240 measurements 8.7s
+planprobe 256 measurements 11.0s
+planprobe 240 measurements 16.7s
+planprobe 240 measurements 15.8s
+planprobe 240 measurements 16.3s
+planprobe 288 measurements 13.8s
+planprobe 480 measurements 11.3s
+planprobe 192 measurements 13.4s
+planprobe 320 measurements 10.8s
+planprobe 544 measurements 13.5s
+planprobe 384 measurements 11.2s
+planprobe 308 measurements 10.7s
+planprobe 160 measurements 8.8s
+planprobe 156 measurements 10.4s
+planprobe 176 measurements 10.5s
+planprobe 128 measurements 12.4s
+planprobe 192 measurements 15.1s
+planprobe 128 measurements 8.6s
+planprobe 128 measurements 14.0s
+planprobe 52 measurements 8.9s
+[world_plan] run 1: measuring 79 candidate(s)
+[world_plan] act phase per line {0: 1.2, 1: 1.8, 2: 0.0, 3: 0.0, 4: 0.0} (work-rule fails {line, phase}: {(0, 1.2): 2, (1, 1.8): 0, (2, 0.0): 0, (3, 0.0): 0, (4, 0.0): 2})
+[world_plan] run 2: measuring 104 candidate(s)
+[world_plan] run 3: measuring 144 candidate(s)
+[world_plan] run 4: measuring 60 candidate(s)
+[world_plan] line 2: camera distance ladder [(0.5, 1, 0), (0.57, 1, 0), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 1, 0), (1.06, 1, 0), (1.1, 1, 0), (1.14, 1, 0), (1.22, 1, 0), (1.32, 0, 2), (1.45, 1, 0), (1.6, 0, 4)] -> x1.06
+[world_plan] run 5: measuring 64 candidate(s)
+[world_plan] run 6: measuring 180 candidate(s)
+[world_plan] line 1: camera distance ladder [(0.5, 0, 2), (0.57, 1, 0), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 6), (0.84, 0, 6), (0.88, 0, 6), (0.92, 0, 6), (0.95, 0, 6), (0.98, 0, 6), (1.0, 0, 6), (1.03, 0, 6), (1.06, 0, 6), (1.1, 0, 6), (1.14, 0, 6), (1.22, 0, 4), (1.32, 1, 0), (1.45, 1, 0), (1.6, 0, 8)] -> x1.32
+[world_plan] shot 8 (line 3, line): no camera frames the wide (payoff_cropped,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] run 7: measuring 72 candidate(s)
+[world_plan] run 8: measuring 120 candidate(s)
+[world_plan] line 4: camera distance ladder [(0.5, 0, 16), (0.57, 0, 14), (0.65, 0, 10), (0.72, 0, 8), (0.76, 0, 6), (0.8, 0, 6), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 6), (1.03, 0, 8), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x0.98
+[world_plan] run 9: measuring 48 candidate(s)
+[world_plan] run 10: measuring 80 candidate(s)
+[world_plan] run 11: measuring 136 candidate(s)
+[world_plan] run 12: measuring 96 candidate(s)
+[world_plan] run 13: measuring 77 candidate(s)
+[world_plan] run 14: measuring 40 candidate(s)
+[world_plan] shot 0 (line 0, pile): no camera frames the wide (back_view): it becomes an act shot
+[world_plan] run 15: measuring 39 candidate(s)
+[world_plan] run 16: measuring 44 candidate(s)
+[world_plan] shot 12 (line 4, ringearth): no camera frames the wide (payoff_cropped): it becomes an act shot
+[world_plan] run 17: measuring 32 candidate(s)
+[world_plan] run 18: measuring 48 candidate(s)
+[world_plan] run 19: measuring 32 candidate(s)
+[world_plan] run 20: measuring 32 candidate(s)
+[world_plan] run 21: measuring 13 candidate(s)
+[world_plan] {"ok": true, "runs": 21, "unsolvable": [], "phase": {"0": 1.2, "1": 1.8, "2": 0.0, "3": 0.0, "4": 0.0}}
+[budget] plan done: 356 s of 2640 s
+bundle 5.4s
+bundle 5.5s
+bundle 5.6s
+still 11 13.6s
+still 27 14.8s
+still 56 16.7s
+still 101 14.3s
+still 117 13.9s
+still 72 17.2s
+still 162 13.5s
+still 193 12.2s
+still 146 12.9s
+still 213 10.8s
+still 249 12.1s
+still 268 12.5s
+still 302 12.4s
+still 317 12.5s
+still 346 12.0s
+still 361 13.5s
+still 409 15.5s
+still 391 15.6s
+still 442 14.0s
+still 460 14.1s
+still 492 14.8s
+still 510 15.1s
+still 543 15.9s
+still 561 16.3s
+still 595 14.4s
+still 615 14.7s
+still 651 14.7s
+still 670 10.2s
+bundle 5.0s
+bundle 5.6s
+bundle 5.7s
+still 543 16.9s
+still 543 16.2s
+still 543 16.8s
+still 561 15.9s
+still 561 17.1s
+still 561 16.9s
+bundle 4.1s
+bundle 4.0s
+still 543 11.2s
+still 543 11.7s
+still 561 10.6s
+still 561 11.0s
+bundle 3.2s
+still 391 6.4s
+still 409 6.6s
+still 442 6.0s
+still 460 6.1s
+still 492 6.3s
+still 510 6.2s
+still 543 6.4s
+still 561 6.6s
+[shot_search] baseline: 1 fails {'vignette': 1} (141 s, 15.1 s a still)
+[shot_search] round 0: shot 11 takes {"comp": {"bg": "tower", "h": "low", "pos": "R", "size": "far"}, "off": 0.55} (1 -> 0 fails)
+[shot_search] 5 candidates judged, 7 stills rendered (1.4 per candidate), 1 whole-line judgements
+[shot_search] done: {'vignette': 1} -> {}; accepted [11]; unresolved [] (7 rendered, 0 cached, 0 failed, 265.2 s)
+[shot_search] confirm: 0 of 28 gate frames changed since they were rendered
+[shot_search] {"baseline": {"vignette": 1}, "accepted": [{"shot": 11, "part": 11, "pick": {"comp": {"bg": "tower", "h": "low", "pos": "R", "size": "far"}, "off": 0.55}, "fails": "1->0", "was": ["vignette"]}], "unresolved": [], "rounds": 1, "final": {}, "why": {}, "renders": 7, "cached": 0, "failed": 0, "seconds": 265.2, "per_still": 14.2}
+[budget] search done: 621 s of 2640 s
+[shot_search] confirm: 28 stills reused, 0 rendered
+[budget] gate done: 621 s of 2640 s
+[look] milano: 5 like_other_short vs the ledger
+{
+ "ok": false,
+ "quick": false,
+ "stills": 28,
+ "fails": [
+  {
+   "rule": "like_other_short",
+   "other": "skittles",
+   "scores": {
+    "stage": 0.714,
+    "zones": 1.0,
+    "props": 0.714,
+    "acts": 1.0,
+    "cams": 1.0,
+    "thumbs": 0.334,
+    "score": 0.746
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'skittles' (score): stage 0.714, zones 1.0, props 0.714, acts 1.0, cams 1.0, thumbs 0.334, score 0.746"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "poptarts",
+   "scores": {
+    "stage": 0.695,
+    "zones": 1.0,
+    "props": 0.714,
+    "acts": 1.0,
+    "cams": 0.789,
+    "thumbs": 0.292,
+    "score": 0.704
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'poptarts' (score): stage 0.695, zones 1.0, props 0.714, acts 1.0, cams 0.789, thumbs 0.292, score 0.704"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "tabasco",
+   "scores": {
+    "stage": 0.493,
+    "zones": 0.75,
+    "props": 0.333,
+    "acts": 0.4,
+    "cams": 0.825,
+    "thumbs": 0.286,
+    "score": 0.476
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'tabasco' (score): stage 0.493, zones 0.75, props 0.333, acts 0.4, cams 0.825, thumbs 0.286, score 0.476"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "playdoh",
+   "scores": {
+    "stage": 0.493,
+    "zones": 1.0,
+    "props": 0.714,
+    "acts": 1.0,
+    "cams": 0.842,
+    "thumbs": 0.308,
+    "score": 0.689
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'playdoh' (score): stage 0.493, zones 1.0, props 0.714, acts 1.0, cams 0.842, thumbs 0.308, score 0.689"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "jellybelly",
+   "scores": {
+    "stage": 0.857,
+    "zones": 1.0,
+    "props": 0.5,
+    "acts": 0.8,
+    "cams": 0.773,
+    "thumbs": 0.314,
+    "score": 0.661
+   },
+   "tripped": [
+    "score",
+    "same_stage_same_acts"
+   ],
+   "detail": "looks like the Short 'jellybelly' (score, same_stage_same_acts): stage 0.857, zones 1.0, props 0.5, acts 0.8, cams 0.773, thumbs 0.314, score 0.661"
+  }
+ ],
+ "summary": {
+  "frames": 28,
+  "shots": 14,
+  "hero_pct_min": 24,
+  "hero_pct_median": 37.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.889,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "like_other_short": 5
+ }
+}

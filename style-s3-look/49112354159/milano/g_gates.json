@@ -1,0 +1,193 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "like_other_short",
+   "other": "skittles",
+   "scores": {
+    "stage": 0.714,
+    "zones": 1.0,
+    "props": 0.714,
+    "acts": 1.0,
+    "cams": 1.0,
+    "thumbs": 0.334,
+    "score": 0.746
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'skittles' (score): stage 0.714, zones 1.0, props 0.714, acts 1.0, cams 1.0, thumbs 0.334, score 0.746"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "poptarts",
+   "scores": {
+    "stage": 0.695,
+    "zones": 1.0,
+    "props": 0.714,
+    "acts": 1.0,
+    "cams": 0.789,
+    "thumbs": 0.292,
+    "score": 0.704
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'poptarts' (score): stage 0.695, zones 1.0, props 0.714, acts 1.0, cams 0.789, thumbs 0.292, score 0.704"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "tabasco",
+   "scores": {
+    "stage": 0.493,
+    "zones": 0.75,
+    "props": 0.333,
+    "acts": 0.4,
+    "cams": 0.825,
+    "thumbs": 0.286,
+    "score": 0.476
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'tabasco' (score): stage 0.493, zones 0.75, props 0.333, acts 0.4, cams 0.825, thumbs 0.286, score 0.476"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "playdoh",
+   "scores": {
+    "stage": 0.493,
+    "zones": 1.0,
+    "props": 0.714,
+    "acts": 1.0,
+    "cams": 0.842,
+    "thumbs": 0.308,
+    "score": 0.689
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'playdoh' (score): stage 0.493, zones 1.0, props 0.714, acts 1.0, cams 0.842, thumbs 0.308, score 0.689"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "jellybelly",
+   "scores": {
+    "stage": 0.857,
+    "zones": 1.0,
+    "props": 0.5,
+    "acts": 0.8,
+    "cams": 0.773,
+    "thumbs": 0.314,
+    "score": 0.661
+   },
+   "tripped": [
+    "score",
+    "same_stage_same_acts"
+   ],
+   "detail": "looks like the Short 'jellybelly' (score, same_stage_same_acts): stage 0.857, zones 1.0, props 0.5, acts 0.8, cams 0.773, thumbs 0.314, score 0.661"
+  }
+ ],
+ "summary": {
+  "frames": 28,
+  "shots": 14,
+  "hero_pct_min": 24,
+  "hero_pct_median": 37.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.889,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "like_other_short": 5
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.05,
+   0
+  ],
+  "2": [
+   0.45,
+   0
+  ],
+  "3": [
+   0.26,
+   2
+  ],
+  "4": [
+   0.23,
+   0
+  ],
+  "5": [
+   0.34,
+   4
+  ],
+  "6": [
+   0.05,
+   2
+  ],
+  "7": [
+   0.35,
+   0
+  ],
+  "8": [
+   0.14,
+   6
+  ],
+  "9": [
+   0.27,
+   0
+  ],
+  "10": [
+   0.41,
+   4
+  ],
+  "11": [
+   0.31,
+   1
+  ],
+  "12": [
+   0.44,
+   5
+  ],
+  "13": [
+   0.4,
+   8
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 28,
+ "rendered": 0
+}
