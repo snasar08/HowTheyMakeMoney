@@ -1,0 +1,154 @@
+{
+ "unsolvable": [
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 57
+  }
+ ],
+ "phase": {
+  "0": 1.2,
+  "1": 2.4,
+  "2": 0.0,
+  "3": 0.6,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "thing:clock",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "line": 4,
+   "pic": "ringearth",
+   "rules": [
+    "back_view",
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 12,
+   "frame": 587
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.12,
+   0
+  ],
+  "2": [
+   0.16,
+   0
+  ],
+  "3": [
+   0.29,
+   1
+  ],
+  "4": [
+   0.14,
+   2
+  ],
+  "5": [
+   0.32,
+   3
+  ],
+  "6": [
+   0.02,
+   4
+  ],
+  "7": [
+   0.35,
+   1
+  ],
+  "8": [
+   0.33,
+   1
+  ],
+  "9": [
+   0.37,
+   3
+  ],
+  "10": [
+   0.26,
+   9
+  ],
+  "13": [
+   0.3,
+   12
+  ],
+  "14": [
+   0.23,
+   3
+  ]
+ },
+ "repeat_risk": {
+  "3": [
+   0.29,
+   1
+  ],
+  "5": [
+   0.32,
+   3
+  ],
+  "7": [
+   0.35,
+   1
+  ],
+  "8": [
+   0.33,
+   1
+  ],
+  "9": [
+   0.37,
+   3
+  ],
+  "13": [
+   0.3,
+   12
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 26,
+ "ok": false
+}
