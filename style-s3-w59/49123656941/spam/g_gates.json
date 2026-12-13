@@ -1,0 +1,198 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "forearm_short",
+   "shot": 9,
+   "frame": 451,
+   "detail": "forearm shows 29% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 9,
+   "frame": 451,
+   "detail": "forearm shows 29% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 2,
+   "frame": 95,
+   "detail": "looks like shot 1: same size class, camera angle 19 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 6,
+   "frame": 287,
+   "detail": "looks like shot 4: same size class, camera angle 13 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 15,
+   "frame": 746,
+   "detail": "looks like shot 13: same size class, camera angle 11 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "vignette",
+   "shot": 13,
+   "frame": 641,
+   "detail": "corners 80 vs centre 135"
+  },
+  {
+   "rule": "vignette",
+   "shot": 13,
+   "frame": 659,
+   "detail": "corners 80 vs centre 134"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 234,
+   "detail": "looks like shot 1: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 287,
+   "detail": "looks like shot 4: SSIM 0.69 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 484,
+   "detail": "looks like shot 4: SSIM 0.54 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 536,
+   "detail": "looks like shot 5: SSIM 0.61 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 589,
+   "detail": "looks like shot 1: SSIM 0.47 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 641,
+   "detail": "looks like shot 8: SSIM 0.58 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 746,
+   "detail": "looks like shot 7: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 29.7,
+  "hero_pct_median": 38.35,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 3,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 2,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.957,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.26,
+   0
+  ],
+  "2": [
+   0.14,
+   0
+  ],
+  "3": [
+   0.24,
+   2
+  ],
+  "4": [
+   0.38,
+   1
+  ],
+  "5": [
+   0.48,
+   1
+  ],
+  "6": [
+   0.69,
+   4
+  ],
+  "7": [
+   0.28,
+   5
+  ],
+  "8": [
+   0.43,
+   1
+  ],
+  "9": [
+   0.3,
+   4
+  ],
+  "10": [
+   0.8,
+   5
+  ],
+  "11": [
+   0.61,
+   5
+  ],
+  "12": [
+   0.6,
+   4
+  ],
+  "13": [
+   0.58,
+   8
+  ],
+  "14": [
+   0.32,
+   1
+  ],
+  "15": [
+   0.46,
+   7
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 32,
+ "rendered": 0
+}
