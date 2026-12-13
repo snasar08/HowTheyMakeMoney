@@ -507,6 +507,11 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         for u in list(unsolv):
             if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE_WIDE and set(u["rules"]) & DEMOTE_TRIGGER and (zoom.get(u["line"], {}).get("done") or not set(u["rules"]) & (GEOM | EDGE)) and parts[u["part"]]["kind"] == "wide":
                 demote_part(u["part"], u["shot"], u["pic"], u["rules"], late=True)
+    if not settled and demote:      # Dec 13 w62 (w61 bigmac: shot 14's stack wide was demoted for wide_unreadable, shot 17's stack wide of the same line type ended out_of_time never measured and failed wide_unreadable in the gate): an UNMEASURED wide whose picture already had a wide demoted for geometry in this reel (same pic: the same tall / long thing, the same fit) is an act at once, not left to run out of time
+        dem_pics = {d["pic"] for d in report.get("demoted", []) if set(d["rules"]) & DEMOTE_TRIGGER}
+        for pi, q, si, *_ in list({x[0]: x for x in walk()[1]}.values()):
+            if q["kind"] == "wide" and parts[pi]["kind"] == "wide" and str(lines[q["line"]].get("pic", "")) in dem_pics:
+                demote_part(pi, si, str(lines[q["line"]].get("pic", "")), ["wide_unreadable"], late=True)
     if not settled:      # out of measuring runs (or time) before the plan settled: never report a half-measured plan as solved. The parts that DID get a measured passing composition keep it (the search / the gate judge the rest)
         chosen, need, unsolv = walk()
         open_parts = {x[0] for x in need} | {u["part"] for u in unsolv}

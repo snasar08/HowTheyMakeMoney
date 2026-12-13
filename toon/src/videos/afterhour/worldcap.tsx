@@ -18,15 +18,28 @@ const width = (s: string, fs: number) => { ctx2 ??= document.createElement("canv
 
 export const capLayout = (text: string): CapLayout => {
   const hit = CACHE.get(text); if (hit) return hit;
-  let fs = (CAP_TARGET * CAP_H) / CAP_RATIO, lines = [text];
-  if (width(text, fs) > MAX_W) {      // too wide at the target size: break at the space that balances the two lines (the size stays)
-    const w = text.split(" ");
-    let best = [text], bw = 1e9;
-    for (let k = 1; k < w.length; k++) { const a = w.slice(0, k).join(" "), b = w.slice(k).join(" "), m = Math.max(width(a, fs), width(b, fs)); if (m < bw) { bw = m; best = [a, b]; } }
-    lines = best;
+  const fs0 = (CAP_TARGET * CAP_H) / CAP_RATIO, fsMin = (CAP_FLOOR * CAP_H) / CAP_RATIO, wd = text.split(" ");
+  const bestSplit = (n: number, f: number): { lines: string[]; m: number } => {      // the n-line break of the words with the narrowest widest line
+    let best = { lines: [text], m: width(text, f) };
+    if (n <= 1) return best;
+    best = { lines: [text], m: 1e9 };
+    const rec = (from: number, left: number, acc: string[]) => {
+      if (left === 1) { const l = [...acc, wd.slice(from).join(" ")], m = Math.max(...l.map((x) => width(x, f))); if (m < best.m) best = { lines: l, m }; return; }
+      for (let k = from + 1; k <= wd.length - left + 1; k++) rec(k, left - 1, [...acc, wd.slice(from, k).join(" ")]);
+    };
+    rec(0, Math.min(n, wd.length), []);
+    return best;
+  };
+  let fs = fs0, lines = [text];
+  const nMax = Math.min(4, wd.length);
+  let done = false;
+  for (let n = 1; n <= nMax && !done; n++) { const b = bestSplit(n, fs0); if (b.m <= MAX_W) { lines = b.lines; done = true; } }      // fewest lines that fit at the target size (labels like "ABOUT 290,000 KM" are 3 short lines, never a pill wider than the frame)
+  if (!done) {      // too wide at the target size even in nMax lines: the 2-line break at the floor size when it fits, else the most lines at the floor size
+    for (let n = 1; n <= nMax && !done; n++) { const b = bestSplit(n, fsMin); if (b.m <= MAX_W) { lines = b.lines; fs = fsMin; done = true; } }
+    if (!done) { const b = bestSplit(nMax, fsMin); lines = b.lines; fs = fsMin; }
   }
   const widest = Math.max(...lines.map((l) => width(l, fs)));
-  if (widest > MAX_W) fs = Math.max((CAP_FLOOR * CAP_H) / CAP_RATIO, (fs * MAX_W) / widest);       // never under the floor: the gate fails a caption that still does not fit
+  if (widest > MAX_W) fs = (fs * MAX_W) / widest;       // one unbreakable word wider than the frame: shrink it to fit (a small caption is a smaller fail than a label off the screen)
   const w2 = Math.max(...lines.map((l) => width(l, fs))), lh = fs * 1.12, bw2 = w2 + 2 * CAP_PAD_X, bh = lh * lines.length + 2 * CAP_PAD_Y;
   const x = (CAP_W - bw2) / 2, y = CAP_TOP;
   const out: CapLayout = { lines, fs, capH: (fs * CAP_RATIO) / CAP_H, box: { x, y, w: bw2, h: bh }, rect: [(2 * x) / CAP_W - 1, 1 - (2 * (y + bh)) / CAP_H, (2 * (x + bw2)) / CAP_W - 1, 1 - (2 * y) / CAP_H] };
