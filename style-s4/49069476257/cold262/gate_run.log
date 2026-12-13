@@ -1,0 +1,227 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/262-hands-cold-coffee.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 32 s of 3000 s
+planpix 10 frames: bundle 33.7s, page+frames 129.0s
+planpix 12 frames: bundle 33.8s, page+frames 137.7s
+planpix 12 frames: bundle 32.3s, page+frames 141.4s
+[plan_pix] 17 of 17 shots drawn in 174.2 s: plan-time fails [(1, 'object_buried'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'unsupported'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (5, 'unsupported'), (5, 'work_hidden'), (6, 'repeated_shot'), (7, 'hands_unlevel'), (7, 'repeated_shot'), (8, 'idle_hands'), (8, 'obj_small'), (8, 'object_cut'), (8, 'product_generic'), (8, 'unsupported'), (9, 'hands_unlevel'), (10, 'face_covered'), (10, 'idle_hands'), (10, 'unsupported'), (11, 'idle_hands'), (11, 'unsupported'), (13, 'spout_away'), (14, 'idle_hands'), (14, 'near_intrusion'), (14, 'obj_occluded'), (14, 'obj_small'), (14, 'object_cut'), (14, 'repeated_object'), (14, 'unsupported'), (15, 'hands_unlevel'), (15, 'repeated_shot'), (15, 'result_invisible'), (16, 'idle_hands'), (16, 'result_invisible')]
+planpix 36 frames: bundle 1.0s, page+frames 391.7s
+planpix 36 frames: bundle 0.9s, page+frames 395.1s
+planpix 36 frames: bundle 0.9s, page+frames 400.0s
+planpix 20 frames: bundle 1.3s, page+frames 155.2s
+planpix 36 frames: bundle 1.9s, page+frames 219.6s
+[plan_pix] repair pass 0: targets [1, 5, 6, 7, 14, 15, 4, 3, 0, 2, 12, 8] (6 failing), 82 candidates asked, 82 drawn, plan fails 7 (8 a shot, est 714 s of 1189 s)
+[plan_pix] pass 0: repaired [0, 14]; plan fails now [(1, 'object_buried'), (5, 'work_hidden'), (7, 'repeated_shot'), (14, 'repeated_object'), (15, 'repeated_shot')]
+planpix 28 frames: bundle 0.9s, page+frames 319.2s
+planpix 30 frames: bundle 0.9s, page+frames 326.0s
+planpix 30 frames: bundle 0.9s, page+frames 328.9s
+[plan_pix] repair pass 1: targets [1, 5, 7, 14, 15, 4, 3, 12, 8, 13, 11] (5 failing), 44 candidates asked, 44 drawn, plan fails 5 (4 a shot, est 330 s of 563 s)
+[plan_pix] pass 1: repaired [0, 14]; plan fails now [(1, 'object_buried'), (5, 'work_hidden'), (7, 'repeated_shot'), (14, 'repeated_object'), (15, 'repeated_shot')]
+[budget] plan_pix done: 1165 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 28.7s
+bundle 31.6s
+bundle 31.7s
+still 13 20.4s
+still 15 26.7s
+still 26 28.1s
+still 34 28.2s
+still 39 27.9s
+still 70 28.6s
+still 57 27.2s
+still 64 28.5s
+still 114 27.5s
+still 81 25.2s
+still 88 27.0s
+still 207 27.2s
+still 108 26.9s
+still 281 28.6s
+still 112 29.8s
+still 135 23.5s
+still 136 14.2s
+bundle 7.0s
+bundle 7.1s
+bundle 7.1s
+still 75 29.4s
+still 13 29.4s
+still 26 30.3s
+still 200 27.6s
+still 35 28.5s
+still 70 27.9s
+still 325 26.7s
+still 114 28.1s
+still 57 28.6s
+still 158 17.7s
+still 92 17.7s
+still 251 18.2s
+still 136 18.7s
+bundle 6.3s
+bundle 7.1s
+bundle 7.1s
+still 13 25.6s
+still 75 26.9s
+still 26 27.8s
+still 35 29.8s
+still 200 27.7s
+still 70 27.2s
+still 70 28.5s
+still 114 27.2s
+still 325 29.2s
+still 114 26.4s
+still 158 27.8s
+still 450 27.7s
+bundle 7.5s
+bundle 7.6s
+bundle 7.7s
+still 26 24.5s
+still 75 27.2s
+still 13 28.2s
+still 70 26.9s
+still 200 27.2s
+still 48 27.8s
+still 114 26.2s
+still 325 26.7s
+still 92 25.7s
+bundle 6.8s
+bundle 6.9s
+bundle 7.0s
+still 13 26.1s
+still 11 28.8s
+still 18 28.9s
+still 35 26.1s
+still 30 27.8s
+still 48 27.9s
+still 57 24.9s
+still 78 24.9s
+still 49 27.4s
+still 79 25.1s
+still 103 25.1s
+still 68 26.1s
+still 106 26.6s
+still 125 25.4s
+still 87 26.4s
+still 136 27.0s
+still 147 25.0s
+still 108 22.6s
+[shot_search] round 0: 17 candidates (17 rendered, 0 cached, 0 failed), unresolved [7, 14, 15]
+[shot_search] round 1: 13 candidates (30 rendered, 0 cached, 0 failed), unresolved [7, 14, 15]
+[shot_search] round 2: 12 candidates (42 rendered, 0 cached, 0 failed), unresolved [7, 14, 15]
+[shot_search] round 3: 9 candidates (51 rendered, 0 cached, 0 failed), unresolved [7, 14, 15]
+[shot_search] {"changed": [], "unresolved": [7, 14, 15], "rounds": 4, "renders": 69, "cached": 0, "failed": 0, "seconds": 698.7, "per_still": 29.3}
+[budget] search done: 1864 s of 3000 s
+bundle 3.6s
+still 5 9.9s
+still 13 9.8s
+still 27 11.3s
+still 34 11.4s
+still 48 11.3s
+still 57 11.4s
+still 73 10.5s
+still 81 10.6s
+still 97 11.0s
+still 108 11.1s
+still 126 11.0s
+still 135 10.9s
+still 151 11.2s
+still 160 11.2s
+still 176 11.4s
+still 184 11.4s
+still 199 11.0s
+still 209 11.1s
+still 225 11.0s
+still 233 10.8s
+still 248 10.9s
+still 257 10.9s
+still 273 10.4s
+still 281 10.5s
+still 301 10.6s
+still 316 10.6s
+still 345 11.2s
+still 360 11.2s
+still 389 10.8s
+still 404 10.5s
+still 453 10.9s
+still 497 10.7s
+still 557 11.4s
+still 571 11.5s
+bundle 3.9s
+still 389 11.4s
+still 404 11.2s
+[verify] shot 14 candidate 0: repeats / fails ['repeated_shot'] (28 s)
+bundle 3.9s
+still 389 10.5s
+still 404 10.2s
+[verify] shot 14 candidate 1: repeats / fails ['repeated_shot'] (26 s)
+bundle 3.9s
+still 389 10.4s
+still 404 10.2s
+[verify] shot 14 candidate 2: repeats / fails ['repeated_shot'] (26 s)
+bundle 3.6s
+still 389 11.3s
+still 404 11.1s
+[verify] shot 14 candidate 3: repeats / fails ['repeated_shot', 'obj_small'] (27 s)
+[gates] round 0: fails [('repeated_shot', 7), ('repeated_shot', 14)] -> autofix ['shot 7: head slot -> (-0.4, 0.34, 0.24) from actmidK (a mid that looks like an earlier one: another camera + slot)', 'shot 14: work surface -> mat + backdrop -> #3b2513 + place -> counter, table layout L (a repeated insert: the surround changes, not only the camera)', 'shot 7: candidate 0 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 9), (\'repeated_composition\', 7)])', "shot 7: candidate 1 refused (a plan rule breaks: [('repeated_composition', 9), ('repeated_composition', 13)])", "shot 7: candidate 2 refused (a plan rule breaks: [('repeated_composition', 7), ('repeated_composition', 9)])", "shot 7: candidate 3 refused (a plan rule breaks: [('repeated_composition', 13)])", "shot 7: candidate 4 refused (a plan rule breaks: [('repeated_composition', 13)])", "shot 7: candidate 5 refused (a plan rule breaks: [('repeated_composition', 13)])", "shot 7: candidate 6 refused (a plan rule breaks: [('repeated_composition', 13)])", "shot 7: candidate 7 refused (a plan rule breaks: [('repeated_composition', 13)])", "shot 7: candidate 8 refused (a plan rule breaks: [('repeated_composition', 13)])", "shot 7: candidate 9 refused (a plan rule breaks: [('repeated_composition', 13)])", "shot 7: candidate 10 refused (a plan rule breaks: [('repeated_composition', 13)])", "shot 7: candidate 11 refused (a plan rule breaks: [('repeated_composition', 13)])", 'shot 7: every candidate broke a plan rule; candidate 3 kept (fewest: 1)', 'shot 14: verified on a real render, candidate 0 kept (still repeats: best of 4)']
+bundle 3.9s
+still 5 10.0s
+still 13 9.9s
+still 27 11.5s
+still 34 11.5s
+still 48 11.4s
+still 57 11.3s
+still 73 10.7s
+still 81 10.8s
+still 97 10.9s
+still 108 11.0s
+still 126 11.1s
+still 135 11.0s
+still 151 11.3s
+still 160 11.3s
+still 176 11.1s
+still 184 11.2s
+still 199 10.9s
+still 209 11.0s
+still 225 10.9s
+still 233 10.8s
+still 248 10.9s
+still 257 10.9s
+still 273 10.4s
+still 281 10.4s
+still 301 10.9s
+still 316 11.0s
+still 345 11.2s
+still 360 11.1s
+still 389 11.2s
+still 404 11.2s
+still 453 10.6s
+still 497 10.7s
+still 557 11.3s
+still 571 11.3s
+[budget] gate done: 2724 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 389,
+   "detail": "insert shows the same object as the earlier insert of shot 8 (height 0.341 / 0.336 m, width 0.28 / 0.24 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 1,
+  "jersey_colour_warnings": 0
+ }
+}
