@@ -20,10 +20,26 @@ def _scripts(tmp_path):
     return d
 
 
-def test_due_is_world_only_ready_first_never_delivered(tmp_path):
+def test_due_is_world_only_ready_first_never_delivered(tmp_path, monkeypatch):
+    import pipeline.lint as L
+    monkeypatch.setattr(L, "lint", lambda s: ([], []))
     d = _scripts(tmp_path)
-    assert [p.name for p in wp.due(scripts_dir=d)] == ["271-world-c.json", "270-world-b.json"]
-    assert [p.name for p in wp.due(("ready",), scripts_dir=d)] == ["271-world-c.json"]
+    cl = {"270", "271", "272", "273"}
+    assert [p.name for p in wp.due(scripts_dir=d, clean=cl)] == ["271-world-c.json", "270-world-b.json"]
+    assert [p.name for p in wp.due(("ready",), scripts_dir=d, clean=cl)] == ["271-world-c.json"]
+
+
+def test_due_skips_lint_failing_and_not_gate_clean_without_touching_status(tmp_path, monkeypatch):
+    import pipeline.lint as L
+    monkeypatch.setattr(L, "lint", lambda s: (["old skeleton"], []) if s["id"] == "270" else ([], []))
+    d = _scripts(tmp_path)
+    assert wp.due(scripts_dir=d, clean={"270"}) == []                        # 270 fails the lint; 271 not gate-clean
+    assert [p.name for p in wp.due(scripts_dir=d, clean={"270", "271"})] == ["271-world-c.json"]
+    assert json.loads((d / "270-world-b.json").read_text())["status"] == "draft"
+
+
+def test_first_pick_is_ikea_billy():
+    assert [p.name for p in wp.due()][:1] == ["281-world-ikea-billy.json"]
 
 
 def test_stills_verdict_blocks_missing_failing_and_unchecked(tmp_path):
@@ -104,7 +120,10 @@ def test_upload_mode_other_than_youtube_does_not_upload(tmp_path, monkeypatch):
 
 
 def test_plan_writes_one_id(tmp_path, monkeypatch):
+    import pipeline.lint as L
+    monkeypatch.setattr(L, "lint", lambda s: ([], []))
     d = _scripts(tmp_path)
     monkeypatch.setattr(wp, "SCRIPTS", d)
+    monkeypatch.setattr(wp, "gate_clean_ids", lambda path=None: {"270", "271"})
     out = tmp_path / "ids.txt"
     assert wp.main(["plan", "--dry", "--out", str(out)]) == 0 and out.read_text().split() == ["271"]

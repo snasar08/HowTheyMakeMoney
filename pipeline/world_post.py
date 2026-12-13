@@ -28,7 +28,30 @@ OUT = ROOT / "out"
 STATUSES = tuple(s for s in os.environ.get("WORLD_STATUS", "ready,draft").split(",") if s)
 
 
-def due(statuses=STATUSES, scripts_dir: Path | None = None) -> list[Path]:
+CLEAN = ROOT / "content" / "world_gate_clean.json"   # {"<script id>": "<cloud style-gate run id>"}: scripts whose last style run was gate-clean (add an id once its run is clean)
+
+
+def gate_clean_ids(path: Path | None = None) -> set[str]:
+    try:
+        return {str(k) for k in json.loads((path or CLEAN).read_text(encoding="utf-8"))}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def eligible(path: Path, s: dict, clean: set[str] | None = None) -> str | None:
+    """None when the script may be picked; else why not. Needs the CURRENT world lint (skeleton + arc rules) with no errors AND a gate-clean last style run. Skipped scripts keep their status (never needs_fix)."""
+    from .lint import lint
+    sid = path.stem.split("-")[0]
+    if sid not in (gate_clean_ids() if clean is None else clean):
+        return "no gate-clean style run recorded"
+    try:
+        err, _ = lint(s)
+    except Exception as e:  # noqa: BLE001
+        return f"lint crashed ({e!r})"
+    return f"fails the current world lint: {err[0]}" if err else None
+
+
+def due(statuses=STATUSES, scripts_dir: Path | None = None, clean: set[str] | None = None) -> list[Path]:
     """WORLD scripts waiting to post: format world, a status in `statuses` (ready first, then by id), never delivered / needs_fix."""
     rows = []
     for p in sorted((scripts_dir or SCRIPTS).glob("*.json")):
@@ -37,6 +60,8 @@ def due(statuses=STATUSES, scripts_dir: Path | None = None) -> list[Path]:
         except json.JSONDecodeError:
             continue
         if s.get("format") != "world" or s.get("status") not in statuses or s.get("delivered"):
+            continue
+        if eligible(p, s, clean):
             continue
         rows.append((statuses.index(s["status"]), p.name, p))
     return [r[2] for r in sorted(rows)]
