@@ -711,6 +711,16 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
     base_bad = {x["shot"] for x in check_repeat_hands(probes, prefix, pre)}
     base_plan = hands.plan_rule_fails(pre)
     spent = []
+    _bp: dict = {}
+
+    def base_plan_i(i: int) -> set:
+        if i not in _bp:
+            keep = shots[i]
+            shots[i] = copy.deepcopy(pre[i])
+            _bp[i] = hands.plan_rule_fails(shots)
+            shots[i] = keep
+        return _bp[i]
+
     for i in ids:
         rules = _repeat_rules(verdict, i)
         cands = [copy.deepcopy(shots[i])]      # the autofix's own change first
@@ -730,7 +740,7 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                 cands.append(copy.deepcopy(shots[i]))
             else:
                 shots[i] = copy.deepcopy(cands[0])
-            new_fails = hands.plan_rule_fails(shots) - base_plan
+            new_fails = hands.plan_rule_fails(shots) - base_plan_i(i)      # H32 (cupcake260 shot 13, cloud 49055511720: all 8 candidates refused for a clash with shot 5, whose autofix camera change made it, not the candidate): a candidate is judged by what IT breaks, against the plan with shot i as it was before its own change
             if new_fails:
                 notes.append(f"shot {i}: candidate {k} refused (a plan rule breaks: {sorted(new_fails)[:2]})")
                 if fallback is None or len(new_fails) < fallback[0]:
