@@ -661,6 +661,9 @@ def _repeat_rules(verdict: dict, i: int) -> set:
     return rules
 
 
+_LAST_PAIRS: list = []      # H42: the (shot, shot) pairs the last judged render measured as one picture
+
+
 def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict, moved: set | None = None) -> tuple:
     """H41 (card264 shot 8, cloud 49099739051: the re-slot moved neighbour mids, one of them repeated, the log said 'fails []'): `moved` = every other shot whose act the candidate changed; they are rendered and judged like shot i, and a moved shot that newly fails keeps the old placement; the reasons always name them.
     Dec 11 (H18, cloud 48921495710: lemonade229 ins 15 / cocoa230 mids 15 + 16 were repaired BLIND by the autofix and the repair made / kept the repeat: the autofix's table-layout change gave cocoa 15 the same round table as shot 7,
@@ -688,6 +691,7 @@ def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str
         allp = sorted(keep + got, key=lambda q: q.get("f", 0))
         fails = check_repeat_hands(allp, tp, shots)
         bad = {x["shot"] for x in fails}
+        _LAST_PAIRS[:] = [(int(x["shot"]), int(m_)) for x in fails if x["rule"] == "repeated_shot" and isinstance(x.get("shot"), int) for m_ in re.findall(r"shot (\d+)", str(x.get("detail")))[:1]]
         mine = [x["rule"] for x in fails if x["shot"] == i]
         other = []
         for c_ in sorted(chk):
@@ -793,13 +797,14 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                     pos_ = mids_.index(i)
                     done_ = False
                     tried_g: set = set()
-                    for wid_ in (2, 4, None):      # H38 (card264 shots 3 + 4 + 10: the +-2 window of the pinned neighbours had no assignment, the call returned False and verify gave up silently; the whole mid list has one): widen the window until the allocator finds a placement
+                    forb_ = [(int(mm[0]), i)]      # H42 (shake263 shot 15 + card264 shot 3, cloud 49104725623: every re-slot only moved the repeat to another shot, 4 / 8 / 10, and the allocator was never told): each pair a render measured as one picture is forbidden to the next search, and the three windows run twice
+                    for wid_ in (2, 4, None, 2, 4, None):      # H38 (card264 shots 3 + 4 + 10: the +-2 window of the pinned neighbours had no assignment, the call returned False and verify gave up silently; the whole mid list has one): widen the window until the allocator finds a placement
                         if deadline is not None and time.time() + (sum(spent) / len(spent) if spent else 40.0) + 60 > deadline:
                             notes.append(f"shot {i}: no time for the global re-slot")
                             break
                         shots[i] = copy.deepcopy(pre[i])
                         t_ = copy.deepcopy(shots)
-                        if not framing_slots.assign_global(t_, forbid=[(int(mm[0]), i)], free=None if wid_ is None else {m_ for k_, m_ in enumerate(mids_) if abs(k_ - pos_) <= wid_}) or (hands.plan_rule_fails(t_) - base_plan_i(i)):
+                        if not framing_slots.assign_global(t_, forbid=forb_, free=None if wid_ is None else {m_ for k_, m_ in enumerate(mids_) if abs(k_ - pos_) <= wid_}) or (hands.plan_rule_fails(t_) - base_plan_i(i)):
                             notes.append(f"shot {i}: global re-slot (window {wid_ or 'all'}) found no placement")
                             shots[:] = copy.deepcopy(snap_)
                             continue
@@ -819,6 +824,9 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                         if ok2:
                             done_ = True
                             break
+                        for pr_ in _LAST_PAIRS:
+                            if tuple(sorted(pr_)) not in {tuple(sorted(q_)) for q_ in forb_}:
+                                forb_.append(pr_)
                         shots[:] = copy.deepcopy(snap_)
                     if done_:
                         continue
