@@ -955,10 +955,11 @@ function buildChar(look: Look, cheap: boolean): Char {
       case "pickup": {   // round 11: a real reach-and-lift: he bends to the thing, both hands go down to it and come up to his chest with it (a 1.5 s cycle; the hands travel ~0.6 hero units each way)
         const lift = 0.5 - 0.5 * Math.cos(t * 4.2), bend = 1 - lift;
         const d = legs2(0.55 + 0.25 * bend, 0.9 + 0.45 * bend, 0.08);      // Dec 11 w19 (switch w18 sheet: he bent at the tower base and the owner saw the top of his head): the dip comes from the KNEES (more knee, less hip hinge), the head stays up
-        rig.position.y += -d; rig.rotation.x = 0.3 + 0.3 * bend;
+        rig.position.y += -d; rig.rotation.x = 0.3 + 0.1 * bend;      // Dec 12 w45: less torso lean (0.3 + 0.3 * bend -> 0.3 + 0.1 * bend): the lean tilts the arms' frame forward and cancelled the reach (world arm angle 2-19 deg at the bottom)
         // Dec 11 w26 (redbull w25 shot 14: idle at the end of a pickup, idleEnd 0.07 < 0.18: both hands rose and fell TOGETHER, so the pair-relative hand path the gate measures was ~0): one hand leads (the right takes hold first, the left follows 0.19 s later) and the grip settles by a few cm
         const liftL = 0.5 - 0.5 * Math.cos(t * 4.2 - 0.8), gw = 0.1 * Math.sin(t * 7);
-        hand(armR, 0.2, HIP_Y - 0.4 + 0.62 * lift + gw, 0.46 + 0.1 * bend, 1, -0.6, -0.4); hand(armL, 0.2, HIP_Y - 0.4 + 0.62 * liftL - gw, 0.46 + 0.1 * (1 - liftL), 1, -0.6, -0.4);
+        // Dec 12 w45 (WORLD w42 oreo: the pickup bottom read as standing with arms down, hands 28 deg from vertical): at the bottom of the lift the hands reach well FORWARD of the shoulder (z 0.46 -> 0.84) and down to the crate, so the arm is > 40 deg from vertical and he is visibly bending to the thing
+        hand(armR, 0.2, HIP_Y - 0.4 + 0.62 * lift + gw, 0.46 + 0.6 * (1 - lift) + 0.1 * bend, 1, -0.6, -0.4); hand(armL, 0.2, HIP_Y - 0.4 + 0.62 * liftL - gw, 0.46 + 0.6 * (1 - liftL) + 0.1 * (1 - liftL), 1, -0.6, -0.4);
         head.rotation.x += -0.3 - 0.5 * bend;      // w19: net head pitch is ~11 degrees UP at the deepest point (the face reads from a lens above him)    //      // Dec 11 back_view (mms sheet: he bent over and the lens saw the top of his head): the head counter-pitches with the bend, so at the deepest point it is ~10 degrees down, not 31 (the face stays on the lens)
         break;
       }
