@@ -1,0 +1,192 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/260-hands-decorate-cupcake.json: planned with the current planner (15 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 13 s of 3000 s
+planpix 6 frames: bundle 28.0s, page+frames 54.6s
+planpix 12 frames: bundle 24.9s, page+frames 79.4s
+planpix 12 frames: bundle 28.0s, page+frames 79.5s
+[plan_pix] 15 of 15 shots drawn in 108.0 s: plan-time fails [(1, 'idle_hands'), (1, 'result_invisible'), (1, 'unsupported'), (2, 'idle_hands'), (2, 'unsupported'), (2, 'work_hidden'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'obj_occluded'), (4, 'object_cut'), (5, 'hands_unlevel'), (5, 'near_intrusion'), (5, 'obj_occluded'), (6, 'near_intrusion'), (7, 'hands_unlevel'), (8, 'idle_hands'), (8, 'near_intrusion'), (8, 'obj_small'), (8, 'object_cut'), (8, 'product_generic'), (8, 'unsupported'), (9, 'floating_prop'), (9, 'hands_unlevel'), (10, 'idle_hands'), (10, 'obj_small'), (10, 'object_cut'), (10, 'product_generic'), (10, 'unsupported'), (11, 'hands_unlevel'), (12, 'repeated_shot'), (13, 'face_covered'), (13, 'idle_hands'), (13, 'near_intrusion'), (13, 'repeated_shot'), (13, 'unsupported'), (14, 'idle_hands'), (14, 'repeated_shot'), (14, 'unsupported')]
+planpix 36 frames: bundle 0.7s, page+frames 233.2s
+planpix 36 frames: bundle 0.7s, page+frames 238.1s
+planpix 36 frames: bundle 0.8s, page+frames 238.6s
+planpix 10 frames: bundle 0.9s, page+frames 49.5s
+planpix 36 frames: bundle 1.3s, page+frames 110.5s
+[plan_pix] repair pass 0: targets [2, 4, 5, 6, 8, 12, 13, 14, 1, 0, 3, 11, 9, 7] (8 failing), 77 candidates asked, 77 drawn, plan fails 9 (8 a shot, est 714 s of 1274 s)
+[plan_pix] pass 0: repaired [4]; plan fails now [(2, 'work_hidden'), (5, 'near_intrusion'), (6, 'near_intrusion'), (8, 'near_intrusion'), (12, 'repeated_shot'), (13, 'near_intrusion'), (13, 'repeated_shot'), (14, 'repeated_shot')]
+[plan_pix] repair pass 1: skipped, pass 0 fixed 1 of 8 failing shots; the render search takes the time
+[budget] plan_pix done: 472 s of 3000 s
+bundle 4.5s
+bundle 4.7s
+bundle 4.9s
+still 30 15.1s
+still 13 17.3s
+still 13 17.8s
+still 79 17.1s
+still 34 17.0s
+still 40 19.7s
+still 129 17.6s
+still 60 17.8s
+still 66 18.5s
+still 208 18.4s
+still 88 18.9s
+still 93 17.2s
+still 277 19.7s
+still 116 18.8s
+still 118 17.1s
+bundle 4.9s
+bundle 5.3s
+bundle 5.4s
+still 30 17.3s
+still 30 19.2s
+still 59 18.6s
+still 109 19.2s
+still 158 18.1s
+still 80 18.6s
+still 208 12.5s
+still 130 13.1s
+still 307 13.0s
+still 180 12.4s
+bundle 4.8s
+bundle 4.9s
+bundle 5.0s
+still 30 18.0s
+still 30 19.1s
+still 59 19.3s
+still 109 17.7s
+still 158 18.6s
+still 80 18.8s
+still 208 12.9s
+still 130 12.4s
+still 307 12.2s
+still 180 12.0s
+bundle 5.3s
+bundle 5.3s
+bundle 5.4s
+still 30 17.6s
+still 59 18.7s
+still 30 19.8s
+still 158 17.9s
+still 80 19.8s
+still 109 18.4s
+still 130 12.6s
+still 208 12.4s
+still 180 13.0s
+still 307 13.0s
+bundle 5.0s
+bundle 5.1s
+bundle 5.1s
+still 11 17.1s
+still 15 18.3s
+still 13 19.0s
+still 30 16.2s
+still 41 18.1s
+still 36 17.6s
+still 49 17.2s
+still 67 18.1s
+still 59 18.1s
+still 68 13.4s
+still 82 11.2s
+still 87 10.8s
+still 105 10.6s
+bundle 3.5s
+bundle 3.6s
+still 13 11.8s
+still 30 12.1s
+still 34 6.8s
+still 57 6.8s
+bundle 2.7s
+still 14 7.2s
+still 54 7.2s
+[shot_search] round 0: 15 candidates (15 rendered, 0 cached, 0 failed), unresolved [12, 13]
+[shot_search] round 1: 10 candidates (25 rendered, 0 cached, 0 failed), unresolved [12, 13]
+[shot_search] round 2: 10 candidates (35 rendered, 0 cached, 0 failed), unresolved [12, 13]
+[shot_search] round 3: 10 candidates (45 rendered, 0 cached, 0 failed), unresolved [12, 13]
+[shot_search] replan 0: forbidden pairs [(0, 12), (3, 12), (1, 13), (3, 13), (12, 13)], shots moved [0, 1, 3, 12]: unresolved [12, 13] -> [11] (score (2, 2, 2) -> (1, 1, 1))
+[shot_search] replan 1: forbidden pairs [(0, 12), (3, 12), (1, 13), (3, 13), (12, 13), (3, 11), (7, 11)], shots moved [7, 12]: unresolved [11] -> [11] (score (1, 1, 1) -> (1, 1, 1))
+[shot_search] replan 2: forbidden pairs [(0, 12), (3, 12), (1, 13), (3, 13), (12, 13), (3, 11), (7, 11)], shots moved [7, 12]: unresolved [11] -> [11] (score (1, 1, 1) -> (1, 1, 1))
+[shot_search] {"changed": [0, 1, 3, 12], "unresolved": [11], "rounds": 4, "renders": 64, "cached": 0, "failed": 0, "seconds": 435.5, "per_still": 17.5}
+[budget] search done: 907 s of 3000 s
+bundle 2.7s
+still 5 7.0s
+still 13 7.4s
+still 27 7.4s
+still 34 7.0s
+still 49 7.5s
+still 60 7.7s
+still 79 7.4s
+still 88 7.4s
+still 106 8.3s
+still 116 8.2s
+still 133 7.5s
+still 141 7.7s
+still 158 7.4s
+still 168 7.4s
+still 186 7.3s
+still 194 7.2s
+still 211 7.5s
+still 221 7.1s
+still 238 7.1s
+still 246 6.9s
+still 268 6.4s
+still 286 6.5s
+still 318 7.2s
+still 335 7.2s
+still 367 7.4s
+still 385 7.4s
+still 429 7.6s
+still 464 7.5s
+still 516 7.4s
+still 533 7.9s
+[gates] round 0: fails [('near_intrusion', 6), ('repeated_shot', 11)] -> autofix ['shot 6: camera -> acthIf', 'shot 11: head slot -> (0.14, 0.34, 0.21) from actmidVr (a mid that looks like an earlier one: another camera + slot)', "shot 11: candidate 0 refused (a plan rule breaks: [('repeated_composition', 14)])", "shot 11: candidate 1 refused (a plan rule breaks: [('repeated_composition', 11)])", "shot 11: candidate 2 refused (a plan rule breaks: [('repeated_composition', 11)])", 'shot 11: candidate 3 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'side\') as th", 11), (\'repeated_composition\', 11)])', 'shot 11: candidate 4 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'high\', \'mid\', \'side\') as t", 11), ("mid_type_repeat: the mid is the same type (\'high\', \'wide\', \'side\') as ", 12)])', 'shot 11: candidate 5 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'high\', \'mid\', \'side\') as t", 11), ("mid_type_repeat: the mid is the same type (\'high\', \'wide\', \'side\') as ", 12)])', 'shot 11: candidate 6 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'side\') as th", 11), (\'repeated_composition\', 11)])', "shot 11: candidate 7 refused (a plan rule breaks: [('repeated_composition', 11), ('repeated_composition', 12)])", 'shot 11: candidate 8 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'side\') as th", 11), (\'repeated_composition\', 11)])', "shot 11: candidate 9 refused (a plan rule breaks: [('repeated_composition', 11), ('repeated_composition', 13)])", 'shot 11: candidate 10 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'side\') as th", 11), (\'repeated_composition\', 11)])', "shot 11: candidate 11 refused (a plan rule breaks: [('repeated_composition', 11)])", 'shot 11: every candidate broke a plan rule; candidate 0 kept (fewest: 1)']
+bundle 2.8s
+still 5 7.0s
+still 13 7.0s
+still 27 6.8s
+still 34 6.8s
+still 49 7.2s
+still 60 7.2s
+still 79 7.0s
+still 88 7.0s
+still 106 7.9s
+still 116 8.1s
+still 133 7.8s
+still 141 7.6s
+still 158 6.9s
+still 168 6.9s
+still 186 7.3s
+still 194 7.5s
+still 211 7.2s
+still 221 7.1s
+still 238 7.1s
+still 246 7.2s
+still 268 6.7s
+still 286 6.8s
+still 318 7.5s
+still 335 7.7s
+still 367 7.6s
+still 385 7.6s
+still 429 7.6s
+still 464 7.5s
+still 516 7.8s
+still 533 7.7s
+[budget] gate done: 1355 s of 3000 s
+{
+ "ok": true,
+ "quick": false,
+ "stills": 30,
+ "fails": [],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 0,
+  "jersey_colour_warnings": 0
+ }
+}
