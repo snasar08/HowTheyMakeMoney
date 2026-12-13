@@ -1,0 +1,40 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "sleeve_over_object",
+   "shot": 14,
+   "frame": 485,
+   "detail": "a sleeve covers 11% of the object (> 10%)"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 14,
+   "frame": 485,
+   "detail": "a forearm shows 2.3 x the hand's size on screen (35% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 3,
+   "frame": 73,
+   "detail": "'BoxGeometry' hangs 0.78 m above the floor with nothing under it (0.9% of the frame)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 3,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 1,
+ "quick": false
+}
