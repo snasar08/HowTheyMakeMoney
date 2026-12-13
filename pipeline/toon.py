@@ -354,6 +354,8 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     if world:
         plan["world"] = True
         plan["world_theme"] = world_format.world_theme(script)
+        from . import world_vary      # Dec 13 w58: pictures / moves / backdrops chosen away from the other reels (look ledger + earlier world scripts)
+        world_vary.apply_plan(script, plan)
     if script.get("format") == "pov":
         plan["pov"] = str(script.get("pov") or "")[:60]     # the opening pill text ("POV: you tap your card for coffee")
     return plan

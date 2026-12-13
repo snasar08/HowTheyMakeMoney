@@ -144,7 +144,7 @@ def brand_block(b, th: dict) -> dict:
     return out
 
 
-def world_theme(script: dict) -> dict:
+def world_theme(script: dict, vary: bool = True) -> dict:
     """The topic's own world: palette, sky, time of day, ground, scenery, signature prop and the landmarks the lines name."""
     lines = " ".join(str(sc.get("narration", "")) for sc in script.get("scenes", []))
     head = " ".join(str(script.get(k) or "") for k in ("company", "title", "name_sub", "slug")) + " " + " ".join(script.get("tags") or [])
@@ -189,6 +189,9 @@ def world_theme(script: dict) -> dict:
         th["prop"] = prop
     lm = [t for rx, t in LANDMARKS if re.search(rx, low)]
     th["land"] = (lm + [x for x in th["land"] if x not in lm])[:3]
+    if vary:      # Dec 13 w58: building shape, time of day, landmarks and scenery chosen AWAY from the other reels (pipeline/world_vary.py)
+        from . import world_vary
+        th = world_vary.apply_theme(script, th)
     return th
 
 
@@ -455,7 +458,7 @@ def world_lines(plan: dict) -> list:
         R = r0(ho)          # camera distance scales with where the hero stands: the lens is 13.5-20 m from him
         word = w.get("picture", "")[:40]
         variant = orbit_v or (4 if re.search(r"many|again|rings|laps", word.lower()) else 1)
-        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant, "orbit": orbit_v == 6,
+        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant, "orbit": orbit_v == 6, **({"bd_pref": w["bd"]} if w.get("bd") else {}),
                       **({"was": was, "named": named_prop(w.get("picture", ""))} if was else {})})
     prev, pl = None, None      # round 6 scale_order: this line's distance over the PREVIOUS distance line's (the renderer draws the earlier quantity beside it at that true ratio)
     for ln in lines:
@@ -535,6 +538,10 @@ def assign_backdrops(lines: list) -> list:
         if ln.get("tilt"):
             ln["bd"] = ""
             hist.append("")
+            continue
+        if ln.get("bd_pref"):      # Dec 13 w58: the backdrop the look planner chose (world_vary.py, away from the other reels)
+            ln["bd"] = ln["bd_pref"]
+            hist.append(ln["bd"])
             continue
         sz = math.log10(max(1e-4, line_size_m(ln)))
         prev = hist[-1] if hist else None

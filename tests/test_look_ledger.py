@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from pipeline import look_ledger as ll  # noqa: E402
 
-LED = {e["name"]: e for e in ll.ledger_load()}
+LED = {e["name"]: e for e in ll.ledger_load(ROOT / "tests" / "data" / "look_ledger_w56.json")}      # the 6 old W56 reels (moved out of content/look_ledger.json Dec 13 w58: they are being replaced)
 
 
 def _other():

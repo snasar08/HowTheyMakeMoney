@@ -334,3 +334,6 @@ Format `build` (Dec 3), 30-45 s, 10-12 lines, "you're X" second person. Same sch
 - Acts: type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc (+ everyday: hand_over, pay_counter, shop_browse, open_door). Floor pieces `p1..p12`, screens/maps `wall1..wall4`.
 - Facts only from real sources, kid-safe, names as text only. Gate: lint (checks idles, outside opening, ending), scene_check, toon_director.
 Example scene: `{"narration": "You need a place where games get made, so you carry in the first desk.", "toon": [{"place": "buildroom", "mood": "happy", "add": [{"name": "desk", "at": "p1"}], "act": "type_code", "view": "wide"}]}`
+
+## 2d. Look variety (Dec 13 w58, Sam: no Short may look like another)
+The planner (pipeline/world_vary.py, scripts with id >= 274 or `"vary": true`; `"picture_lock": true` opts out) chooses each line's picture (heap / tower / row / factory / clock / chart among the ones that still show what the line counts), camera move, backdrop step, scene set and the stage (building shape, time of day, landmarks, scenery) away from the look ledger and the earlier world scripts. Your `picture` / `move` words are only the fallback. The rest is yours: do NOT reuse the same sentence skeleton (N a year -> per day -> per second -> row -> times round the Earth) for every topic; a different story shape is the strongest variety.
