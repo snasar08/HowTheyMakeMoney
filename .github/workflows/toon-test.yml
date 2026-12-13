@@ -6,7 +6,7 @@ name: Toon full test
 # Nothing is posted and main is not touched.
 on:
   push:
-    branches: ["toon-test"]
+    branches: ["toon-test", "style-s3-oreo-video"]
 
 permissions:
   contents: write
@@ -163,6 +163,11 @@ jobs:
             LP_PLATES=$PWD/lp/plates python -m pipeline.run --id $ID --dry 2>&1 | grep -v "Warning\|warn(" | tee -a run.log
           done
       - if: always()
-        run: |
-          gh release view toon-test --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create toon-test --repo "$GITHUB_REPOSITORY" --title "Toon look tests" --notes "Test renders of the toon look. Nothing here is posted." --prerelease
-          gh release upload toon-test --repo "$GITHUB_REPOSITORY" out/*.mp4 run.log tp/director.txt --clobber
+        uses: actions/upload-artifact@v4
+        with:
+          name: oreo-world-video
+          path: |
+            out/*.mp4
+            run.log
+            tp/director.txt
+          retention-days: 3

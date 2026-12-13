@@ -1,24 +1,8 @@
 {
  "reels": [
   {
-   "name": "converse",
-   "props": "ci/gate_props/converse.json"
-  },
-  {
-   "name": "hotwheels",
-   "props": "ci/gate_props/hotwheels.json"
-  },
-  {
-   "name": "crayola",
-   "props": "ci/gate_props/crayola.json"
-  },
-  {
    "name": "oreo",
    "props": "ci/gate_props/oreo.json"
-  },
-  {
-   "name": "krispykreme",
-   "props": "ci/gate_props/krispykreme.json"
   }
  ],
  "prefix": "gate_out/g_",
