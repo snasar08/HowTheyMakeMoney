@@ -1525,6 +1525,10 @@ def composition_repeats(shots: list) -> list:
     for n, (i, c) in enumerate(rows):      # Dec 11 (H17: cloud 48914362867, cocoa 16 vs 5 SSIM 0.58, lemonade 12 vs 1 0.51): the same framing cell at ANY distance needs cameras CELL_EL deg apart in height (framing_slots.CELL_EL, measured on 70 same-cell pairs)
         if any(framing_slots.cell(boxes[n]) == framing_slots.cell(boxes[m]) and abs(cam_elev(views[n]) - cam_elev(views[m])) < framing_slots.CELL_EL for m in range(n)):
             bad.add(i)
+    for n, (i, _c) in enumerate(rows):      # H31 (cold262 7 vs 1 / cupcake260 11 vs 3, SSIM 0.60 / 0.58): same side + same (|x|, y) slot (any size tier) needs cameras framing_slots.SIDE_EL deg apart in MEASURED height
+        an = shots[i]["act"]["arg"]
+        if any(framing_slots.side_clash(boxes[n], int(an["hs"]), _c[3], boxes[m], int(shots[rows[m][0]]["act"]["arg"]["hs"]), rows[m][1][3]) for m in range(n)):
+            bad.add(i)
     for n, (i, c) in enumerate(rows):      # Dec 11 (lemonade229 shot 18 vs 13, SSIM 0.52): the same camera + head slot on another table class is still the same picture
         if i not in bad and any(views[m] == views[n] and comp_dist(c, (*c2[:4], c[4])) <= 1.0 for m, (_j, c2) in enumerate(rows[:n])):
             bad.add(i)

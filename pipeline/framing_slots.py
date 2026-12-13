@@ -47,6 +47,19 @@ def same(a: tuple, b: tuple, margin: float = 1.0) -> bool:
     return dist(a, b) <= margin
 
 
+SIDE_EL = 13.0                # H31 (cold262 7 vs 1 / cupcake260 11 vs 3, SSIM 0.60 / 0.58: same |x| + y slot, same side of the table, only the 0.21 / 0.24 size tier apart, cameras 6 / 11 deg apart in height). Measured on the H29 reels: mids in the same (|x|, y) slot on OPPOSITE sides pass whatever the size tier and height (1-11 deg: 8 pairs), on the SAME side they pass only 13-14 deg apart. A size tier alone does not make two same-side pictures of him apart: the counter slab and the head stay in the same place of the 32x57 grid
+
+
+def cell2(box: tuple) -> tuple:
+    """H31: the size-less slot (|x|, y) of a head box"""
+    return (round(abs(box[0]), 2), round(box[1], 2))
+
+
+def side_clash(box_a: tuple, hs_a: int, el_a: float, box_b: tuple, hs_b: int, el_b: float) -> bool:
+    """H31: two mids on the same side of the table in the same (|x|, y) slot (any size tier) with cameras less than SIDE_EL deg apart in measured height = one picture"""
+    return hs_a == hs_b and cell2(box_a) == cell2(box_b) and abs(el_a - el_b) < SIDE_EL
+
+
 def cell(box: tuple) -> tuple:
     """the framing-grid cell of a head box: (|x|, y, r), mirrored sides folded"""
     return (round(abs(box[0]), 2), round(box[1], 2), round(box[2], 2))
@@ -329,10 +342,10 @@ def _options(shots: list, i: int) -> list:
 SIZE_APART = 0.12             # H21: two head radii at least this far apart (of the bigger one) are two size tiers (R_TIERS 0.21 / 0.24 = 12.5%)
 
 
-def pair_apart(oa: tuple, ob: tuple) -> bool:
+def pair_apart(oa: tuple, ob: tuple, ha: int = 0, hb: int = 0) -> bool:
     """H21: two options (an _options row each) are far enough apart for a pair the gate MEASURED as one picture: another size tier, or cameras CELL_EL deg apart in measured height, or another table class on another camera (mirror and head side ignored: the gate folds the head box and the pixels do not tell a mirrored room apart)"""
     ra, rb = oa[3]["box"][2], ob[3]["box"][2]
-    if abs(ra - rb) / max(ra, rb, 1e-6) >= SIZE_APART or abs(oa[6] - ob[6]) >= CELL_EL:
+    if abs(oa[6] - ob[6]) >= CELL_EL or (abs(ra - rb) / max(ra, rb, 1e-6) >= SIZE_APART and not side_clash(oa[3]["box"], ha, oa[6], ob[3]["box"], hb, ob[6])):
         return True
     return oa[5] != ob[5] and not _same_cam(oa[1], ob[1])
 
@@ -381,9 +394,11 @@ def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = 
             cb = (*cb[:4], oa[5])
         if comp_dist(ca, cb) <= MARGIN:
             return False
-        if pairs_ and tuple(sorted((mids[na], mids[nb]))) in pairs_ and not pair_apart(oa, ob):      # H21: a pair the render measured as one picture
+        if pairs_ and tuple(sorted((mids[na], mids[nb]))) in pairs_ and not pair_apart(oa, ob, hss[na], hss[nb]):      # H21: a pair the render measured as one picture
             return False
         if abs(na - nb) <= LOOKBACK and dist(oa[3]["box"], ob[3]["box"]) <= MARGIN:
+            return False
+        if side_clash(oa[3]["box"], hss[na], oa[6], ob[3]["box"], hss[nb], ob[6]):      # H31: same side + same (|x|, y) slot, cameras too close in height: one picture whatever the size tier
             return False
         if cell_el is not None and abs(hands_.cam_elev(oa[1]) - hands_.cam_elev(ob[1])) < cell_el and cell(oa[3]["box"]) == cell(ob[3]["box"]):      # H17: a shared cell needs cameras of another height tier, at any distance
             return False
