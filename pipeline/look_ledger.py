@@ -81,6 +81,17 @@ def pick_frames(frames: list[int], n: int = NTHUMB) -> list[int]:
     return [fs[round(i * (len(fs) - 1) / (n - 1))] for i in range(n)]
 
 
+def _cam(s: dict) -> str:
+    """shot size class of a shot. A WORLD shot is always view "ws" (the renderer composes it from its part's composition), so its class is the REAL composition: kind / camera height / size (Dec 13 w59)"""
+    w = s.get("world")
+    if w:
+        q = next((p for p in (w.get("full") or {}).get("parts", []) if p.get("a") == s.get("a")), None)
+        c = (q or {}).get("comp")
+        if q and c:
+            return f"{q.get('kind')}/{c.get('h')}/{c.get('size')}"
+    return f"{s.get('view')}"
+
+
 def fingerprint(props: dict, probe: list[dict] | None, stills: dict[int, str] | None, name: str = "", style: str = "") -> dict:
     """props = the gate props json (plan + ah), probe = <prefix>probe.json (acts), stills = {frame: jpg path} of the gate stills"""
     th = _theme(props)
@@ -102,7 +113,7 @@ def fingerprint(props: dict, probe: list[dict] | None, stills: dict[int, str] | 
         "sets": [str(s.get("set") or s.get("place")) for s in scenes if (s.get("set") or s.get("place"))],
         "props": sorted({p for p in pics + [str(x) for x in th_props if x] if p}),
         "acts": acts,
-        "cams": [f"{s.get('view')}" for s in shots] + [str(l.get("move")) for l in lines if l.get("move")],
+        "cams": [_cam(s) for s in shots] + [str(l.get("move")) for l in lines if l.get("move")],
         "thumbs": [],
     }
     if stills:

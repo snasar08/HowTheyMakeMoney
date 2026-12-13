@@ -261,7 +261,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         done = dict(fixed_probes)      # shot -> the probes of the choice (the gate's neighbours)
         for pi, q, si in comp_ps:
             pic = str(lines[q["line"]].get("pic", ""))
-            ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"]) if repeat_key(c, q) not in keys and not any(k in pkeys for k in same_pic_keys(c, q, pic)) and (pi, key(c)) not in bad][:limit]
+            ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"], int((full.get("theme") or {}).get("cseed", 0))) if repeat_key(c, q) not in keys and not any(k in pkeys for k in same_pic_keys(c, q, pic)) and (pi, key(c)) not in bad][:limit]
             pj, pcomp = prev_act(pi, q, chosen)
             near = [x for sj in sorted(done) if si - 3 <= sj < si for x in done[sj]]
             pick, unmeasured, best, softs, measured = None, [], None, [], 0

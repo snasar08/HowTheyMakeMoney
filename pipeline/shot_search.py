@@ -364,7 +364,7 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, 
         keys = {wp.repeat_key(x["comp"], x) for x in others}
         pkeys = {kk for x in before for kk in wp.same_pic_keys(x["comp"], x, str(lines[x["line"]].get("pic", "")))}
         nxt = next((x["comp"] for x in parts[pi + 1:] if x.get("comp")), None)
-        ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"])
+        ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"], int((full.get("theme") or {}).get("cseed", 0)))
                   if wp.repeat_key(c, q) not in keys and not any(kk in pkeys for kk in wp.same_pic_keys(c, q, pic))
                   and not (nxt and c["bg"] == nxt["bg"] and c["h"] == nxt["h"] and c["pos"] == nxt["pos"]) and wp.key(c) != wp.key(q["comp"])][:60]
         pres = q["kind"] == "act" and bool(rules and rules & {"presenting", "ending_presenting"})      # Dec 11 (w22, mms w21 shot 7: presenting at all 108 compositions, the act camera follows his face so every candidate was a front view): a presenting act also takes the far views, a side view makes him face the lens < 0.6

@@ -22,6 +22,8 @@ N_CAND = 3000                 # random candidate plans scored per script
 WINDOW = ll.KEEP             # the earlier world scripts a script is judged against
 SCRIPTS = Path(__file__).resolve().parent.parent / "content" / "scripts"
 LAND_POOL = ["globe", "factory", "rocket", "stadium", "house", "eiffeltower", "plane", "yacht", "satellite", "rollercoaster", "truck", "bus", "fountain", "horse"]
+HQ_POOL = list(wf.HQ_KINDS)      # w59: the building kind and its details also vary per script (colours stay the brand's own)
+DETAIL_POOL = sorted(wf.HQ_DETAILS)
 DECO_POOL = ["lollipops", "cones", "clouds", "neon", "crystals", "buildings", "trees"]
 ACT_OF = {"pile": "load_truck", "stack": "stack_bricks", "line": "walk_row", "earth": "walk_ring", "ringearth": "walk_ring", "thing:mountain": "patrol"}
 COUNT_POOL = ["pile", "stack", "line", "thing:factory"]
@@ -185,6 +187,8 @@ def _choose(script: dict) -> dict:
                 land.append(x)
         th["land"] = land[:3]
         th["deco"] = rng.sample(DECO_POOL, 3)
+        th["hq"] = rng.choice(HQ_POOL)
+        th["details"] = rng.sample(DETAIL_POOL, 3)
         fp = _fp(script, th, sl, keys, moves, bds, sets)
         sc = [_est(fp, o) for o in others] or [0.0]
         obj = (max(sc), sum(sc) / len(sc))
@@ -215,7 +219,8 @@ def apply_theme(script: dict, th: dict) -> dict:
     if not enabled(script):
         return th
     ch = choose(script)
+    th["cseed"] = th.get("seed", 0) % 9973      # w59: the composition tie-break (world_format.comp_rank) is seeded by the script, varied scripts only
     if ch.get("on"):
-        for k in ("shape", "tod", "land", "deco"):
+        for k in ("shape", "tod", "land", "deco", "hq", "details"):
             th[k] = ch["theme"][k]
     return th

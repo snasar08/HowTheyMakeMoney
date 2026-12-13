@@ -1,0 +1,232 @@
+{
+ "format": "world",
+ "visual_style": "lowpoly",
+ "hook_style": "whatif",
+ "title_style": "whatif",
+ "theme": "bold_bright",
+ "status": "draft",
+ "hook_rules": "nov23",
+ "images": {},
+ "look": "afterhour",
+ "id": "280",
+ "slug": "world-rubiks-cubes",
+ "company": "Rubik's",
+ "title": "500 Million Rubik's Cubes Since 1980",
+ "name_card": "What if you lined up every Rubik's Cube ever sold",
+ "name_sub": "Rubik's Cube, about 500 million sold since 1980",
+ "description": "What if you lined up every Rubik's Cube ever sold? The cube was invented in 1974 by Ernő Rubik in Hungary and released worldwide in 1980. Wikipedia (citing Fortune Europe, 2024, and Time, 2009) says around 500 million had been sold worldwide as of January 2024; that is a press estimate, not an audited total. Our math, a made-up way to picture it: 500,000,000 / 44 years (1980 to 2024) = about 11 million a year. At an assumed 5.6 cm per side (the size Wikipedia lists for a standard cube; our estimate for a row, not a Rubik's figure): 500,000,000 x 5.6 cm = about 28,000 km, roughly 70 percent of the way around the Earth (40,075 km).\n\nSources:\n- Wikipedia: Rubik's Cube (invented 1974, released 1980, ~500 million by January 2024, 5.6 cm): https://en.wikipedia.org/wiki/Rubik%27s_Cube\n\n#shorts #rubikscube #puzzle #whatif #howtheymakemoney",
+ "tags": [
+  "rubikscube",
+  "puzzle",
+  "toys",
+  "whatif",
+  "shorts"
+ ],
+ "loop": "So next time you twist a Rubik's Cube, remember:",
+ "cta": "Solved or scrambled? Pick one.",
+ "cta_question": "Solved or scrambled?",
+ "first_comment": "Going with scrambled. Solved or scrambled? 👇",
+ "hud_label": "RUBIK'S CUBES SOLD SINCE 1980",
+ "hero": {
+  "skin": "8d5a3b",
+  "hair": "short",
+  "hair_color": "1a1a1a",
+  "beard": "none",
+  "outfit": "tee",
+  "shirt": "0051ba",
+  "pants": "2b2f3a",
+  "shoes": "ffffff",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0,
+  "extras": []
+ },
+ "scenes": [
+  {
+   "narration": "In 1974, a teacher in Hungary named Erno Rubik built the first cube.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "lab",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "lab",
+     "mood": "calm",
+     "things": [],
+     "view": "wide",
+     "picture": "giant clock",
+     "move": "pullout",
+     "card": {
+      "text": "1974",
+      "kind": "screen",
+      "sub": "THE FIRST CUBE"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "In 1980, it went on sale around the world.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "store",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "store",
+     "mood": "excited",
+     "things": [],
+     "view": "ms",
+     "picture": "tower of boxes stacked up",
+     "move": "push",
+     "card": {
+      "text": "1980",
+      "kind": "screen",
+      "sub": "WORLDWIDE SALE"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "By January 2024, about 500 million had been sold.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "office",
+     "mood": "shock",
+     "things": [],
+     "view": "cu",
+     "picture": "pile of cubes",
+     "move": "orbit",
+     "card": {
+      "text": "500 MILLION",
+      "kind": "screen",
+      "sub": "CUBES SOLD (2024)"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "That is about 11 million every year since 1980.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "factory",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "factory",
+     "mood": "nervous",
+     "things": [],
+     "view": "ms",
+     "picture": "chart going up",
+     "move": "push",
+     "card": {
+      "text": "11 MILLION",
+      "kind": "screen",
+      "sub": "CUBES A YEAR"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "If each cube is about 5.6 centimeters wide, a row of them would be about 28,000 kilometers.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "street",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "street",
+     "mood": "dazed",
+     "things": [],
+     "view": "face",
+     "picture": "row of cubes stretching away",
+     "move": "fly",
+     "card": {
+      "text": "ABOUT 28,000 KM",
+      "kind": "screen",
+      "sub": "IF A CUBE IS 5.6 CM"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "That is about two thirds of the way around the Earth.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "space",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "space",
+     "mood": "shock",
+     "things": [],
+     "view": "face",
+     "picture": "ring of cubes round the Earth",
+     "move": "orbit",
+     "card": {
+      "text": "ABOUT 70% LAP",
+      "kind": "screen",
+      "sub": "AROUND EARTH"
+     }
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Rubik's Cube (cites Fortune Europe 2024, Time 2009)",
+   "url": "https://en.wikipedia.org/wiki/Rubik%27s_Cube"
+  }
+ ],
+ "brand": {
+  "name": "Rubik's Cube",
+  "colors": [
+   "#c41e3a",
+   "#0051ba",
+   "#009e60",
+   "#ffd500"
+  ],
+  "props": [
+   "box"
+  ],
+  "wall_text": [
+   "RUBIK'S",
+   "CUBE"
+  ],
+  "hq": "studio",
+  "centerpiece": "box",
+  "hq_details": [
+   "screens",
+   "trophy",
+   "racks"
+  ]
+ },
+ "skeleton": "timeline"
+}

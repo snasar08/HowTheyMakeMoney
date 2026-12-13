@@ -1,28 +1,16 @@
 {
  "reels": [
   {
-   "name": "skittles",
-   "props": "ci/gate_props/skittles.json"
+   "name": "rubiks",
+   "props": "ci/gate_props/rubiks.json"
   },
   {
-   "name": "poptarts",
-   "props": "ci/gate_props/poptarts.json"
+   "name": "billy",
+   "props": "ci/gate_props/billy.json"
   },
   {
-   "name": "tabasco",
-   "props": "ci/gate_props/tabasco.json"
-  },
-  {
-   "name": "playdoh",
-   "props": "ci/gate_props/playdoh.json"
-  },
-  {
-   "name": "jellybelly",
-   "props": "ci/gate_props/jellybelly.json"
-  },
-  {
-   "name": "milano",
-   "props": "ci/gate_props/milano.json"
+   "name": "spam",
+   "props": "ci/gate_props/spam.json"
   }
  ],
  "prefix": "gate_out/g_",
