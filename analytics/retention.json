@@ -1,11 +1,11 @@
 {
- "at": "2026-12-12T04:09:14.205559+00:00",
+ "at": "2026-12-13T02:49:26.809730+00:00",
  "shorts": [
   {
    "video": "PLGFv6MAndY",
    "title": "Spotify Hands Almost 70% of Your Bill Away",
-   "views": 1217,
-   "avg_pct": 70.3,
+   "views": 1223,
+   "avg_pct": 70.2,
    "avg_seconds": 27,
    "tags": {
     "script": "181",
@@ -23,15 +23,15 @@
     "score": 87,
     "story_rules": "old"
    },
-   "engagedViews": 677,
+   "engagedViews": 681,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 55.6,
+   "stayed_pct": 55.7,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_SEARCH": 50,
-    "YT_OTHER_PAGE": 12,
-    "SHORTS": 1155
+    "YT_OTHER_PAGE": 14,
+    "SHORTS": 1159
    },
    "start": 139,
    "q25": 87,
@@ -130,8 +130,8 @@
   {
    "video": "69AHj72t_q8",
    "title": "His Parents Put $245,573 Into Amazon",
-   "views": 1150,
-   "avg_pct": 89.0,
+   "views": 1156,
+   "avg_pct": 89.2,
    "avg_seconds": 24,
    "tags": {
     "script": "174",
@@ -149,7 +149,7 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 637,
+   "engagedViews": 640,
    "shares": 0,
    "subscribersGained": 1,
    "stayed_pct": 55.4,
@@ -157,11 +157,11 @@
     "NO_LINK_OTHER": 0,
     "YT_SEARCH": 11,
     "YT_OTHER_PAGE": 15,
-    "SHORTS": 1120,
+    "SHORTS": 1126,
     "SOUND_PAGE": 2
    },
    "start": 141,
-   "q25": 109,
+   "q25": 110,
    "q50": 90,
    "q75": 74,
    "end": 47,
@@ -210,92 +210,6 @@
    "drop_at_pct": 19,
    "drop_at_s": 4.6,
    "drop_size": 15
-  },
-  {
-   "video": "h-fO-Cuc0dY",
-   "title": "What If You Ate All 40 Billion Oreos?",
-   "views": 1118,
-   "avg_pct": 179.9,
-   "avg_seconds": 48,
-   "tags": {
-    "script": "144",
-    "slug": "whatif-oreo-year",
-    "topic": "Oreo",
-    "format": "whatif",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "whatif",
-    "length_s": 26.87,
-    "length_bucket": "<30",
-    "post_at": "2026-11-29T20:45:00-05:00",
-    "post_slot": "20:45",
-    "score": 90,
-    "story_rules": "old"
-   },
-   "engagedViews": 671,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 60.0,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 5,
-    "YT_SEARCH": 42,
-    "YT_OTHER_PAGE": 5,
-    "EXT_URL": 1,
-    "SHORTS": 1065
-   },
-   "start": 227,
-   "q25": 201,
-   "q50": 182,
-   "q75": 171,
-   "end": 130,
-   "drop_at_pct": 87,
-   "drop_at_s": 23.2,
-   "drop_size": 28
-  },
-  {
-   "video": "oEPXxOUL2D4",
-   "title": "What If One Driver Did Every Uber Trip?",
-   "views": 1110,
-   "avg_pct": 63.7,
-   "avg_seconds": 17,
-   "tags": {
-    "script": "060",
-    "slug": "whatif-uber",
-    "topic": "Uber",
-    "format": "whatif",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "whatif",
-    "length_s": 26.37,
-    "length_bucket": "<30",
-    "post_at": "2026-11-27T20:15:00-05:00",
-    "post_slot": "20:15",
-    "score": 89,
-    "story_rules": "old"
-   },
-   "engagedViews": 588,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 53.0,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "SUBSCRIBER": 0,
-    "YT_CHANNEL": 3,
-    "YT_SEARCH": 19,
-    "YT_OTHER_PAGE": 8,
-    "SHORTS": 1080
-   },
-   "start": 119,
-   "q25": 92,
-   "q50": 57,
-   "q75": 45,
-   "end": 20,
-   "drop_at_pct": 16,
-   "drop_at_s": 4.3,
-   "drop_size": 13
   },
   {
    "video": "OUUNCf_DG1Y",
@@ -512,7 +426,7 @@
   {
    "video": "rjyJU6hYO5g",
    "title": "Tiger Woods: $40 Million at 20, Then $1 Billion",
-   "views": 1023,
+   "views": 1029,
    "avg_pct": 80.7,
    "avg_seconds": 22,
    "tags": {
@@ -531,15 +445,15 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 474,
+   "engagedViews": 476,
    "shares": 0,
    "subscribersGained": 0,
    "stayed_pct": 46.3,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 2,
-    "YT_SEARCH": 22,
-    "SHORTS": 999
+    "YT_SEARCH": 26,
+    "SHORTS": 1001
    },
    "start": 149,
    "q25": 108,
@@ -807,8 +721,8 @@
   {
    "video": "oomdTSrQNh0",
    "title": "$11 Million With Zero Prize Money",
-   "views": 993,
-   "avg_pct": 66.0,
+   "views": 994,
+   "avg_pct": 65.9,
    "avg_seconds": 15,
    "tags": {
     "script": "168",
@@ -826,33 +740,33 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 453,
+   "engagedViews": 454,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 45.6,
+   "stayed_pct": 45.7,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 3,
     "YT_SEARCH": 48,
     "RELATED_VIDEO": 1,
     "YT_OTHER_PAGE": 6,
-    "SHORTS": 935
+    "SHORTS": 936
    },
    "start": 131,
-   "q25": 94,
+   "q25": 93,
    "q50": 56,
    "q75": 43,
    "end": 33,
    "drop_at_pct": 20,
-   "drop_at_s": 4.5,
+   "drop_at_s": 4.6,
    "drop_size": 16
   },
   {
    "video": "KwRnTSwv74A",
    "title": "The $264 Million Pick Hidden by a Taco Bell Ad",
-   "views": 935,
-   "avg_pct": 77.8,
-   "avg_seconds": 23,
+   "views": 983,
+   "avg_pct": 100.2,
+   "avg_seconds": 30,
    "tags": {
     "script": "147",
     "slug": "famous-nikola-jokic",
@@ -869,72 +783,30 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 478,
+   "engagedViews": 502,
    "shares": 0,
    "subscribersGained": 0,
    "stayed_pct": 51.1,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_SEARCH": 9,
-    "YT_OTHER_PAGE": 2,
-    "SHORTS": 924
+    "YT_OTHER_PAGE": 3,
+    "SHORTS": 971
    },
-   "start": 142,
-   "q25": 102,
-   "q50": 73,
-   "q75": 61,
-   "end": 19,
+   "start": 165,
+   "q25": 125,
+   "q50": 96,
+   "q75": 84,
+   "end": 42,
    "drop_at_pct": 93,
-   "drop_at_s": 27.5,
+   "drop_at_s": 27.8,
    "drop_size": 27
-  },
-  {
-   "video": "hKxYGMFqDT0",
-   "title": "Quit After 33 Years. Now He Wants to Beat Nvidia.",
-   "views": 499,
-   "avg_pct": 61.3,
-   "avg_seconds": 23,
-   "tags": {
-    "script": "123",
-    "slug": "plan-jensen-vs-nvidia",
-    "topic": "Nvidia",
-    "format": "story",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "surprise",
-    "title_style": "statement",
-    "length_s": 37.09,
-    "length_bucket": "30-38",
-    "post_at": "2026-11-27T12:45:00-05:00",
-    "post_slot": "12:45",
-    "score": 95,
-    "story_rules": "old"
-   },
-   "engagedViews": 249,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 49.9,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 3,
-    "YT_SEARCH": 7,
-    "YT_OTHER_PAGE": 4,
-    "SHORTS": 485
-   },
-   "start": 119,
-   "q25": 82,
-   "q50": 57,
-   "q75": 46,
-   "end": 20,
-   "drop_at_pct": 11,
-   "drop_at_s": 4.1,
-   "drop_size": 18
   },
   {
    "video": "rlILU76lLEY",
    "title": "52 Points, Zero Turnovers: Cade's Perfect Plan",
-   "views": 448,
-   "avg_pct": 63.4,
+   "views": 480,
+   "avg_pct": 63.0,
    "avg_seconds": 29,
    "tags": {
     "script": "141",
@@ -952,30 +824,30 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 244,
+   "engagedViews": 264,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 54.5,
+   "stayed_pct": 55.0,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 24,
+    "YT_SEARCH": 26,
     "YT_OTHER_PAGE": 1,
-    "SHORTS": 423
+    "SHORTS": 453
    },
-   "start": 133,
+   "start": 132,
    "q25": 82,
    "q50": 54,
-   "q75": 43,
-   "end": 35,
-   "drop_at_pct": 17,
-   "drop_at_s": 7.8,
+   "q75": 42,
+   "end": 34,
+   "drop_at_pct": 18,
+   "drop_at_s": 8.3,
    "drop_size": 14
   },
   {
    "video": "kOO8TQNNIn0",
    "title": "One Viewer Watching 95 Billion Hours of Netflix",
-   "views": 36,
-   "avg_pct": 67.1,
+   "views": 69,
+   "avg_pct": 64.7,
    "avg_seconds": 18,
    "tags": {
     "script": "045",
@@ -993,27 +865,28 @@
     "score": 88,
     "story_rules": "old"
    },
-   "engagedViews": 20,
+   "engagedViews": 38,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 55.6,
+   "stayed_pct": 55.1,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "SHORTS": 36
+    "YT_SEARCH": 5,
+    "SHORTS": 64
    },
-   "start": 130,
-   "q25": 85,
-   "q50": 65,
-   "q75": 45,
-   "end": 35,
-   "drop_at_pct": 18,
-   "drop_at_s": 4.8,
-   "drop_size": 15
+   "start": 134,
+   "q25": 76,
+   "q50": 63,
+   "q75": 42,
+   "end": 37,
+   "drop_at_pct": 15,
+   "drop_at_s": 4.2,
+   "drop_size": 24
   },
   {
    "video": "ZOs6IF-RDa0",
    "title": "From Bagging Groceries to $232.5 Million",
-   "views": 0,
+   "views": 1,
    "avg_pct": 0,
    "avg_seconds": 0,
    "tags": {
@@ -1034,7 +907,12 @@
    },
    "engagedViews": 0,
    "shares": 0,
-   "subscribersGained": 0
+   "subscribersGained": 0,
+   "stayed_pct": 0.0,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 1
+   }
   },
   {
    "video": "4Zt4GVwtIcw",
@@ -1060,7 +938,10 @@
    },
    "engagedViews": 0,
    "shares": 0,
-   "subscribersGained": 0
+   "subscribersGained": 0,
+   "traffic": {
+    "NO_LINK_OTHER": 0
+   }
   },
   {
    "video": "_DF6F0gBoN4",
@@ -1083,6 +964,84 @@
     "post_slot": "13:00",
     "score": 90,
     "story_rules": "old"
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "aHXfta1O2dA",
+   "title": "Harden Passed Kobe, So We Gave Him a Plan",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "153",
+    "slug": "plan-james-harden",
+    "topic": "James Harden",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "dark_neon",
+    "hook_style": "surprise",
+    "title_style": "statement",
+    "length_s": 29.77,
+    "length_bucket": "<30",
+    "post_at": "2026-12-12T19:00:00-05:00",
+    "post_slot": "19:00",
+    "score": 88,
+    "story_rules": "dec10"
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "sGuYStjTfKg",
+   "title": "The Quiet Jar: Where Did Every Coin Go?",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "153",
+    "slug": "plan-james-harden",
+    "topic": "James Harden",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "dark_neon",
+    "hook_style": "surprise",
+    "title_style": "statement",
+    "length_s": 29.77,
+    "length_bucket": "<30",
+    "post_at": "2026-12-12T19:00:00-05:00",
+    "post_slot": "19:00",
+    "score": 88,
+    "story_rules": "dec10"
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "Dh62cpCN5Pk",
+   "title": "17 Fastballs Earned a Cadet $9.2 Million",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "149",
+    "slug": "famous-paul-skenes",
+    "topic": "Paul Skenes",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "clean_navy",
+    "hook_style": "surprise",
+    "title_style": "number",
+    "length_s": 32.48,
+    "length_bucket": "30-38",
+    "post_at": "2026-12-12T12:00:00-05:00",
+    "post_slot": "12:00",
+    "score": 90,
+    "story_rules": "dec10"
    },
    "engagedViews": 0,
    "shares": 0,
