@@ -210,9 +210,9 @@ class Reel:
         return qg.full_verdict(self.probes(), self.prefix, self.shots)
 
     @contextmanager
-    def trial(self, i: int, d: Path, probes: list):
+    def trial(self, i: int, d: Path, probes: list, wide: bool = False):
         """substitute the candidate's stills + probes of shot i, restore afterwards"""
-        fs = self.scope(i)
+        fs = self.scope(i) if wide else self.of[i]      # w50: the screening judges shot i's own 2 frames; only the candidate about to be taken is judged on its whole line (wide)
         keep = Path(tempfile.mkdtemp(prefix="ss_keep_"))
         old = {f: self.by.get(f) for f in fs}
         oldst = {f: self.stamp.get(f) for f in fs}
@@ -471,7 +471,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                 cur = reel.props
 
                 def one(j, cur=cur, batches=batches, owners=owners):
-                    fr = sorted({f for i in owners[j] for f in reel.scope(i)})
+                    fr = sorted({f for i in owners[j] for f in reel.of[i]})
                     if not fits(fr):      # not enough time left for this candidate AND the confirm render: skip it, the best plan so far stays
                         rep["stopped"] = f"deadline in round {rnd}"
                         return None, []
@@ -481,10 +481,11 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                     res = list(ex.map(one, range(nb)))
                 for i in g:
                     cur_total, cur_i = len(v["fails"]), len(by.get(i, []))
-                    best = None
+                    ranked_ok = []
                     for j, (d, probes) in enumerate(res):
-                        if d is None or i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.scope(i)):
+                        if d is None or i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.of[i]):
                             continue
+                        rep["trials"] = rep.get("trials", 0) + 1
                         with reel.trial(i, d, probes):
                             vj = reel.verdict()
                         tot, mine = len(vj["fails"]), len(fails_of(vj).get(i, []))
@@ -493,14 +494,38 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                             rep["rejected"].append({"shot": i, "round": rnd, "cand": cands[i][j], "fails_now": sorted(set(fails_of(vj).get(i, []))), "new": sorted(f"{a}:{b}" for a, b in nk), "total": tot})
                         if nk:      # Dec 11 (w20, from BUILD B9): a candidate that adds ANY fail (a rule or a shot that passed before) is rejected, whatever its total (w19 redbull shot 13 took '5 -> 5': one repeat traded for another)
                             continue
-                        score = (tot, mine)
-                        if best is None or score < best[0]:
-                            best = (score, j, d, probes, cands[i][j])
-                    if best and (best[0][0] < cur_total or (best[0][0] == cur_total and best[0][1] < cur_i)):
+                        if tot < cur_total or (tot == cur_total and mine < cur_i):
+                            ranked_ok.append(((tot, mine), j, cands[i][j]))
+                    # Dec 13 (w50; w48 tabasco shot 12 shipped unjudged after shot 10's move, w49 judged every candidate on its whole line: 4x the renders, the search ended in round 1): the screening above costs shot i's own 2 frames, as before;
+                    # only the BEST candidate is then judged on its whole line (shot i + the line-mates, one render of the line's frames): a line-mate that gains a fail rejects it and the next best is tried
+                    best = None
+                    for score, j, c in sorted(ranked_ok, key=lambda x: x[0]):
+                        mates = [f for f in reel.scope(i) if f not in reel.of[i]]
+                        if mates:
+                            if not fits(reel.scope(i)):
+                                rep["stopped"] = f"deadline in round {rnd}"
+                                break
+                            d2, pr2 = render_cached(apply(reel.props, {reel.part(i): c}), reel.scope(i), cache, render, scale, src, stats)
+                            if d2 is None or not all(any(p.get("f") == f for p in pr2) for f in reel.scope(i)):
+                                continue
+                            with reel.trial(i, d2, pr2, wide=True):
+                                vw = reel.verdict()
+                            nkw = _new_fail_keys(vw, v)
+                            rep["line_judged"] = rep.get("line_judged", 0) + 1
+                            if nkw or len(vw["fails"]) > score[0]:
+                                if len(rep.setdefault("rejected", [])) < 60:
+                                    rep["rejected"].append({"shot": i, "round": rnd, "cand": c, "line_mates": True, "new": sorted(f"{a}:{b}" for a, b in nkw), "total": len(vw["fails"])})
+                                continue
+                            best = (score, j, d2, pr2, c)
+                        else:
+                            d, probes = res[j]
+                            best = (score, j, d, probes, c)
+                        break
+                    if best:
                         _, j, d, probes, c = best
                         reel.props = apply(reel.props, {reel.part(i): c})
                         reel.full, reel.shots = wp.share(reel.props), reel.props["ah"]["shots"]
-                        reel.put(d, probes, reel.scope(i))
+                        reel.put(d, probes, [f for f in reel.scope(i) if any(p.get("f") == f for p in probes)])
                         v = reel.verdict()
                         took += 1
                         rep["accepted"].append({"shot": i, "part": reel.part(i), "pick": c, "fails": f"{cur_total}->{len(v['fails'])}", "was": by.get(i, [])})
@@ -519,6 +544,8 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
             props.clear()
             props.update(reel.props)
         rep.update({kk: vv for kk, vv in stats.items() if kk in ("renders", "cached", "failed")}, seconds=round(time.time() - t0, 1), per_still=round(per_frame(stats), 1))
+        rep["stills_per_candidate"] = round(stats["renders"] / max(1, rep.get("trials", 0)), 2)      # w50: rendered stills per judged candidate (w47 ~2, w49 whole-line ~4+)
+        log(f"[shot_search] {rep.get('trials', 0)} candidates judged, {stats['renders']} stills rendered ({rep['stills_per_candidate']} per candidate), {rep.get('line_judged', 0)} whole-line judgements")
         log(f"[shot_search] done: {rep['baseline']} -> {rep['final']}; accepted {[a['shot'] for a in rep['accepted']]}; unresolved {rep['unresolved']} ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed, {rep['seconds']} s{', ' + rep['stopped'] if rep.get('stopped') else ''})")
         props["shot_search"] = {k2: v2 for k2, v2 in rep.items() if k2 not in ("why", "_reuse", "rejected")}
         stale = reel.stale_frames()
