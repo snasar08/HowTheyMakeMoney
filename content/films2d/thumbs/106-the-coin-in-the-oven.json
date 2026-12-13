@@ -1,0 +1,253 @@
+{
+ "film": "106-the-coin-in-the-oven",
+ "passed": true,
+ "picked": 0,
+ "picked_words": "ASLEEP?",
+ "candidates": [
+  {
+   "words": "ASLEEP?",
+   "metrics": {
+    "words": 1,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 6.06,
+    "face": {
+     "diam_px": 248,
+     "diam_px_small": 32.6,
+     "cx": 0.782,
+     "visible": 0.97,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 266
+    },
+    "expr": "gasp",
+    "objects": 1,
+    "obj": {
+     "long_px": 372,
+     "long_px_small": 48.8,
+     "area_px": 36294,
+     "box": [
+      276,
+      132,
+      549,
+      504
+     ],
+     "de": 137.3
+    },
+    "ground": {
+     "skin": [
+      202,
+      139,
+      96
+     ],
+     "near": [
+      123,
+      129,
+      186
+     ],
+     "far": [
+      43,
+      52,
+      136
+     ],
+     "de_near": 64.1,
+     "de_far": 89.1,
+     "hue_dist": 150.1
+    },
+    "skin_de": 1.1,
+    "hl": {
+     "de": 156.1,
+     "ground": [
+      37,
+      45,
+      135
+     ]
+    },
+    "luma_mean": 0.315,
+    "luma_range": 0.768,
+    "jpeg_bytes": 104425,
+    "nearest_film": {
+     "name": "105-the-free-game-thumb-b.jpg",
+     "dist": 0.08
+    },
+    "nearest_cover": {
+     "name": "119-plan-nike.jpg",
+     "dist": 0.157
+    },
+    "sibling_min": 0.101
+   },
+   "fails": [],
+   "index": 0,
+   "frame": 0,
+   "score": 107.2,
+   "passed": true,
+   "saved_as": "106-the-coin-in-the-oven-thumb.jpg",
+   "sha1": "f35360dfb8c3784ecdb9771253dfee6618d99659"
+  },
+  {
+   "words": "WHY MORE?",
+   "metrics": {
+    "words": 2,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 7.08,
+    "face": {
+     "diam_px": 228,
+     "diam_px_small": 29.9,
+     "cx": 0.33,
+     "visible": 0.94,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 51
+    },
+    "expr": "despair",
+    "objects": 1,
+    "obj": {
+     "long_px": 214,
+     "long_px_small": 28.1,
+     "area_px": 32848,
+     "box": [
+      743,
+      292,
+      932,
+      506
+     ],
+     "de": 62.3
+    },
+    "ground": {
+     "skin": [
+      202,
+      139,
+      96
+     ],
+     "near": [
+      192,
+      111,
+      166
+     ],
+     "far": [
+      156,
+      57,
+      128
+     ],
+     "de_near": 52.7,
+     "de_far": 64.1,
+     "hue_dist": 67.4
+    },
+    "skin_de": 1.1,
+    "hl": {
+     "de": 128.3,
+     "ground": [
+      122,
+      38,
+      98
+     ]
+    },
+    "luma_mean": 0.314,
+    "luma_range": 0.739,
+    "jpeg_bytes": 119650,
+    "nearest_film": {
+     "name": "105-the-free-game-thumb.jpg",
+     "dist": 0.058
+    },
+    "nearest_cover": {
+     "name": "119-plan-nike.jpg",
+     "dist": 0.147
+    },
+    "sibling_min": 0.157
+   },
+   "fails": [
+    "dup_film"
+   ],
+   "index": 1,
+   "frame": 30,
+   "score": 111.8,
+   "passed": false,
+   "saved_as": "106-the-coin-in-the-oven-thumb-b.jpg",
+   "sha1": "b54754552896421f555e3bf4f3c105524e20aa5b"
+  },
+  {
+   "words": "EXTRA?",
+   "metrics": {
+    "words": 1,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 4.45,
+    "face": {
+     "diam_px": 248,
+     "diam_px_small": 32.6,
+     "cx": 0.782,
+     "visible": 0.97,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 324
+    },
+    "expr": "wow",
+    "objects": 1,
+    "obj": {
+     "long_px": 283,
+     "long_px_small": 37.1,
+     "area_px": 40014,
+     "box": [
+      350,
+      341,
+      633,
+      513
+     ],
+     "de": 56.5
+    },
+    "ground": {
+     "skin": [
+      202,
+      139,
+      96
+     ],
+     "near": [
+      108,
+      163,
+      189
+     ],
+     "far": [
+      28,
+      111,
+      139
+     ],
+     "de_near": 59.9,
+     "de_far": 67.1,
+     "hue_dist": 170.8
+    },
+    "skin_de": 1.1,
+    "hl": {
+     "de": 119.6,
+     "ground": [
+      21,
+      112,
+      144
+     ]
+    },
+    "luma_mean": 0.416,
+    "luma_range": 0.538,
+    "jpeg_bytes": 109164,
+    "nearest_film": {
+     "name": "103-where-the-bread-coin-went-thumb-c.jpg",
+     "dist": 0.059
+    },
+    "nearest_cover": {
+     "name": "055-famous-eras-tour.jpg",
+     "dist": 0.153
+    },
+    "sibling_min": 0.101
+   },
+   "fails": [
+    "dup_film"
+   ],
+   "index": 2,
+   "frame": 60,
+   "score": 107.3,
+   "passed": false,
+   "saved_as": "106-the-coin-in-the-oven-thumb-c.jpg",
+   "sha1": "6eb8144f90e5853bba6bb8e23a2053bb2df2ca6b"
+  }
+ ],
+ "sha1": "f35360dfb8c3784ecdb9771253dfee6618d99659"
+}
