@@ -1,6 +1,6 @@
 {
  "id": "105-the-free-game",
- "status": "draft",
+ "status": "ready",
  "title": "The Free Game",
  "description": "Jo plays a game that costs nothing, and his jar of coins never gets lighter. Then he sees where the money for it comes from.",
  "tags": [
@@ -32,6 +32,9 @@
   "pal": {
    "skin": "#4a2e1e",
    "band": "#d9822b"
+  },
+  "hero": {
+   "skin": "#8c5a3a"
   }
  },
  "grid": 0.769231,
@@ -465,7 +468,7 @@
      "t": "Someone made the game. Someone got paid.",
      "delay": 1.0,
      "until": 4.2,
-     "at": "top",
+     "at": "low",
      "bold": true,
      "size": 40
     }
@@ -538,9 +541,9 @@
    ],
    "cam": {
     "from": [
-     760,
-     440,
-     1.8
+     712,
+     420,
+     2.5
     ]
    },
    "chars": [
@@ -610,9 +613,9 @@
    ],
    "cam": {
     "from": [
-     760,
-     440,
-     1.8
+     712,
+     420,
+     2.5
     ]
    },
    "chars": [
@@ -682,9 +685,9 @@
    ],
    "cam": {
     "from": [
-     760,
-     440,
-     1.8
+     712,
+     420,
+     2.5
     ]
    },
    "chars": [
@@ -985,7 +988,7 @@
      "t": "Somewhere, someone always does.",
      "delay": 1.4,
      "until": 5.6,
-     "at": "top",
+     "at": "low",
      "bold": true,
      "size": 40
     }
@@ -1014,6 +1017,137 @@
      }
     ]
    ]
+  }
+ ],
+ "thumbs": [
+  {
+   "words": "FREE?",
+   "red": [
+    "FREE?"
+   ],
+   "pos": "tl",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      397,
+      395,
+      3.6
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "gasp",
+      "dir": -1
+     }
+    ],
+    "things": [
+     {
+      "name": "clockface",
+      "hand": 0,
+      "dx": -86,
+      "dy": 30,
+      "s": 0.75,
+      "v": 40
+     }
+    ]
+   },
+   "back": [
+    "#4a3ad0",
+    "#140a5a"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#e8e4ff"
+  },
+  {
+   "words": "WHO PAYS?",
+   "red": [
+    "PAYS?"
+   ],
+   "pos": "tr",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      603,
+      400,
+      3.3
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "reach",
+      "expr": "despair"
+     }
+    ],
+    "things": [
+     {
+      "name": "coinbig",
+      "hand": 0,
+      "dx": 74,
+      "dy": -6,
+      "s": 1.9
+     }
+    ]
+   },
+   "back": [
+    "#b040c0",
+    "#3a0a4a"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#ffe8fb"
+  },
+  {
+   "words": "CATCH?",
+   "red": [
+    "CATCH?"
+   ],
+   "pos": "tl",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      397,
+      395,
+      3.6
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "wow",
+      "dir": -1
+     }
+    ],
+    "things": [
+     {
+      "name": "cashbig",
+      "hand": 0,
+      "dx": -74,
+      "dy": -6,
+      "s": 0.62
+     }
+    ]
+   },
+   "back": [
+    "#25b8e0",
+    "#06395a"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#e6faff"
   }
  ]
 }
