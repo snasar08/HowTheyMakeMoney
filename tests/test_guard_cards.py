@@ -30,6 +30,15 @@ class GuardCards(unittest.TestCase):
         probs = guard_cards.check({"plan": {"scenes": []}, "ah": {"shots": shots}})
         self.assertTrue(any("2x" in x for x in probs) and any("comment" in x for x in probs))
 
+    def test_motif_callback_only_in_last_end_shot(self):
+        ball = {"name": "baseball", "at": [0.55, 0.85, 0.55]}
+        shots = [{"a": 0, "n": 40, "things": []},
+                 {"a": 40, "n": 40, "outro": True, "things": [dict(ball)]},
+                 {"a": 80, "n": 40, "outro": True, "things": [dict(ball, motif=True)]}]
+        probs = guard_cards.check({"plan": {"scenes": []}, "ah": {"shots": shots}})
+        self.assertTrue(any("shot 1" in x and "end shot" in x for x in probs))
+        self.assertFalse(any("shot 2" in x and "end shot" in x for x in probs))
+
 
 if __name__ == "__main__":
     unittest.main()

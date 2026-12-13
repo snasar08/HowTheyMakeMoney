@@ -1875,8 +1875,11 @@ def ah_motif(shots: list, plan: dict) -> None:
     last = shots[-1]
     if last["set"] != shots[0]["set"] and not last.get("act") and "cam" not in last and shots[0]["set"] not in AH_NO_LOW and shots[0]["set"] != "space":
         last["set"] = shots[0]["set"]                  # the callback happens where the story began
+    for t in last.get("things") or []:
+        if t.get("name") == nm:
+            t["motif"] = True                         # Dec 12 p4: the callback is on purpose; guard_cards lets ONLY this one prop into the end shot
     if not any(t.get("name") == nm for t in last.get("things") or []):
-        last["things"] = [{"name": nm, "at": [0.55, 0.85, 0.55], "fit": 0.5}] + [t for t in (last.get("things") or [])][:1]
+        last["things"] = [{"name": nm, "at": [0.55, 0.85, 0.55], "fit": 0.5, "motif": True}] + [t for t in (last.get("things") or [])][:1]
 
 
 AH_CURRENCY = [("€", r"€|\beuros?\b"), ("£", r"£|\bpounds? sterling\b|\bquid\b"), ("¥", r"¥|\byen\b"), ("₹", r"₹|\brupees?\b")]

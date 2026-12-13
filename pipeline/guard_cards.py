@@ -80,6 +80,8 @@ def check(plan: dict) -> list:
             at = t.get("at")
             if isinstance(at, (list, tuple)) and len(at) > 1 and at[1] > FLOAT_Y and not t.get("fg") and nm not in ("sign", "tv", "screen", "scoreboard"):
                 out.append(f"{tag}: prop {nm} floats at head height (y={at[1]})")
+            if t.get("motif") and i == len(shots) - 1:
+                continue                                    # Dec 12 p4: the planted motif called back in the LAST view (ah_motif) is the one prop allowed there
             if s.get("outro"):
                 out.append(f"{tag}: prop {nm} in an end shot")
             elif not s.get("act") and sc is not None and not _said(toon, nm, line, sc, prev_things):
