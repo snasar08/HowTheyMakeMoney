@@ -98,3 +98,15 @@ def test_partner_moves_wait_for_own_candidates_and_go_one_at_a_time():
     assert ss.partner_moves([12], {12: ["repeated_shot"]}, like, moved, set(), 15) == [4]
     assert ss.partner_moves([12], {12: ["repeated_shot"], 11: ["x"]}, like, moved, set(), 15) == [8]
     assert moved == {6, 4, 8}
+
+
+def test_a_move_is_judged_on_its_whole_line(tmp_path):
+    """Dec 13 w49 (tabasco w48): a candidate for shot i is rendered, judged and (when taken) stored with every gate frame of shot i's LINE, so a line-mate that gets worse rejects it (nk) instead of shipping unjudged"""
+    props = _props()
+    reel = ss.Reel(props, tmp_path)
+    multi = [i for i in range(len(reel.shots)) if sum(1 for s in reel.shots if (s.get("world") or {}).get("line") == reel.shots[i]["world"]["line"]) > 1]
+    assert multi, "the test script has a line with several shots"
+    i = multi[0]
+    ln = reel.shots[i]["world"]["line"]
+    want = sorted(f for k, s in enumerate(reel.shots) if (s.get("world") or {}).get("line") == ln for f in reel.of[k])
+    assert sorted(reel.scope(i)) == want and set(reel.of[i]) < set(reel.scope(i))

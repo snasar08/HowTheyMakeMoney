@@ -185,6 +185,11 @@ class Reel:
         ln = self.shots[i]["world"]["line"]
         return json.dumps([[q.get("comp"), q.get("off"), q.get("side")] for q in self.full["parts"] if q.get("line") == ln], sort_keys=True)
 
+    def scope(self, i: int) -> list:
+        """Dec 13 (w49, tabasco w48: shot 10's move was judged on shot 10's frames alone, then the confirm re-rendered its line-mates (sig covers the whole line) and shot 12 shipped with body_covered / occlusion x4 / similar_shot nobody had judged): the gate frames a move of shot i can change = shot i's own AND every other shot of its line"""
+        ln = self.shots[i]["world"]["line"]
+        return [f for k, sh in enumerate(self.shots) if (sh.get("world") or {}).get("line") == ln for f in self.of[k]]
+
     def stale_frames(self) -> list:
         """gate frames whose line changed after they were rendered: the confirm render must redo these (the rest is what the final plan renders)"""
         return [f for f in self.frames if self.stamp.get(f) != self.sig(self.shot_of[f])]
@@ -207,7 +212,7 @@ class Reel:
     @contextmanager
     def trial(self, i: int, d: Path, probes: list):
         """substitute the candidate's stills + probes of shot i, restore afterwards"""
-        fs = self.of[i]
+        fs = self.scope(i)
         keep = Path(tempfile.mkdtemp(prefix="ss_keep_"))
         old = {f: self.by.get(f) for f in fs}
         oldst = {f: self.stamp.get(f) for f in fs}
@@ -466,7 +471,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                 cur = reel.props
 
                 def one(j, cur=cur, batches=batches, owners=owners):
-                    fr = sorted({f for i in owners[j] for f in reel.of[i]})
+                    fr = sorted({f for i in owners[j] for f in reel.scope(i)})
                     if not fits(fr):      # not enough time left for this candidate AND the confirm render: skip it, the best plan so far stays
                         rep["stopped"] = f"deadline in round {rnd}"
                         return None, []
@@ -478,7 +483,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                     cur_total, cur_i = len(v["fails"]), len(by.get(i, []))
                     best = None
                     for j, (d, probes) in enumerate(res):
-                        if d is None or i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.of[i]):
+                        if d is None or i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.scope(i)):
                             continue
                         with reel.trial(i, d, probes):
                             vj = reel.verdict()
@@ -495,7 +500,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                         _, j, d, probes, c = best
                         reel.props = apply(reel.props, {reel.part(i): c})
                         reel.full, reel.shots = wp.share(reel.props), reel.props["ah"]["shots"]
-                        reel.put(d, probes, reel.of[i])
+                        reel.put(d, probes, reel.scope(i))
                         v = reel.verdict()
                         took += 1
                         rep["accepted"].append({"shot": i, "part": reel.part(i), "pick": c, "fails": f"{cur_total}->{len(v['fails'])}", "was": by.get(i, [])})
