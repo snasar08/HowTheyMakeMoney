@@ -1,0 +1,77 @@
+planprobe 460 measurements 20.0s
+planprobe 608 measurements 25.4s
+planprobe 208 measurements 24.8s
+planprobe 208 measurements 25.6s
+planprobe 208 measurements 26.1s
+planprobe 208 measurements 26.0s
+planprobe 320 measurements 9.1s
+planprobe 352 measurements 17.9s
+planprobe 560 measurements 12.1s
+planprobe 320 measurements 8.5s
+planprobe 448 measurements 28.3s
+planprobe 184 measurements 29.1s
+planprobe 184 measurements 27.4s
+planprobe 184 measurements 28.0s
+planprobe 184 measurements 27.6s
+planprobe 320 measurements 36.0s
+planprobe 320 measurements 36.2s
+planprobe 320 measurements 35.8s
+planprobe 320 measurements 37.3s
+planprobe 224 measurements 28.9s
+planprobe 224 measurements 28.8s
+planprobe 224 measurements 29.3s
+planprobe 224 measurements 29.3s
+planprobe 188 measurements 30.5s
+planprobe 184 measurements 31.1s
+planprobe 188 measurements 31.2s
+planprobe 188 measurements 33.7s
+planprobe 436 measurements 24.1s
+planprobe 288 measurements 18.3s
+planprobe 432 measurements 20.7s
+planprobe 208 measurements 14.9s
+planprobe 160 measurements 17.9s
+planprobe 160 measurements 17.6s
+planprobe 160 measurements 17.9s
+planprobe 160 measurements 18.3s
+planprobe 160 measurements 11.2s
+planprobe 320 measurements 16.0s
+planprobe 336 measurements 15.5s
+planprobe 96 measurements 10.4s
+planprobe 128 measurements 8.4s
+planprobe 272 measurements 11.5s
+planprobe 128 measurements 8.8s
+planprobe 8 measurements 5.8s
+planprobe 192 measurements 12.9s
+planprobe 384 measurements 19.1s
+planprobe 160 measurements 25.7s
+planprobe 160 measurements 26.5s
+planprobe 160 measurements 26.9s
+planprobe 160 measurements 27.4s
+planprobe 592 measurements 24.0s
+planprobe 512 measurements 19.5s
+planprobe 428 measurements 19.3s
+planprobe 308 measurements 16.6s
+planprobe 264 measurements 15.7s
+planprobe 128 measurements 8.7s
+planprobe 16 measurements 6.4s
+planprobe 108 measurements 9.2s
+planprobe 64 measurements 6.9s
+planprobe 132 measurements 9.1s
+planprobe 88 measurements 7.2s
+planprobe 76 measurements 10.0s
+[world_plan] run 1: measuring 115 candidate(s)
+[world_plan] act phase per line {0: 3.0, 1: 0.0, 2: 0.0, 3: 0.0, 4: 0.0, 5: 0.0} (work-rule fails {line, phase}: {(0, 3.0): 2, (1, 0.0): 0, (2, 0.0): 0, (3, 0.0): 0, (4, 0.0): 2, (5, 0.0): 2})
+[world_plan] run 2: measuring 152 candidate(s)
+[world_plan] run 3: measuring 208 candidate(s)
+[world_plan] run 4: measuring 80 candidate(s)
+[world_plan] shot 9 (line 3, thing:truck): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 88 candidate(s)
+[world_plan] run 6: measuring 140 candidate(s)
+[world_plan] shot 4 (line 1, thing:yacht): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 1: camera distance ladder [(0.5, 0, 8), (0.57, 0, 6), (0.65, 0, 6), (0.72, 0, 6), (0.76, 0, 6), (0.8, 0, 6), (0.84, 0, 6), (0.88, 0, 6), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] shot 7 (line 2, line): no camera frames the wide (back_view,body_covered,face_covered,payoff_cropped,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 2: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 7: measuring 80 candidate(s)
+[world_plan] shot 16 (line 5, thing:phone): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 5: camera distance ladder [(0
