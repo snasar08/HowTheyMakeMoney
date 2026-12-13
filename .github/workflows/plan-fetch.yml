@@ -1,0 +1,18 @@
+name: Plan fetch (one-off, Dec 12 p4)
+on:
+  push:
+    branches: ["plan-fetch"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 49041308473 --repo "$GITHUB_REPOSITORY" -n toon-plan -D tp
+          find tp -type f | head -50
+          cd tp && zip -r ../toon-plan-49041308473.zip . && cd ..
+          gh release upload toon-test --repo "$GITHUB_REPOSITORY" toon-plan-49041308473.zip --clobber
