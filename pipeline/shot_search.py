@@ -39,6 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TOON = ROOT / "toon"
 SRC_GLOB = "toon/src/videos/afterhour"      # every source file of the afterhour renderer (world, acts, probe ...) is part of the render cache key
 SKIP_RULES = {"label_over_sign", "text_off_screen", "caption_small", "caption_occluded", "hero_missing"}      # fails no composition / camera side of a part can fix (caption height is the line's, the label is the line's)
+VIEW_MIN = 0.5      # = the smallest view distance of any accepted pick on the W62 + W63 cloud runs (45 picks): a candidate below it is the same composition within 0.55 of the same camera yaw
 OFFS = (0.8, -0.8, 0.4, -0.4, 1.2, -1.2)      # camera-side offsets tried for a part with no composition (an insert) besides the flipped current one
 
 
@@ -409,6 +410,25 @@ def partner_moves(todo: list, by: dict, like: dict, moved: set, has_own: set, n_
     return out
 
 
+def view_dist(c: dict, o: float, kind: str, p: dict) -> float:
+    """W64 pre-screen: how different the camera view of candidate (composition c, camera-side offset o, kind) is from a partner part p (a shot the gate says it looks like), from data the plan already has: camera height (degrees; >= EL_APART separated every look-alike pair), backdrop, hero place + size in frame, camera yaw (off) and kind.
+    Calibration on the W62 + W63 g_search.json (45 accepted repeat cures, 358 refused): the accepted picks span 0.5 .. 6.6 and the refused 0.5 .. 6.9 (the composition features do NOT rank cures: accepted rank 68 vs 46 renders when sorted by distance), so the screen only drops the provably identical view"""
+    pc = p.get("comp") or {}
+    d = 3.0 * min(1.0, abs(wf.el_deg(c) - wf.el_deg(pc)) / wf.EL_APART) if pc else 3.0
+    d += 1.5 * (c.get("bg") != pc.get("bg")) + 0.5 * (c.get("pos") != pc.get("pos")) + 0.5 * (c.get("size") != pc.get("size"))
+    d += min(1.0, abs(o - p.get("off", 0.0)) / 1.1) + 0.5 * (kind != p.get("kind"))
+    return d
+
+
+def prescreen(cands: list, partner_parts: list, kind: str) -> list:
+    """W64: candidates (comp, off) within VIEW_MIN of ANY partner shot's view (the same composition, the camera side within 0.55 of it: the same picture to the SSIM gate) are not rendered. Order kept; never empty (if all are the same view, all stay)"""
+    ps = [p for p in partner_parts if p and p.get("comp")]
+    if not ps:
+        return cands
+    keep = [c for c in cands if not c.get("comp") or min(view_dist(c["comp"], c.get("off", 0.0), c.get("kind", kind), p) for p in ps) >= VIEW_MIN]
+    return keep or cands
+
+
 def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, rules: set | None = None) -> list:
     """up to k fresh candidates for part pi: the planner's composition ranking (compositions whose repeat key no other part uses, not the neighbour's background + height + place), a wide also from the other side of the pad; a part with no
     composition (an insert) steps its camera-side offset"""
@@ -450,6 +470,8 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, 
         if q["kind"] == "wide" and off:
             for c in [q["comp"]] + ranked[:24]:
                 add({"comp": c, "off": -off})
+        if like:      # W64: the pre-screen (cuts only the views identical to a partner's, tried-set unchanged)
+            out = prescreen(out, [parts[j] for j in like if 0 <= j < len(parts)], q["kind"])
     else:
         for o in [-off] + [x for x in OFFS if abs(x - off) > 1e-6]:
             if o:
@@ -486,7 +508,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
         rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS") or (SEARCH_ROUNDS_TIMED if (deadline is not None or os.environ.get("SHOT_SEARCH_BUDGET")) else 3))      # Dec 11 (w21: switch w20 ended its 3 rounds at 1343 s of 2640 with 2 repeats open): under a deadline the TIME ends the search, not a round count
         scale = scale or os.environ.get("SHOT_SEARCH_SCALE") or (f"{0.4 * qg.QUICK_SCALE_FACTOR:g}" if qg.quick_on() else "0.4")
         render = render or stills_render
-        slots = slots or int(os.environ.get("RENDER_SLOTS", "1") or 1)
+        slots = slots or max(1, min(int(os.environ.get("RENDER_SLOTS", "1") or 1), os.cpu_count() or 1))      # W64: RENDER_SLOTS 4 on the 4-core runner, never more slots than cores
         if deadline is None and os.environ.get("SHOT_SEARCH_BUDGET"):
             deadline = t0 + float(os.environ["SHOT_SEARCH_BUDGET"])
         src = src_hash()

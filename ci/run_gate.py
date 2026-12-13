@@ -115,7 +115,7 @@ def main() -> int:
         budget = min(budget * max(1.0, nfr / 700.0), 96 * 60.0) if budget < 96 * 60.0 else budget
     except Exception:  # noqa: BLE001
         pass
-    slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
+    slots = max(1, min(int(os.environ.get("RENDER_SLOTS", "1") or 1), os.cpu_count() or 1))      # W64: never more slots than cores
     tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
     hard = float(job.get("hard_min") or os.environ.get("GATE_HARD_MIN") or 0) * 60 or budget + 360.0      # the workflow gives the job 60 min, its setup (checkout, npm, apt, browser) ~5 and the collect step ~1: the script's hard end is hard_min (default budget + 6 min, never past 52 min)
     hard = min(max(hard, budget + 360.0), 104 * 60.0)

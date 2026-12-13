@@ -151,3 +151,15 @@ def test_render_cached_many_one_node_start_per_slot(tmp_path, monkeypatch):
     assert sorted(calls) == [2, 3] and all(d is not None and len(p) == 2 for d, p in r) and stats["renders"] == 5
     ss.render_cached_many(items, cache, ss.stills_render, "0.4", "src", stats, 2)
     assert sorted(calls) == [2, 3] and stats["cached"] == 5
+
+
+def test_w64_prescreen_drops_only_identical_view():
+    from pipeline import shot_search as ss
+    p = {"comp": {"bg": "tower", "h": "high", "pos": "C", "size": "mid"}, "off": 0.55, "kind": "act"}
+    same = {"comp": dict(p["comp"]), "off": 0.55}
+    near = {"comp": dict(p["comp"]), "off": 0.3}
+    other = {"comp": {"bg": "field", "h": "high", "pos": "C", "size": "mid"}, "off": 0.55}
+    flip = {"comp": dict(p["comp"]), "off": -0.55}
+    assert ss.prescreen([same, near, other, flip], [p], "act") == [other, flip]
+    assert ss.prescreen([same], [p], "act") == [same]      # never empty
+    assert ss.prescreen([same, other], [], "act") == [same, other]
