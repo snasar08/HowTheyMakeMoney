@@ -169,6 +169,11 @@ def main() -> int:
     if v is None:
         v = qg.run_loop(props, prefix, str(frames), rounds=int(job.get("rounds", 1)))
     tick("gate done")
+    try:      # Dec 13: save the FINAL props these stills were rendered from (+ script hash): the post path renders exactly this plan (pipeline/gate_plan.py)
+        from pipeline import gate_plan as _gp
+        print("[gate_plan] saved", json.dumps({k: v for k, v in _gp.write_meta(props, prefix).items() if k != "timing"}), flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"[gate_plan] NOT saved: {type(e).__name__}: {e}", flush=True)
     fl = qg.quick_frames(qg.parse_frames(frames), shots) if v.get("quick") else qg.parse_frames(frames)
     n = sheet(prefix, fl, f"{prefix}sheet.jpg")
     try:      # Dec 11 (WORLD run 48730037269: worldpic.ts threw "detail is not defined", every still failed, the probe was empty and the gate said 0 fails): a reel whose stills or probe are missing FAILS

@@ -5,7 +5,7 @@
 
 Used by .github/workflows/world-post.yml (plan -> voice -> lpplan -> toonplan -> 20 toon shards + the stills gate -> make). The stills gate (ci/run_gate.py on the SAME props the shards render:
 the blocking render gates + like_other_short against content/look_ledger.json) runs in its own job; `run` reads its verdict from WORLD_GATE_DIR (g_gates.json + g_look.json).
-`run` posts ONLY when: the mp4 rendered, the old pipeline's mp4 gate + guards pass, the stills gate is ok (no like_other_short), and UPLOAD_MODE=youtube (never in --dry).
+`run` posts ONLY when: the plan the toon shards drew is exactly the one the style gate accepted (pipeline/gate_plan.py pin report; missing / changed script / retimed = nothing renders), the mp4 rendered, the old pipeline's mp4 gate + guards pass, the stills gate is ok (no like_other_short), and UPLOAD_MODE=youtube (never in --dry).
 Anything else: the script goes to needs_fix with the reasons (the stills verdict stays in the results), nothing is posted.
 Slot: the existing slot logic (pipeline.publish.publish_slots; the workflow sets POST_SLOTS=12:00, MAX_PER_DAY=1). Upload: pipeline.yt_upload.upload_short (private + publishAt, AI disclosure, tags)."""
 from __future__ import annotations
@@ -151,6 +151,13 @@ def run(args) -> int:
     summary: dict = {"id": path.stem, "dry": dry, "upload_mode": mode, "started": dt.datetime.now(dt.timezone.utc).isoformat()}
     blockers: list[str] = []
     info: dict = {}
+    from . import gate_plan
+    pin_why = gate_plan.pin_blocker(os.environ.get("WORLD_PIN_REPORT"))      # Dec 13: the render shards drew the plan the style gate accepted (pipeline/gate_plan.py); no pin = nothing posts
+    if pin_why:
+        summary.update(rendered=False, posted=False, blockers=[pin_why], note="the gated plan could not be used: nothing rendered, nothing posted, the script keeps its status")
+        (res_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")
+        print(f"::error title={path.stem} blocked::{pin_why}")
+        return 0
     try:
         info = render_script(path, video)
         summary.update(rendered=True, render_seconds=info.get("seconds"), mp4_bytes=video.stat().st_size, mp4_seconds=_ffprobe_seconds(video))

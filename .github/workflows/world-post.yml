@@ -177,9 +177,7 @@ jobs:
     timeout-minutes: 60   # WORLD: the plan-time framing + render search (toon plan, world_plan + shot_search) need node + the headless browser, as the gate does
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GL: swangle
-      EGL_PLATFORM: surfaceless
-      RENDER_SLOTS: "3"
+      EGL_PLATFORM: surfaceless   # GL + RENDER_SLOTS come from ci/gl_pick.sh
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -198,22 +196,29 @@ jobs:
       - run: pip install -q numpy pillow soundfile
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 || true
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 libglx-mesa0 mesa-vulkan-drivers xvfb || true
           sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
       - working-directory: toon
         run: |
           [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
           npx remotion browser ensure 2>&1 | tail -1
+      - name: Pick the software GL (llvmpipe-egl, swangle fallback)
+        run: bash ci/gl_pick.sh
       - uses: actions/download-artifact@v4
         with:
           name: lp-plans
           path: plans
       - run: |
-          mkdir -p tp
+          # Dec 13: the post path renders EXACTLY the plan the style gate accepted (the run id in content/world_gate_clean.json): the fresh plan here only supplies the voice timings
+          # (no re-planning, no re-search: WORLD_PLAN=0 SHOT_SEARCH=0), then pipeline.gate_plan replaces it with the gated props, or deletes it and writes why (missing / script changed / timings differ)
+          mkdir -p tp tp/pin
           for f in plans/*.json; do
             slug=$(basename "$f" .json)
             sc=content/scripts/$slug.json
-            [ -f "$sc" ] && python -m pipeline.toon plan "$sc" "tp/$slug.json" "$f" | tee -a tp/director.txt
+            if [ -f "$sc" ]; then
+              WORLD_PLAN=0 SHOT_SEARCH=0 python -m pipeline.toon plan "$sc" "tp/$slug.json" "$f" | tee -a tp/director.txt
+              python -m pipeline.gate_plan pin --id "${slug%%-*}" --props "tp/$slug.json" --report tp/pin/pin.json || echo "::error title=gated plan::not used - nothing renders or posts"
+            fi
           done
           ls tp
       - uses: actions/upload-artifact@v4
@@ -243,7 +248,7 @@ jobs:
           key: toon-npm-${{ hashFiles('toon/package.json', 'toon/package-lock.json') }}
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 || true
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 libglx-mesa0 mesa-vulkan-drivers xvfb || true
           sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
       - uses: actions/download-artifact@v4
         with:
@@ -256,9 +261,13 @@ jobs:
           [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
           [ -d node_modules/remotion ] || { echo "::error title=toon::npm install failed: no Remotion, no new-look frames"; exit 1; }
           npx remotion browser ensure 2>&1 | tail -1
+      - name: Pick the software GL (llvmpipe-egl, swangle fallback)
+        run: bash ci/gl_pick.sh
+      - working-directory: toon
+        run: |
           for f in ../tp/*.json; do
             slug=$(basename "$f" .json)
-            node scripts/frames.mjs HtmmShort "$f" "../frames/$slug" ${{ matrix.shard }} 20 "$(cat scale.txt)" || echo "::warning title=toon::$slug shard ${{ matrix.shard }} failed"
+            xvfb-run -a -s "-screen 0 1280x1024x24" node scripts/frames.mjs HtmmShort "$f" "../frames/$slug" ${{ matrix.shard }} 20 "$(cat scale.txt)" || echo "::warning title=toon::$slug shard ${{ matrix.shard }} failed"
           done
       - uses: actions/upload-artifact@v4
         with:
@@ -288,21 +297,21 @@ jobs:
       - run: pip install -q pillow numpy
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 || true
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 libglx-mesa0 mesa-vulkan-drivers xvfb || true
           sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
       - working-directory: toon
         run: |
           [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
           npx remotion browser ensure 2>&1 | tail -1
+      - name: Pick the software GL (llvmpipe-egl, swangle fallback)
+        run: bash ci/gl_pick.sh
       - uses: actions/download-artifact@v4
         with:
           name: toon-plans
           path: tp
       - name: Stills gate + look ledger
         env:
-          GL: swangle
           EGL_PLATFORM: surfaceless
-          RENDER_SLOTS: "3"
         run: |
           set -o pipefail
           f=$(ls tp/*.json | grep -v director | head -1)
@@ -311,7 +320,7 @@ jobs:
           import json, sys
           json.dump({"props": sys.argv[1], "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": False, "name": sys.argv[2], "style": "world"}, open("wgate_job.json", "w"))
           PY
-          python ci/run_gate.py wgate_job.json 0 2>&1 | grep -v "THREE.Clock" | tee gate_run.log
+          xvfb-run -a -s "-screen 0 1280x1024x24" python ci/run_gate.py wgate_job.json 0 2>&1 | grep -v "THREE.Clock" | tee gate_run.log
           cp gate_run.log gate_out/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
@@ -328,6 +337,7 @@ jobs:
       UPLOAD_MODE: ${{ vars.WORLD_UPLOAD_MODE || 'youtube' }}   # youtube = yt_upload.upload_short; the dry run never uploads whatever this says
       WORLD_GATE_DIR: ${{ github.workspace }}/world-gate
       WORLD_RESULT_DIR: ${{ github.workspace }}/world_post_out
+      WORLD_PIN_REPORT: ${{ github.workspace }}/toonplans/pin/pin.json   # Dec 13: written by `pipeline.gate_plan pin` in the toonplan job
       YTC_CLIENT_ID: ${{ secrets.YTC_CLIENT_ID }}
       YTC_CLIENT_SECRET: ${{ secrets.YTC_CLIENT_SECRET }}
       YTC_REFRESH_TOKEN: ${{ secrets.YTC_REFRESH_TOKEN }}

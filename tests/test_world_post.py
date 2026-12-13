@@ -66,6 +66,9 @@ def _setup(tmp_path, monkeypatch, gate_ok=True, mode="youtube", blockers=()):
     monkeypatch.setenv("WORLD_GATE_DIR", str(gd))
     monkeypatch.setenv("WORLD_RESULT_DIR", str(tmp_path / "res"))
     monkeypatch.setenv("UPLOAD_MODE", mode)
+    pin = tmp_path / "pin.json"
+    pin.write_text(json.dumps({"ok": True, "run": "1"}))
+    monkeypatch.setenv("WORLD_PIN_REPORT", str(pin))
 
     def fake_render(path, video):
         video.write_bytes(b"x" * 10)
@@ -127,3 +130,15 @@ def test_plan_writes_one_id(tmp_path, monkeypatch):
     monkeypatch.setattr(wp, "gate_clean_ids", lambda path=None: {"270", "271"})
     out = tmp_path / "ids.txt"
     assert wp.main(["plan", "--dry", "--out", str(out)]) == 0 and out.read_text().split() == ["271"]
+
+
+def test_no_pin_or_failed_pin_renders_and_posts_nothing_and_keeps_status(tmp_path, monkeypatch):
+    d, up = _setup(tmp_path, monkeypatch)
+    (tmp_path / "pin.json").write_text(json.dumps({"ok": False, "why": "the script changed since the gate run"}))
+    assert wp.main(["run", "--id", "271"]) == 0
+    sm = json.loads((tmp_path / "res" / "summary.json").read_text())
+    assert not up and sm["posted"] is False and sm["rendered"] is False and "script changed" in sm["blockers"][0]
+    assert json.loads((d / "271-world-c.json").read_text())["status"] != "needs_fix"
+    monkeypatch.delenv("WORLD_PIN_REPORT")
+    assert wp.main(["run", "--id", "271"]) == 0
+    assert not up and "no pin report" in json.loads((tmp_path / "res" / "summary.json").read_text())["blockers"][0]
