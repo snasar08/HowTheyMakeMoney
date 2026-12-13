@@ -610,7 +610,9 @@ const makeCore = (w: WorldFull): Core => {
       // a line it cannot solve (some judged moment outside the work part, bv < 0) lengthens the work part (CYC_X: squaring the piece on the tower before the set-down) by 0.25 s steps up to 2.5 s, the first that puts every judged moment inside it with a 0.15 s margin (else the best)
       const search = (X: number, po = false) => alignCycle(tg, te, tlE, X, TC, po);
       let best = search(0); if (best.bv < 0) { for (let X = 0.25; X <= 2.5 + 1e-9; X += 0.25) { const r = search(X); if (r.bv > best.bv) best = r; if (r.bv >= 0.15) { best = r; break; } } }
-      { let pb = search(0, true); if (pb.bv < 0.1) for (let X = 0.25; X <= 2.5 + 1e-9; X += 0.25) { const r = search(X, true); if (r.bv > pb.bv) pb = r; if (r.bv >= 0.1) break; }
+      // Dec 13 w57 (jellybelly w56 run 49104356192: a 6.4 s ring line, judged moments 5.4 s apart, the place window of a cycle with X <= 2.5 is 3.45 s: shot 14 ending_presenting at the carry, the plain phase won): the place-only search may stretch the squaring up to the judged span (+0.3 s margin), at most 6 s
+      const span = tg.concat(te).length ? Math.max(...tg, ...te) - Math.min(...tg, ...te) : 0, XP = Math.min(6, Math.max(2.5, Math.ceil((span + 0.3 - 0.95) / 0.25) * 0.25));
+      { let pb = search(0, true); if (pb.bv < 0.1) for (let X = 0.25; X <= XP + 1e-9; X += 0.25) { const r = search(X, true); if (r.bv > pb.bv) pb = r; if (r.bv >= 0.1) break; }
         if (pb.bv >= 0.1) best = pb; }      // w48: the place-only phase wins whenever one puts every judged frame inside the set-down with a 0.1 s margin (else the plain phase above)
       const bs = best.bs, cx = best.X, TX = TC + cx;
       if (cyc) pc.heroAt = (t, tl, phi, ho) => { CYC_X = cx; try { return h0(t + ((((bs + tl - t) % TX) + TX) % TX), tl, phi, ho); } finally { CYC_X = 0; } };
