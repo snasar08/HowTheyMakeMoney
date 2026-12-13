@@ -1,0 +1,148 @@
+{
+ "baseline": {
+  "vignette": 1
+ },
+ "accepted": [
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "low",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": 0.55
+   },
+   "fails": "1->0",
+   "was": [
+    "vignette"
+   ]
+  }
+ ],
+ "unresolved": [],
+ "rounds": 1,
+ "scale": "0.4",
+ "trials": 5,
+ "rejected": [
+  {
+   "shot": 11,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "caption_over_hero",
+    "hero_big",
+    "repeated_shot"
+   ],
+   "new": [
+    "11:caption_over_hero",
+    "11:hero_big",
+    "11:repeated_shot",
+    "13:repeated_shot"
+   ],
+   "total": 6
+  },
+  {
+   "shot": 11,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "tower",
+     "h": "low",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "caption_over_hero",
+    "hero_big"
+   ],
+   "new": [
+    "11:caption_over_hero",
+    "11:hero_big",
+    "13:repeated_shot"
+   ],
+   "total": 5
+  },
+  {
+   "shot": 11,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "body_covered",
+    "repeated_shot"
+   ],
+   "new": [
+    "11:body_covered",
+    "11:repeated_shot"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 11,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "caption_over_hero",
+    "hero_big"
+   ],
+   "new": [
+    "11:caption_over_hero",
+    "11:hero_big",
+    "13:repeated_shot"
+   ],
+   "total": 4
+  },
+  {
+   "shot": 11,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "tower",
+     "h": "low",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": 0.55
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 0
+  }
+ ],
+ "line_judged": 1,
+ "final": {},
+ "why": {},
+ "renders": 7,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 266.7,
+ "per_still": 14.2,
+ "stills_per_candidate": 1.4
+}
