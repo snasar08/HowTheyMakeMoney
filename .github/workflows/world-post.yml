@@ -10,7 +10,7 @@ on:
     - cron: "0 8 * * *"     # ~3 AM New York: fills the open 12:00 slot (today or tomorrow, 36 h horizon)
     - cron: "41 13 * * *"   # ~9:41 AM New York backup (only fills an open slot, never double-posts)
   push:
-    branches: ["style-s3-posttest"]   # dry run (nothing posted, no status change)
+    branches: ["style-s3-posttest", "world-post-now"]   # style-s3-posttest = dry run (nothing posted, no status change); world-post-now = one REAL post of script 281 (all gates blocking)
   workflow_dispatch:
     inputs:
       script_id:
@@ -32,7 +32,7 @@ concurrency:
 env:
   POST_SLOTS: "12:00"       # one Short a day, an existing slot (Sam: never change post times without him)
   MAX_PER_DAY: "1"
-  DRY: ${{ (inputs.dry_run || github.event_name == 'push') && '1' || '0' }}
+  DRY: ${{ (inputs.dry_run || (github.event_name == 'push' && github.ref_name != 'world-post-now')) && '1' || '0' }}
 
 jobs:
   plan:
@@ -54,7 +54,8 @@ jobs:
           ARGS=""
           if [ -n "${{ inputs.script_id }}" ]; then ARGS="$ARGS --id ${{ inputs.script_id }}"; fi
           if [ "$DRY" = "1" ]; then ARGS="$ARGS --dry"; fi
-          if [ "${{ github.event_name }}" = "push" ]; then ARGS="--dry --id $(cat ci/world_post_test_id.txt)"; fi   # the dry-run branch renders the script named in ci/world_post_test_id.txt
+          if [ "${{ github.event_name }}" = "push" ]; then ARGS="--dry --id $(cat ci/world_post_test_id.txt)"; fi
+          if [ "${{ github.ref_name }}" = "world-post-now" ]; then ARGS="--id 281"; fi   # first real post: IKEA Billy, real mode   # the dry-run branch renders the script named in ci/world_post_test_id.txt
           python -m pipeline.world_post plan $ARGS --out ids.txt || true
           echo "ids=$(python -c "import json;print(json.dumps([l.strip() for l in open('ids.txt') if l.strip()] if __import__('os').path.exists('ids.txt') else []))")" >> "$GITHUB_OUTPUT"
   voice:
