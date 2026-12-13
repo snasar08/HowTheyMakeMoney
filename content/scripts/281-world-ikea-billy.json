@@ -1,206 +1,281 @@
 {
- "format": "world",
- "visual_style": "lowpoly",
- "hook_style": "whatif",
- "title_style": "whatif",
- "theme": "bold_bright",
- "status": "draft",
- "hook_rules": "nov23",
- "images": {},
- "look": "afterhour",
- "id": "281",
- "slug": "world-ikea-billy",
- "company": "IKEA",
- "title": "A Billy Bookcase Sells Every 5 Seconds",
- "name_card": "What if a whole town got a Billy bookcase today",
- "name_sub": "IKEA Billy, one sold about every 5 seconds",
- "description": "What if a whole town got a Billy bookcase today? As of 2020 IKEA estimates that on average one Billy bookcase is sold every five seconds, and by 2023 IKEA had sold over 140 million (Wikipedia, citing LifeSavvy and a 25 April 2023 Wall Street Journal article); these are IKEA estimates, not audited totals. Our math, a made-up way to picture it: 86,400 seconds in a day / 5 = 17,280 a day; 17,280 x 365 = about 6.3 million a year. The town of 17,000 homes is a made-up what-if, not a real place.\n\nSources:\n- Wikipedia: IKEA Billy (one every five seconds as of 2020; over 140 million by 2023): https://en.wikipedia.org/wiki/IKEA_Billy\n\n#shorts #ikea #billy #whatif #howtheymakemoney",
- "tags": [
-  "ikea",
-  "billy",
-  "bookcase",
-  "whatif",
-  "shorts"
- ],
- "loop": "So next time you see a Billy bookcase, remember:",
- "cta": "Tall or wide? Pick one.",
- "cta_question": "Tall or wide?",
- "first_comment": "Going with tall. Tall or wide? 👇",
- "hud_label": "BILLY BOOKCASES SOLD",
- "hero": {
-  "skin": "f1c9a5",
-  "hair": "short",
-  "hair_color": "c9a24a",
-  "beard": "none",
-  "outfit": "tee",
-  "shirt": "ffda1a",
-  "pants": "0058a3",
-  "shoes": "ffffff",
-  "chest": "",
-  "trim": "ffffff",
-  "height": 1.0,
-  "extras": []
- },
- "scenes": [
-  {
-   "narration": "IKEA estimates it sells one Billy bookcase about every five seconds.",
-   "visual": {
-    "type": "lowpoly",
-    "set": "store",
-    "action": "idle",
-    "crowd": 0,
-    "props": [],
-    "stat": null
-   },
-   "toon": [
-    {
-     "place": "store",
-     "mood": "calm",
-     "things": [],
-     "view": "wide",
-     "picture": "giant clock",
-     "move": "push",
-     "card": {
-      "text": "1 / 5 SECONDS",
-      "kind": "screen",
-      "sub": "BILLY BOOKCASES"
-     }
-    }
-   ]
-  },
-  {
-   "narration": "That is about 17,280 bookcases in one day.",
-   "visual": {
-    "type": "lowpoly",
-    "set": "garage",
-    "action": "idle",
-    "crowd": 0,
-    "props": [],
-    "stat": null
-   },
-   "toon": [
-    {
-     "place": "garage",
-     "mood": "excited",
-     "things": [],
-     "view": "ms",
-     "picture": "truck rolling in with boxes",
-     "move": "orbit",
-     "card": {
-      "text": "17,280",
-      "kind": "screen",
-      "sub": "BILLYS A DAY"
-     }
-    }
-   ]
-  },
-  {
-   "narration": "Picture a town of 17,000 homes, and every home gets one by bedtime.",
-   "visual": {
-    "type": "lowpoly",
-    "set": "street",
-    "action": "idle",
-    "crowd": 0,
-    "props": [],
-    "stat": null
-   },
-   "toon": [
-    {
-     "place": "street",
-     "mood": "happy",
-     "things": [],
-     "view": "wide",
-     "picture": "house",
-     "move": "pullout",
-     "card": {
-      "text": "17,000 HOMES",
-      "kind": "screen",
-      "sub": "ONE EACH, BY BEDTIME"
-     }
-    }
-   ]
-  },
-  {
-   "narration": "In one year, that is about 6.3 million Billys.",
-   "visual": {
-    "type": "lowpoly",
-    "set": "factory",
-    "action": "idle",
-    "crowd": 0,
-    "props": [],
-    "stat": null
-   },
-   "toon": [
-    {
-     "place": "factory",
-     "mood": "dazed",
-     "things": [],
-     "view": "ms",
-     "picture": "pile of boxes",
-     "move": "push",
-     "card": {
-      "text": "6.3 MILLION",
-      "kind": "screen",
-      "sub": "BILLYS A YEAR"
-     }
-    }
-   ]
-  },
-  {
-   "narration": "IKEA says it has sold over 140 million since 1979.",
-   "visual": {
-    "type": "lowpoly",
-    "set": "office",
-    "action": "idle",
-    "crowd": 0,
-    "props": [],
-    "stat": null
-   },
-   "toon": [
-    {
-     "place": "office",
-     "mood": "shock",
-     "things": [],
-     "view": "face",
-     "picture": "tower of boxes stacked up",
-     "move": "orbit",
-     "card": {
-      "text": "140 MILLION",
-      "kind": "screen",
-      "sub": "SOLD SINCE 1979"
-     }
-    }
-   ]
-  }
- ],
- "sources": [
-  {
-   "title": "Wikipedia: IKEA Billy (cites LifeSavvy 2020, Wall Street Journal 2023)",
-   "url": "https://en.wikipedia.org/wiki/IKEA_Billy"
-  }
- ],
- "brand": {
-  "name": "IKEA Billy",
-  "colors": [
-   "#0058a3",
-   "#ffda1a",
-   "#ffffff",
-   "#222222"
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "needs_fix",
+  "hook_rules": "nov23",
+  "images": {},
+  "look": "afterhour",
+  "id": "281",
+  "slug": "world-ikea-billy",
+  "company": "IKEA",
+  "title": "A Billy Bookcase Sells Every 5 Seconds",
+  "name_card": "What if a whole town got a Billy bookcase today",
+  "name_sub": "IKEA Billy, one sold about every 5 seconds",
+  "description": "What if a whole town got a Billy bookcase today? As of 2020 IKEA estimates that on average one Billy bookcase is sold every five seconds, and by 2023 IKEA had sold over 140 million (Wikipedia, citing LifeSavvy and a 25 April 2023 Wall Street Journal article); these are IKEA estimates, not audited totals. Our math, a made-up way to picture it: 86,400 seconds in a day / 5 = 17,280 a day; 17,280 x 365 = about 6.3 million a year. The town of 17,000 homes is a made-up what-if, not a real place.\n\nSources:\n- Wikipedia: IKEA Billy (one every five seconds as of 2020; over 140 million by 2023): https://en.wikipedia.org/wiki/IKEA_Billy\n\n#shorts #ikea #billy #whatif #howtheymakemoney",
+  "tags": [
+    "ikea",
+    "billy",
+    "bookcase",
+    "whatif",
+    "shorts"
   ],
-  "props": [
-   "box"
+  "loop": "So next time you see a Billy bookcase, remember:",
+  "cta": "Tall or wide? Pick one.",
+  "cta_question": "Tall or wide?",
+  "first_comment": "Going with tall. Tall or wide? 👇",
+  "hud_label": "BILLY BOOKCASES SOLD",
+  "hero": {
+    "skin": "f1c9a5",
+    "hair": "short",
+    "hair_color": "c9a24a",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "ffda1a",
+    "pants": "0058a3",
+    "shoes": "ffffff",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "IKEA estimates it sells one Billy bookcase about every five seconds.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null,
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "c9a24a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "ffda1a",
+          "pants": "0058a3",
+          "shoes": "ffffff",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": []
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "calm",
+          "things": [],
+          "view": "wide",
+          "picture": "giant clock",
+          "move": "push",
+          "card": {
+            "text": "1 / 5 SECONDS",
+            "kind": "screen",
+            "sub": "BILLY BOOKCASES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is about 17,280 bookcases in one day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null,
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "c9a24a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "ffda1a",
+          "pants": "0058a3",
+          "shoes": "ffffff",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": []
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "excited",
+          "things": [],
+          "view": "ms",
+          "picture": "truck rolling in with boxes",
+          "move": "orbit",
+          "card": {
+            "text": "17,280",
+            "kind": "screen",
+            "sub": "BILLYS A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Picture a town of 17,000 homes, and every home gets one by bedtime.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null,
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "c9a24a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "ffda1a",
+          "pants": "0058a3",
+          "shoes": "ffffff",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": []
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "happy",
+          "things": [],
+          "view": "wide",
+          "picture": "house",
+          "move": "pullout",
+          "card": {
+            "text": "17,000 HOMES",
+            "kind": "screen",
+            "sub": "ONE EACH, BY BEDTIME"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In one year, that is about 6.3 million Billys.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null,
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "c9a24a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "ffda1a",
+          "pants": "0058a3",
+          "shoes": "ffffff",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": []
+        }
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "dazed",
+          "things": [],
+          "view": "ms",
+          "picture": "pile of boxes",
+          "move": "push",
+          "card": {
+            "text": "6.3 MILLION",
+            "kind": "screen",
+            "sub": "BILLYS A YEAR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "IKEA says it has sold over 140 million since 1979.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null,
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "c9a24a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "ffda1a",
+          "pants": "0058a3",
+          "shoes": "ffffff",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": []
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "tower of boxes stacked up",
+          "move": "orbit",
+          "card": {
+            "text": "140 MILLION",
+            "kind": "screen",
+            "sub": "SOLD SINCE 1979"
+          }
+        }
+      ]
+    }
   ],
-  "wall_text": [
-   "IKEA",
-   "BILLY"
+  "sources": [
+    {
+      "title": "Wikipedia: IKEA Billy (cites LifeSavvy 2020, Wall Street Journal 2023)",
+      "url": "https://en.wikipedia.org/wiki/IKEA_Billy"
+    }
   ],
-  "hq": "store",
-  "centerpiece": "box",
-  "hq_details": [
-   "racks",
-   "flag",
-   "screens"
+  "brand": {
+    "name": "IKEA Billy",
+    "colors": [
+      "#0058a3",
+      "#ffda1a",
+      "#ffffff",
+      "#222222"
+    ],
+    "props": [
+      "box"
+    ],
+    "wall_text": [
+      "IKEA",
+      "BILLY"
+    ],
+    "hq": "store",
+    "centerpiece": "box",
+    "hq_details": [
+      "racks",
+      "flag",
+      "screens"
+    ]
+  },
+  "skeleton": "your_town",
+  "needs_fix": [
+    "guard_frames: short shot: 16 frames at 17.7s (frame 530-545)",
+    "stills gate repeated_shot: 1 fail(s)",
+    "stills gate similar_shot: 2 fail(s)"
   ]
- },
- "skeleton": "your_town"
 }
