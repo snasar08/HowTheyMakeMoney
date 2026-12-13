@@ -342,7 +342,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
 # ---- afterhour look (Nov 16): the same per-sentence plan as real-3D shots for the AhShort composition ----
 AH_SET = {"throne": "throne", "office": "office", "servers": "lab", "garage": "garage", "stall": "stall", "mine": "field",
           "court": "court", "pitch": "pitch", "diamond": "diamond", "gridiron": "gridiron", "tennis": "tennis", "golf": "golf", "pool": "pool", "gym": "gym", "studio": "studio", "farm": "farm", "store": "store", "stage": "stage", "space": "space", "street": "street", "bridge": "street",
-          "quay": "beach", "road": "track",
+          "quay": "beach", "road": "track", "forest": "forest", "woods": "forest", "treefarm": "forest",
           # Dec 2: kit-built places (kits.ts) and their aliases
           "port": "port", "harbor": "port", "harbour": "port", "dock": "port", "station": "station", "train": "station", "railway": "station",
           "arcade": "arcade", "themepark": "themepark", "theme_park": "themepark", "coaster": "themepark", "suburb": "suburb", "suburbs": "suburb", "oldtown": "oldtown", "old_town": "oldtown", "piazza": "oldtown", "castle": "throne", "palace": "throne"}
@@ -381,7 +381,7 @@ def _lib_model_names() -> set:
 
 AH_ALL_THINGS = AH_ALL_THINGS | _lib_model_names()
 AH_LANDMARK = {"fountain", "dome"}
-AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel", "fountain"}
+AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel", "fountain", "rocketshoes"}
 AH_CROWD = [{"body": c, "hat": "hair", "hair": h, "skin": sk} for c, h, sk in (("#e86a6a", "#3a2a20", "#e8bf94"), ("#5ad0d8", "#8a5a2a", "#84492a"), ("#8bc34a", "#1a1a1a", "#f3cfbf"),
             ("#b48ae0", "#3a2a20", "#c28a46"), ("#f2a33a", "#5a3b2a", "#32180e"), ("#4a7bd0", "#1a1a1a", "#a8683a"))]   # Nov 26: palette tones, no white heads
 
@@ -419,7 +419,9 @@ def ah_models() -> dict:
     return _AH_MODELS
 
 
-AH_CODE_WORDS = [("bubblewrap", r"\bbubble ?wrap(?:s|ped)?\b"),
+AH_CODE_WORDS = [("backpack", r"\bback ?packs?\b|\bschool bags?\b"),
+                 # ("rocketshoes", ...) off until 197's thirdR shot keeps it in frame (BUILD_QUEUE, Dec 12 p4)
+                 ("bubblewrap", r"\bbubble ?wrap(?:s|ped)?\b"),
                  ("frisbee", r"\bfrisbees?\b|\bflying discs?\b"),
                  ("wallpaper_roll", r"\bwallpapers?\b"),
                  ("shower_curtain", r"\bshower curtains?\b"),
@@ -560,6 +562,10 @@ AH_FACTORY_RX = re.compile(r"\b(?:factor(?:y|ies)|assembly lines?|conveyor belts
 AH_KITCHEN_RX = re.compile(r"\b(?:kitchens?|chefs?|cook(?:s|ed|ing)?|cooks'?|michelin|line cooks?|sous[- ]chefs?|frying pans?|stoves?|restaurant kitchens?)\b", re.I)
 AH_MOUNTAIN_RX = re.compile(r"\b(?:mountains?|(?:gold|coal|silver|copper|salt|diamond) mines?|the mines?|mine (?:shafts?|carts?|entrances?)|mining|(?<!bitcoin )(?<!crypto )(?<!coin )miners?|gold rush|gold veins?)\b", re.I)
 
+# Dec 12: Christmas tree farm / forest set (241 tree age): forest, woods, tree farm / lot, Christmas / pine / fir / evergreen trees, planted trees
+AH_FOREST_RX = re.compile(r"\b(?:forests?|woods|woodlands?|rainforests?|tree (?:farms?|lots?)|(?:christmas|xmas|holiday|real|fake|artificial|pine|fir|spruce|evergreen|cut|baby|young) trees?|evergreens?|pines?|firs?|lumberjacks?|"
+                         r"(?<!family )(?<!decision )(?<!phone )(?<!money )(?<!search )(?<!binary )(?<!shade )(?<!palm )(?<!apple )(?<!fruit )trees|plant(?:s|ed|ing)? (?:\w+ ){0,2}trees?)\b", re.I)
+
 
 # Nov 21: ice hockey lines stand on the rink set
 AH_RINK_RX = re.compile(r"\b(?:hockey|nhl|rinks?|pucks?|stanley cups?|oilers|goalies?|slap ?shots?|on the ice|ice rinks?|power plays?|hat tricks?)\b", re.I)
@@ -573,6 +579,8 @@ def ah_scene_set(txt: str) -> str | None:
         return "factory"
     if AH_KITCHEN_RX.search(txt):
         return "kitchen"
+    if AH_FOREST_RX.search(txt):
+        return "forest"
     if AH_MOUNTAIN_RX.search(txt):
         return "mountain"
     return None
@@ -996,7 +1004,7 @@ def ah_dedupe(shots: list, ctx: dict) -> list:
 AH_PLACE_WORDS = {"court": r"court|arena|hardwood|gym\b|garden", "pitch": r"pitch|stadium|field|grass|turf", "stage": r"stage|podium|ceremony|draft|award|concert|spotlight|trophy|champion",
                   "ring": r"ring|wrestl|boxing|fight", "track": r"track|race|sprint", "throne": r"throne|king|crown", "space": r"space|moon|rocket|orbit|mars",
                   "beach": r"beach|sea|ocean|island|yacht", "street": r"street|city|town|road|from [A-Z]", "diner": r"diner|burger|restaurant|food",
-                  "field": r"field|mine|farm", "graveyard": r"grave|dead|died"}
+                  "forest": r"forest|wood|tree|evergreen|pine", "field": r"field|mine|farm", "graveyard": r"grave|dead|died"}
 AH_SPORT_BOUND = {"basketball", "hoop", "soccerball", "football", "goal", "ball", "net", "whistle", "helmet", "boxing", "gloves", "bat", "baseball"}
 AH_ALT_SETS = ["showroom", "office", "boardroom", "mansion", "stall", "stage", "lab"]
 # Nov 18 (085: "The crowd loved him" went to the mansion, "A world record" to a market stall): a repeat moves only to a room
@@ -1033,7 +1041,7 @@ def ah_spread(shots: list, ctx: dict) -> list:
                      or (st == "diamond" and AH_BASEBALL_RX.search(txt))   # a baseball line stays on the field
                      or (st in ("gym", "studio") and ah_room_set(txt) == st)
                      or (st in ("gridiron", "tennis", "golf", "pool") and ah_sport_set(txt, ctx) == st)
-                     or (st in ("rink", "factory", "mountain", "kitchen") and ah_scene_set(txt) == st)
+                     or (st in ("rink", "factory", "mountain", "kitchen", "forest") and ah_scene_set(txt) == st)
                      or (st in ("port", "station", "arcade", "themepark", "suburb", "oldtown") and ah_kit_place(txt) == st)
                      or (st == "store" and (AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)))) or (st == "farm" and AH_FARM_STRONG_RX.search(txt)))   # a football / tennis line stays on its field (Nov 29 everyday acts: shop lines keep the store set)
         named = bool(re.search(AH_PLACE_WORDS.get(st, r"\b" + re.escape(st) + r"\b"), txt, re.I)) if st in AH_PLACE_WORDS else bool(re.search(r"\b" + re.escape(st) + r"\b", txt, re.I))
@@ -1090,7 +1098,7 @@ AH_FRAME_FAR = ["wide", "wideLow", "ws", "wideR", "wideL"]           # a card si
 AH_FRAME_PLAIN = ["thirdL", "worm", "hi2", "thirdR", "ms", "wideLow", "ots"]
 AH_FRAME_PROPS = ["thirdR", "thirdL", "hi2", "ms", "wide"]
 AH_FRAME_OTS_RX = re.compile(r"\b(laugh\w*|doubt\w*|everyone|everybody|people|friends?|they|nobody|no one|crowd|stare\w*|mock\w*|told|said|asked|think|thought|judge\w*|family|mom|dad|teacher|coach|neighbou?rs?)\b", re.I)
-AH_TOP_SETS = {"port", "station", "themepark", "suburb", "oldtown", "street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
+AH_TOP_SETS = {"port", "station", "themepark", "suburb", "oldtown", "street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "forest", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
 AH_TOP_RX = re.compile(r"(table|desk|count\w*|deal\w*|stack\w*|pile\w*|cards?|coins?|cash|bills?|pay|paid|spread|sort\w*|shuffl\w*|pack\w*|open\w*)", re.I)
 AH_BYSTANDER = {"laugh": ("laugh", "talk"), "sad": ("smug", "talk"), "shock": ("smile", "stand"), "dazed": ("smug", "stand"), "nervous": ("smug", "talk")}
 
@@ -1184,7 +1192,7 @@ def ah_default_blocked(line: str, thing_names: list, want: str | None, sc: dict,
         return "deal / company / purchase / place the line names"
     if sc.get("brand") and sc.get("beat") in ("logo", "sign"):
         return "brand sign"
-    if ah_scene_set(low) in ("factory", "kitchen", "mountain") or ah_place_set(low) or ah_room_set(low) == "studio":
+    if ah_scene_set(low) in ("factory", "kitchen", "mountain", "forest") or ah_place_set(low) or ah_room_set(low) == "studio":
         return "place the line names"
     if any(str(t) not in AH_DEFAULT_SPORT_THINGS for t in thing_names):
         return "thing the line shows"
@@ -1929,6 +1937,8 @@ def ah_shots(plan: dict) -> list:
         # Nov 16 (Sam: "he hasn't played basketball"): a line that DOES something gets a real mini-scene (`act`)
         thing_names = list(sc.get("things") or []) + list(sc.get("props") or [])
         line_txt = sc.get("text") or sc.get("line") or ""
+        if "rocketshoes" in [str(t) for t in thing_names]:          # Nov 28: the shoe rocket is the whole picture: no separate shoe/rocket beside it
+            thing_names = ["rocketshoes"] + [t for t in thing_names if str(t) not in ("rocketshoes", "rocket", "shoe", "springshoe")]
         if not AH_TIME_RX.search(line_txt):                         # a clock / calendar only for a real date or time ("in 2019", "3 a.m.")
             thing_names = [t for t in thing_names if str(t).lower() not in AH_TIME_THINGS]
         if not outro and not sc.get("act") and not (sc.get("action") and sc.get("action") != "stand"):   # Nov 26: show only what the line says
@@ -1940,6 +1950,8 @@ def ah_shots(plan: dict) -> list:
             act = None                                              # no sport act for a non-athlete, and no repeat act in the outro
         if act and ctx.get("sport") and ah_actions.act_sports(act) and ctx["sport"] not in ah_actions.act_sports(act):
             act = None                                              # Nov 28: a tennis player never dunks, a gymnast never sprints: another sport's act is dropped (the default below plays his own)
+        if "rocketshoes" in [str(t) for t in thing_names]:
+            act = None                                              # Nov 28: the rocket of shoes IS the picture; the launch act would add a second, plain rocket
         if sc.get("act") == "none":
             act = None                                              # a script can opt a line out of its auto act (123: "a garage, a laptop" is not hammering a house)
         default_set = None
@@ -2044,6 +2056,8 @@ def ah_shots(plan: dict) -> list:
                 thing_names = [t for t in thing_names if str(t) not in ("ball", "basketball", "soccerball")]
         elif aset == "pitch" or ctx.get("soccer"):    # Nov 18: soccer gets a soccer ball, never a basketball / American football
             thing_names = ["soccerball" if str(t) in ("ball", "basketball") else t for t in thing_names]  # an explicit "football" stays (085: The Rock, Canadian football)
+        if "rocketshoes" in [str(t) for t in thing_names]:   # Nov 28: no separate shoe/rocket in front of or behind the shoe rocket
+            thing_names = ["rocketshoes"] + [t for t in thing_names if str(t) not in ("rocketshoes", "rocket", "shoe", "springshoe")]
         things, seen = [], set()
         own = ah_actions.ACT_OWN_PROPS.get(act, set()) if act else set()   # the act brings this prop itself
         if not thing_names and (ctx["gamer"] or ctx["famous"]) and not (sc.get("card") or act):   # Nov 17: show what the line talks about
@@ -2063,8 +2077,8 @@ def ah_shots(plan: dict) -> list:
             seen.add(t3)
             big = t3 in AH_BIG
             land = t3 in AH_LANDMARK   # Dec 2 (r13 201 Trevi): "one fountain" was a knee-high bowl beside the hero; a landmark stands big BEHIND him
-            things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-0.5, 0, -4.6] if land else [-1.9, 0, -1.6]) if big else ([0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
-                           "fit": (3.8 if t3 == "giantshovel" else 4.4 if land else 1.6) if big else (0.7 if t3 == "tradingcard" else 0.42 if not things else 0.34), **({"bg": True} if land else {})})   # held at hand height, in frame (a trading card must be big enough to read)
+            things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-0.5, 0, -4.6] if land else [-0.6, 0, -1.2] if t3 == "rocketshoes" else [-1.9, 0, -1.6]) if big else ([0.6, 0.6, 0.55] if t3 == "backpack" else [0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
+                           "fit": (3.8 if t3 == "giantshovel" else 4.4 if land else 2.4 if t3 == "rocketshoes" else 1.6) if big else (0.7 if t3 in ("tradingcard", "backpack") else 0.42 if not things else 0.34), **({"bg": True} if land else {})})   # held at hand height, in frame (a trading card must be big enough to read)
         for t3 in ([] if (outro or default_set) else ah_words_to_models(line_txt)):   # then library models the sentence's words name
             if len(things) >= 2:
                 break
@@ -2073,7 +2087,7 @@ def ah_shots(plan: dict) -> list:
             if any(t3 in q or q in t3 for q in seen):               # "burger" + "cheeseburger": one is enough
                 continue
             seen.add(t3)
-            things.append({"name": t3, "at": [0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55], "fit": 0.42 if not things else 0.34})
+            things.append({"name": t3, "at": ([0.6, 0.6, 0.55] if t3 == "backpack" else [0.55, 0.85, 0.55]) if not things else [-0.55, 0.85, 0.55], "fit": (0.7 if t3 == "backpack" else 0.42) if not things else 0.34})
         if outro:
             things = []
         pops = [] if outro else ah_pops(line_txt, sc["a"], sc["n"], ctx, [t["name"] for t in things] + [str(x) for x in thing_names], [c.get("text", "") for c in cards] + [c.get("sub", "") for c in cards] + [str((sc.get("brand") or {}).get("name") or "")] + sorted(pop_seen), own, first=(k == 0))   # Nov 29 mention pops

@@ -9,7 +9,7 @@ import { kitSet, kitClear, port, station, arcade, themepark, suburb, oldtown } f
 import { toonMat, paintMat, glowMat, metalMat, outline, canvasTex, seeded, box } from "./common";
 
 export type SetName = "throne" | "office" | "diner" | "lab" | "stall" | "field" | "ring" | "track" | "graveyard" | "boardroom" | "street" | "beach"
-  | "court" | "pitch" | "diamond" | "gridiron" | "tennis" | "golf" | "pool" | "gym" | "studio" | "farm" | "store" | "stage" | "space" | "garage" | "classroom" | "bathroom" | "mansion" | "showroom" | "factory" | "mountain" | "rink" | "kitchen" | "town"
+  | "court" | "pitch" | "diamond" | "gridiron" | "tennis" | "golf" | "pool" | "gym" | "studio" | "farm" | "store" | "stage" | "space" | "garage" | "classroom" | "bathroom" | "mansion" | "showroom" | "factory" | "mountain" | "rink" | "kitchen" | "town" | "forest"
   | "port" | "station" | "arcade" | "themepark" | "suburb" | "oldtown";   // Dec 2: built from the Kenney kits (kits.ts)
 export type SetObj = { root: THREE.Group; lights: THREE.Light[]; fog?: THREE.Fog; bg: string; spots: Record<string, [number, number, number]> };
 
@@ -669,6 +669,75 @@ function farm(): SetObj {
   glowSp(g, 3.2, "#fff3b0", -22, 26, -70, 1.4);
   const lights = mkLights(["#f4faff", "#7ab060", 1.3], ["#fff4d6", 2.6, [-7, 14, 9]], [["#ffffff", 22, [0, 6, 6], 22]], 14);
   return { root: g, lights, fog: new THREE.Fog("#cfeaff", 45, 130), bg: "#8ecbff", spots: { spot: [0, 0, 0], road: [0, 0, -4], barn: [-4.4, 0, -8], hay: [-3.5, 1.2, 1.6], silo: [2.6, 3, -11] } };
+}
+
+// ================= FOREST (a Christmas tree farm: rows of evergreen cone trees, snow patches, a tree-lot sign, stumps, a fence) =================
+function forest(): SetObj {
+  const g = new THREE.Group();
+  const wood = T("#a8713a"), woodD = T("#7a4e28"), trunk = T("#6b4a2a"), white = T("#f6f9fd");
+  const greens = ["#2f8a4a", "#237a3e", "#3a9a52", "#2a8244"];
+  // snow ground + a trampled dirt aisle down the middle (the hero's clear standing area) + soft snow patches and bare grass patches between the rows
+  plane(g, 160, 130, T("#ffffff", { map: noiseTex("#eef4fb", ["#ffffff", "#dce8f4", "#e4eef8"], 700, 51, 10, 10, 6) }), 0, 0, -34);
+  plane(g, 4.6, 70, T("#ffffff", { map: noiseTex("#c9bda8", ["#d8cdb8", "#b8a98e", "#e2d8c6"], 400, 53, 1, 10, 5) }), 0, 0.012, -16);
+  const r0 = seeded(61);
+  for (let i = 0; i < 26; i++) {
+    const px = (r0() - 0.5) * 44, pz = 8 - r0() * 40; if (Math.abs(px) < 2.5) continue;
+    const m = plane(g, 1.2 + r0() * 2.2, 0.8 + r0() * 1.6, T(i % 3 ? "#ffffff" : "#c7d3a0"), px, 0.018 + (i % 5) * 0.001, pz); m.rotation.z = r0() * PI; m.castShadow = false;
+  }
+  // one evergreen: trunk + four stacked cone tiers shrinking upward + (some) snow caps on each tier
+  const xmas = (x: number, z: number, h: number, i: number, ol = 0.02) => {
+    const t = new THREE.Group(); t.position.set(x, 0, z); g.add(t);
+    const col = T(greens[i % greens.length]), cap = T("#f4f8fc");
+    const w = h * 0.34;
+    cy(t, 0.08 * h * 0.5, 0.11 * h * 0.5, h * 0.2, trunk, 0, h * 0.1, 0, ol, 6);
+    for (let k = 0; k < 4; k++) {
+      const th = h * (0.42 - k * 0.04), rr = w * (1 - k * 0.22), y0 = h * (0.14 + k * 0.215);
+      cone(t, rr, th, col, 0, y0 + th / 2, 0, ol, 9).rotation.y = k * 0.4;
+      if (i % 3 !== 2) cone(t, rr * 0.55, th * 0.42, cap, 0, y0 + th * 0.8, 0, 0, 9).rotation.y = k * 0.4;
+    }
+    return t;
+  };
+  // the planted rows: running away from the camera, left and right of the aisle, heights vary row by row, a few gaps
+  let n = 0;
+  for (const sxn of [-1, 1]) for (let row = 0; row < 5; row++) for (let k = 0; k < 11; k++) {
+    if ((row * 7 + k * 3 + (sxn > 0 ? 1 : 0)) % 11 === 0) continue;                     // gaps where a tree was cut
+    const x = sxn * (4.3 + row * 2.1) + ((k * 5 + row) % 3 - 1) * 0.08, z = 3.2 - k * 2.3;
+    const h = 2.6 + ((row * 3 + k * 5) % 7) * 0.42 + (row > 2 ? 0.8 : 0);
+    xmas(x, z, h, n++, row < 2 ? 0.02 : 0.012);
+  }
+  // a back wall of tall trees closing the distance (fogged)
+  for (let i = 0; i < 16; i++) xmas(-36 + i * 4.8 + (i % 3) * 0.7, -26 - (i % 3) * 2.5, 8 + (i % 4) * 1.4, n++, 0);
+  // stumps with snow on top (near the aisle edge), and a pile of cut trees tied in a net
+  for (const [x, z, r] of [[-2.9, 1.2, 0.34], [3.0, -1.6, 0.4], [-3.3, -4.2, 0.3], [2.9, 4.6, 0.28]] as V3[]) {
+    cy(g, r, r * 1.15, 0.38, wood, x, 0.19, z, 0.025, 12);
+    cy(g, r * 0.96, r * 0.96, 0.05, T("#e3b98a"), x, 0.4, z, 0, 12);
+    cy(g, r * 0.62, r * 0.62, 0.04, T("#c89a62"), x, 0.425, z, 0, 12);
+    if (z > 0) cy(g, r * 1.0, r * 1.0, 0.1, white, x + 0.02, 0.46, z, 0.01, 12);
+  }
+  for (let i = 0; i < 3; i++) { const lg = cone(g, 0.5, 2.0, T(greens[i]), 0, 0, 0, 0.02, 9); lg.position.set(-3.6 + i * 0.5, 0.45, -6.4 + (i % 2) * 0.3); lg.rotation.z = PI / 2; lg.castShadow = true; }
+  // rail fence along both sides of the aisle in the far half + a gate post pair near the camera
+  for (const sxn of [-1, 1]) {
+    for (let i = 0; i < 9; i++) bx(g, 0.12, 1.1, 0.12, wood, sxn * 2.9, 0.55, -3 - i * 1.7, 0.015);
+    bx(g, 0.07, 0.1, 15, wood, sxn * 2.9, 0.9, -10.5, 0.01); bx(g, 0.07, 0.1, 15, wood, sxn * 2.9, 0.5, -10.5, 0.01);
+  }
+  // the tree-lot sign: two posts, a plank board with plain lettering, a snow cap, a string of coloured bulbs under it (right of the aisle, mid-depth)
+  const sign = new THREE.Group(); sign.position.set(4.0, 0, -2.2); sign.rotation.y = -0.35; g.add(sign);
+  for (const px of [-1.5, 1.5]) bx(sign, 0.2, 2.6, 0.2, woodD, px, 1.3, 0, 0.025);
+  bx(sign, 3.6, 1.3, 0.16, wood, 0, 2.0, 0.02, 0.03);
+  const st = canvasTex(512, 180, (c) => {
+    c.fillStyle = "#2f7a46"; c.fillRect(0, 0, 512, 180); c.strokeStyle = "#f6f9fd"; c.lineWidth = 8; c.strokeRect(10, 10, 492, 160);
+    c.fillStyle = "#ffffff"; c.font = "bold 76px Arial, Helvetica, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("TREE FARM", 256, 74);
+    c.fillStyle = "#ffd23a"; c.font = "bold 44px Arial, Helvetica, sans-serif"; c.fillText("CHRISTMAS TREES", 256, 138);
+  });
+  vplane(sign, 3.4, 1.2, basic(st, 1.1, false), 0, 2.0, 0.11);
+  bx(sign, 3.8, 0.14, 0.3, white, 0, 2.72, 0.02, 0.01);
+  const bulbs = ["#e5233b", "#ffd23a", "#37b85a", "#2a7de0"];
+  for (let i = 0; i < 9; i++) glowSp(sign, 0.1, bulbs[i % 4], -1.6 + i * 0.4, 1.28 - Math.sin(i / 8 * PI) * 0.18, 0.14, 2.2);
+  // a few bright ornament-red bows / a candy-stripe pole as farm decoration by the aisle
+  for (const [x, z] of [[-2.6, 3.4], [2.6, 2.6]] as V2[]) { cy(g, 0.07, 0.07, 1.5, T("#ffffff"), x, 0.75, z, 0.015, 8); for (let k = 0; k < 4; k++) cy(g, 0.075, 0.075, 0.18, T("#e5233b"), x, 0.25 + k * 0.36, z, 0, 8); sp(g, 0.14, T("#e5233b"), x, 1.55, z, 0.01, 10); }
+  glowSp(g, 3.0, "#fff3d0", -20, 24, -70, 1.3);
+  const lights = mkLights(["#eef6ff", "#9ab4c8", 1.35], ["#fff4e0", 2.4, [-6, 13, 9]], [["#ffffff", 20, [0, 6, 6], 22]], 14);
+  return { root: g, lights, fog: new THREE.Fog("#dbe9f5", 28, 85), bg: "#b9d6ee", spots: { spot: [0, 0, 0], aisle: [0, 0, -4], sign: [3.6, 1.6, -2.0], stump: [-2.9, 0.4, 1.2], rows: [-5, 1.5, -6] } };
 }
 
 // ================= STORE (grocery: aisles, fruit stand, checkout with conveyor, paper bags) =================
@@ -2297,7 +2366,7 @@ function kitchen(): SetObj {
   return { root: g, lights, fog: new THREE.Fog("#cdbfae", 24, 50), bg: "#3a2a22", spots: { spot: [0, 0, 0], stove: [-1.4, 1.1, ZW + 0.9], pass: [4.6, 1.1, -3.2], pans: [-1.4, 3.1, ZW + 0.5], tickets: [4.6, 2.8, -3.7], island: [-5.0, 1.1, -2.6], fridge: [-7.3, 2.1, -5.9] } };
 }
 
-const BUILD: Record<SetName, () => SetObj> = { throne, office, diner, lab, stall, field, ring: ring_, track, graveyard, boardroom, street, beach, court, pitch, diamond, gridiron, tennis, golf, pool, gym, studio, farm, store, stage, space, garage, classroom, bathroom, mansion, showroom, factory, mountain, rink, kitchen, town, port, station, arcade, themepark, suburb, oldtown };
+const BUILD: Record<SetName, () => SetObj> = { throne, office, diner, lab, stall, field, ring: ring_, track, graveyard, boardroom, street, beach, court, pitch, diamond, gridiron, tennis, golf, pool, gym, studio, farm, store, stage, space, garage, classroom, bathroom, mansion, showroom, factory, mountain, rink, kitchen, town, forest, port, station, arcade, themepark, suburb, oldtown };
 const CACHE = new Map<SetName, SetObj>();
 
 // ---------- light pools (refgap Nov 26): motivated sources that visibly paint the floor and tint whoever stands in them ----------
