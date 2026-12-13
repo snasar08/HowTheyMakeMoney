@@ -28,7 +28,7 @@ ACT_RULES = {"ending_presenting", "presenting", "pose_idle", "hero_idle", "arms_
 TOON = Path(__file__).resolve().parent.parent / "toon"
 BATCH = 8                # compositions measured per part and run
 LIMIT = 117              # ranking depth before a part is declared unsolvable (the whole composition space)
-MAX_RUNS = 64            # Dec 11 (w11, cloud 48773975685: redbull stopped at 38 runs with parts 8 / 10 / 13 out_of_runs, mms at 39 with its wide never demoted): the plan's DEADLINE is the real limit (every run ~25 s); 40 runs ended a plan that still had time
+MAX_RUNS = 44            # Dec 11 (w11, cloud 48773975685: redbull stopped at 38 runs with parts 8 / 10 / 13 out_of_runs, mms at 39 with its wide never demoted): the plan's DEADLINE is the real limit (every run ~25 s); 40 runs ended a plan that still had time
 TIGHT_FRAC = 0.3         # Dec 11 (w11): once this share of the plan window (or half of the runs) is used, no further act phase is tried for a wide that fails only by geometry: it is demoted to an act at once (cloud 48773975685: those phase tries re-measured every part of the line, redbull 8 / 10 / 13 never got a measuring run, switch 5 / 14 ended out_of_time)
 PHASE_RESERVE = 0.4      # Dec 11 (w24): a line moves to its 3rd+ act phase only while this share of the plan window is left
 PHASE_TRIES = 4          # act phases a line may try (best first) before its parts are declared unsolvable
@@ -177,7 +177,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
 
     def tight() -> bool:
         """the plan has used its share of the time / runs: only work that settles a part may start (no further geometry phase tries)"""
-        return runs[0] >= max_runs // 2 or (deadline is not None and time.time() - t_start > TIGHT_FRAC * max(1.0, deadline - t_start))
+        return runs[0] >= max_runs // 2 or runs[0] >= TIGHT_FRAC * max_runs      # Dec 13 (w52): counted in measuring runs, never in wall-clock seconds: the same props must give the same plan on a fast and a slow runner (tabasco w50 33 runs / 887 s vs w51 41 runs / 1192 s, same inputs, different tight() moments); `deadline` stays only as the hard backstop
 
     def cand(pi: int, q: dict, si: int, comp, ctx=None, ph=None, off=None, wk=None) -> dict:
         cid[0] += 1
@@ -441,7 +441,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             cam_lines = {u["line"] for u in unsolv if u["kind"] == "act" and u["rules"] and not set(u["rules"]) <= {"out_of_time", "out_of_runs"}} - act_lines      # Dec 12 (w39, cloud 48981487337: 8 of 8 reels' last fails were ACT parts no composition solved by a camera rule - redbull 6 / heinz 10 / crayola 4, 9 similar_shot, switch 7 repeated_shot, hersheys 2 head_edge, crayola 2 hero_small - and only the hero's WORK rules ever moved a line to its next act phase): the hero's path inside the shot (where he walks, which way his face turns = the act camera's yaw, his head at the frame edge, his size) is a function of the phase, so an act part that fails at ALL ~60-115 compositions tries the line's next-best phase too. At most GEO_PHASES phases in all (a line with no work-rule fail does not walk every phase).
             geo_lines = {u["line"] for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE and zoom.get(u["line"], {}).get("done") and not (demote and tight())} - act_lines      # Dec 11 (w10): ... and a wide that fails only by distance at every composition AND every ladder distance: the hero's path inside the shot is part of the fitted frame, so another phase is another frame (at most GEO_PHASES in all)
             for ln_i in sorted(act_lines | geo_lines | cam_lines):
-                if pidx[ln_i] >= 1 and deadline is not None and deadline - time.time() < PHASE_RESERVE * max(1.0, deadline - t_start):      # Dec 11 (w24): a third / fourth act phase re-measures the whole line (10-12 runs) and left the last acts of the reel never measured
+                if pidx[ln_i] >= 1 and runs[0] > (1.0 - PHASE_RESERVE) * max_runs:      # Dec 11 (w24): a third / fourth act phase re-measures the whole line (10-12 runs) and left the last acts of the reel never measured
                     continue
                 if ln_i in act_lines and ln_i != last_ln and pidx[ln_i] >= 1 and sx.get(ln_i, 0) < len(STRETCH_PH):      # Dec 12 (w41): the two best plain phases failed the hero's work rules: the line's cycle gets a longer work part (STRETCH_PH) before its 3rd plain phase
                     phase[ln_i] = lines[ln_i]["ph"] = STRETCH_PH[sx.get(ln_i, 0)]

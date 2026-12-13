@@ -18,8 +18,26 @@ def _props_wide():
     return props, full, pi, si
 
 
-def test_max_runs_leaves_the_deadline_the_real_limit():
-    assert wp.MAX_RUNS >= 60      # redbull stopped at 38 runs / mms at 39 with 934 s of 960 s used and parts unmeasured
+def test_plan_run_cap_is_counted_in_runs_not_seconds():
+    assert 40 <= wp.MAX_RUNS <= 48      # w52: tight() / phase reserve use run counts, so a slow runner plans exactly like a fast one (tabasco w50 vs w51)
+
+
+def test_same_props_same_plan_whatever_the_clock(monkeypatch):
+    import time as _t
+    real = _t.time
+    props, full, pi, si = _props_wide()
+    def go(skew):
+        tk = [0.0]
+        def clock():
+            tk[0] += skew      # skew 0 = a fast runner, 40 = every call costs 40 s (a slow one)
+            return real() + tk[0]
+        monkeypatch.setattr(wp.time, "time", clock)
+        import copy as _c
+        pr = _c.deepcopy(props)
+        rep = wp.solve(pr, measure=_small(si), limit=6, max_runs=8, log=lambda *a: None, deadline=real() + 10 ** 6)
+        return rep, [(s.get("comp"), s.get("a")) for s in pr["ah"]["shots"]], wp.share(pr)["parts"]
+    a, b = go(0.0), go(40.0)
+    assert repr(a) == repr(b)
 
 
 def test_a_tight_plan_demotes_a_geometry_wide_instead_of_trying_more_act_phases():
