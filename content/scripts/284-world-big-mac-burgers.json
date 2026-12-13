@@ -1,0 +1,224 @@
+{
+ "format": "world",
+ "visual_style": "lowpoly",
+ "hook_style": "whatif",
+ "title_style": "whatif",
+ "theme": "bold_bright",
+ "status": "draft",
+ "hook_rules": "nov23",
+ "images": {},
+ "look": "afterhour",
+ "id": "284",
+ "slug": "world-big-mac-burgers",
+ "company": "McDonald's",
+ "title": "A Year of Big Macs: Too Many to Eat",
+ "name_card": "What if you ate one year of America's Big Macs",
+ "name_sub": "Big Mac, about 560 million a year in the US",
+ "description": "What if you had to eat one year of America's Big Macs? Wikipedia says a McDonald's spokeswoman said in 2007 that about 560 million Big Macs are sold in the US each year, roughly 17 a second (citing ABC News, 2007); that is a company statement from 2007, not an audited or current total. A US Big Mac is 580 kcal and weighs 220 g (McDonald's US nutrition panel, per Wikipedia). Our math, a made-up challenge: 560,000,000 / 365 = about 1.5 million Big Macs a day; at one Big Mac a day, a year of them would take you 560,000,000 / 365 = about 1.5 million years; one day of them is about 1.5 million x 580 kcal = about 890 billion kcal.\n\nSources:\n- Wikipedia: Big Mac (about 560 million a year in the US per a 2007 McDonald's spokeswoman, citing ABC News; 580 kcal; 220 g): https://en.wikipedia.org/wiki/Big_Mac\n\n#shorts #bigmac #mcdonalds #whatif #howtheymakemoney",
+ "tags": [
+  "bigmac",
+  "mcdonalds",
+  "burgers",
+  "whatif",
+  "shorts"
+ ],
+ "loop": "So next time you bite a Big Mac, remember:",
+ "cta": "Fries or nuggets? Pick one.",
+ "cta_question": "Fries or nuggets?",
+ "first_comment": "Going with fries. Fries or nuggets? 👇",
+ "hud_label": "BIG MACS A YEAR (US)",
+ "hero": {
+  "skin": "c68a5e",
+  "hair": "short",
+  "hair_color": "1a1a1a",
+  "beard": "none",
+  "outfit": "tee",
+  "shirt": "ffc72c",
+  "pants": "2b2f3a",
+  "shoes": "ffffff",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0,
+  "extras": []
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Big Mac (cites ABC News, 2007)",
+   "url": "https://en.wikipedia.org/wiki/Big_Mac"
+  }
+ ],
+ "brand": {
+  "name": "Big Mac",
+  "colors": [
+   "#da291c",
+   "#ffc72c",
+   "#ffffff",
+   "#222222"
+  ],
+  "props": [
+   "burger"
+  ],
+  "wall_text": [
+   "BIG MAC",
+   "MCDONALD'S"
+  ],
+  "hq": "store",
+  "centerpiece": "burger",
+  "hq_details": [
+   "racks",
+   "flag",
+   "screens"
+  ]
+ },
+ "skeleton": "eat_year",
+ "scenes": [
+  {
+   "narration": "Your homework: eat all the Big Macs America eats in a year.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "kitchen",
+     "mood": "excited",
+     "things": [],
+     "view": "wide",
+     "picture": "burger",
+     "move": "push",
+     "arc": "hook"
+    }
+   ]
+  },
+  {
+   "narration": "McDonald's said in 2007 that about 560 million Big Macs sell in the US every year.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "store",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "store",
+     "mood": "shock",
+     "things": [],
+     "view": "ms",
+     "picture": "factory making burgers",
+     "move": "orbit",
+     "card": {
+      "text": "560 MILLION",
+      "kind": "screen",
+      "sub": "BIG MACS A YEAR"
+     },
+     "arc": null
+    }
+   ]
+  },
+  {
+   "narration": "That is about 1.5 million Big Macs every single day.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "office",
+     "mood": "dazed",
+     "things": [],
+     "view": "cu",
+     "picture": "chart going up",
+     "move": "push",
+     "card": {
+      "text": "ABOUT 1.5 MILLION",
+      "kind": "screen",
+      "sub": "A DAY, OUR MATH"
+     },
+     "arc": null
+    }
+   ]
+  },
+  {
+   "narration": "By burger number twenty you give up, and the pile behind you buries your chair.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "diner",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "diner",
+     "mood": "dazed",
+     "things": [],
+     "view": "ms",
+     "picture": "heap of burgers raining down",
+     "move": "pullout",
+     "arc": "gag",
+     "gag": "buried"
+    }
+   ]
+  },
+  {
+   "narration": "At one a day, a year of them would take you about 1.5 million years.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "classroom",
+     "mood": "shock",
+     "things": [],
+     "view": "face",
+     "picture": "giant clock",
+     "move": "orbit",
+     "card": {
+      "text": "ABOUT 1.5 MILLION YEARS",
+      "kind": "screen",
+      "sub": "OUR MATH"
+     },
+     "arc": null
+    }
+   ]
+  },
+  {
+   "narration": "So next time, order a small fries and call it a win.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "store",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "store",
+     "mood": "grin",
+     "things": [],
+     "view": "ms",
+     "picture": "trophy",
+     "move": "pullout",
+     "arc": "payoff"
+    }
+   ]
+  }
+ ]
+}

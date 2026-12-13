@@ -22,6 +22,8 @@ N_CAND = 3000                 # random candidate plans scored per script
 WINDOW = ll.KEEP             # the earlier world scripts a script is judged against
 SCRIPTS = Path(__file__).resolve().parent.parent / "content" / "scripts"
 LAND_POOL = ["globe", "factory", "rocket", "stadium", "house", "eiffeltower", "plane", "yacht", "satellite", "rollercoaster", "truck", "bus", "fountain", "horse"]
+HQ_POOL = list(wf.HQ_KINDS)      # w59: the building kind and its details also vary per script (colours stay the brand's own)
+DETAIL_POOL = sorted(wf.HQ_DETAILS)
 DECO_POOL = ["lollipops", "cones", "clouds", "neon", "crystals", "buildings", "trees"]
 ACT_OF = {"pile": "load_truck", "stack": "stack_bricks", "line": "walk_row", "earth": "walk_ring", "ringearth": "walk_ring", "thing:mountain": "patrol"}
 COUNT_POOL = ["pile", "stack", "line", "thing:factory"]
@@ -43,6 +45,8 @@ def enabled(script: dict) -> bool:
 
 def _plural(w: str) -> str:
     w = (w or "").strip() or "thing"
+    if w.endswith(("ch", "sh", "x", "ss")):      # Dec 13 w61: boxes, not "boxs"
+        return w + "es"
     return w[:-1] + "ies" if w.endswith("y") and w[-2:-1] not in "aeiou" else (w if w.endswith("s") else w + "s")
 
 
@@ -63,12 +67,14 @@ def slots(script: dict) -> list:
             lab = wf._label(d, sc.get("narration", ""))
             pic = d.get("picture") or sc.get("narration", "")
             out.append({"label": lab, "kind": wf.label_kind(lab), "qv": wf.dist_metres(lab), "pic": pic, "key0": wf.pic_key(pic), "move": d.get("move"),
-                        "place": d.get("place") or (sc.get("visual") or {}).get("set") or ""})
+                        "place": d.get("place") or (sc.get("visual") or {}).get("set") or "", "gag": d.get("gag") or ""})
     return out
 
 
 def _pool(s: dict, ring_later: bool = False) -> list:
     k0 = s["key0"]
+    if s.get("gag"):      # Dec 13 w61: a GAG line keeps the piece the writer chose (the tower / heap / truck the gag happens to)
+        return [k0]
     if k0 in RING or k0.startswith("missing:"):
         return [k0]
     if s["qv"]:      # (a later lap line owns the Earth / ring pictures: a distance is then a row or a tower, never a second Earth)
@@ -171,7 +177,8 @@ def _choose(script: dict) -> dict:
             moves.append(rng.choice(["push"] if k in wf.TILT_KEYS else [m for m in wf.MOVES if not moves or m != moves[-1]]))
         bds, pv = [], None
         for s, k in zip(sl, keys):
-            pv = rng.choice(_bd_options({"qv": s["qv"], "pic": k}, pv) or [n for n, _ in wf.LADDER if n != pv])
+            op = _bd_options({"qv": s["qv"], "pic": k}, pv) or [n for n, _ in wf.LADDER if n != pv]
+            pv = rng.choice([n for n in op if n not in bds] or op)      # Dec 13 w60 (spam w59: street / room / street / room / street = three shots of one backdrop, repeated_shot 7): a backdrop not yet used in the reel first
             bds.append(pv)
         sets = rng.sample(SET_POOL, len(sl)) if len(sl) <= len(SET_POOL) else [rng.choice(SET_POOL) for _ in sl]
         th = dict(th0)
@@ -185,6 +192,8 @@ def _choose(script: dict) -> dict:
                 land.append(x)
         th["land"] = land[:3]
         th["deco"] = rng.sample(DECO_POOL, 3)
+        th["hq"] = rng.choice(HQ_POOL)
+        th["details"] = rng.sample(DETAIL_POOL, 3)
         fp = _fp(script, th, sl, keys, moves, bds, sets)
         sc = [_est(fp, o) for o in others] or [0.0]
         obj = (max(sc), sum(sc) / len(sc))
@@ -215,7 +224,8 @@ def apply_theme(script: dict, th: dict) -> dict:
     if not enabled(script):
         return th
     ch = choose(script)
+    th["cseed"] = th.get("seed", 0) % 9973      # w59: the composition tie-break (world_format.comp_rank) is seeded by the script, varied scripts only
     if ch.get("on"):
-        for k in ("shape", "tod", "land", "deco"):
+        for k in ("shape", "tod", "land", "deco", "hq", "details"):
             th[k] = ch["theme"][k]
     return th

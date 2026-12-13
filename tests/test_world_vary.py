@@ -26,3 +26,12 @@ def test_chosen_plans_stay_honest():
         assert wf.lint_world(s) == [], n
         ks = V.choose(s)["keys"]
         assert len(set(ks)) == len(ks)
+
+
+def test_skeleton_lint_needs_a_known_skeleton_not_used_by_the_last_three():
+    from pipeline import world_format as wf
+    s = {"format": "world", "id": "290", "skeleton": "bogus"}
+    assert wf.skeleton_errors(s)
+    assert not wf.skeleton_errors({"format": "world", "id": "279"})      # older scripts have none
+    assert wf.skeleton_errors({"format": "world", "id": "283", "skeleton": "race"})      # 282 used it
+    assert not wf.skeleton_errors({"format": "world", "id": "283", "skeleton": "eat_year"})

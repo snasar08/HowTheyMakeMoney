@@ -65,7 +65,7 @@ DEFAULT_THEME = dict(sky=["#10264f", "#9fc7ff"], pad="#3b6a8a", rim="#ffd23f", a
 LANDMARKS = [(r"\bearth|planet|globe\b", "globe"), (r"\brocket|space station|orbit\b", "rocket"), (r"\bstadium\b", "stadium"), (r"\bfactor(?:y|ies)\b", "factory"),
              (r"\beiffel|tower\b", "eiffeltower"), (r"\bplane|flight|airline\b", "plane"), (r"\bhouses?|homes?\b", "house"), (r"\byacht|ship|boat\b", "yacht"),
              (r"\bsatellites?\b", "satellite"), (r"\brollercoaster|theme park\b", "rollercoaster")]
-PROP_WORDS = [(r"\bkiss(?:es)?\b", "kiss"), (r"\bcans?\b", "can"), (r"\bdoughnuts?|donuts?\b", "donut"), (r"\bbricks?|lego\b", "brick"), (r"\bpizzas?\b", "pizza"), (r"\bcookies?|oreos?\b", "cookie"),
+PROP_WORDS = [(r"\bkiss(?:es)?\b", "kiss"), (r"\bcans?\b", "can"), (r"\bdoughnuts?|donuts?\b", "donut"), (r"\bbricks?|lego\b", "brick"), (r"\bpizzas?\b", "pizza"), (r"\bburgers?|big macs?\b", "burger"), (r"\bcookies?|oreos?\b", "cookie"),
               (r"m&m|\bcandy|candies\b", "candy"), (r"\bcards?\b", "card"), (r"\bcoins?|dollars?|bills?\b", "coin"), (r"\bswitch(?:es)?|consoles?\b", "console"),
               (r"\bpackages?|boxes\b", "box"), (r"\bcrayons?\b", "crayon"), (r"\bbottles?\b|ketchup", "bottle"),
               (r"\bsneakers?|shoes?|kicks|chucks?\b", "sneaker"), (r"hot wheels|toy cars?|matchbox", "toycar")]
@@ -458,7 +458,7 @@ def world_lines(plan: dict) -> list:
         R = r0(ho)          # camera distance scales with where the hero stands: the lens is 13.5-20 m from him
         word = w.get("picture", "")[:40]
         variant = orbit_v or (4 if re.search(r"many|again|rings|laps", word.lower()) else 1)
-        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant, "orbit": orbit_v == 6, **({"bd_pref": w["bd"]} if w.get("bd") else {}),
+        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant, **({"gag": e["gag"]} if e.get("gag") in GAGS else {}), "orbit": orbit_v == 6, **({"bd_pref": w["bd"]} if w.get("bd") else {}),
                       **({"was": was, "named": named_prop(w.get("picture", ""))} if was else {})})
     prev, pl = None, None      # round 6 scale_order: this line's distance over the PREVIOUS distance line's (the renderer draws the earlier quantity beside it at that true ratio)
     for ln in lines:
@@ -545,7 +545,7 @@ def assign_backdrops(lines: list) -> list:
             continue
         sz = math.log10(max(1e-4, line_size_m(ln)))
         prev = hist[-1] if hist else None
-        cand = sorted((abs(math.log10(c) - sz) + (0.6 if n in hist[-3:-1] else 0.0), k, n) for k, (n, c) in enumerate(LADDER) if n != prev)
+        cand = sorted((abs(math.log10(c) - sz) + (0.6 if n in hist[-3:-1] else 0.0) + (0.3 if n in hist else 0.0), k, n) for k, (n, c) in enumerate(LADDER) if n != prev)
         ln["bd"] = cand[0][2]
         hist.append(ln["bd"])
     return lines
@@ -559,8 +559,9 @@ Q_PICS = {"stack", "line", "earth", "thing:mountain"}
 DIST_RX = re.compile(r"(?:km|kilomet|mile|\bmi\b|meter|metre|millimet|\bmm\b|centimet|\bcm\b|\bfeet\b|\bft\b|light.?year)", re.I)
 MONEY_RX = re.compile(r"(?:[$€£]|dollar|euro|revenue|sales|profit|cash|\bmoney\b)", re.I)
 COUNT_RX = re.compile(r"(?:million|billion|trillion|thousand)", re.I)
-KIND_OK = {"distance": {"stack", "line", "earth", "ringearth", "thing:mountain", "thing:rocket", "thing:eiffeltower", "thing:moon", "thing:plane", "thing:satellite"},
-           "money": {"pile", "thing:chart", "thing:goldbar"}, "count": {"pile", "line", "stack", "thing:factory"}}
+KIND_OK = {"distance": {"stack", "line", "earth", "ringearth", "thing:mountain", "thing:rocket", "thing:eiffeltower", "thing:moon", "thing:plane", "thing:satellite",
+                        "thing:truck", "thing:bus", "thing:yacht", "thing:car", "thing:horse"},      # Dec 13 w59: a journey line names the vehicle that carries the item (the hero rides it; the board shows the distance)
+           "money": {"pile", "thing:chart", "thing:goldbar"}, "count": {"pile", "line", "stack", "thing:factory", "thing:chart", "thing:stadium", "thing:house"}}      # w59: a count over time is a chart; a compare line names the stadium / house it fills
 
 
 def label_kind(label: str) -> str:
@@ -572,10 +573,71 @@ def label_kind(label: str) -> str:
     return "count" if COUNT_RX.search(label) else ""
 
 
+# ---- Dec 13 w59: WORLD script skeletons (Sam: no Short may look like another, scripts need their own angle). content/WRITER_GUIDE.md 2e lists the line types of each.
+SKELETONS = ("eat_year", "journey", "compare_huge", "your_town", "timeline", "race")
+FIRST_SKELETON = 280      # earlier world scripts have no "skeleton" field
+SKEL_RECENT = 3           # a skeleton must differ from the last 3 world scripts that have one
+
+
+def skeleton_errors(script: dict) -> list:
+    """lint: world scripts with id >= FIRST_SKELETON carry "skeleton": one of SKELETONS, not used by the last SKEL_RECENT earlier world scripts that carry one"""
+    import json as _j
+    from pathlib import Path as _P
+    try:
+        me = int(re.sub(r"\D", "", str(script.get("id", ""))) or 0)
+    except ValueError:
+        me = 0
+    if script.get("format") != "world" or me < FIRST_SKELETON:
+        return []
+    sk = script.get("skeleton")
+    if sk not in SKELETONS:
+        return [f"world: skeleton {sk!r} is not one of {', '.join(SKELETONS)} (WRITER_GUIDE 2e)"]
+    prev = []
+    for p in sorted((_P(__file__).resolve().parent.parent / "content" / "scripts").glob("*-world-*.json")):
+        try:
+            o = _j.loads(p.read_text(encoding="utf-8"))
+            oid = int(re.sub(r"\D", "", str(o.get("id", ""))) or 0)
+        except Exception:  # noqa: BLE001
+            continue
+        if 0 < oid < me and o.get("skeleton"):
+            prev.append((oid, o["skeleton"]))
+    recent = [k for _, k in sorted(prev)[-SKEL_RECENT:]]
+    return [f"world: skeleton {sk!r} was used by one of the last {SKEL_RECENT} world scripts ({', '.join(recent)}): pick another (WRITER_GUIDE 2e)"] if sk in recent else []
+
+
+# ---- Dec 13 w61 (Sam: Shorts must be FUN, not just facts): every world script carries a HOOK line first, a GAG in the middle and a PAYOFF last. Each toon entry may carry "arc": hook|gag|payoff;
+# a gag line also carries "gag": one of GAGS = the prop-side act the renderer draws FROM THE LINE (copies tumble off the tower / rain into a heap behind him / spill over a too-small vehicle).
+GAGS = ("topple", "buried", "overflow")
+FIRST_ARC = 283
+
+
+def arc_errors(script: dict) -> list:
+    """lint: world scripts with id >= FIRST_ARC need an "arc": "hook" on line 0, one or more "gag" lines strictly between, "payoff" on the LAST line; a gag line carries "gag" (GAGS)"""
+    try:
+        me = int(re.sub(r"\D", "", str(script.get("id", ""))) or 0)
+    except ValueError:
+        me = 0
+    if script.get("format") != "world" or me < FIRST_ARC:
+        return []
+    ent = [t for s in script.get("scenes", []) for t in (s.get("toon") or [])]
+    arcs = [t.get("arc") for t in ent]
+    errs = []
+    if not ent or arcs[0] != "hook":
+        errs.append('world: the FIRST line needs "arc": "hook" (a vivid what-if, not a bare number; WRITER_GUIDE 2f)')
+    if not ent or arcs[-1] != "payoff":
+        errs.append('world: the LAST line needs "arc": "payoff" (a punchline, not just the final number; WRITER_GUIDE 2f)')
+    if not any(a == "gag" for a in arcs[1:-1]):
+        errs.append('world: no GAG beat in the middle (a line with "arc": "gag" + "gag": one of ' + ", ".join(GAGS) + "; WRITER_GUIDE 2f)")
+    for k, t in enumerate(ent):
+        if t.get("arc") == "gag" and t.get("gag") not in GAGS:
+            errs.append(f'world line {k}: a gag line needs "gag": one of {", ".join(GAGS)}')
+    return errs
+
+
 def lint_world(script: dict) -> list:
     """Errors for a world script: every sentence needs a picture tag that maps to a set-piece with a hero verb, no picture twice, labels short + verbatim."""
     from . import toon
-    errs = []
+    errs = skeleton_errors(script) + arc_errors(script)
     try:
         plan = toon.make_plan(script)
     except Exception as ex:      # pragma: no cover
@@ -718,7 +780,7 @@ def el_apart(a: dict, b: dict) -> bool:
     return abs(el_deg(a) - el_deg(b)) >= EL_APART
 
 
-def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act") -> list:
+def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act", seed: int = 0) -> list:
     """the unused composition least like the ones used so far (the previous 3 weigh most; the previous one differs in background, height AND position).
     round 11 (repeated_shot): `meta` = (pic, kind) of every used composition. The SAME kind of picture (a tower line after a tower line) must not repeat the background + height + size of an earlier shot of that picture however far back
     (the hero stands in front of the same tower: the frames match), and a WIDE shot (the fit pins its position and size, only the camera height is free) takes a height different from the last two wide shots."""
@@ -749,16 +811,16 @@ def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind:
                 sc += 150.0
             if len(prev_w) > 1 and c["h"] == prev_w[-2]:
                 sc += 30.0
-        cands.append((sc, (n * 7 + k * 13) % 97, c))
+        cands.append((sc, (n * 7 + k * 13 + seed * 31) % 97, c))      # Dec 13 w59: the tie-break is seeded by the script (equal-scored compositions differ between reels)
     return [c for _, _, c in sorted(cands, key=lambda t: (t[0], t[1]))]
 
 
-def comp_pick(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act") -> dict:
+def comp_pick(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act", seed: int = 0) -> dict:
     """the best-ranked unused composition (comp_rank()[0]); world_plan.py walks the ranking further down when the measured camera fails a gate"""
-    return comp_rank(used, k, meta, pic, kind)[0]
+    return comp_rank(used, k, meta, pic, kind, seed)[0]
 
 
-def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> list:
+def world_parts(sc: list, lines: list | None = None, prop: str = "brick", seed: int = 0) -> list:
     """Dec 7 (Sam: no picture twice): every line is cut into 2-4 shots (~1.5-2 s) that ALTERNATE a wide payoff (the whole named thing, top included, the hero as the scale
     reference), the hero acting (medium) and an insert close-up on the detail of the action. BUILD's similar_shot rule: against the previous 2 shots the size class
     differs, or the angle differs >= 25 deg (60 deg between two acts), or it is an insert."""
@@ -798,7 +860,7 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> lis
                 wides += kind == "wide"
             q = {"a": a0, "n": a1 - a0, "line": i, "kind": kind, "off": off, "side": side}
             if kind in ("act", "wide"):      # the wide payoffs differ too (camera height, the thing's place in the frame, the background behind it)
-                q["comp"] = comp_pick(used, len(used), meta, str((lines[i] if lines else {}).get("pic", "")), kind)
+                q["comp"] = comp_pick(used, len(used), meta, str((lines[i] if lines else {}).get("pic", "")), kind, seed)
                 used.append(q["comp"]); meta.append((str((lines[i] if lines else {}).get("pic", "")), kind))
             out.append(q)
     return out
@@ -813,7 +875,7 @@ def world_shots(plan: dict, shots: list) -> list:
         hs = str((plan.get("hero") or {}).get("skin") or "").lstrip("#")
         look["skin"] = "#" + hs if re.fullmatch(r"[0-9a-fA-F]{6}", hs) else SKIN_TONES[script_theme.get("seed", 0) % len(SKIN_TONES)]
     lines = world_lines(plan)
-    world = {"theme": script_theme, "lines": lines, "look": look, "track": camera_track(lines, plan["total"]), "step": 3, "parts": world_parts(sc, lines, script_theme.get("prop", "brick"))}
+    world = {"theme": script_theme, "lines": lines, "look": look, "track": camera_track(lines, plan["total"]), "step": 3, "parts": world_parts(sc, lines, script_theme.get("prop", "brick"), int(script_theme.get("cseed", 0)))}
     parts = world["parts"]
     out = []
     for i, e in enumerate(sc):

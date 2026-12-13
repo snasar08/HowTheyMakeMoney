@@ -157,6 +157,23 @@ The picture is a real little 3D world and the camera travels through it. Write s
 - `first_comment` must pick a side: "Going with Coke. Coke or Pepsi? 👇" (or "<A> for me: <fact from the script>.").
 - Good (Crayola): `{"picture": "row of crayons stretching away", "move": "fly"}` on "End to end, one day of crayons is about 1,100 kilometers." (label 1,100 KM, row of the real crayons on the globe).
 
+## 2e. WORLD skeletons (Dec 13 w59, Sam: no Short may look like another; own angle, not one template)
+Every WORLD script has `"skeleton": "<id>"` (lint: id >= 280; it must differ from the last 3 world scripts that carry one: look at the newest `content/scripts/*-world-*`). Do NOT write "N a year -> per day -> per second -> a row -> times round the Earth" unless the skeleton is eat_year. Real sourced numbers only; assumptions said out loud (NUMBER HONESTY); kid-safe; one number per line.
+- eat_year: you try to eat / use a year's worth. Lines: the yearly count; what ONE day of it is for you (a pile on the table); how many years / lifetimes it would take you; the body or the bill; the payoff. Pictures: pile, clock, chart, factory.
+- journey: follow ONE item from the first step to your hand. Lines: where it starts (factory), each leg with a distance or time (truck, plane, ship, shelf), the day count, the price at the end. Pictures: factory, truck / plane / yacht (distance), line, pile. Needs a sourced route or an honest "about".
+- compare_huge: measure it against something you know (a stadium, a house, the Eiffel Tower, an ocean). Lines: one item's size, how many fill the big thing, then a bigger thing, the surprise. Name the big thing in the narration and the picture word (stadium, house, eiffeltower, mountain).
+- your_town: it all happens in your town / house / street. Lines: the street outside, how many per house, what your kitchen / garage holds, the school bus, the town hall. Pictures: house, pile, stack, truck.
+- timeline: since the start. Lines: the year it began and the first batch, a middle milestone, the total so far, today's rate, the next milestone. Pictures: chart, clock, stack, pile; every year from a real dated source.
+- race: you race a famous thing (a rocket, a plane, a horse, a record). Lines: their number, yours, the gap, who is ahead after a day, a week, the finish. Pictures: rocket / plane / horse / car (distance), line, clock, chart.
+A skeleton twice within 3 world scripts is a lint ERROR. The opening line differs too (not always "In <year>, <brand> said ...").
+
+## 2f. WORLD Shorts must be FUN (Dec 13 w61, Sam: fun, not just facts). Lint ERROR for world ids >= 283 without all three beats
+Mark them on the toon entries (`"arc"`), then the GAG line also names its act (`"gag"`):
+- `"arc": "hook"` on line 1: a vivid what-if or picture ("Picture every Barbie ever sold stacked head to toe"), NOT a bare number.
+- `"arc": "gag"` + `"gag": "topple" | "buried" | "overflow"` on at least one MIDDLE line, a joke that comes FROM the line: topple = the tower / pile topples onto him, buried = the copies rain into a heap behind him (he gives up), overflow = the vehicle is far too small and the copies spill over its sides. The renderer draws it (worldpic.ts gagFx, copies fall behind / beside him, his work is untouched); the look planner keeps the picture you wrote on a gag line (use a `tower of ... stacked up` / `pile of ...` / `truck` word that fits the gag).
+- `"arc": "payoff"` on the LAST line: a punchline (the joke lands, a callback), not just the final number.
+5-6 lines in all. Kid-safe jokes, numbers real with a source, estimates hedged (2c / NUMBER HONESTY).
+
 ## 3. How to WRITE a story Short (the moves)
 - Second person, present tense, the whole way: "You are X, the [role], and you are the king of [world]." Identity and
   status in the first 2 sentences. No setup before it.

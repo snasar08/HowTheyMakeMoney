@@ -1,28 +1,24 @@
 {
  "reels": [
   {
-   "name": "skittles",
-   "props": "ci/gate_props/skittles.json"
+   "name": "barbie",
+   "props": "ci/gate_props/barbie.json"
   },
   {
-   "name": "poptarts",
-   "props": "ci/gate_props/poptarts.json"
+   "name": "bigmac",
+   "props": "ci/gate_props/bigmac.json"
   },
   {
-   "name": "tabasco",
-   "props": "ci/gate_props/tabasco.json"
+   "name": "maersk",
+   "props": "ci/gate_props/maersk.json"
   },
   {
-   "name": "playdoh",
-   "props": "ci/gate_props/playdoh.json"
+   "name": "rubiks",
+   "props": "ci/gate_props/rubiks.json"
   },
   {
-   "name": "jellybelly",
-   "props": "ci/gate_props/jellybelly.json"
-  },
-  {
-   "name": "milano",
-   "props": "ci/gate_props/milano.json"
+   "name": "spam",
+   "props": "ci/gate_props/spam.json"
   }
  ],
  "prefix": "gate_out/g_",
@@ -31,6 +27,6 @@
  "quick": false,
  "plan": true,
  "search": true,
- "budget_min": 44,
- "hard_min": 50
+ "budget_min": 88,
+ "hard_min": 100
 }
