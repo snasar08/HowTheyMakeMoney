@@ -661,12 +661,14 @@ def _repeat_rules(verdict: dict, i: int) -> set:
     return rules
 
 
-def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict) -> tuple:
-    """Dec 11 (H18, cloud 48921495710: lemonade229 ins 15 / cocoa230 mids 15 + 16 were repaired BLIND by the autofix and the repair made / kept the repeat: the autofix's table-layout change gave cocoa 15 the same round table as shot 7,
+def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict, moved: set | None = None) -> tuple:
+    """H41 (card264 shot 8, cloud 49099739051: the re-slot moved neighbour mids, one of them repeated, the log said 'fails []'): `moved` = every other shot whose act the candidate changed; they are rendered and judged like shot i, and a moved shot that newly fails keeps the old placement; the reasons always name them.
+    Dec 11 (H18, cloud 48921495710: lemonade229 ins 15 / cocoa230 mids 15 + 16 were repaired BLIND by the autofix and the repair made / kept the repeat: the autofix's table-layout change gave cocoa 15 the same round table as shot 7,
     its look prediction said 0.20 where the gate measured 0.62). Render shot i's gate frames of the candidate `shots` and judge them with the gate's OWN repeat checks (check_repeat_hands) against the stills of every other shot.
     -> (ok, [rules of shot i], seconds): ok = shot i repeats nothing and no other shot repeats now that did not before (base_bad)."""
     t0 = time.time()
-    fr = sorted({int(p["f"]) for p in probes if p.get("shot") == i and p.get("f") is not None})
+    chk = {i} | set(moved or ())
+    fr = sorted({int(p["f"]) for p in probes if p.get("shot") in chk and p.get("f") is not None})
     tp = f"{prefix}{tag}_"
     cand = json.loads(json.dumps(props))
     cand["ah"]["shots"] = shots
@@ -674,11 +676,11 @@ def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str
     Path(pp).write_text(json.dumps(cand), encoding="utf-8")
     try:
         subprocess.run(["node", "scripts/stills.mjs", "AhShort", tp, ",".join(str(f) for f in fr), scale, pp], cwd=tooldir, env=env, check=False)
-        got = [p for p in load(f"{tp}probe.json") if p.get("shot") == i]
+        got = [p for p in load(f"{tp}probe.json") if p.get("shot") in chk]
         if len(got) != len(fr):
             return False, ["not_rendered"], time.time() - t0
         import shutil
-        keep = [p for p in probes if p.get("shot") != i]
+        keep = [p for p in probes if p.get("shot") not in chk]
         for p in keep:
             src = Path(f"{prefix}{p.get('f')}.jpg")
             if src.exists() and not Path(f"{tp}{p.get('f')}.jpg").exists():
@@ -687,13 +689,18 @@ def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str
         fails = check_repeat_hands(allp, tp, shots)
         bad = {x["shot"] for x in fails}
         mine = [x["rule"] for x in fails if x["shot"] == i]
-        sh = [shots[i]]
-        pr = [dict(p, shot=0) for p in got]
-        other = [x["rule"] for x in check_hands(pr, sh) + check_held(pr, sh) + check_props(pr, sh) + check_face_cut(pr) + check_person_cut(pr) + check_near(pr) + check_hands_level(pr)]
+        other = []
+        for c_ in sorted(chk):
+            sh = [shots[c_]]
+            pr = [dict(p, shot=0) for p in got if p.get("shot") == c_]
+            o_ = [x["rule"] for x in check_hands(pr, sh) + check_held(pr, sh) + check_props(pr, sh) + check_face_cut(pr) + check_person_cut(pr) + check_near(pr) + check_hands_level(pr)]
+            other += o_ if c_ == i else [f"shot {c_}:{r_}" for r_ in o_]
+        mine += [f"shot {x['shot']}:{x['rule']}" for x in fails if x["shot"] != i and x["shot"] in chk | (bad - base_bad)]
         sf_new = {x["shot"] for x in check_framing(allp) if x["rule"] == "same_framing"}      # H38 (card264 shot 4: verify logged candidate 5 clean, the final gate failed same_framing vs shot 2): same_framing compares the candidate's head with the mids around it, so it is judged on the stills too
         sf_base = {x["shot"] for x in check_framing(probes) if x["rule"] == "same_framing"}
         if i in sf_new:
             mine.append("same_framing")
+        mine += [f"shot {s_}:same_framing" for s_ in sorted(sf_new - sf_base - {i})]
         sf_bad = (i in sf_new) or bool(sf_new - sf_base)
         return (i not in bad and not (bad - base_bad) and not other and not sf_bad), mine + other, time.time() - t0      # H37 (toast265 shot 14 forearm_long 2.3x + card264 shot 4 object_buried 58%, both logged "clean" by verify while the final gate failed them): the hand / object / framing rules of the candidate's own stills decide too, not only the repeats
     finally:
@@ -804,7 +811,8 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                             continue
                         tried_g.add(sig_)
                         shots[:] = t_
-                        ok2, why2, sec2 = _judge_candidate(props, shots, i, probes, prefix, f"vfy{i}_g", scale, base_bad, tooldir, env)
+                        mv_ = {k_ for k_ in range(len(shots)) if k_ != i and shots[k_].get("act") != snap_[k_].get("act")}
+                        ok2, why2, sec2 = _judge_candidate(props, shots, i, probes, prefix, f"vfy{i}_g", scale, base_bad, tooldir, env, mv_)
                         spent.append(sec2)
                         print(f"[verify] shot {i} global re-slot (window {wid_ or 'all'}): {'clean' if ok2 else 'repeats / fails ' + str(why2)} ({sec2:.0f} s)", flush=True)
                         notes.append(f"shot {i}: mids around it re-allocated with the pair ({mm[0]}, {i}) forbidden (window {wid_ or 'all'}): {'repeats nothing' if ok2 else 'still repeats'}")
