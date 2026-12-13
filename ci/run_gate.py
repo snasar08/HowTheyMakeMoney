@@ -76,7 +76,7 @@ def reels(job: dict) -> list[dict]:
 
 
 def matrix(job: dict) -> dict:
-    return {"include": [{"idx": i, "name": d["name"]} for i, d in enumerate(reels(job))]}
+    return {"include": [{"idx": i, "name": d["name"], "voice": str(d.get("voice") or "")} for i, d in enumerate(reels(job))]}
 
 
 def main() -> int:

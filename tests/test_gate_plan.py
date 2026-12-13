@@ -57,3 +57,33 @@ def test_pin_replaces_fresh_props_or_deletes_them(tmp_path, monkeypatch):
     monkeypatch.setattr(gp, "fetch_saved", lambda slug, run: (None, "gate run 77 saved no plan"))
     assert gp.pin("9", fresh, tmp_path / "pin" / "pin.json", {"9": "77"}) == 1 and not fresh.exists()
     assert json.loads((tmp_path / "pin" / "pin.json").read_text())["ok"] is False
+
+
+def test_gate_voice_save_load_hash_checked(tmp_path, monkeypatch):
+    from pathlib import Path
+    from pipeline import gate_voice as gv
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    (cache / "Labc.wav").write_bytes(b"RIFFaudio")
+    (cache / "Labc.json").write_text("[[\"a\",0,1]]")
+    script = {"title": "t", "lines": ["x"]}
+    monkeypatch.setattr(gv, "_script", lambda sid: (Path("9-world-x.json"), script))
+    man = gv.save("9", str(tmp_path / "out" / "g_"), cache)
+    assert set(man["files"]) == {"Labc.wav", "Labc.json"} and (tmp_path / "out" / "voice" / "Labc.wav").exists()
+    store = {f"b/77/r/voice/{n}": (tmp_path / "out" / "voice" / n).read_bytes() for n in man["files"]}
+    mt = json.dumps(man)
+
+    def fake_git(*a, text=True):
+        if a[0] == "ls-tree":
+            return "b/77/r/g_voice_manifest.json\n"
+        k = a[1].split(":", 1)[1]
+        return mt if k.endswith("manifest.json") else store[k]
+    monkeypatch.setattr(gv, "_git", fake_git)
+    dst = tmp_path / "dst"
+    ok, why = gv.load("9", "77", dst, fetch=False)
+    assert ok and (dst / "Labc.wav").read_bytes() == b"RIFFaudio"
+    store["b/77/r/voice/Labc.wav"] = b"tampered"
+    assert gv.load("9", "77", tmp_path / "d2", fetch=False)[0] is False
+    monkeypatch.setattr(gv, "_script", lambda sid: (Path("9-world-x.json"), {**script, "lines": ["y"]}))
+    assert "script changed" in gv.load("9", "77", tmp_path / "d3", fetch=False)[1]
+    assert gv.load("9", "78", tmp_path / "d4", fetch=False)[0] is False

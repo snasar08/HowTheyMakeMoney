@@ -3,7 +3,7 @@ name: Style gate (test render, never posts)
 # Dec 9: cloud test renders for the four style branches. Push to build-room / style-s2 / style-s3 / style-s4 (or run by hand):
 # renders the quality-gate stills for the reel(s) named in ci/gate_job.json (Dec 10: a "reels" list fans out as a matrix, ONE parallel job per reel; the single-reel format is one job),
 # uploads <prefix>gates.json + probe.json + the contact sheet + stills as one artifact per reel, and commits sheet + verdict to gate-results/<branch>/<run id>/<reel name>/.
-# It posts nothing, uploads nothing to YouTube / Buffer, touches no other branch, and uses NO secret (the workflow is contents: read, the one job gets write only to push the branch gate-results; stills need no voice).
+# It posts nothing, uploads nothing to YouTube / Buffer, touches no other branch, and uses no secret EXCEPT the voice step of a reel with "voice" (Gemini / ElevenLabs keys, that step only; the workflow is contents: read, the one job gets write only to push the branch gate-results; stills need no voice).
 # Quick mode locally: QG_QUICK=1 (see C:/yt/render-howto.md). The cloud run is always the full-size gate.
 on:
   push:
@@ -67,6 +67,38 @@ jobs:
       - name: Pick the software GL (llvmpipe-egl, swangle fallback)
         working-directory: ${{ github.workspace }}
         run: bash ci/gl_pick.sh
+      - name: Voice the Short and record the plan from that voice (reels with a voice key)
+        # Dec 13: the gate used to plan on word-count ESTIMATES (script 281: 681 frames vs 822 once voiced). A reel with "voice" is voiced here (the same voice job as world-post.yml: pipeline.voice_prepass, Gemini key in this step only),
+        # its plan recorded (pipeline.run --dry, LP_RECORD) and the props re-planned from the recorded timings (WORLD_PLAN=0 SHOT_SEARCH=0: the plan + search below do the framing); Collect publishes the exact voice files (pipeline.gate_voice save).
+        if: ${{ matrix.voice != '' }}
+        env:
+          HTMM_CACHE: ${{ github.workspace }}/.cache
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVEN_VOICE_ID: ${{ vars.ELEVEN_VOICE_ID || 'pNInz6obpgDQGcFmaJgB' }}
+          ELEVEN_MODEL: ${{ vars.ELEVEN_MODEL }}
+          ELEVEN_SPEED: ${{ vars.ELEVEN_SPEED }}
+          VOICE_ENGINE: ${{ vars.VOICE_ENGINE || 'qwen' }}
+          QWEN_VOICE: umbriel
+          KOKORO_VOICE: am_puck
+          KOKORO_SPEED: "1.2"
+          UPLOAD_MODE: buffer_dry
+          AUDIO_CHECK: warn
+          POST_START: ${{ vars.POST_START || '2026-10-27' }}
+          VID: ${{ matrix.voice }}
+          IDX: ${{ matrix.idx }}
+        run: |
+          set -eo pipefail
+          sudo apt-get install -y -qq ffmpeg espeak-ng || true
+          pip install -q -r requirements.txt edge-tts
+          python -m pipeline.voice_prepass "$VID"
+          sc=$(ls content/scripts/${VID}-*.json | head -1); slug=$(basename "$sc" .json)
+          mkdir -p plans
+          LP_RECORD=plans timeout 1500 python -m pipeline.run --id "$VID" --dry 2>&1 | grep -E "^\[run\]|Error|Traceback" || true
+          [ -f "plans/$slug.json" ] || { echo "::error title=gate voice::no recorded plan for $slug"; exit 1; }
+          props=$(python -c "import json,os;print(json.load(open('ci/gate_job.json'))['reels'][int(os.environ['IDX'])]['props'])")
+          WORLD_PLAN=0 SHOT_SEARCH=0 python -m pipeline.toon plan "$sc" "$props" "plans/$slug.json"
       - name: Render the gate
         run: |
           set -o pipefail
@@ -77,6 +109,7 @@ jobs:
           mkdir -p gate_out
           P=$(python ci/run_gate.py ci/gate_job.json --prefix ${{ matrix.idx }} 2>/dev/null || echo gate_out/g_)
           D=$(dirname "$P")
+          [ -z "${{ matrix.voice }}" ] || HTMM_CACHE="$PWD/.cache" python -m pipeline.gate_voice save --id "${{ matrix.voice }}" --prefix "$P" || echo "::error title=gate voice::the voice could not be saved"
           [ "$D" = "gate_out" ] || cp -r "$D"/. gate_out/ 2>/dev/null || true
           cp gate_run.log ci/gate_job.json gate_out/ 2>/dev/null || true
           # the job log needs a login to read; annotations do not: one short line per run so a run can be read without downloading
@@ -100,7 +133,8 @@ jobs:
             git worktree add -q --detach /tmp/gr; (cd /tmp/gr && git checkout -q --orphan gate-results && git rm -rqf . )
           fi
           mkdir -p "/tmp/gr/$D"
-          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/*look.json gate_out/*world_plan.json gate_out/*search.json gate_out/*gate_props.json gate_out/*gate_plan_meta.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
+          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/*look.json gate_out/*world_plan.json gate_out/*search.json gate_out/*gate_props.json gate_out/*gate_plan_meta.json gate_out/*voice_manifest.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
+          [ -d gate_out/voice ] && cp -r gate_out/voice "/tmp/gr/$D/" || true
           cd /tmp/gr
           git add -A; git commit -q -m "style-gate $GITHUB_REF_NAME run $GITHUB_RUN_ID ($GITHUB_SHA)" || exit 0
           # parallel reel jobs push to the same branch: fetch + rebase + retry (never a force push); each job only adds its own folder, so a rebase never conflicts
