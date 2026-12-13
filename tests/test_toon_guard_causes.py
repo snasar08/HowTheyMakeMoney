@@ -38,3 +38,27 @@ def test_repeat_pictures_do_not_grow_in_all_court_short():
     sg = [facemap.pic_sig(s, allow_hud=True) if s.get("chars") and not s.get("cam") else None for s in shots]
     same = sum(1 for i in range(len(shots)) for j in range(i) if shots[i]["set"] == shots[j]["set"] and sg[i] and sg[j] and not facemap.pic_distinct(sg[i], sg[j]))
     assert same <= 70      # was 80 before the all-earlier-shots check (62 now)
+
+
+def test_dec12_street_clamp_clears_the_awnings():
+    # 177 @27 s: the lens slid to |x| 5.3, behind the shop awnings (they reach in to ~4.65 at lens height): 32 dark frames
+    assert facemap.ROOM_HALF["street"] <= 4.4 and facemap.ROOM_HALF["town"] <= 4.4
+    ts = (ROOT / "toon" / "src" / "videos" / "afterhour" / "Ah.tsx").read_text(encoding="utf-8")
+    assert f'street: {facemap.ROOM_HALF["street"]}, town: {facemap.ROOM_HALF["town"]}' in ts
+
+
+def test_dec12_no_arrival_crane_on_a_high_indoor_view():
+    # 122 @12.0 s: hi2 + the crane's 2 m lift put the lens inside the office lamps (cream frames)
+    shots = [{"a": 0, "n": 40, "set": "boardroom", "view": "ms"}, {"a": 40, "n": 40, "set": "office", "view": "hi2"},
+             {"a": 80, "n": 40, "set": "street", "view": "hi2"}]
+    toon.ah_camera(shots)
+    assert not shots[1].get("arr") and shots[2].get("arr")
+
+
+def test_dec12_late_sliver_joins_the_shot_before():
+    # 132 @47 s: the 13-frame sentence "And you?" was its own shot (the sliver merge only ran in the first 6 s)
+    shots = [{"a": 0, "n": 60, "set": "office", "view": "ms", "chars": []}, {"a": 60, "n": 1300, "set": "office", "view": "wide", "chars": []},
+             {"a": 1360, "n": 50, "set": "mansion", "view": "ms", "chars": []}, {"a": 1410, "n": 13, "set": "field", "view": "worm", "chars": []},
+             {"a": 1423, "n": 40, "set": "stall", "view": "ms", "chars": []}]
+    out = toon.ah_open(shots, {"scenes": []}, {})
+    assert all(s["n"] >= toon.AH_SLIVER for s in out if s["a"] > 180)

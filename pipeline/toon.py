@@ -1398,7 +1398,7 @@ def ah_open(shots: list, plan: dict, ctx: dict) -> list:
     i = 1
     while i < len(out):
         q, pv = out[i], out[i - 1]
-        if (q["a"] < 180 and q["n"] < AH_SLIVER and pv["a"] + pv["n"] == q["a"] and i + 1 < len(out)
+        if (q["n"] < AH_SLIVER and pv["a"] + pv["n"] == q["a"] and (i + 1 < len(out) or q["a"] >= 180)   # Dec 12 p4 (132 "And you?": a 13-frame sentence at 47 s, guard "short shot"): anywhere in the Short, not just the first 6 s
                 and not any(x.get(k) for x in (q, pv) for k in ("units", "journey", "hud", "_outro", "cam"))):
             pv["n"] += q["n"]
             del out[i]
@@ -1824,6 +1824,15 @@ def ah_one_plate(shots: list) -> None:
         s["cards"] = [merged]
 
 
+def _facemap_rooms() -> set:
+    """the indoor sets (walls / ceiling lamps): pipeline/facemap.ROOM_HALF minus the open street / town"""
+    try:
+        from . import facemap
+        return set(facemap.ROOM_HALF) - {"street", "town"}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
 def ah_camera(shots: list) -> None:
     """Dec 1 world look (helper B): a shot that arrives in a NEW place (set differs from the shot before) is flagged `arr`: Ah.tsx opens it on a high
     pulled-back establishing view and cranes down into its own pose (pipeline/facemap.py mirrors it). Only ordinary shots (no act / POV rig / explicit camera)."""
@@ -1831,6 +1840,8 @@ def ah_camera(shots: list) -> None:
         s, p = shots[i], shots[i - 1]
         if s.get("set") == p.get("set") or s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or s.get("hit"):
             continue
+        if (s.get("view") in ("hi", "hi2") and s.get("set") in _facemap_rooms()):
+            continue        # Dec 12 p4 (122 @12.0 s): a high view already looks down on the room; the crane's extra 2 m lift put the lens inside the office lamps (cream frames, guard "empty")
         if int(s.get("n", 0)) >= 36 and (s.get("view") or "ms") not in ("hook", "top"):
             s["arr"] = True
 
