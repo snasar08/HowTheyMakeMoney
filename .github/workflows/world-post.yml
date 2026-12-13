@@ -1,0 +1,520 @@
+name: World post (one WORLD Short a day, posted only when every gate passes)
+
+# Dec 13 (Sam paused the old-look Shorts, nightly.yml schedule off): the WORLD look as a full posting path. Same jobs as nightly.yml (plan -> voice -> lpplan -> toonplan -> 20 toon shards -> make) for ONE script,
+# plus the stills gate on the very props the shards render (ci/run_gate.py: blocking render gates + like_other_short vs content/look_ledger.json). `make` renders the mp4 with the old pipeline's voice / captions / music / mux,
+# runs the mp4 gate + guards, reads the stills verdict, and ONLY when everything passes uploads through pipeline/yt_upload.py (private + publishAt = the slot, AI disclosure, tags), adds the reel to the look ledger and commits it.
+# Anything else: needs_fix, nothing posted. Dry run (push to style-s3-posttest, or dispatch with dry_run): everything except the upload and any status / ledger change; a summary + the gate verdict land on branch world-post-results.
+# Slot: the existing slot logic with POST_SLOTS=12:00, MAX_PER_DAY=1 (count 1). Scheduled runs only fire from the default branch: this file does nothing on a style branch except the dry-run push trigger.
+on:
+  schedule:
+    - cron: "0 8 * * *"     # ~3 AM New York: fills the open 12:00 slot (today or tomorrow, 36 h horizon)
+    - cron: "41 13 * * *"   # ~9:41 AM New York backup (only fills an open slot, never double-posts)
+  push:
+    branches: ["style-s3-posttest"]   # dry run (nothing posted, no status change)
+  workflow_dispatch:
+    inputs:
+      script_id:
+        description: "Only this script id (e.g. 279). Leave blank for the next WORLD script due."
+        default: ""
+      dry_run:
+        description: "Render + gate only (no upload, no status / ledger change)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: world-post
+  cancel-in-progress: false
+
+env:
+  POST_SLOTS: "12:00"       # one Short a day, an existing slot (Sam: never change post times without him)
+  MAX_PER_DAY: "1"
+  DRY: ${{ (inputs.dry_run || github.event_name == 'push') && '1' || '0' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      ids: ${{ steps.ids.outputs.ids }}
+    env:
+      POST_START: ${{ vars.POST_START || '2026-10-27' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - id: ids
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.script_id }}" ]; then ARGS="$ARGS --id ${{ inputs.script_id }}"; fi
+          if [ "$DRY" = "1" ]; then ARGS="$ARGS --dry"; fi
+          if [ "${{ github.event_name }}" = "push" ]; then ARGS="--dry --id $(cat ci/world_post_test_id.txt)"; fi   # the dry-run branch renders the script named in ci/world_post_test_id.txt
+          python -m pipeline.world_post plan $ARGS --out ids.txt || true
+          echo "ids=$(python -c "import json;print(json.dumps([l.strip() for l in open('ids.txt') if l.strip()] if __import__('os').path.exists('ids.txt') else []))")" >> "$GITHUB_OUTPUT"
+  voice:
+    needs: plan
+    if: ${{ needs.plan.outputs.ids != '[]' && needs.plan.outputs.ids != '' && (vars.VOICE_ENGINE || 'qwen') == 'qwen' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      HTMM_CACHE: ${{ github.workspace }}/.cache
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # Nov 13: when set, every line is voiced by Gemini TTS
+      GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Nov 26: the daily voice-check workflow (07:30 UTC) voiced and checked this Short already: same key = reuse it, no second Gemini request
+      - uses: actions/cache@v4
+        with:
+          path: .cache/voice
+          key: voice-${{ matrix.id }}-${{ hashFiles('pipeline/voice_prepass.py', 'pipeline/voice_check.py', 'pipeline/tts.py', 'pipeline/gemini_tts.py', format('content/scripts/{0}-*.json', matrix.id)) }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: qwen-models-v1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg   # Nov 21: ubuntu-26.04 has none; the +1.5 st pitch shift failed
+      - run: |
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -U openai-whisper soundfile numpy edge-tts   # Nov 26: Edge neural voice is the default
+          [ "${VOICE_SOURCE:-edge}" = edge ] || pip install -q -U qwen-tts
+      - run: python -m pipeline.voice_prepass ${{ matrix.id }}
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}   # Nov 26: ElevenLabs voice when set (only this step sees it); else Edge Andrew
+          ELEVEN_VOICE_ID: ${{ vars.ELEVEN_VOICE_ID || 'pNInz6obpgDQGcFmaJgB' }}   # Adam; Brian = nPczCjzI2devNBz1zQrb
+          ELEVEN_MODEL: ${{ vars.ELEVEN_MODEL }}
+          ELEVEN_SPEED: ${{ vars.ELEVEN_SPEED }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-${{ matrix.id }}
+          path: .cache/voice/
+          retention-days: 2
+  # Blender (Nov 3): low-poly Shorts get real lighting/shadows. lpplan records every 3D frame,
+  # 20 machines render them in Cycles, make uses them only if ALL frames arrived (else the GL look).
+  # Skipped only when the next open post is under 3 h away (the worst case for the remaining jobs).
+  lpplan:
+    needs: [plan, voice]
+    if: ${{ always() && needs.plan.outputs.ids != '[]' && needs.plan.outputs.ids != '' && (vars.BLENDER || 'on') == 'on' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      any: ${{ steps.rec.outputs.any }}
+    env:
+      VOICE_ENGINE: ${{ vars.VOICE_ENGINE || 'qwen' }}
+      QWEN_VOICE: umbriel
+      GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}   # must match the voice job (cache key)
+      KOKORO_VOICE: am_puck
+      KOKORO_SPEED: "1.2"
+      EGL_PLATFORM: surfaceless
+      HTMM_CACHE: ${{ github.workspace }}/.cache
+      UPLOAD_MODE: buffer_dry
+      AUDIO_CHECK: warn
+      POST_START: ${{ vars.POST_START || '2026-10-27' }}
+      IDS: ${{ needs.plan.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng libegl1 libgl1-mesa-dri libegl-mesa0
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/whisper
+            .cache
+          key: htmm-models-v2-${{ hashFiles('requirements.txt') }}
+          restore-keys: htmm-models-v2-
+      - id: rm
+        run: echo "run=${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: voice-*
+          path: .cache/voice
+          merge-multiple: true
+          run-id: ${{ steps.rm.outputs.run }}   # remake: the voice of the first render
+          github-token: ${{ github.token }}
+      - id: rec
+        run: |
+          mkdir -p plans
+          LEFT=$(python -m pipeline.blender_gate || echo 0)
+          echo "next open post in $LEFT min"
+          if [ "$DRY" != "1" ] && [ "$LEFT" -lt 180 ]; then echo "no time for Blender: using the current look"; echo "any=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          for id in $(python -c "import json,os;print(' '.join(json.loads(os.environ['IDS'])))"); do
+            f=$(ls content/scripts/${id}*.json | head -1)
+            if python -c "import json,sys;sys.exit(0 if json.load(open('$f',encoding='utf-8')).get('visual_style')=='lowpoly' else 1)"; then
+              LP_RECORD=plans timeout 1500 python -m pipeline.run --id $id --dry 2>&1 | grep -E "^\[run\]|Error|Traceback" || true
+            fi
+          done
+          ls plans
+          echo "any=$(ls plans/*.json 2>/dev/null | wc -l)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.rec.outputs.any != '0'
+        with:
+          name: lp-plans
+          path: plans/
+          retention-days: 2
+  # ---- toon look (Nov 15, three.js + Remotion, toon/): one director-planned scene per sentence ----
+  toonplan:
+    needs: lpplan
+    if: ${{ always() && needs.lpplan.outputs.any != '0' && needs.lpplan.outputs.any != '' && (vars.LOOK || 'toon') == 'toon' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60   # WORLD: the plan-time framing + render search (toon plan, world_plan + shot_search) need node + the headless browser, as the gate does
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GL: swangle
+      EGL_PLATFORM: surfaceless
+      RENDER_SLOTS: "3"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: |
+            toon/node_modules
+            ~/.npm
+          key: toon-npm-${{ hashFiles('toon/package.json', 'toon/package-lock.json') }}
+      - run: pip install -q numpy pillow soundfile
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 || true
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+      - working-directory: toon
+        run: |
+          [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
+          npx remotion browser ensure 2>&1 | tail -1
+      - uses: actions/download-artifact@v4
+        with:
+          name: lp-plans
+          path: plans
+      - run: |
+          mkdir -p tp
+          for f in plans/*.json; do
+            slug=$(basename "$f" .json)
+            sc=content/scripts/$slug.json
+            [ -f "$sc" ] && python -m pipeline.toon plan "$sc" "tp/$slug.json" "$f" | tee -a tp/director.txt
+          done
+          ls tp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toon-plans
+          path: tp/
+          retention-days: 2
+  toon:
+    needs: toonplan
+    if: ${{ always() && needs.toonplan.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: |
+            toon/node_modules
+            ~/.npm
+          key: toon-npm-${{ hashFiles('toon/package.json', 'toon/package-lock.json') }}
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 || true
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+      - uses: actions/download-artifact@v4
+        with:
+          name: toon-plans
+          path: tp
+      - working-directory: toon
+        run: |
+          # Nov 21: was `npm ci`, which refuses when package.json and the lock differ (a font was added to package.json
+          # on Nov 19): every toon shard failed for 2 days and Shorts went out in the old look. npm install like the others.
+          [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
+          [ -d node_modules/remotion ] || { echo "::error title=toon::npm install failed: no Remotion, no new-look frames"; exit 1; }
+          npx remotion browser ensure 2>&1 | tail -1
+          for f in ../tp/*.json; do
+            slug=$(basename "$f" .json)
+            node scripts/frames.mjs HtmmShort "$f" "../frames/$slug" ${{ matrix.shard }} 20 "$(cat scale.txt)" || echo "::warning title=toon::$slug shard ${{ matrix.shard }} failed"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toon-frames-${{ matrix.shard }}
+          path: frames/
+          retention-days: 2
+  wgate:
+    # the stills gate on the props the shards render: blocking render gates + like_other_short vs content/look_ledger.json (ci/run_gate.py), same machine setup as style-gate.yml
+    needs: toonplan
+    if: ${{ always() && needs.toonplan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: |
+            toon/node_modules
+            ~/.npm
+          key: toon-npm-${{ hashFiles('toon/package.json', 'toon/package-lock.json') }}
+      - run: pip install -q pillow numpy
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 || true
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+      - working-directory: toon
+        run: |
+          [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
+          npx remotion browser ensure 2>&1 | tail -1
+      - uses: actions/download-artifact@v4
+        with:
+          name: toon-plans
+          path: tp
+      - name: Stills gate + look ledger
+        env:
+          GL: swangle
+          EGL_PLATFORM: surfaceless
+          RENDER_SLOTS: "3"
+        run: |
+          set -o pipefail
+          f=$(ls tp/*.json | grep -v director | head -1)
+          slug=$(basename "$f" .json)
+          python - "$f" "$slug" <<'PY'
+          import json, sys
+          json.dump({"props": sys.argv[1], "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": False, "name": sys.argv[2], "style": "world"}, open("wgate_job.json", "w"))
+          PY
+          python ci/run_gate.py wgate_job.json 0 2>&1 | grep -v "THREE.Clock" | tee gate_run.log
+          cp gate_run.log gate_out/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-gate
+          path: gate_out/
+          retention-days: 3
+  make:
+    needs: [plan, voice, lpplan, toon, wgate]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UPLOAD_MODE: ${{ vars.WORLD_UPLOAD_MODE || 'youtube' }}   # youtube = yt_upload.upload_short; the dry run never uploads whatever this says
+      WORLD_GATE_DIR: ${{ github.workspace }}/world-gate
+      WORLD_RESULT_DIR: ${{ github.workspace }}/world_post_out
+      YTC_CLIENT_ID: ${{ secrets.YTC_CLIENT_ID }}
+      YTC_CLIENT_SECRET: ${{ secrets.YTC_CLIENT_SECRET }}
+      YTC_REFRESH_TOKEN: ${{ secrets.YTC_REFRESH_TOKEN }}
+      POST_START: ${{ vars.POST_START || '2026-10-27' }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # Nov 13: "eyes" review of each finished Short (pipeline/eyes.py)
+      AUDIO_CHECK: ${{ vars.AUDIO_CHECK || 'warn' }}
+      VOICE_ENGINE: ${{ vars.VOICE_ENGINE || 'qwen' }}   # Nov 3: Qwen3-TTS clone (falls back to Kokoro per Short)
+      QWEN_VOICE: umbriel
+      GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}   # must match the voice job (cache key)
+      LP_PLATES: ${{ github.workspace }}/lp/plates   # Blender frames (used only when complete)
+      KOKORO_VOICE: am_puck   # Oct 30: Sam wants a male voice; am_puck = top-rated male (C+), most expressive
+      KOKORO_SPEED: "1.2"
+      GH_TOKEN: ${{ github.token }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      HTMM_CACHE: ${{ github.workspace }}/.cache
+      RENDER_3D: ${{ vars.RENDER_3D || 'on' }}   # repo variable RENDER_3D=off -> old 2D charts
+      EGL_PLATFORM: surfaceless
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: System packages
+        run: |
+          # Nov 4: apt hung for 55 min on a test run. Give up on a stuck try and retry.
+          # Nov 24: all 3 tries failed (mirror hiccup) AFTER 1.5 h of toon frames, so the whole night was lost.
+          # Now: 6 tries with growing waits; an install is tried even when `apt-get update` fails.
+          PKGS="ffmpeg espeak-ng libegl1 libgl1-mesa-dri libegl-mesa0"
+          for i in 1 2 3 4 5 6; do
+            sudo timeout 240 apt-get update -qq || echo "::warning::apt update try $i failed"
+            sudo timeout 300 apt-get install -y -qq $PKGS && exit 0
+            echo "::warning::apt try $i failed"; sleep $((i * 20))
+          done
+          # last resort: carry on if the one hard requirement is already there
+          command -v ffmpeg >/dev/null && exit 0
+          exit 1
+
+      - name: Python packages
+        run: pip install -r requirements.txt
+
+      - name: Cache voice model and images
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/whisper
+            .cache
+          key: htmm-models-v2-${{ hashFiles('requirements.txt') }}
+          restore-keys: htmm-models-v2-
+
+      - name: New-voice lines from the voice jobs
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: voice-*
+          path: .cache/voice
+          merge-multiple: true
+
+      - name: Blender frames from the 20 render machines
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: plates-*
+          path: lp/plates
+          merge-multiple: true
+      - name: Blender plans
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: lp-plans
+          path: lp/plates
+      - name: Toon frames from the 20 render machines
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: toon-frames-*
+          path: toonframes
+          merge-multiple: true
+      - name: Toon plans
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: toon-plans
+          path: toonplans
+      - name: Toon frames -> plates
+        continue-on-error: true
+        run: |
+          [ -d toonplans ] || exit 0
+          for f in toonplans/*.json; do
+            slug=$(basename "$f" .json)
+            [ -d "toonframes/$slug" ] && python -m pipeline.toon plates "$f" "toonframes/$slug" lp/plates
+          done
+          cat toonplans/director.txt 2>/dev/null | head -80
+
+      - name: Stills-gate verdict (from the wgate job)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: world-gate
+          path: world-gate
+
+      - name: Make the WORLD Short, gate it, post it
+        run: |
+          set -o pipefail
+          ARGS=""
+          if [ "$DRY" = "1" ]; then ARGS="--dry"; fi
+          for id in $(python -c "import json,os;print(' '.join(json.loads(os.environ['IDS'])))"); do
+            python -m pipeline.world_post run --id $id $ARGS 2>&1 | tee -a make.log
+          done
+        env:
+          IDS: ${{ needs.plan.outputs.ids }}
+
+      - name: Publish the dry-run summary + gate verdict (branch world-post-results; the mp4 is attached nowhere)
+        if: ${{ always() && env.DRY == '1' }}
+        run: |
+          set -e
+          git config user.name "world-post"; git config user.email "world-post@users.noreply.github.com"
+          D="${GITHUB_REF_NAME}/${GITHUB_RUN_ID}"
+          if git ls-remote --exit-code --heads origin world-post-results >/dev/null 2>&1; then
+            git fetch -q origin world-post-results; git worktree add -q /tmp/wr -B world-post-results origin/world-post-results
+          else
+            git worktree add -q --detach /tmp/wr; (cd /tmp/wr && git checkout -q --orphan world-post-results && git rm -rqf . )
+          fi
+          mkdir -p "/tmp/wr/$D"
+          cp world_post_out/* make.log "/tmp/wr/$D/" 2>/dev/null || true
+          cd /tmp/wr
+          git add -A; git commit -q -m "world-post dry run $GITHUB_REF_NAME $GITHUB_RUN_ID" || exit 0
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git push -q origin HEAD:refs/heads/world-post-results && exit 0
+            sleep $((RANDOM % 5 + 1)); git fetch -q origin world-post-results; git rebase -q origin/world-post-results || { git rebase --abort; exit 1; }
+          done
+          exit 1
+
+      - name: Mark the script delivered / needs_fix, record the reel in the look ledger
+        if: ${{ env.DRY != '1' }}
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+          git add content/scripts content/look_ledger.json analytics/covers
+          git diff --cached --quiet || git commit -m "WORLD post $(date -u +%F)"
+          br="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4 5; do
+            if git fetch --quiet origin "$br" && { git rebase "origin/$br" || {
+                 git checkout --theirs -- content/scripts content/look_ledger.json analytics/covers 2>/dev/null
+                 git add content/scripts content/look_ledger.json analytics/covers 2>/dev/null
+                 GIT_EDITOR=true git rebase --continue; }; } && git push origin "HEAD:$br"; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "::warning::push attempt $i failed; retrying"
+            sleep $((i * 5 + RANDOM % 5))
+          done
+          echo "::error::could not push the delivered record after 5 tries"; exit 1
+
+      - name: Save the stills-gate verdict of a blocked reel (branch world-post-results)
+        if: ${{ always() && env.DRY != '1' }}
+        run: |
+          set -e
+          [ -d world_post_out ] || exit 0
+          git config user.name "world-post"; git config user.email "world-post@users.noreply.github.com"
+          D="${GITHUB_REF_NAME}/${GITHUB_RUN_ID}"
+          if git ls-remote --exit-code --heads origin world-post-results >/dev/null 2>&1; then
+            git fetch -q origin world-post-results; git worktree add -q /tmp/wr -B world-post-results origin/world-post-results
+          else
+            git worktree add -q --detach /tmp/wr; (cd /tmp/wr && git checkout -q --orphan world-post-results && git rm -rqf . )
+          fi
+          mkdir -p "/tmp/wr/$D"
+          cp world_post_out/* make.log "/tmp/wr/$D/" 2>/dev/null || true
+          cd /tmp/wr
+          git add -A; git commit -q -m "world-post $GITHUB_REF_NAME $GITHUB_RUN_ID" || exit 0
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git push -q origin HEAD:refs/heads/world-post-results && exit 0
+            sleep $((RANDOM % 5 + 1)); git fetch -q origin world-post-results; git rebase -q origin/world-post-results || { git rebase --abort; exit 1; }
+          done
+          exit 1
+
+      - name: Alert on failure (opens or comments on one issue)
+        if: ${{ failure() && env.DRY != '1' }}
+        run: |
+          url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          n=$(gh issue list --state open --label world-post-failure --json number -q '.[0].number' 2>/dev/null || true)
+          if [ -n "$n" ]; then gh issue comment "$n" --body "Failed again: $url"
+          else
+            gh label create world-post-failure --color d73a4a 2>/dev/null || true
+            gh issue create --label world-post-failure --title "WORLD post run failed" --body "The WORLD post run failed: $url. Nothing was posted; the script stays as it was."
+          fi
