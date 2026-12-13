@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "dark_neon",
-  "status": "ready",
+  "status": "delivered",
   "score": 90,
   "title": "312 Shows in a Year to $775.6 Million",
   "name_card": "Ed Sheeran",
@@ -258,5 +258,59 @@
   ],
   "look": "afterhour",
   "hook_rules": "nov23",
-  "fixed": "Dec 5 part 3: eyes held count_cash (no cash seen) and guitar (none held); both lines now `act: none`, guitar shown as a thing; jaw_drop_step kept (motion misread) | Dec 5 part 4: guard short shots were 7% zoom jumps from the act head-in-frame camera guard (Ah.tsx, now bisection = smooth); toon-test run 47590868124: guard_frames clean"
+  "fixed": "Dec 5 part 3: eyes held count_cash (no cash seen) and guitar (none held); both lines now `act: none`, guitar shown as a thing; jaw_drop_step kept (motion misread) | Dec 5 part 4: guard short shots were 7% zoom jumps from the act head-in-frame camera guard (Ah.tsx, now bisection = smooth); toon-test run 47590868124: guard_frames clean",
+  "delivered": {
+    "mode": "youtube",
+    "video_id": "qfWapCKyQRY",
+    "url": "https://youtube.com/shorts/qfWapCKyQRY",
+    "post_at": "2026-12-14T12:30:00-05:00",
+    "thumbnail": true,
+    "rendered_at": "2026-12-13T08:43:16.556165+00:00",
+    "seconds": 27.47,
+    "eyes": {
+      "score": 8,
+      "problems": [
+        "The character is not holding a guitar during the 'He plays guitar' narration segment (frames 360-450).",
+        "The character is not visibly singing on a stage during the 'sing_stage' act range (frames 462-588); they are just standing in a crowd.",
+        "The 'jaw_drop_step' act range (frames 589-788) shows the character sitting at a desk, not performing the requested action."
+      ],
+      "best_fix": "Add a guitar prop to the character in the 'tiny rooms' scene and ensure the character performs the specific actions (singing, jaw drop) in the designated frame ranges.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "arms_wide_big",
+          "frames": "254-367",
+          "clear": true,
+          "why": "The character is shown with arms spread wide in a gesture of scale."
+        },
+        {
+          "kind": "sing_stage",
+          "frames": "462-588",
+          "clear": false,
+          "why": "The character is standing in a crowd but is not shown singing or on a stage."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "589-788",
+          "clear": false,
+          "why": "The character is sitting at a desk and does not perform a jaw drop or stepping motion."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 2 @76: only 5 frames (flash cut?)",
+      "shot 8 @294: jump inside shot (27) - something teleports?",
+      "shot 9 @360: jump inside shot (20) - something teleports?",
+      "shot 15 @579: only 4 frames (flash cut?)",
+      "shot 16 @584: jump inside shot (22) - something teleports?",
+      "shot 18 @683: jump inside shot (28) - something teleports?",
+      "shot 18 @684: jump inside shot (20) - something teleports?",
+      "shot 18 @724: jump inside shot (21) - something teleports?",
+      "shot 18 @726: jump inside shot (28) - something teleports?",
+      "shot 18 @728: jump inside shot (26) - something teleports?",
+      "shot 19 @734: jump inside shot (28) - something teleports?",
+      "shot 19 @774: jump inside shot (25) - something teleports?",
+      "shot 20 @779: only 3 frames (flash cut?)"
+    ]
+  }
 }
