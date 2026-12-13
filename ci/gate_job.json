@@ -1,24 +1,16 @@
 {
  "reels": [
   {
-   "name": "converse",
-   "props": "ci/gate_props/converse.json"
+   "name": "skittles",
+   "props": "ci/gate_props/skittles.json"
   },
   {
-   "name": "hotwheels",
-   "props": "ci/gate_props/hotwheels.json"
+   "name": "poptarts",
+   "props": "ci/gate_props/poptarts.json"
   },
   {
-   "name": "crayola",
-   "props": "ci/gate_props/crayola.json"
-  },
-  {
-   "name": "oreo",
-   "props": "ci/gate_props/oreo.json"
-  },
-  {
-   "name": "krispykreme",
-   "props": "ci/gate_props/krispykreme.json"
+   "name": "tabasco",
+   "props": "ci/gate_props/tabasco.json"
   }
  ],
  "prefix": "gate_out/g_",

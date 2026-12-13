@@ -1,0 +1,205 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "images": {},
+  "look": "afterhour",
+  "id": "276",
+  "slug": "world-tabasco-bottles",
+  "company": "Tabasco",
+  "title": "700,000 Tabasco Bottles a Day",
+  "name_card": "What if you stacked one day of Tabasco bottles",
+  "name_sub": "Tabasco, 700,000 bottles a day of capacity",
+  "description": "What if you stacked one day of Tabasco bottles? Tabasco's CEO Tony Simmons said the factory has the capacity to make 700,000 bottles a day (Sports Illustrated, 2019). That is capacity, not a measured output. Our math, a made-up way to picture it: 700,000 / 86,400 seconds = about 8 a second, and 700,000 x 365 = about 255 million a year if it ran every day. At an assumed 12 cm tall each (our estimate of one bottle, not a McIlhenny figure): 700,000 x 12 cm = about 84 km, about 9.5 Mount Everests (8.85 km each).\n\nSources:\n- Sports Illustrated: Tabasco savors its hot history (June 21, 2019): https://www.si.com/golf/travel/feature-2019-06-21-tabasco-savors-hot-history\n\n#shorts #tabasco #hotsauce #whatif #howtheymakemoney",
+  "tags": [
+    "tabasco",
+    "hotsauce",
+    "mcilhenny",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time you shake the red bottle, remember:",
+  "cta": "Mild or hot? Pick one.",
+  "cta_question": "Mild or hot?",
+  "first_comment": "Going with hot. Mild or hot? 👇",
+  "hud_label": "TABASCO BOTTLES A DAY (CAPACITY)",
+  "hero": {
+    "skin": "8d5524",
+    "hair": "short",
+    "hair_color": "1d140e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "d8232a",
+    "pants": "2b2f3a",
+    "shoes": "ffffff",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "Tabasco's factory can make 700,000 bottles in one day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "pile of bottles",
+          "move": "push",
+          "card": {
+            "text": "700,000",
+            "kind": "screen",
+            "sub": "BOTTLES A DAY (CAPACITY)"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is about 8 bottles every single second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "kitchen",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "kitchen",
+          "mood": "nervous",
+          "things": [],
+          "view": "cu",
+          "picture": "giant clock",
+          "move": "orbit",
+          "card": {
+            "text": "8 A SECOND",
+            "kind": "screen",
+            "sub": "EVERY SECOND"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "If it ran every day, that is about 255 million bottles a year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "calm",
+          "things": [],
+          "view": "ms",
+          "picture": "factory making more bottles",
+          "move": "orbit",
+          "card": {
+            "text": "ABOUT 255 MILLION",
+            "kind": "screen",
+            "sub": "BOTTLES IF IT RAN ALL YEAR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "If each bottle is about 12 centimeters tall, one day stacks about 84 kilometers high.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "dazed",
+          "things": [],
+          "view": "face",
+          "picture": "tower of bottles",
+          "move": "fly",
+          "card": {
+            "text": "ABOUT 84 KM",
+            "kind": "screen",
+            "sub": "IF A BOTTLE IS 12 CM"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is about 9.5 Mount Everests.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "mountain",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "mountain",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "mountain",
+          "move": "push",
+          "card": {
+            "text": "ABOUT 9.5 EVERESTS",
+            "kind": "screen",
+            "sub": "STACKED ON EACH OTHER"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Sports Illustrated: Tabasco savors its hot history (CEO Tony Simmons, 2019)",
+      "url": "https://www.si.com/golf/travel/feature-2019-06-21-tabasco-savors-hot-history"
+    }
+  ],
+  "brand": {
+    "name": "Tabasco",
+    "colors": [
+      "#d8232a",
+      "#1f6b3a",
+      "#f5e6c8",
+      "#ffffff"
+    ],
+    "props": [
+      "bottle"
+    ],
+    "wall_text": [
+      "TABASCO",
+      "PEPPER SAUCE"
+    ],
+    "hq": "factory",
+    "centerpiece": "bottle",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}

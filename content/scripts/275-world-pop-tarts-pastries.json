@@ -1,0 +1,205 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "images": {},
+  "look": "afterhour",
+  "id": "275",
+  "slug": "world-pop-tarts-pastries",
+  "company": "Pop-Tarts",
+  "title": "3 Billion Pop-Tarts in a Year",
+  "name_card": "What if you lined up a year of Pop-Tarts",
+  "name_sub": "Pop-Tarts, about 3 billion in 2022",
+  "description": "What if you laid a year of Pop-Tarts end to end? Americans bought about three billion Pop-Tarts in 2022, with about $978 million in U.S. sales (CNBC, citing Circana). The 2022 figure is the latest we checked. Our math, a made-up way to picture it: 3,000,000,000 / 365 = about 8 million a day, and 3,000,000,000 / 31,536,000 seconds = about 95 a second. At an assumed 10 cm long each (our estimate of one pastry, not a Kellanova figure): 3,000,000,000 x 10 cm = about 300,000 km, about 7.5 trips around the Earth (40,075 km each).\n\nSources:\n- CNBC: Why America will never give up on Kellogg's Pop-Tarts (Dec 22, 2023): https://www.cnbc.com/2023/12/22/why-america-will-never-give-up-on-kelloggs-pop-tarts.html\n\n#shorts #poptarts #breakfast #whatif #howtheymakemoney",
+  "tags": [
+    "poptarts",
+    "breakfast",
+    "kellanova",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time the toaster pops, remember:",
+  "cta": "Frosted or plain? Pick one.",
+  "cta_question": "Frosted or plain?",
+  "first_comment": "Going with frosted. Frosted or plain? 👇",
+  "hud_label": "POP-TARTS BOUGHT IN 2022",
+  "hero": {
+    "skin": "c68642",
+    "hair": "short",
+    "hair_color": "1d140e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "1b3f94",
+    "pants": "2b2f3a",
+    "shoes": "ffffff",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "Americans bought about 3 billion Pop-Tarts in 2022.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "pile of boxes",
+          "move": "push",
+          "card": {
+            "text": "3 BILLION",
+            "kind": "screen",
+            "sub": "POP-TARTS IN 2022"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is about 8 million Pop-Tarts every day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "kitchen",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "kitchen",
+          "mood": "calm",
+          "things": [],
+          "view": "ms",
+          "picture": "factory making more boxes",
+          "move": "orbit",
+          "card": {
+            "text": "8 MILLION",
+            "kind": "screen",
+            "sub": "POP-TARTS A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "And about 95 every single second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "nervous",
+          "things": [],
+          "view": "cu",
+          "picture": "giant clock",
+          "move": "orbit",
+          "card": {
+            "text": "95 A SECOND",
+            "kind": "screen",
+            "sub": "EVERY SECOND"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "If each Pop-Tart is about 10 centimeters long, a year of them makes about 300,000 kilometers.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "dazed",
+          "things": [],
+          "view": "face",
+          "picture": "row of boxes stretching away",
+          "move": "fly",
+          "card": {
+            "text": "ABOUT 300,000 KM",
+            "kind": "screen",
+            "sub": "IF A POP-TART IS 10 CM"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That wraps around the Earth about 7.5 times.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "ring of boxes round the Earth",
+          "move": "orbit",
+          "card": {
+            "text": "ABOUT 7.5 LAPS",
+            "kind": "screen",
+            "sub": "AROUND EARTH"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "CNBC: Why America will never give up on Kellogg's Pop-Tarts (citing Circana)",
+      "url": "https://www.cnbc.com/2023/12/22/why-america-will-never-give-up-on-kelloggs-pop-tarts.html"
+    }
+  ],
+  "brand": {
+    "name": "Pop-Tarts",
+    "colors": [
+      "#1b3f94",
+      "#d7141a",
+      "#f6c342",
+      "#ffffff"
+    ],
+    "props": [
+      "box"
+    ],
+    "wall_text": [
+      "POP-TARTS",
+      "TOASTER PASTRIES"
+    ],
+    "hq": "factory",
+    "centerpiece": "box",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}
