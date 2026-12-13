@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { toonMat, glowMat, outline, seeded, canvasTex } from "./common";
 import { makeThing } from "./things3d";
+import type { Char } from "./char";
 
 type V3 = [number, number, number];
 export type UnitsSpec = { thing: string; count: number; fill?: boolean; u0: number; u1: number; rig: number; old?: boolean };
@@ -17,8 +18,20 @@ export type Pov3 = {
   root: THREE.Group; lights: THREE.Light[]; bg: string; fog?: THREE.Fog;
   /** camera for the shot-local progress u (0..1) */
   cam: (u: number) => CamOut;
+  /** WORLD plan-time framing (pipeline/world_plan.py): swap the composition of part `i` of the shared world, so the planner can measure the camera it would get */
+  /** plan-time act phase of a line (seconds added to the hero's act clock) */
+  setPhase?: (line: number, ph: number) => void;
+  /** plan-time camera distance factor of a line's wide (python world_plan wk): the planner measures several distances in ONE render */
+  setWk?: (line: number, wk: number) => void;
+  /** plan-time camera azimuth offset of part `i` (radians, a wide shot's side of the pad) */
+  setOff?: (i: number, off: number) => void;
+  setComp?: (i: number, comp: { bg: string; h: string; pos: string; size: string } | undefined) => void;
   /** pose everything for the shot-local u; camera = where the lens is (billboards face it) */
   tick: (u: number, camPos: THREE.Vector3) => void;
+  /** WORLD format (round 3): what the render probe measures for shot-local u (the active hero of the shared world, its label, every sign) */
+  /** WORLD: hide signs that would be drawn partly outside the frame (called with the final camera) */
+  fit?: (cam: THREE.Camera) => void;
+  probe?: (u: number) => { line: number; hero?: Char; pose: string; poseAt: (tl: number) => void; label?: THREE.Object3D; signs: THREE.Object3D[] };
 };
 
 const T = toonMat;

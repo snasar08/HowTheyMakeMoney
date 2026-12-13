@@ -506,7 +506,7 @@ const B: Record<ThingName, Builder> = {
     cy(g, 0.012, 0.012, 0.01, "#9aa3b5", -0.15, 0.1, 0.1, [PI / 2, 0, 0], 14);  // power button
     const led = bx(g, 0.05, 0.008, 0.008, glowMat("#38bdf8", 2.2), 0.07, 0.07, 0.1);
     // the pad: dark grey body so it contrasts, clear handles, two light sticks, four coloured buttons, a d-pad
-    const o = new THREE.Group(); o.position.set(0.12, 0.0, 0.2); o.rotation.y = -0.2; o.scale.setScalar(0.9); g.add(o);
+    const o = new THREE.Group(); o.name = "pad"; o.position.set(0.12, 0.0, 0.2); o.rotation.y = -0.2; o.scale.setScalar(0.9); g.add(o);
     sp(o, 0.05, "#4b5163", 0, 0.03, 0, [1.35, 0.5, 0.85], 20);
     for (const s of [-1, 1]) { const h = sp(o, 0.034, "#2d313d", s * 0.068, 0.022, 0.034, [0.8, 0.62, 1.7], 14); h.rotation.y = s * 0.4; }
     for (const s of [-1, 1]) { cy(o, 0.014, 0.014, 0.016, "#d8dde8", s * 0.026, 0.062, 0.012, undefined, 14); }
@@ -1451,7 +1451,7 @@ export const isCodeThing = (name: string) => Object.prototype.hasOwnProperty.cal
 
 /** code-built things win; then the CC0 model library (models.ts, must be preloaded); else a word sign. size = height
  *  for code-built things, longest side for library models */
-export const makeThing = (name: string, opts: { color?: string; text?: string } = {}): Thing => {
+export const makeThing = (name: string, opts: { color?: string; text?: string; flat?: boolean } = {}): Thing => {
   if (!isCodeThing(name)) {
     if (hasModel(name)) {
       const m = makeModelGroup(name);
@@ -1471,6 +1471,15 @@ export const makeThing = (name: string, opts: { color?: string; text?: string } 
     me.geometry.computeBoundingBox(); tmp.copy(me.geometry.boundingBox!).applyMatrix4(me.matrixWorld); box.union(tmp);
   });
   if (box.isEmpty()) box.set(new THREE.Vector3(), new THREE.Vector3(0, 0.1, 0));
+  const size0 = Math.max(0.01, box.max.y - box.min.y);
+  if (opts.flat && b.g.children.length === 1 && (b.g.children[0] as THREE.Group).isGroup) {
+    // Dec 11 w18 (switch w17 sheet: stacked consoles each carried the display tilt (0.5 rad, yaw -0.35) = a zig-zag of copies at angles): a STACKED copy lies flat and square (one wrapper group = the display tilt: zeroed), grounded again; `size` stays the tilted height so the copy keeps its scale
+    b.g.children[0].rotation.set(0, 0, 0); b.g.updateMatrixWorld(true); box.makeEmpty();
+    b.g.traverse((o) => { const me = o as THREE.Mesh; if (!me.isMesh || (me.parent as THREE.Mesh)?.isMesh) return; let p: THREE.Object3D | null = me; let skip = false; while (p) { if (p.userData.skip) skip = true; p = p.parent; } if (skip || !me.visible) return; me.geometry.computeBoundingBox(); tmp.copy(me.geometry.boundingBox!).applyMatrix4(me.matrixWorld); box.union(tmp); });
+    if (box.isEmpty()) box.set(new THREE.Vector3(), new THREE.Vector3(0, 0.1, 0));
+    b.g.position.y -= box.min.y;
+    return { root, size: size0, tick: b.tick };
+  }
   b.g.position.y -= box.min.y;
-  return { root, size: Math.max(0.01, box.max.y - box.min.y), tick: b.tick };
+  return { root, size: size0, tick: b.tick };
 };

@@ -1,0 +1,205 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "images": {},
+  "look": "afterhour",
+  "id": "278",
+  "slug": "world-jelly-belly-beans",
+  "company": "Jelly Belly",
+  "title": "1,680 Jelly Belly Beans a Second",
+  "name_card": "What if Jelly Belly never stopped for a day",
+  "name_sub": "Jelly Belly, 1,680 jelly beans a second",
+  "description": "What if the Jelly Belly factory never stopped for a day? Jelly Belly's own factory page says it crafts 1,680 Jelly Belly jelly beans per second. The real factory runs weekdays and slows after 1 p.m., so this is a made-up picture of a nonstop day. Our math: 1,680 x 3,600 = about 6 million an hour, and 1,680 x 86,400 seconds = about 145 million in 24 hours. At an assumed 2 cm long each (our estimate of one bean, not a Jelly Belly figure): 145,152,000 x 2 cm = about 2,900 km a day, so about 14 days nonstop to reach 40,075 km, once around the Earth.\n\nSources:\n- Jelly Belly: Factory page (We craft 1,680 Jelly Belly jelly beans per second): https://www.jellybelly.com/factory\n\n#shorts #jellybelly #candy #whatif #howtheymakemoney",
+  "tags": [
+    "jellybelly",
+    "candy",
+    "jellybeans",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time you grab a handful of jelly beans, remember:",
+  "cta": "Buttered popcorn or cherry? Pick one.",
+  "cta_question": "Popcorn or cherry?",
+  "first_comment": "Going with cherry. Popcorn or cherry? 👇",
+  "hud_label": "JELLY BELLY BEANS A SECOND",
+  "hero": {
+    "skin": "563420",
+    "hair": "short",
+    "hair_color": "1d140e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "7b2d8e",
+    "pants": "2b2f3a",
+    "shoes": "ffffff",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "Jelly Belly says its factory crafts 1,680 jelly beans every second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "pile of candy",
+          "move": "push",
+          "card": {
+            "text": "1,680 A SECOND",
+            "kind": "screen",
+            "sub": "JELLY BELLY BEANS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is about 6 million jelly beans every hour.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "kitchen",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "kitchen",
+          "mood": "calm",
+          "things": [],
+          "view": "ms",
+          "picture": "factory making more candy",
+          "move": "orbit",
+          "card": {
+            "text": "6 MILLION",
+            "kind": "screen",
+            "sub": "BEANS AN HOUR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "And about 145 million if it never stopped for a whole day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "nervous",
+          "things": [],
+          "view": "cu",
+          "picture": "tower of candy",
+          "move": "orbit",
+          "card": {
+            "text": "145 MILLION",
+            "kind": "screen",
+            "sub": "BEANS IN 24 HOURS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "If each bean is about 2 centimeters long, one day of them makes about 2,900 kilometers.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "dazed",
+          "things": [],
+          "view": "face",
+          "picture": "row of candy stretching away",
+          "move": "fly",
+          "card": {
+            "text": "ABOUT 2,900 KM",
+            "kind": "screen",
+            "sub": "IF A BEAN IS 2 CM"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Run it nonstop for about 14 days, and the beans wrap around the Earth once.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "ring of candy round the Earth",
+          "move": "orbit",
+          "card": {
+            "text": "ABOUT 14 DAYS",
+            "kind": "screen",
+            "sub": "TO WRAP THE EARTH"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Jelly Belly: Factory page (1,680 jelly beans per second)",
+      "url": "https://www.jellybelly.com/factory"
+    }
+  ],
+  "brand": {
+    "name": "Jelly Belly",
+    "colors": [
+      "#d71920",
+      "#fdb913",
+      "#6cb33f",
+      "#7b2d8e"
+    ],
+    "props": [
+      "candy"
+    ],
+    "wall_text": [
+      "JELLY BELLY",
+      "JELLY BEANS"
+    ],
+    "hq": "factory",
+    "centerpiece": "candy",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}

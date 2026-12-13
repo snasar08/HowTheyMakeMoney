@@ -144,6 +144,37 @@ The picture is a real little 3D world and the camera travels through it. Write s
   scene, written letter by letter on their word; numbers count up on the board. There is no top title, no name banner and no label
   card after frame 0, so do not rely on them: say the name and the number in the sentence. Captions are 1-3 big white words.
 
+
+## 2c. WORLD format (`"format": "world"`, what-if Shorts; `python -m pipeline.lint` = lint_world is the judge)
+- One sentence = one toon entry with `"picture"` (what the shot literally shows) + `"move"` (push / orbit / pullout / fly). No picture twice: every sentence needs a DIFFERENT picture.
+- Picture word -> piece: ring/lap/orbit = a ring round the Earth; globe/earth/planet/tape = the Earth; pile/mountain/heap/billion = a pile of the story prop; row/line/road/queue = a row;
+  stack/tower/tall = a tower; or one library THING (rocket, moon, mountain, clock, factory, truck, plane, tv, trophy ...). Name the story prop in the word ("row of crayons").
+  A question line ("what if ...") shows a pile. Unknown word = FAIL "MISSING library parts" (it lists the nearest parts: pick one or build it, ROUTINE 6b).
+- Props: `brand.props` / `centerpiece` must be library props (can, donut, brick, candy, cookie, coin, card, box, gpu, crayon, bottle, or a thing). Colours + plain text only, never a logo.
+- The label is the number the sentence SAYS (verbatim, <= 22 chars, "1,100 KM"), and the picture must show what it counts: distance -> row / tower / Earth / ring / Moon / rocket / plane / mountain;
+  money -> pile / chart / goldbar; count (million, billion) -> pile / row / tower / factory. A distance after another distance needs a picture that can draw both in proportion (row / tower / Earth / mountain).
+- A distance >= 100 km is drawn from orbit (the Earth with your row on it): lint WARNS what it replaced and what it shows. Move `fly` / `orbit` etc. are free; moon / rocket lines are always `push`.
+- NUMBER HONESTY (Dec 12, channel rule: never invent numbers): a distance or lap count drawn from a row / ring / tower of the story prop is COUNT x ONE ITEM'S SIZE, an estimate. Say it: (1) the sentence has "about" / "roughly" / "nearly", (2) the card says ABOUT (or ~, or OUR MATH) in its text or sub, (3) the ONE item's size is said in the narration on or before that line, with its assumption ("If each shoe is about 30 centimeters long, two billion shoes toe to heel make about 600,000 kilometers."), (4) the description says where the size comes from ("assumed ... our estimate, not a <brand> figure", or a size source). Earth / Moon / Everest distances are facts and need none of this. `lint_world` -> number_honesty errors.
+- `first_comment` must pick a side: "Going with Coke. Coke or Pepsi? 👇" (or "<A> for me: <fact from the script>.").
+- Good (Crayola): `{"picture": "row of crayons stretching away", "move": "fly"}` on "End to end, one day of crayons is about 1,100 kilometers." (label 1,100 KM, row of the real crayons on the globe).
+
+## 2e. WORLD skeletons (Dec 13 w59, Sam: no Short may look like another; own angle, not one template)
+Every WORLD script has `"skeleton": "<id>"` (lint: id >= 280; it must differ from the last 3 world scripts that carry one: look at the newest `content/scripts/*-world-*`). Do NOT write "N a year -> per day -> per second -> a row -> times round the Earth" unless the skeleton is eat_year. Real sourced numbers only; assumptions said out loud (NUMBER HONESTY); kid-safe; one number per line.
+- eat_year: you try to eat / use a year's worth. Lines: the yearly count; what ONE day of it is for you (a pile on the table); how many years / lifetimes it would take you; the body or the bill; the payoff. Pictures: pile, clock, chart, factory.
+- journey: follow ONE item from the first step to your hand. Lines: where it starts (factory), each leg with a distance or time (truck, plane, ship, shelf), the day count, the price at the end. Pictures: factory, truck / plane / yacht (distance), line, pile. Needs a sourced route or an honest "about".
+- compare_huge: measure it against something you know (a stadium, a house, the Eiffel Tower, an ocean). Lines: one item's size, how many fill the big thing, then a bigger thing, the surprise. Name the big thing in the narration and the picture word (stadium, house, eiffeltower, mountain).
+- your_town: it all happens in your town / house / street. Lines: the street outside, how many per house, what your kitchen / garage holds, the school bus, the town hall. Pictures: house, pile, stack, truck.
+- timeline: since the start. Lines: the year it began and the first batch, a middle milestone, the total so far, today's rate, the next milestone. Pictures: chart, clock, stack, pile; every year from a real dated source.
+- race: you race a famous thing (a rocket, a plane, a horse, a record). Lines: their number, yours, the gap, who is ahead after a day, a week, the finish. Pictures: rocket / plane / horse / car (distance), line, clock, chart.
+A skeleton twice within 3 world scripts is a lint ERROR. The opening line differs too (not always "In <year>, <brand> said ...").
+
+## 2f. WORLD Shorts must be FUN (Dec 13 w61, Sam: fun, not just facts). Lint ERROR for world ids >= 283 without all three beats
+Mark them on the toon entries (`"arc"`), then the GAG line also names its act (`"gag"`):
+- `"arc": "hook"` on line 1: a vivid what-if or picture ("Picture every Barbie ever sold stacked head to toe"), NOT a bare number.
+- `"arc": "gag"` + `"gag": "topple" | "buried" | "overflow"` on at least one MIDDLE line, a joke that comes FROM the line: topple = the tower / pile topples onto him, buried = the copies rain into a heap behind him (he gives up), overflow = the vehicle is far too small and the copies spill over its sides. The renderer draws it (worldpic.ts gagFx, copies fall behind / beside him, his work is untouched); the look planner keeps the picture you wrote on a gag line (use a `tower of ... stacked up` / `pile of ...` / `truck` word that fits the gag).
+- `"arc": "payoff"` on the LAST line: a punchline (the joke lands, a callback), not just the final number.
+5-6 lines in all. Kid-safe jokes, numbers real with a source, estimates hedged (2c / NUMBER HONESTY).
+
 ## 3. How to WRITE a story Short (the moves)
 - Second person, present tense, the whole way: "You are X, the [role], and you are the king of [world]." Identity and
   status in the first 2 sentences. No setup before it.
@@ -316,3 +347,15 @@ Format `pov` (Nov 23): follow what happens to ONE ordinary money action, step by
 - Gate: lint, scene_check, toon_director as in section 8. story_score has a pov branch (story length 42-62 s read 1.2x faster, up to 14 numbers); it still judges hook, turn, pace and ending like any Short.
 
 Mix (Dec 1): about half of every part is athlete-money stories (famous-athlete + sport story-plan, outfit kit): the best of them watch 100%+ and loop (the lane median is lower, about 76%). The other lanes keep their floor of 1 per part, never 0. weekly_plan.md has the exact counts; the queue (pipeline/run.py ATHLETE_SHARE) posts the same ~50/50 split.
+
+## 11. `build` Shorts ("You're X, build Y": one room that keeps getting built)
+Format `build` (Dec 3), 30-45 s, 10-12 lines, "you're X" second person. Same schema as `story`, plus `"format": "build"`, `"story_mode": "build"`, `visual_style: "lowpoly"`, `look: "afterhour"`.
+- Every scene has at least one toon direction and EVERY direction has an `add` or an `act` (nobody idles). `"place": "buildroom"` is the home room; a trip out (`store`, `street`) comes back on the next line.
+- Line 1 opens OUTSIDE (`"place": "street"`, view wide, the building front). The last line is "Congratulations, you've built <X>." (pull-back to outside).
+- `add` = `[{"name": <word>, "at": "p1".."p12" | "wall1".."wall4"}]` and `act` = how the hero uses the newest piece. Use `python -c "from pipeline.room_kits import resolve; print(resolve('soda machine','restaurant'))"` to turn a plain word into a real piece + act. Kits: game_studio, restaurant, store, factory, sports_team, tech_company; unknown words fall back, never fail.
+- Acts: type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc (+ everyday: hand_over, pay_counter, shop_browse, open_door). Floor pieces `p1..p12`, screens/maps `wall1..wall4`.
+- Facts only from real sources, kid-safe, names as text only. Gate: lint (checks idles, outside opening, ending), scene_check, toon_director.
+Example scene: `{"narration": "You need a place where games get made, so you carry in the first desk.", "toon": [{"place": "buildroom", "mood": "happy", "add": [{"name": "desk", "at": "p1"}], "act": "type_code", "view": "wide"}]}`
+
+## 2d. Look variety (Dec 13 w58, Sam: no Short may look like another)
+The planner (pipeline/world_vary.py, scripts with id >= 274 or `"vary": true`; `"picture_lock": true` opts out) chooses each line's picture (heap / tower / row / factory / clock / chart among the ones that still show what the line counts), camera move, backdrop step, scene set and the stage (building shape, time of day, landmarks, scenery) away from the look ledger and the earlier world scripts. Your `picture` / `move` words are only the fallback. The rest is yours: do NOT reuse the same sentence skeleton (N a year -> per day -> per second -> row -> times round the Earth) for every topic; a different story shape is the strongest variety.

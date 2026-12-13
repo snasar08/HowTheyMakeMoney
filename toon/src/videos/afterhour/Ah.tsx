@@ -16,7 +16,9 @@ import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { WORLD_MODELS, WORLD_SETS, loadWorldSky } from "./town";
 import { DRESS_MODELS, DRESSED_SETS } from "./world";   // Dec 1 world look round 1: real sky + skyline + extras around the other sets
-import { KIT_MODELS, KIT_OUTDOOR } from "./kits";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
+import { KIT_MODELS, KIT_OUTDOOR } from "./kits";
+import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
+export type { AhBuildPiece } from "./buildroom";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
 import { ACTS } from "./acts";
 import { SPORTS } from "./acts/sports";
 import { SPORTS2 } from "./acts/sports2";
@@ -24,6 +26,9 @@ import { SPORTS3 } from "./acts/sports3";
 import { SPORTS4 } from "./acts/sports4";
 import { buildPops, tickPops, layoutPops, layoutCards, CARD_FLOOR, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
+import { probeFrame } from "./probe";   // Dec 4 render probe (shared)
+import { buildWorld, WorldFull } from "./worldpic";
+import { WorldCaption, capLayout } from "./worldcap";   // Dec 3 style 3 WORLD
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
 import { PovOverlay, PovHud } from "./pov";
 import { GradeEffect } from "./grade";
@@ -37,14 +42,14 @@ export type FgSpot = { x: number; y: number; d: number };
 export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: number; pose?: Pose; expr?: Expr; exprAt?: [number, Expr][]; fg?: FgSpot };
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
-export type AhShot = { a: number; n: number; set: SetName; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
+export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
-  units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
+  units?: UnitsSpec & { label?: string }; journey?: JourneySpec; /** Dec 3 WORLD format: one continuous-camera world per Short (worldpic.ts) */ world?: { line: number; full: WorldFull }; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
   t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
-type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number };
+type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean; /** WORLD plan-time framing: composition candidates to measure in this one render (pipeline/world_plan.py): {id, part (index into world.full.parts), shot, comp, fracs} */ planProbe?: { id: number; part: number; shot: number; comp: { bg: string; h: string; pos: string; size: string }; fracs: number[]; /** the line's act phase + the compositions of the parts this one's framing depends on */ ph?: number; /** the line's wide camera distance factor */ wk?: number; off?: number; ctx?: [number, { bg: string; h: string; pos: string; size: string }][] }[] };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
 const DEMO: AhShot[] = [   // the reference's first 5 shots (0-6.3 s)
@@ -88,7 +93,7 @@ const shotsFor = (p: AhProps): AhShot[] => {
 const SHOTS_ = shotsFor(PROPS());
 /** every library model the shot list needs: loaded up front so rendering stays deterministic */
 const USES_WORLD = SHOTS_.some((s) => WORLD_SETS.includes(s.set) || DRESSED_SETS.includes(s.set as never) || KIT_OUTDOOR.includes(s.set));
-const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
+const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...(s.build?.pieces ?? []).map((p) => p.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
 export const AH_FRAMES = Math.max(1, ...SHOTS_.map((s) => s.a + s.n));
 
 /** camera presets relative to the subject's head (x, z of the subject; head at y ~1.55 standing, ~1.15 sitting) */
@@ -168,14 +173,14 @@ const ARR_K = 0.75, ARR_LIFT = 2.0, ARR_FRAC = 0.55, ARR_MAXD = 11.5;
 // Dec 1 world look round 4 (mirrored in pipeline/facemap.py ROOM_HALF / MIN_HERO_RENDER, checked by pipeline/guard_layout.py):
 // enclosed rooms: |camera x| stays inside the side walls (198 bathroom: a swung camera ended up behind the wall: only a wall in frame);
 // minimum hero size: feet to hair top is at least MIN_HERO of the frame height (0.2 on the arrival crane): the camera dollies in along the camera->hero ray.
-const ROOM_HALF: Record<string, number> = { arcade: 6.6, bathroom: 4.2, garage: 3.9, classroom: 5.6, office: 5.1, diner: 4.6, lab: 5.1, gym: 7.6, studio: 7.6, mansion: 7.1, store: 6.6, boardroom: 5.2, street: 4.3, town: 4.3 };   // Dec 5 p4 (122: 'empty' 19 frames, camera inside a shop wall): the street / town buildings start at |x| 5.6 (town.ts wallL)
+const ROOM_HALF: Record<string, number> = { arcade: 6.6, bathroom: 4.2, garage: 3.9, classroom: 5.6, office: 5.1, diner: 4.6, lab: 5.1, gym: 7.6, studio: 7.6, mansion: 7.1, store: 6.6, boardroom: 5.2, buildroom: 7.4, street: 4.3, town: 4.3 };   // Dec 5 p4 (122: 'empty' 19 frames, camera inside a shop wall): the street / town buildings start at |x| 5.6 (town.ts wallL)
 
 // round 4: one dominant colour mood per place (grade.ts multiplies the picture by it) + how much window-shaft / haze the place gets
 const WARM_M: [number, number, number] = [1.09, 1.0, 0.86], COOL_M: [number, number, number] = [0.9, 1.0, 1.1], VIO_M: [number, number, number] = [1.0, 0.9, 1.12];
 const MOOD_NONE = { t: [1, 1, 1] as [number, number, number], beam: 0.3 };
 const MOOD: Record<string, { t: [number, number, number]; beam: number }> = {
   office: { t: WARM_M, beam: 1 }, store: { t: WARM_M, beam: 1 }, diner: { t: WARM_M, beam: 1 }, mansion: { t: WARM_M, beam: 1 }, kitchen: { t: WARM_M, beam: 1 }, classroom: { t: WARM_M, beam: 1 },
-  stall: { t: WARM_M, beam: 0.7 }, studio: { t: WARM_M, beam: 0.8 }, gym: { t: WARM_M, beam: 0.7 }, town: { t: WARM_M, beam: 0.6 }, farm: { t: WARM_M, beam: 0.6 }, beach: { t: WARM_M, beam: 0.6 },
+  stall: { t: WARM_M, beam: 0.7 }, buildroom: { t: WARM_M, beam: 0.6 }, studio: { t: WARM_M, beam: 0.8 }, gym: { t: WARM_M, beam: 0.7 }, town: { t: WARM_M, beam: 0.6 }, farm: { t: WARM_M, beam: 0.6 }, beach: { t: WARM_M, beam: 0.6 },
   lab: { t: COOL_M, beam: 0.8 }, bathroom: { t: COOL_M, beam: 0.9 }, garage: { t: COOL_M, beam: 0.9 }, boardroom: { t: WARM_M, beam: 0.9 }, factory: { t: COOL_M, beam: 0.8 }, showroom: { t: COOL_M, beam: 0.8 },
   throne: { t: VIO_M, beam: 0.5 }, stage: { t: VIO_M, beam: 0.4 }, street: { t: VIO_M, beam: 0.3 }, space: { t: VIO_M, beam: 0.2 },
 };
@@ -190,12 +195,12 @@ function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: numb
   const k = Math.max(0.5, frac / target), cy = rootY + (hy + 0.45) / 2;
   return [sp[0] + (pos[0] - sp[0]) * k, cy + (pos[1] - cy) * k, sp[2] + (pos[2] - sp[2]) * k];
 }
-const ordinaryShot = (s: AhShot) => !s.act && !s.hud && !s.units && !s.journey && !s.cam;
-export const fovOf = (s: AhShot): number => !ordinaryShot(s) ? (s.view === "face" ? 38 : s.act ? 44 : 40) : s.view === "face" ? 38 : FAR_FOV.has(s.view ?? "") ? 54 : MID_FOV.has(s.view ?? "") ? 46 : 40;
+const ordinaryShot = (s: AhShot) => !s.act && !s.hud && !s.units && !s.journey && !s.cam && !s.world;
+export const fovOf = (s: AhShot): number => s.world ? 44 : !ordinaryShot(s) ? (s.view === "face" ? 38 : s.act ? 44 : 40) : s.view === "face" ? 38 : FAR_FOV.has(s.view ?? "") ? 54 : MID_FOV.has(s.view ?? "") ? 46 : 40;
 /** push / pull / crane, by the shot's start frame (deterministic, mirrored in facemap._move_of) */
 const moveOf = (s: AhShot): "push" | "pull" | "crane" => { if (MOVE_SKIP.has(s.view ?? "")) return "push"; const h = (s.a * 7 + 3) % 10; return h < 5 || h === 9 ? "push" : h < 7 ? "pull" : "crane"; };
 
-type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */; pops?: PopObj[] };
+type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */; pops?: PopObj[]; pieces?: BuildPiece[]; bsol?: Map<string, BuildSol> /* Dec 3 BUILD */ };
 const BUILT = new Map<number, Built>();
 const spotOf = (b: { spots: Record<string, V3> }, at: string | V3 | undefined): V3 => (Array.isArray(at) ? at : at && b.spots[at] ? b.spots[at] : [0, 0, 0]);
 
@@ -334,6 +339,12 @@ const fitInFrame = (s: AhShot, viewName: string | undefined, headY: number, root
 
 const build = (k: number, s: AhShot): Built => {
   const hit = BUILT.get(k); if (hit) return hit;
+  if (s.world) {   // Dec 3 WORLD format: every shot of the Short is a window on ONE world with ONE continuous camera
+    const p3 = buildWorld(s.world.full, s.a, s.n), root = new THREE.Group();
+    root.add(p3.root); p3.lights.forEach((l) => root.add(l));
+    const nb: Built = { root, chars: [], things: [], bg: p3.bg, fog: p3.fog, spots: {}, hide: [], instHide: [], setRoot: p3.root, setLights: p3.lights, pov3: p3 };
+    BUILT.set(k, nb); return nb;
+  }
   if (s.units || s.journey) {   // POV shots without a hero: a row of objects / a flythrough (pov3d.ts)
     const p3 = s.units ? buildUnits(s.units) : buildJourney(s.journey!), root = new THREE.Group();
     root.add(p3.root); p3.lights.forEach((l) => root.add(l));
@@ -389,6 +400,8 @@ const build = (k: number, s: AhShot): Built => {
     if (!s.act && !t.fg && !t.bg && t.name !== "giantshovel") fitItems.push({ held: !!hero0, pos: th.root.position, hw: Math.max(r, hw0), hh: Math.max(r, hh0), set: (k2) => { th.root.userData.base *= k2; th.root.scale.setScalar(th.root.userData.base); } });
     return th;
   });
+
+  const pieces = s.build ? buildPieces(root, set.spots as Record<string, V3>, s.build) : undefined;   // Dec 3 BUILD: the room so far
 
   // the act: built once with the shot (props, opponents), ticked every frame
   let run: ActRun | undefined, view: string | undefined, hide: THREE.Object3D[] = [], instHide: InstHide[] = [];
@@ -464,13 +477,14 @@ const build = (k: number, s: AhShot): Built => {
   }
   let conf: THREE.InstancedMesh | undefined;   // Nov 29 edit style: confetti behind the hero on a win
   if (s.fx === "confetti" && !s.act) { conf = makeConfetti(); root.add(conf); }
-  const b: Built = { root, chars, things, bg: set.bg, fog: set.fog, spots: set.spots as Record<string, V3>, coinGeo, cardMs, conf, run, view, setRoot: set.root, setLights: set.lights, hide, instHide, pops };
+  const b: Built = { root, chars, things, bg: set.bg, fog: set.fog, spots: set.spots as Record<string, V3>, coinGeo, cardMs, conf, run, view, setRoot: set.root, setLights: set.lights, hide, instHide, pops, pieces, bsol: pieces ? new Map() : undefined };
   BUILT.set(k, b); return b;
 };
 
 const Inner: React.FC = () => {
   const f = useCurrentFrame();
   const { camera, scene, gl } = useThree();
+  const planRT = React.useRef<THREE.WebGLRenderTarget | null>(null);
   const fx = useMemo(() => ({
     lens: new LensBlur({ maxCoC: 36, nearScale: 1.0 }),
     bloom: new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.4, luminanceThreshold: 0.95, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.6 }),
@@ -502,7 +516,7 @@ const Inner: React.FC = () => {
   // refgap round 3: transitions are camera moves, not hard cuts. Same set: the camera glides from where the last shot ended (ease-out burst + motion blur).
   // Different set: a whip pan (the last/first 4 frames swing right, blurred) so the cut hides inside the blur. Acts, POV rigs and explicit cams keep their own motion.
   const prevS = k > 0 ? SHOTS_[k - 1] : undefined, nextS = SHOTS_[k + 1];
-  const plain = (x?: AhShot) => !!x && !x.act && !x.units && !x.journey && !x.hud, whippable = (x?: AhShot) => !!x && !x.units && !x.journey && !x.hud;
+  const plain = (x?: AhShot) => !!x && !x.act && !x.units && !x.journey && !x.hud && !x.world, whippable = (x?: AhShot) => !!x && !x.units && !x.journey && !x.hud && !x.world;
   // Nov 29 edit style: a whip (5 frames out + 5 in) hides the cut between different sets AND between most views of one set; the rest keep the glide
   const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq) || !!q.hit);   // Dec 1: the cut after the hook title is always a whip (the title leaves with a hit)
   const sinceA = f - s.a, whipIn = sinceA < WHIP_F && pairWhip(prevS, s, k);
@@ -539,6 +553,8 @@ const Inner: React.FC = () => {
     const k2 = th.root.userData.pop ? (u2 <= 0 ? 0.001 : 1 + 2.2 * (u2 - 1) ** 3 + 1.2 * (u2 - 1) ** 2) : 1;
     th.root.scale.setScalar(base * Math.max(0.001, k2)); th.tick?.(tl);
   });
+  // Dec 3 BUILD: the new pieces pop in (a later shot of the same line already has them)
+  if (b.pieces) tickPieces(b.pieces, s.build?.add ?? -1, !(prevS && prevS.a + prevS.n === s.a && prevS.set === s.set && prevS.build && prevS.build.add === s.build?.add && prevS.build.pieces.length === s.build?.pieces.length), ts);
   // Nov 29 edit style: cards pop in (back-eased), plain numbers tick up from 85% in ~1 s then hold, and the beat's ONE effect plays:
   // bloom = glow on the pop-in, slam = scale punch + small camera shake, confetti = chips falling behind the hero
   fx.bloom.intensity = 0.22;
@@ -583,6 +599,10 @@ const Inner: React.FC = () => {
     const hy = (bb.chars[ss.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55;   // tall people (height 1.3) carry the head higher
     const rootY = subj?.pose === "sit" ? Math.max(0, sp[1] - 0.55) : sp[1], drop = rootY + (subj?.pose === "sit" ? 0 : hy - 1.55);
     const V = zoomV(ss.cam ? { ...ss.cam, blur: 4 } : VIEWS[(bb.view && VIEWS[bb.view] ? bb.view : ss.view) ?? "ms"] ?? VIEWS.ms, ss.act);
+    if (bb.pieces && bb.bsol && !ss.cam && !ss.act && !ss.hud && subj && !subj.fg && subj.pose !== "sit") {   // Dec 3 BUILD: hero AND the newest piece in frame
+      const bc = buildCam(bb.bsol, ss.view ?? "ms", ss.a, ss.build?.add ?? -1, [sp[0], rootY, sp[2]], hy, fovOf(ss), bb.pieces, uu);
+      if (bc) return { pos: bc.pos, look: bc.look, blur: V.blur };
+    }
     const off = (p: V3): V3 => (ss.cam ? p : [p[0] + sp[0], p[1] + drop, p[2] + sp[2]]);
     let pos = off(lerp(V.from, V.to, uu)), look = off(V.look);
     // refgap round 9: the reference camera never rests: every ordinary hold keeps a slow push-in plus a sideways truck (parallax), with an ease-out burst at the start
@@ -629,7 +649,7 @@ const Inner: React.FC = () => {
   let blur = cur.blur;
   const ul = (f - s.a) / Math.max(1, s.n - 1);   // linear 0..1 inside the shot (the POV rigs ease for themselves)
   if (b.pov3) { const c3 = b.pov3.cam(ul); pos = [...c3.from] as V3; look = [...c3.look] as V3; blur = c3.blur; }
-  cam.fov = fovOf(s); cam.near = 0.1; cam.far = 400; cam.updateProjectionMatrix();
+  cam.fov = fovOf(s); cam.near = 0.1; cam.far = s.world ? 2000 : 400; cam.updateProjectionMatrix();
   cam.position.set(...pos); cam.lookAt(...look);
   if (s.hud?.shift) {   // the math cards cover the top: pan the whole picture down by a fraction of the frame height
     const d = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]), dy = s.hud.shift * 2 * d * Math.tan((cam.fov * Math.PI) / 360);
@@ -796,6 +816,32 @@ const Inner: React.FC = () => {
   scene.background = new THREE.Color(b.bg);
   scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
   { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
+  if (s.world) { fx.grade.mood = [1, 1, 1]; fx.grade.beam = 0; fx.grade.phase = 0.1; fx.grade.edge = 0; fx.vig.darkness = 0; } else { fx.grade.edge = 0.28; fx.vig.darkness = 0.5; }   // Dec 7: a lit daytime world: no violet shadows, no vignette
+  if (b.pov3?.fit && s.world) b.pov3.fit(cam);   // WORLD: a sign cut by the frame edge is hidden (never COC / OCA-COLA)
+  if (PROPS().probe && b.pov3?.probe && s.world) {   // WORLD (round 3): the active hero lives in the shared world scene, not in b.chars
+    const w = b.pov3.probe(ul), fr = f;
+    { const cl = w.label ? capLayout(w.label) : undefined; probeFrame({ frame: f, shot: k, n: s.n, scene, cam: cam as THREE.PerspectiveCamera, hero: w.hero, heroPose: w.pose, poseAt: (tt) => w.poseAt(fr + (tt - tl) * 30), tl, cards: [], insert: w.kind === "insert", world: { cap: cl ? { rect: cl.rect, capH: cl.capH } : undefined, signs: w.signs, line: w.line, kind: w.kind, act: w.act, yaw: w.yaw, payoff: w.payoff, q: w.q, tools: w.tools, ground: w.ground } }); }
+    // WORLD plan-time framing: the world core is shared by every shot, so ONE render measures any number of (shot, composition) candidates: swap the part's comp, place the camera at the gate frames of that shot, probe
+    const pp = PROPS().planProbe;
+    if (pp && b.pov3.setComp) for (const c of pp) {
+      const sc = SHOTS_[c.shot]; if (!sc) continue;
+      for (const [pi, cc] of c.ctx ?? []) b.pov3.setComp(pi, cc);
+      b.pov3.setComp(c.part, c.comp ?? undefined); if (c.off !== undefined && b.pov3.setOff) b.pov3.setOff(c.part, c.off); if (c.ph !== undefined && b.pov3.setPhase) b.pov3.setPhase(sc.world?.line ?? 0, c.ph); if (c.wk !== undefined && b.pov3.setWk) b.pov3.setWk(sc.world?.line ?? 0, c.wk);
+      for (const fq of c.fracs) {
+        const f2 = sc.a + Math.floor(sc.n * fq), u2 = (f2 - s.a) / Math.max(1, s.n - 1), tl2 = (f2 - sc.a) / 30, c3 = b.pov3.cam(u2);
+        cam.position.set(...c3.from); cam.lookAt(...c3.look); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+        b.pov3.tick(u2, cam.position); if (b.pov3.fit) b.pov3.fit(cam);
+        // Dec 11 (repeated_shot at plan time): the 32x57 grayscale the SSIM repeat gate compares, from the raw scene (no grade / caption: those are the same on every shot). Logged as PLANPIX, merged into the probe by planprobe.mjs
+        { const W = 32, H = 57, rt = (planRT.current ??= new THREE.WebGLRenderTarget(W, H)), px = new Uint8Array(W * H * 4), old = gl.getRenderTarget();
+          gl.setRenderTarget(rt); gl.render(scene, cam); gl.readRenderTargetPixels(rt, 0, 0, W, H, px); gl.setRenderTarget(old);
+          let g = ""; for (let y = H - 1; y >= 0; y--) for (let x = 0; x < W; x++) { const o = (y * W + x) * 4; g += String.fromCharCode(33 + Math.min(90, Math.round((0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]) / 255 * 90))); }
+          console.log("PLANPIX " + JSON.stringify({ cand: c.id, f: f2, px: g })); }
+        const w2 = b.pov3.probe(u2); 
+        const cl2 = w2.label ? capLayout(w2.label) : undefined;
+        probeFrame({ frame: f2, shot: c.shot, n: sc.n, cand: c.id, scene, cam: cam as THREE.PerspectiveCamera, hero: w2.hero, heroPose: w2.pose, poseAt: (tt) => w2.poseAt(f2 + (tt - tl2) * 30), tl: tl2, cards: [], insert: w2.kind === "insert", world: { cap: cl2 ? { rect: cl2.rect, capH: cl2.capH } : undefined, signs: w2.signs, line: w2.line, kind: w2.kind, act: w2.act, yaw: w2.yaw, payoff: w2.payoff, q: w2.q, tools: w2.tools, ground: w2.ground } });
+      }
+    }
+  }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };
 
@@ -829,6 +875,7 @@ export const AhShort: React.FC = () => {
     </ThreeCanvas>}
     {ready && PROPS().pov && <PovOverlay hud={PROPS().pov!} />}
     {ready && PROPS().pov && <UnitLabel />}
+    {ready && SHOTS_.some((x) => x.world) && <WorldCaption lines={(SHOTS_.find((x) => x.world)?.world?.full.lines ?? []).map((l) => ({ a: l.a, n: l.n, label: l.label }))} />}
   </AbsoluteFill>
   );
 };

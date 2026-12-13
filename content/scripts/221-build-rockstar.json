@@ -1,0 +1,370 @@
+{
+  "id": "221",
+  "slug": "build-rockstar",
+  "company": "Rockstar Games",
+  "format": "build",
+  "story_mode": "build",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "status": "draft",
+  "score": 85,
+  "title": "You Build Rockstar: $3.79 Billion in One Day",
+  "name_card": "You are Rockstar Games",
+  "name_sub": "build the biggest game",
+  "description": "You're Rockstar Games, and you build the biggest game ever one piece at a time: a studio, coders, a city map, a motion capture stage, a trailer, pre-orders and launch day. Real facts: Rockstar has 4,711 employees across twelve offices and owns a motion capture studio in Bethpage, New York. Grand Theft Auto VI used more than 50 street artists for murals, had its first trailer on December 4, 2023, sold 32.5 million copies before release, and reached $3.79 billion in day-one retail sales after release on November 19, 2026.\n\nSources:\n- Wikipedia: Rockstar Games: https://en.wikipedia.org/wiki/Rockstar_Games\n- Wikipedia: Grand Theft Auto VI: https://en.wikipedia.org/wiki/Grand_Theft_Auto_VI\n\nNot financial advice.\n\n#shorts #gta6 #rockstar #howtheymakemoney",
+  "tags": [
+    "gta 6",
+    "rockstar games",
+    "take-two",
+    "build",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you wait for a new release, remember:",
+  "cta": "GTA or Minecraft? Comment your pick.",
+  "cta_question": "GTA or Minecraft?",
+  "first_comment": "GTA for me: it made 3.79 billion dollars on day one. GTA or Minecraft? 👇",
+  "hero": {
+    "skin": "d9a577",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "111111",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "ROCKSTAR",
+    "trim": "fcaf17",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Rockstar: build the biggest game ever. First, carry computers into your empty studio.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "ROCKSTAR",
+          "trim": "fcaf17",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "wood_box_large",
+              "at": "p1"
+            }
+          ],
+          "act": "carry_box",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Then add desks, and your coders start typing. Soon Rockstar has 4,711 people in twelve offices.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "ROCKSTAR",
+          "trim": "fcaf17",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "scheme",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p2"
+            },
+            {
+              "name": "pcmonitor",
+              "at": "p2"
+            }
+          ],
+          "act": "type_code",
+          "view": "ms"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p3"
+            },
+            {
+              "name": "pcmonitor",
+              "at": "p3"
+            },
+            {
+              "name": "desk",
+              "at": "p4"
+            },
+            {
+              "name": "pcmonitor",
+              "at": "p4"
+            }
+          ],
+          "view": "wide",
+          "card": {
+            "text": "4,711",
+            "kind": "screen",
+            "sub": "PEOPLE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Now pin up a city map, with murals from over 50 street artists. Then actors in dotted suits perform in your New York motion capture studio.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "ROCKSTAR",
+          "trim": "fcaf17",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "scheme",
+          "add": [
+            {
+              "name": "flatscreen",
+              "at": "wall1",
+              "text": "CITY MAP",
+              "scale": 2.4
+            }
+          ],
+          "act": "point_map",
+          "view": "ms"
+        },
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "k_race_camera_exclusive",
+              "at": "p5"
+            }
+          ],
+          "act": "mocap_suit",
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "In December 2023, you post the first trailer. Before launch, 32.5 million copies are pre-ordered.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "ROCKSTAR",
+          "trim": "fcaf17",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "flatscreen",
+              "at": "wall2",
+              "text": "TRAILER",
+              "scale": 1.8
+            }
+          ],
+          "view": "ms",
+          "card": {
+            "text": "DEC 2023",
+            "kind": "flip",
+            "sub": "FIRST TRAILER"
+          }
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "kitchencounter",
+              "at": "p6"
+            }
+          ],
+          "act": "hand_disc",
+          "view": "ms",
+          "card": {
+            "text": "32.5 MILLION",
+            "kind": "screen",
+            "sub": "PRE-ORDERS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "On November 19, 2026, launch day arrives. Now watch the counter: 3.79 billion dollars in one day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 60,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "ROCKSTAR",
+          "trim": "fcaf17",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "shock",
+          "act": "open_door",
+          "view": "wide",
+          "card": {
+            "text": "2026",
+            "kind": "flip",
+            "sub": "LAUNCH DAY"
+          },
+          "crowd": 100
+        },
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "k_fac_screen_wide",
+              "at": "wall3",
+              "text": "$3.79B",
+              "scale": 2.2
+            }
+          ],
+          "act": "watch_counter",
+          "view": "ms",
+          "card": {
+            "text": "$3.79 BILLION",
+            "kind": "screen",
+            "sub": "DAY ONE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built Rockstar.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "ROCKSTAR",
+          "trim": "fcaf17",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "act": "arms_wide_big",
+          "view": "wide"
+        },
+        {
+          "place": "street",
+          "act": "open_door",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Rockstar Games",
+      "url": "https://en.wikipedia.org/wiki/Rockstar_Games"
+    },
+    {
+      "title": "Wikipedia: Grand Theft Auto VI",
+      "url": "https://en.wikipedia.org/wiki/Grand_Theft_Auto_VI"
+    }
+  ],
+  "length_test": "short",
+  "look": "afterhour"
+}

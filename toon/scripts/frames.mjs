@@ -12,6 +12,8 @@ const shard = Number(shardS), shards = Number(shardsS);
 const inputProps = JSON.parse(fs.readFileSync(propsFile, "utf8"));
 const id = inputProps.ah ? "AhShort" : id0;   // Nov 16: the afterhour look, chosen by the plan
 const chromiumOptions = { gl: process.env.GL || "swangle" };
+const probes = {};   // Dec 4 render probe (AH_PROBE=1): one AHPROBE line every 15 frames -> <shard dir>/probe.json (pipeline/quality_gates.py)
+if (process.env.AH_PROBE === "1" && inputProps.ah) { inputProps.ah.probe = true; inputProps.ah.probeEvery = 15; }
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
 const composition = await selectComposition({ serveUrl, id, inputProps, chromiumOptions, timeoutInMilliseconds: 300000 });
 // films: props.split = frame boundaries weighted by render cost (pipeline/film2d.py split), used when it matches the shard count
@@ -29,6 +31,7 @@ await renderFrames({
   concurrency: Number(process.env.CONCURRENCY || 2), chromiumOptions, timeoutInMilliseconds: 300000,
   onStart: () => console.log(`shard ${shard}: frames ${start}..${end - 1} of ${total}`),
   onFrameUpdate: (n) => { if (n - last >= 10) { last = n; console.log(`  ${n}/${end - start} (${((Date.now() - t0) / 1000 / n).toFixed(1)} s/frame)`); } },
-  onBrowserLog: (l) => { if (l.type === "error" && !/404/.test(l.text)) console.log("[error]", l.text.slice(0, 300)); },
+  onBrowserLog: (l) => { if (l.text.startsWith("AHPROBE ")) { try { const j = JSON.parse(l.text.slice(8)); probes[j.f] = j; } catch (e) { /* ignore */ } return; } if (l.type === "error" && !/404/.test(l.text)) console.log("[error]", l.text.slice(0, 300)); },
 });
+if (process.env.AH_PROBE === "1") fs.writeFileSync(path.join(dir, "probe.json"), JSON.stringify(Object.values(probes).sort((a, b) => a.f - b.f)));
 console.log(`done ${end - start} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s`);

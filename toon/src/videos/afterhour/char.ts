@@ -13,16 +13,18 @@ export type Look = { body: string; legs?: string; skin?: string; hat?: "none" | 
   /** jersey trim colour at the neck, arm holes, hem, shorts stripe, socks and number (default white) */ trim?: string;
   /** facial hair on the round head: "goatee" (chin patch + thin moustache), "full" (band along the jaw and chin) or "stubble" (faint shadow on the chin) */ beard?: "goatee" | "full" | "stubble"; /** beard colour (default near-black brown) */ beardCol?: string };
 export type Pose = "stand" | "sit" | "cheer" | "wave" | "point" | "walk" | "dig" | "shrug"
-  | "jump" | "dunk" | "run" | "dribble" | "shoot" | "throw" | "type" | "eat" | "talk" | "phone" | "count" | "dance" | "fistpump" | "fall" | "facepalm" | "think" | "sleep";
+  | "jump" | "dunk" | "run" | "dribble" | "shoot" | "throw" | "type" | "play_pad" | "eat" | "talk" | "phone" | "count" | "dance" | "fistpump" | "fall" | "facepalm" | "think" | "sleep" | "carry" | "walk_point" | "walk_pointl" | "walk_up" | "pickup" | "place";
 export const POSES: Pose[] = ["stand", "sit", "cheer", "wave", "point", "walk", "dig", "shrug",
-  "jump", "dunk", "run", "dribble", "shoot", "throw", "type", "eat", "talk", "phone", "count", "dance", "fistpump", "fall", "facepalm", "think", "sleep"];
+  "jump", "dunk", "run", "dribble", "shoot", "throw", "type", "play_pad", "eat", "talk", "phone", "count", "dance", "fistpump", "fall", "facepalm", "think", "sleep", "carry", "walk_point", "walk_pointl", "walk_up", "pickup", "place"];
 export type Char = { root: THREE.Group; /** head centre height above the root when standing (1.55 at height 1) */ readonly headY: number; set(t: number, pose: Pose, expr: Expr, blink?: boolean): void;
   /** the hand mesh ("r" = the character's right hand, the one most poses use) so props can be parented to it or read at its world position */ hand(side: "l" | "r"): THREE.Object3D;
   /** world-space centre of the mouth (front of the head at mouth height, follows pose/height/jumps) */ mouth(): THREE.Vector3;
+  /** Dec 11: the head's own frame in world space: forward = where his face points (head local +z), up = the top of his head (local +y), c = the head's origin; follows bends / leans, so a pickup that bows his head shows in it */ headFrame(): { c: THREE.Vector3; fwd: THREE.Vector3; up: THREE.Vector3 };
   /** show / hide the look's own hat or hair (so an act can put a helmet or hat on the hero without doubling up) */ showHat(on: boolean): void };
 
 const INK = "#14101a";
 const HEAD_R = 0.42;
+const PLACE_B0 = 1.25, PLACE_BR = 0.7, PLACE_LEAN = 0.45;   // place with a given hand height: the bend starts below a hand height of PLACE_B0 and is full PLACE_BR lower
 const BASE_L = 0.3;   // upper arm length, elbow -> hand centre length (scaled by height)
 
 // ---------------------------------------------------------------- faces
@@ -865,6 +867,16 @@ function buildChar(look: Look, cheap: boolean): Char {
         rig.rotation.y = sw * 0.06;
         break;
       }
+      case "walk_up": {   // Dec 7 round 6: walking toward the thing with the head tipped back, looking UP at it (arms swing; never an arm held out to "present")
+        const ph = t * 6.5, sw = Math.sin(ph);
+        rig.position.y += Math.abs(Math.cos(ph)) * 0.035;
+        const amp = 0.62 / Math.sqrt(sl);
+        legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
+        legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.7 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.7 + 0.05;
+        setArm(armR, 1, -sw * 0.6, 0.1, -0.35, 0); setArm(armL, -1, sw * 0.6, 0.1, -0.35, 0);
+        rig.rotation.y = sw * 0.06; head.rotation.x += -0.42 + 0.04 * Math.sin(ph * 0.5); head.rotation.y += Math.sin(t * 1.3) * 0.08;
+        break;
+      }
       case "dig": {
         const sw = Math.sin(t * 3.2);
         rig.rotation.x = 0.1 + sw * 0.04;
@@ -910,6 +922,66 @@ function buildChar(look: Look, cheap: boolean): Char {
         head.rotation.x += seg(u, 0.5, 0.62) * 0.2 - 0.1 * p.air;
         break;
       }
+      case "carry": {   // Dec 7 WORLD acts: walking with a thing held in both hands in front of the chest (the held prop follows the hands)
+        const ph = t * 6.5, sw = Math.sin(ph), amp = 0.55 / Math.sqrt(sl);
+        rig.position.y += Math.abs(Math.cos(ph)) * 0.035;
+        legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
+        legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.65 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.65 + 0.05;
+        // Dec 11 w27 (cloud 48914348481: ending_presenting, a carry's hands were steady on his chest, limb 0.05-0.11 < 0.15): what he carries bobs with his steps (up and down once a stride, a little forward and back), as a real carried crate does. Dec 11 w28: 0.09 -> 0.11 (the gate's 5 samples over 0.6 s see >= 1.7 x the amplitude whatever the phase: 0.19 >= 0.15)
+        for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y - 0.5 + 0.11 * sw, 0.42 + 0.05 * Math.cos(ph), 1, -0.6, -0.4);
+        rig.rotation.x = 0.06; rig.rotation.y = sw * 0.05; head.rotation.y += Math.sin(t * 1.5) * 0.05;
+        break;
+      }
+      case "walk_point": {   // walking with one arm out pointing at the thing he is showing (legs + the other arm swing)
+        const ph = t * 6.5, sw = Math.sin(ph), amp = 0.62 / Math.sqrt(sl);
+        rig.position.y += Math.abs(Math.cos(ph)) * 0.035;
+        legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
+        legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.7 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.7 + 0.05;
+        hand(armR, 0.62, SHOULDER_Y + 0.05 + 0.03 * Math.sin(ph * 0.5), 0.5, 1, -1, -0.5);
+        setArm(armL, -1, sw * 0.6, 0.1, -0.35, 0);
+        rig.rotation.y = sw * 0.05; head.rotation.y += -0.1;
+        break;
+      }
+      case "walk_pointl": {   // the same with the LEFT arm out (the one on the object's side when he walks the other way)
+        const ph = t * 6.5, sw = Math.sin(ph), amp = 0.62 / Math.sqrt(sl);
+        rig.position.y += Math.abs(Math.cos(ph)) * 0.035;
+        legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
+        legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.7 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.7 + 0.05;
+        hand(armL, 0.62, SHOULDER_Y + 0.05 + 0.03 * Math.sin(ph * 0.5), 0.5, 1, -1, -0.5);
+        setArm(armR, 1, -sw * 0.6, 0.1, -0.35, 0);
+        rig.rotation.y = sw * 0.05; head.rotation.y += 0.1;
+        break;
+      }
+      case "pickup": {   // round 11: a real reach-and-lift: he bends to the thing, both hands go down to it and come up to his chest with it (a 1.5 s cycle; the hands travel ~0.6 hero units each way)
+        const lift0 = 0.5 - 0.5 * Math.cos(t * 4.2), lift = lift0 * lift0, bend = 1 - lift;      // Dec 12 w46 (krispykreme w45 sheet: gate frames land mid-lift = upright, hands by his sides, over a donut on a low block): the lift dwells at the bottom (squared: 70% of the 1.5 s cycle with the hands within 0.25 of the lowest point, was 50%)
+        const d = legs2(0.55 + 0.4 * bend, 0.9 + 0.7 * bend, 0.08);      // Dec 11 w19 (switch w18 sheet: he bent at the tower base and the owner saw the top of his head): the dip comes from the KNEES (more knee, less hip hinge), the head stays up
+        rig.position.y += -d; rig.rotation.x = 0.3 + 0.3 * bend;      // Dec 12 w45: less torso lean (0.3 + 0.3 * bend -> 0.3 + 0.1 * bend): the lean tilts the arms' frame forward and cancelled the reach (world arm angle 2-19 deg at the bottom)
+        // Dec 11 w26 (redbull w25 shot 14: idle at the end of a pickup, idleEnd 0.07 < 0.18: both hands rose and fell TOGETHER, so the pair-relative hand path the gate measures was ~0): one hand leads (the right takes hold first, the left follows 0.19 s later) and the grip settles by a few cm
+        const liftL = 0.5 - 0.5 * Math.cos(t * 4.2 - 0.8), gw = 0.1 * Math.sin(t * 7);
+        // Dec 12 w45 (WORLD w42 oreo: the pickup bottom read as standing with arms down, hands 28 deg from vertical): at the bottom of the lift the hands reach well FORWARD of the shoulder (z 0.46 -> 0.84) and down to the crate, so the arm is > 40 deg from vertical and he is visibly bending to the thing
+        hand(armR, 0.2, HIP_Y - 0.4 + 0.62 * lift + gw, 0.46 + 0.6 * (1 - lift) + 0.1 * bend, 1, -0.6, -0.4); hand(armL, 0.2, HIP_Y - 0.4 + 0.62 * liftL - gw, 0.46 + 0.6 * (1 - liftL) + 0.1 * (1 - liftL), 1, -0.6, -0.4);
+        head.rotation.x += -0.3 - 0.5 * bend;      // w19: net head pitch is ~11 degrees UP at the deepest point (the face reads from a lens above him)    //      // Dec 11 back_view (mms sheet: he bent over and the lens saw the top of his head): the head counter-pitches with the bend, so at the deepest point it is ~10 degrees down, not 31 (the face stays on the lens)
+        break;
+      }
+      case "place": {   // reaching forward and up to set the thing down on top of a stack (a push every 0.9 s)
+        const u = 0.5 - 0.5 * Math.cos(t * 7), ry = root.userData.reachY as number | undefined;
+        // Dec 11 w25 (mms w24 shots 3 / 4 / 7 / 13: hands 0.27-0.68 hero units from the tower, "presenting" + hero_idle at every phase): the hands rode at shoulder height + 0.1..0.3 whatever the tower, so a one- or two-copy tower
+        // (top ~1.2 m) was 2 m below them. The caller (worldpic) may give the hand height (hero units above the floor) of the tower's top: he bends the knees and leans to it, the hands push down onto it
+        if (ry === undefined) {
+          const wb0 = 0.11 * Math.sin(t * 7);      // Dec 11 w28 (cloud 48920354141, mms ending_presenting limb 0.042 / hero_idle 0.093 at a place window): the gate's 5 samples over 0.6 s see only 1.7 x the tamp's amplitude at the worst phase, 0.05 gave 0.09; 0.11 gives >= 0.19 (>= 0.15) at every phase
+          hand(armR, 0.2, SHOULDER_Y + 0.1 + 0.2 * u + wb0, 0.42 + 0.1 * u, 1, -0.6, -0.4); hand(armL, 0.2, SHOULDER_Y + 0.1 + 0.2 * u - wb0, 0.42 + 0.1 * u, 1, -0.6, -0.4);
+          legR.hip.rotation.x = 0.15; legL.hip.rotation.x = -0.1; legR.knee.rotation.x = 0.1;
+          rig.rotation.x = 0.1 + 0.1 * u; head.rotation.x += -0.08;      // Dec 11 back_view: the head looks up at the stack, it no longer nods down onto it (was +0.12: 20 degrees of crown towards the lens)
+        } else {
+          const want = ry + 0.04 * u, b = Math.max(0, Math.min(1, (PLACE_B0 - want) / PLACE_BR)), d = legs2(0.1 + 0.6 * b, 0.1 + 1.0 * b, 0.07);
+          rig.position.y += -d; rig.rotation.x = 0.1 + 0.1 * u + PLACE_LEAN * b;
+          // Dec 11 w26 (redbull w25 shot 13: idle at the end of a place, idleEnd 0: the two hands pushed down together, so the pair-relative path was ~0): the hands tamp the piece in turn (right down while the left lifts, +-5 cm, one 0.9 s beat)
+          const wb = 0.11 * Math.sin(t * 7);      // Dec 11 w28: 0.05 -> 0.11, see the tamp above (the hands stay within 0.2 of the tower's top)
+          hand(armR, 0.2, want + d + 0.06 + 0.25 * b + wb, 0.42 + 0.1 * u, 1, -0.6, -0.4); hand(armL, 0.2, want + d + 0.06 + 0.25 * b - wb, 0.42 + 0.1 * u, 1, -0.6, -0.4);
+          head.rotation.x += -0.08 - 0.45 * b;      // the head counter-pitches with the bend like the pickup (the face stays on the lens)
+        }
+        break;
+      }
       case "run": {
         const ph = t * 11, sw = Math.sin(ph);
         const amp = 1.0 / Math.sqrt(sl);
@@ -950,6 +1022,13 @@ function buildChar(look: Look, cheap: boolean): Char {
         legR.hip.rotation.x = 0.25 * seg(u, 0.3, 0.5); legL.hip.rotation.x = -0.3 * seg(u, 0.3, 0.5);
         legL.knee.rotation.x = 0.2 * seg(u, 0.3, 0.5);
         head.rotation.y += -0.2;
+        break;
+      }
+      case "play_pad": {      // Dec 11: playing a handheld console: both hands hold its sides and steer it (it tilts left / right: the hands rise and fall in opposite directions, the body leans into the tilt), thumbs press; every ~4 s a win beat: he leans back
+        const SY = SHOULDER_Y, tilt = Math.sin(t * 3.6), u = (((t / 4) % 1) + 1) % 1, win = u > 0.78 && u < 0.97 ? Math.sin(Math.PI * (u - 0.78) / 0.19) : 0, thumb = (o: number) => 0.03 * Math.max(0, Math.sin(t * 20 + o));
+        hand(armR, 0.3, SY - 0.55 - 0.24 * tilt + thumb(0) + 0.1 * win, 0.42 - 0.1 * win, 2, -0.3, -0.2);
+        hand(armL, 0.3, SY - 0.55 + 0.24 * tilt + thumb(2.2) + 0.1 * win, 0.42 - 0.1 * win, 2, -0.3, -0.2);
+        rig.rotation.z = -tilt * 0.1; rig.rotation.x = 0.08 - 0.2 * win; head.rotation.x += 0.0 - 0.25 * win;      // Dec 11 w18 (switch w17: head bowed 15 deg over the pad, the lens saw hair): the face stays on the lens, his eyes (not his crown) go to the console head.rotation.z += tilt * 0.06;
         break;
       }
       case "type": {
@@ -1076,6 +1155,7 @@ function buildChar(look: Look, cheap: boolean): Char {
   };
   set(0, "stand", "neutral", false);
   return { root, headY: HEAD_Y, set, showHat: (on) => { for (const n of hatNodes) n.visible = on; }, hand: (side) => (side === "l" ? armL.hand : armR.hand),
+    headFrame: () => { head.updateWorldMatrix(true, false); const m = head.matrixWorld; return { c: new THREE.Vector3().setFromMatrixPosition(m), fwd: new THREE.Vector3(0, 0, 1).transformDirection(m), up: new THREE.Vector3(0, 1, 0).transformDirection(m) }; },
     mouth: () => { head.updateWorldMatrix(true, false); return _mouth.set(0, MY, MZ).applyMatrix4(head.matrixWorld).clone(); } };
 }
 

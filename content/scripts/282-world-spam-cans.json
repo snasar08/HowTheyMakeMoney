@@ -1,0 +1,206 @@
+{
+ "format": "world",
+ "visual_style": "lowpoly",
+ "hook_style": "whatif",
+ "title_style": "whatif",
+ "theme": "bold_bright",
+ "status": "draft",
+ "hook_rules": "nov23",
+ "images": {},
+ "look": "afterhour",
+ "id": "282",
+ "slug": "world-spam-cans",
+ "company": "Hormel",
+ "title": "9 Billion Cans of SPAM: Can You Keep Up?",
+ "name_card": "What if you raced SPAM by opening a can every second",
+ "name_sub": "SPAM, over 9 billion cans since 1937",
+ "description": "What if you raced SPAM by opening a can every second? Hormel says SPAM has sold over 9 billion units across 48 countries since it launched on 5 July 1937 (Hormel press release, 5 July 2022); that is a company figure, not audited. Our math, a made-up race: 2022 - 1937 = 85 years; 9,000,000,000 / (85 x 31,536,000 seconds) = about 3.4 cans a second; at one can a second, 9,000,000,000 / 31,536,000 = about 285 years.\n\nSources:\n- Hormel Foods: Beloved SPAM brand celebrates 85th birthday (over 9 billion units sold across 48 countries): https://hormelfoods.com/newsroom/press-releases/beloved-spam-brand-celebrates-85th-birthday\n\n#shorts #spam #hormel #whatif #howtheymakemoney",
+ "tags": [
+  "spam",
+  "hormel",
+  "canned",
+  "whatif",
+  "shorts"
+ ],
+ "loop": "So next time you spot a blue SPAM can, remember:",
+ "cta": "Fried or cold? Pick one.",
+ "cta_question": "Fried or cold?",
+ "first_comment": "Going with fried. Fried or cold? 👇",
+ "hud_label": "SPAM CANS SOLD SINCE 1937",
+ "hero": {
+  "skin": "6f4428",
+  "hair": "short",
+  "hair_color": "1a1a1a",
+  "beard": "none",
+  "outfit": "tee",
+  "shirt": "e31837",
+  "pants": "0b4ea2",
+  "shoes": "ffffff",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0,
+  "extras": []
+ },
+ "scenes": [
+  {
+   "narration": "Hormel says over 9 billion cans of SPAM have been sold since 1937.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "factory",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "factory",
+     "mood": "excited",
+     "things": [],
+     "view": "wide",
+     "picture": "mountain of cans heaped up",
+     "move": "push",
+     "card": {
+      "text": "9 BILLION",
+      "kind": "screen",
+      "sub": "CANS SOLD"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "That is about 3 cans every second, since the day it launched.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "lab",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "lab",
+     "mood": "nervous",
+     "things": [],
+     "view": "ms",
+     "picture": "chart going up",
+     "move": "orbit",
+     "card": {
+      "text": "3 A SECOND",
+      "kind": "screen",
+      "sub": "SINCE 1937"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "Now race it: you open one can every second, without stopping.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "kitchen",
+     "mood": "happy",
+     "things": [],
+     "view": "cu",
+     "picture": "row of cans stretching away",
+     "move": "push",
+     "card": {
+      "text": "1 A SECOND",
+      "kind": "screen",
+      "sub": "YOUR PACE"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "At that pace, 9 billion cans would take you about 285 years.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "office",
+     "mood": "dazed",
+     "things": [],
+     "view": "face",
+     "picture": "giant clock",
+     "move": "orbit",
+     "card": {
+      "text": "ABOUT 285 YEARS",
+      "kind": "screen",
+      "sub": "OUR MATH"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "SPAM did it in about 85, so you lose by 200 years.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "stall",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "stall",
+     "mood": "shock",
+     "things": [],
+     "view": "ms",
+     "picture": "factory making more cans",
+     "move": "pullout",
+     "card": {
+      "text": "ABOUT 85 YEARS",
+      "kind": "screen",
+      "sub": "SPAM'S PACE"
+     }
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Hormel Foods: Beloved SPAM brand celebrates 85th birthday",
+   "url": "https://hormelfoods.com/newsroom/press-releases/beloved-spam-brand-celebrates-85th-birthday"
+  }
+ ],
+ "brand": {
+  "name": "SPAM",
+  "colors": [
+   "#0b4ea2",
+   "#ffd200",
+   "#e31837",
+   "#ffffff"
+  ],
+  "props": [
+   "can"
+  ],
+  "wall_text": [
+   "SPAM",
+   "HORMEL"
+  ],
+  "hq": "lab",
+  "centerpiece": "can",
+  "hq_details": [
+   "conveyor",
+   "jars",
+   "antenna"
+  ]
+ },
+ "skeleton": "race"
+}

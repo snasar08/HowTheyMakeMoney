@@ -1,0 +1,148 @@
+name: Style gate (test render, never posts)
+
+# Dec 9: cloud test renders for the four style branches. Push to build-room / style-s2 / style-s3 / style-s4 (or run by hand):
+# renders the quality-gate stills for the reel(s) named in ci/gate_job.json (Dec 10: a "reels" list fans out as a matrix, ONE parallel job per reel; the single-reel format is one job),
+# uploads <prefix>gates.json + probe.json + the contact sheet + stills as one artifact per reel, and commits sheet + verdict to gate-results/<branch>/<run id>/<reel name>/.
+# It posts nothing, uploads nothing to YouTube / Buffer, touches no other branch, and uses NO secret (the workflow is contents: read, the one job gets write only to push the branch gate-results; stills need no voice).
+# Quick mode locally: QG_QUICK=1 (see C:/yt/render-howto.md). The cloud run is always the full-size gate.
+on:
+  push:
+    branches: ["build-room", "style-s2", "style-s3", "style-s4", "build-b*", "style-s2-*", "style-s3-*", "style-s4-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: style-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GL: swangle              # software GL on GitHub's machines
+  EGL_PLATFORM: surfaceless
+  RENDER_SLOTS: 3          # Dec 10: parallel stills.mjs processes (the search's candidate renders + the baseline / confirm split); an extra slot starts only while RAM use is under RENDER_RAM_MAX (80 %)
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "matrix=$(python3 ci/run_gate.py ci/gate_job.json --matrix)" >> "$GITHUB_OUTPUT"
+  gate:
+    needs: plan
+    name: gate ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # ONLY to push the results branch gate-results (never main, never a style branch)
+    timeout-minutes: 115
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: |
+            toon/node_modules
+            ~/.npm
+          key: toon-npm-${{ hashFiles('toon/package.json', 'toon/package-lock.json') }}
+      - run: pip install -q pillow numpy
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 || true
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+      - working-directory: toon
+        run: |
+          [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
+          npx remotion browser ensure 2>&1 | tail -1
+      - name: Render the gate
+        run: |
+          set -o pipefail
+          python ci/run_gate.py ci/gate_job.json ${{ matrix.idx }} 2>&1 | grep -v "THREE.Clock" | tee gate_run.log
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p gate_out
+          P=$(python ci/run_gate.py ci/gate_job.json --prefix ${{ matrix.idx }} 2>/dev/null || echo gate_out/g_)
+          D=$(dirname "$P")
+          [ "$D" = "gate_out" ] || cp -r "$D"/. gate_out/ 2>/dev/null || true
+          cp gate_run.log ci/gate_job.json gate_out/ 2>/dev/null || true
+          # the job log needs a login to read; annotations do not: one short line per run so a run can be read without downloading
+          echo "::notice title=style-gate ${{ matrix.name }} files::$(ls -l gate_out | awk 'NR>1{print $5" "$9}' | grep -E 'sheet|gates' | tr '\n' ';')"
+          echo "::notice title=style-gate ${{ matrix.name }} log::$(grep -E 'ok|fails|rule|bad job|Error|Traceback|FAILED' gate_run.log | head -c 1500 | tr '\n' ' ')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: style-gate-${{ github.ref_name }}-${{ matrix.name }}
+          path: gate_out/
+          retention-days: 3
+      - name: Publish sheet + verdict to the branch gate-results
+        if: always()
+        run: |
+          set -e
+          git config user.name "style-gate"; git config user.email "style-gate@users.noreply.github.com"
+          D="${GITHUB_REF_NAME}/${GITHUB_RUN_ID}/${{ matrix.name }}"
+          if git ls-remote --exit-code --heads origin gate-results >/dev/null 2>&1; then
+            git fetch -q origin gate-results; git worktree add -q /tmp/gr -B gate-results origin/gate-results
+          else
+            git worktree add -q --detach /tmp/gr; (cd /tmp/gr && git checkout -q --orphan gate-results && git rm -rqf . )
+          fi
+          mkdir -p "/tmp/gr/$D"
+          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/*look.json gate_out/*world_plan.json gate_out/*search.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
+          cd /tmp/gr
+          git add -A; git commit -q -m "style-gate $GITHUB_REF_NAME run $GITHUB_RUN_ID ($GITHUB_SHA)" || exit 0
+          # parallel reel jobs push to the same branch: fetch + rebase + retry (never a force push); each job only adds its own folder, so a rebase never conflicts
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git push -q origin HEAD:refs/heads/gate-results && exit 0
+            sleep $((RANDOM % 5 + 1)); git fetch -q origin gate-results; git rebase -q origin/gate-results || { git rebase --abort; exit 1; }
+          done
+          exit 1
+  look:
+    # Dec 13 (Sam: no Short may look like another Short): the reels of this job are judged against EACH OTHER (blocking like_other_short, pipeline/look_ledger.py); each reel was already judged against the committed ledger content/look_ledger.json inside its own gate job.
+    # The matrix jobs run in parallel and cannot see each other, so this job reads their artifacts afterwards and rewrites each reel's g_gates.json on gate-results (fails added, ok=false) + writes look_pairs.json (the pairwise score table).
+    needs: gate
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q pillow numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: style-gate-${{ github.ref_name }}-*
+          path: art
+      - run: python ci/look_check.py art art_out "style-gate-${{ github.ref_name }}-" | tee look_check.log
+      - name: Publish the look verdicts to the branch gate-results
+        run: |
+          set -e
+          git config user.name "style-gate"; git config user.email "style-gate@users.noreply.github.com"
+          R="${GITHUB_REF_NAME}/${GITHUB_RUN_ID}"
+          git fetch -q origin gate-results; git worktree add -q /tmp/gr -B gate-results origin/gate-results
+          mkdir -p "/tmp/gr/$R"
+          cp art_out/look_pairs.json look_check.log "/tmp/gr/$R/" 2>/dev/null || true
+          for d in art/*/; do
+            n=$(basename "$d"); n="${n#style-gate-${GITHUB_REF_NAME}-}"
+            mkdir -p "/tmp/gr/$R/$n"; cp "$d"/*gates.json "/tmp/gr/$R/$n/g_gates.json" 2>/dev/null || true
+          done
+          cd /tmp/gr
+          git add -A; git commit -q -m "style-gate look $GITHUB_REF_NAME run $GITHUB_RUN_ID" || exit 0
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git push -q origin HEAD:refs/heads/gate-results && exit 0
+            sleep $((RANDOM % 5 + 1)); git fetch -q origin gate-results; git rebase -q origin/gate-results || { git rebase --abort; exit 1; }
+          done
+          exit 1

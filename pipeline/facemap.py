@@ -68,7 +68,7 @@ _MOVE_SKIP = {"face", "cu", "hook", "low", "worm", "top"}
 _ARR_K, _ARR_LIFT, _ARR_FRAC, _ARR_MAXD = 0.75, 2.0, 0.55, 11.5
 # Dec 1 world look round 4: enclosed rooms. A camera that swings / pulls out sideways ended up behind the side wall (198 bathroom: only a wall
 # in frame). |camera x| is clamped to the inner side of the walls (mirror of Ah.tsx ROOM_HALF; tests/test_guard_layout.py keeps them equal).
-ROOM_HALF = {"arcade": 6.6, "bathroom": 4.2, "garage": 3.9, "classroom": 5.6, "office": 5.1, "diner": 4.6, "lab": 5.1, "gym": 7.6, "studio": 7.6, "mansion": 7.1, "store": 6.6, "boardroom": 5.2, "street": 4.3, "town": 4.3}   # Dec 5 p4: street / town walls start at |x| 5.6 (town.ts wallL); Dec 12 p4 (177 @27 s): shop awnings reach in to |x| ~4.65 at lens height, 5.3 left the lens behind them (dark frames) -> 4.3
+ROOM_HALF = {"arcade": 6.6, "bathroom": 4.2, "garage": 3.9, "classroom": 5.6, "office": 5.1, "diner": 4.6, "lab": 5.1, "gym": 7.6, "studio": 7.6, "mansion": 7.1, "store": 6.6, "boardroom": 5.2, "buildroom": 7.4, "street": 4.3, "town": 4.3}   # Dec 5 p4: street / town walls start at |x| 5.6 (town.ts wallL); Dec 12 p4 (177 @27 s): shop awnings reach in to |x| ~4.65 at lens height, 5.3 left the lens behind them (dark frames) -> 4.3
 
 
 

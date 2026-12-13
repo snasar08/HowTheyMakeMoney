@@ -119,15 +119,40 @@ def lint_pov(s: dict) -> list[str]:
     return err
 
 
+def lint_build(s: dict) -> list[str]:
+    """build format (Dec 3): nobody idles (every toon direction has an add or an act), opens outside, ends 'you've built'."""
+    if s.get("format") != "build":
+        return []
+    err, scenes = [], s.get("scenes", [])
+    for i, sc in enumerate(scenes):
+        dirs = sc.get("toon") or []
+        if not dirs:
+            err.append(f"build scene {i + 1} has no toon direction")
+        for j, t in enumerate(dirs):
+            if not t.get("add") and not t.get("act"):
+                err.append(f"build scene {i + 1} direction {j + 1} is idle: give it an add or an act")
+    if scenes and (scenes[0].get("toon") or [{}])[0].get("place", "buildroom") == "buildroom":
+        err.append("build: the first scene must open outside (place street, not buildroom)")
+    if scenes and not re.search(r"you[\'\u2019]ve built", scenes[-1].get("narration", ""), re.I):
+        err.append("build: the last scene must say \"you've built <X>\"")
+    return err
+
+
 def lint(s: dict) -> tuple[list[str], list[str]]:
     err, warn = [], []
     scenes = s.get("scenes", [])
     narr = re.sub(r"(?<![A-Za-z])B:\s*", "", " ".join(sc.get("narration", "") for sc in scenes))
     spoken = narr + " " + s.get("loop", "") + " Comment which brand we should do next, and subscribe."
     first = scenes[0]["narration"] if scenes else ""
-    if s.get("format") not in ("how", "whatif", "careers", "famous", "story", "pov"):
-        err.append(f"format must be how / whatif / careers / famous / story / pov (got {s.get('format')!r})")
+    if s.get("format") not in ("how", "whatif", "careers", "famous", "story", "pov", "build", "world"):
+        err.append(f"format must be how / whatif / careers / famous / story / pov / build / world (got {s.get('format')!r})")
     err += lint_pov(s)
+    if s.get("format") == "world":
+        from .world_format import lint_world
+        err += lint_world(s)
+        from .world_format import world_warnings
+        warn += world_warnings(s)
+    err += lint_build(s)
     if s.get("visual_style", "charts3d") not in ("charts3d", "lowpoly", "editorial"):
         err.append(f"visual_style must be charts3d, lowpoly or editorial (got {s.get('visual_style')!r})")
     if s.get("visual_style") == "lowpoly" and s.get("status") == "ready" and not LOWPOLY_LIVE:
