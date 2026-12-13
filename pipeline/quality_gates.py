@@ -797,6 +797,7 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                     pos_ = mids_.index(i)
                     done_ = False
                     tried_g: set = set()
+                    excl_: set = set()      # H43: placements of shot i already rendered as a repeat, closed to the allocator in every later window
                     forb_ = [(int(mm[0]), i)]      # H42 (shake263 shot 15 + card264 shot 3, cloud 49104725623: every re-slot only moved the repeat to another shot, 4 / 8 / 10, and the allocator was never told): each pair a render measured as one picture is forbidden to the next search, and the three windows run twice
                     for wid_ in (2, 4, None, 2, 4, None):      # H38 (card264 shots 3 + 4 + 10: the +-2 window of the pinned neighbours had no assignment, the call returned False and verify gave up silently; the whole mid list has one): widen the window until the allocator finds a placement
                         if deadline is not None and time.time() + (sum(spent) / len(spent) if spent else 40.0) + 60 > deadline:
@@ -804,12 +805,13 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                             break
                         shots[i] = copy.deepcopy(pre[i])
                         t_ = copy.deepcopy(shots)
-                        if not framing_slots.assign_global(t_, forbid=forb_, free=None if wid_ is None else {m_ for k_, m_ in enumerate(mids_) if abs(k_ - pos_) <= wid_}) or (hands.plan_rule_fails(t_) - base_plan_i(i)):
+                        if not framing_slots.assign_global(t_, forbid=forb_, exclude=excl_, free=None if wid_ is None else {m_ for k_, m_ in enumerate(mids_) if abs(k_ - pos_) <= wid_}) or (hands.plan_rule_fails(t_) - base_plan_i(i)):
                             notes.append(f"shot {i}: global re-slot (window {wid_ or 'all'}) found no placement")
                             shots[:] = copy.deepcopy(snap_)
                             continue
                         a_i = t_[i]["act"]["arg"]
                         sig_ = (a_i.get("view"), tuple(a_i.get("slot") or ()), a_i.get("lay"))      # H40 (shake263 shot 15): a window that lands the shot on a placement a smaller window already rendered as a repeat is not rendered again
+                        excl_.add((i, a_i.get("view"), tuple(round(x, 3) for x in (a_i.get("slot") or ())), a_i.get("lay")))
                         if sig_ in tried_g:
                             notes.append(f"shot {i}: global re-slot (window {wid_ or 'all'}) gave the placement already rendered as a repeat")
                             shots[:] = copy.deepcopy(snap_)

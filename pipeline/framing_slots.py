@@ -337,7 +337,7 @@ def pair_apart(oa: tuple, ob: tuple) -> bool:
     return oa[5] != ob[5] and not _same_cam(oa[1], ob[1])
 
 
-def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = None, cell_el: float | None = CELL_EL, forbid=None, free=None) -> bool:
+def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = None, cell_el: float | None = CELL_EL, forbid=None, free=None, exclude=None) -> bool:
     """Dec 11 (cocoa230: the greedy allocator found 8 mids with no repeated composition, the library has ~10 for that reel): a constraint search over ALL mids at once (forward checking, smallest options first). Every mid takes a (camera, head slot, table class) such that
     against EVERY other mid the gate's composition rule holds (comp_dist + the margin; the same camera ignores the table class), against the 3 around it the same_framing windows hold, and no two mids share (place, table class, side). Returns True when every mid was placed
     (the shots are edited), False when the node limit was hit or no assignment exists (nothing is changed).
@@ -350,6 +350,9 @@ def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = 
     if len(mids) < 2:
         return True
     dom = [_options(shots, i) for i in mids]
+    if exclude:      # H43 (shake263 shot 15, cloud 49110650505: the second pass of the windows landed on the 3 placements already rendered as repeats, the search is deterministic): (shot, view, slot, lay) placements already rendered as a repeat are not options again
+        for n, i in enumerate(mids):
+            dom[n] = [o for o in dom[n] if (i, o[1], tuple(round(x, 3) for x in o[3]["box"]), o[4]) not in exclude]
     if any(not o for o in dom):
         return False
     if free is not None:
