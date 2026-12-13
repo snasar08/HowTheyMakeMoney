@@ -1,0 +1,125 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/264-hands-thank-you-card.json: planned with the current planner (15 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 28 s of 3000 s
+planpix 6 frames: bundle 34.2s, page+frames 106.2s
+planpix 12 frames: bundle 36.7s, page+frames 159.9s
+planpix 12 frames: bundle 34.7s, page+frames 168.1s
+[plan_pix] 15 of 15 shots drawn in 203.4 s: plan-time fails [(3, 'idle_hands'), (3, 'pen_hidden'), (3, 'repeated_shot'), (3, 'result_invisible'), (4, 'idle_hands'), (4, 'pen_hidden'), (4, 'repeated_shot'), (4, 'result_invisible'), (5, 'face_covered'), (5, 'idle_hands'), (5, 'near_intrusion'), (5, 'pen_hidden'), (7, 'hands_empty'), (7, 'obj_small'), (7, 'object_cut'), (7, 'product_generic'), (8, 'result_invisible'), (9, 'face_covered'), (9, 'idle_hands'), (9, 'near_intrusion'), (9, 'no_pen'), (9, 'unsupported'), (10, 'idle_hands'), (10, 'repeated_shot'), (10, 'work_hidden'), (11, 'arm_floating'), (11, 'idle_hands'), (11, 'obj_small'), (11, 'object_cut'), (11, 'product_generic'), (13, 'face_covered'), (13, 'idle_hands'), (13, 'near_intrusion'), (13, 'no_pen'), (14, 'idle_hands'), (14, 'pen_hidden'), (14, 'result_invisible')]
+planpix 34 frames: bundle 1.2s, page+frames 511.6s
+planpix 34 frames: bundle 1.3s, page+frames 515.5s
+planpix 34 frames: bundle 1.1s, page+frames 516.9s
+[plan_pix] repair pass 0: targets [3, 4, 5, 9, 10, 13, 1, 2, 8, 12] (6 failing), 51 candidates asked, 51 drawn, plan fails 7 (8 a shot, est 348 s of 1164 s)
+[plan_pix] pass 0: repaired []; plan fails now [(3, 'repeated_shot'), (4, 'repeated_shot'), (5, 'near_intrusion'), (9, 'near_intrusion'), (10, 'repeated_shot'), (10, 'work_hidden'), (13, 'near_intrusion')]
+[plan_pix] repair pass 1: skipped, pass 0 fixed 0 of 6 failing shots; the render search takes the time
+[budget] plan_pix done: 753 s of 3000 s
+bundle 6.8s
+bundle 7.4s
+bundle 7.6s
+still 13 34.8s
+still 26 37.4s
+still 18 38.8s
+still 70 32.8s
+still 34 37.1s
+still 58 38.7s
+still 57 34.3s
+still 114 35.9s
+still 107 44.9s
+still 81 34.7s
+still 185 39.2s
+still 155 36.8s
+still 112 35.3s
+still 248 36.8s
+still 201 28.2s
+bundle 7.0s
+bundle 7.7s
+bundle 7.9s
+still 26 37.2s
+still 13 37.1s
+still 22 39.6s
+still 35 37.2s
+still 70 38.0s
+still 59 39.6s
+still 57 37.3s
+still 114 38.6s
+still 96 36.6s
+still 79 25.7s
+still 137 25.2s
+still 110 24.7s
+still 181 23.8s
+bundle 7.1s
+bundle 7.3s
+bundle 7.5s
+still 26 38.2s
+still 22 38.0s
+still 13 40.4s
+still 70 39.0s
+still 59 39.1s
+still 35 39.6s
+still 114 35.8s
+still 96 37.6s
+still 57 36.7s
+still 137 25.0s
+still 79 25.0s
+still 181 24.2s
+still 110 24.2s
+bundle 6.8s
+bundle 7.3s
+bundle 7.6s
+still 13 36.0s
+still 22 39.4s
+still 26 39.5s
+still 35 36.4s
+still 70 38.5s
+still 59 40.1s
+still 57 36.7s
+still 114 37.9s
+still 96 37.8s
+still 79 37.5s
+still 133 35.2s
+still 158 36.0s
+[shot_search] round 0: 15 candidates (15 rendered, 0 cached, 0 failed), unresolved [3, 4, 10]
+[shot_search] round 1: 13 candidates (28 rendered, 0 cached, 0 failed), unresolved [3, 4, 10]
+[shot_search] round 2: 13 candidates (41 rendered, 0 cached, 0 failed), unresolved [3, 4, 10]
+[shot_search] round 3: 12 candidates (53 rendered, 0 cached, 0 failed), unresolved [3, 4, 10]
+[shot_search] {"changed": [], "unresolved": [3, 4, 10], "rounds": 4, "stopped": "deadline in round 3: 12 of 13 candidates affordable", "renders": 53, "cached": 0, "failed": 0, "seconds": 707.6, "per_still": 37.5}
+[budget] search done: 1460 s of 3000 s
+bundle 4.2s
+still 5 13.4s
+still 13 13.5s
+still 27 14.4s
+still 34 14.3s
+still 48 13.7s
+still 57 13.7s
+still 73 13.6s
+still 81 13.4s
+still 99 13.9s
+still 112 13.9s
+still 134 14.3s
+still 145 14.2s
+still 169 14.8s
+still 185 14.7s
+still 217 16.6s
+still 234 16.3s
+still 266 14.4s
+still 282 14.7s
+still 313 14.8s
+still 328 14.3s
+still 357 14.2s
+still 372 14.3s
+still 401 12.7s
+still 416 12.9s
+still 445 14.5s
+still 460 14.3s
+still 500 14.6s
+still 531 14.7s
+still 578 14.7s
+still 594 14.7s
+bundle 4.3s
+still 73 13.3s
+still 81 13.5s
+[verify] shot 3 candidate 0: repeats / fails ['repeated_shot'] (32 s)
+bundle 4.3s
+still 73 13.3s
+still 81 13.3s
+[verify] shot 3 candidate 3: r
