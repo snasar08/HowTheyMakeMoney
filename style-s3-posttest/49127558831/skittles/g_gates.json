@@ -24,6 +24,74 @@
    "shot": 10,
    "frame": 504,
    "detail": "looks like shot 2: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "jellybelly",
+   "scores": {
+    "stage": 0.629,
+    "zones": 0.3,
+    "props": 0.714,
+    "acts": 0.6,
+    "cams": 0.727,
+    "thumbs": 0.489,
+    "score": 0.566
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'jellybelly' in the same job (score): stage 0.629, zones 0.3, props 0.714, acts 0.6, cams 0.727, thumbs 0.489, score 0.566"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "milano",
+   "scores": {
+    "stage": 0.486,
+    "zones": 0.4,
+    "props": 0.5,
+    "acts": 0.7,
+    "cams": 0.895,
+    "thumbs": 0.345,
+    "score": 0.536
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'milano' in the same job (score): stage 0.486, zones 0.4, props 0.5, acts 0.7, cams 0.895, thumbs 0.345, score 0.536"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "playdoh",
+   "scores": {
+    "stage": 0.457,
+    "zones": 0.15,
+    "props": 0.5,
+    "acts": 0.8,
+    "cams": 0.789,
+    "thumbs": 0.44,
+    "score": 0.53
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'playdoh' in the same job (score): stage 0.457, zones 0.15, props 0.5, acts 0.8, cams 0.789, thumbs 0.44, score 0.53"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "poptarts",
+   "scores": {
+    "stage": 0.486,
+    "zones": 0.45,
+    "props": 0.5,
+    "acts": 0.5,
+    "cams": 0.711,
+    "thumbs": 0.391,
+    "score": 0.49
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'poptarts' in the same job (score): stage 0.486, zones 0.45, props 0.5, acts 0.5, cams 0.711, thumbs 0.391, score 0.49"
   }
  ],
  "summary": {
@@ -66,7 +134,8 @@
   "ending_presenting": 0,
   "min_motion": 0.664,
   "face_dark": 0,
-  "jersey_colour_warnings": 0
+  "jersey_colour_warnings": 0,
+  "like_other_short": 4
  },
  "warnings": [],
  "ssim_best": {
