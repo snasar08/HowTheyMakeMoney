@@ -1,16 +1,16 @@
 {
  "reels": [
   {
-   "name": "skittles",
-   "props": "ci/gate_props/skittles.json"
+   "name": "playdoh",
+   "props": "ci/gate_props/playdoh.json"
   },
   {
-   "name": "poptarts",
-   "props": "ci/gate_props/poptarts.json"
+   "name": "jellybelly",
+   "props": "ci/gate_props/jellybelly.json"
   },
   {
-   "name": "tabasco",
-   "props": "ci/gate_props/tabasco.json"
+   "name": "milano",
+   "props": "ci/gate_props/milano.json"
   }
  ],
  "prefix": "gate_out/g_",

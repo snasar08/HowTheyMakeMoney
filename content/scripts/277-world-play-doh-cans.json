@@ -1,0 +1,205 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "images": {},
+  "look": "afterhour",
+  "id": "277",
+  "slug": "world-play-doh-cans",
+  "company": "Play-Doh",
+  "title": "3 Billion Cans of Play-Doh",
+  "name_card": "What if you lined up every can of Play-Doh",
+  "name_sub": "Play-Doh, more than 3 billion cans since 1956",
+  "description": "What if you lined up every can of Play-Doh ever sold? In 2016 Hasbro said it had sold more than 3 billion cans of Play-Doh since 1956 (Hasbro 60th anniversary release, Business Wire). That is a 2016 figure; we did not find a newer total. Our math, a made-up way to picture it: 3,000,000,000 / 60 years / 365 days = about 137,000 cans a day, and 3,000,000,000 / (60 x 31,536,000 seconds) = about 1.6 a second. At an assumed 7 cm tall each (our estimate of one can, not a Hasbro figure): 3,000,000,000 x 7 cm = about 210,000 km, about 5 trips around the Earth (40,075 km each).\n\nSources:\n- Hasbro via Business Wire: Hasbro's Iconic PLAY-DOH Brand Celebrates 60 Years (Feb 12, 2016): https://www.businesswire.com/news/home/20160212005544/en/Hasbro%E2%80%99s-Iconic-PLAY-DOH-Brand-Celebrates-60-Years-of-Inspiring-Kids-to-Explore-What%E2%80%99s-Possible\n\n#shorts #playdoh #toys #whatif #howtheymakemoney",
+  "tags": [
+    "playdoh",
+    "toys",
+    "hasbro",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time you pop open a can of dough, remember:",
+  "cta": "Red or blue? Pick one.",
+  "cta_question": "Red or blue?",
+  "first_comment": "Going with blue. Red or blue? 👇",
+  "hud_label": "PLAY-DOH CANS SOLD SINCE 1956",
+  "hero": {
+    "skin": "f1c9a5",
+    "hair": "short",
+    "hair_color": "5a3a1e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "0072ce",
+    "pants": "2b2f3a",
+    "shoes": "ffffff",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "By 2016, over 3 billion Play-Doh cans had been sold.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "pile of cans",
+          "move": "push",
+          "card": {
+            "text": "3 BILLION",
+            "kind": "screen",
+            "sub": "PLAY-DOH CANS SINCE 1956"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is about 137,000 cans every day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "kitchen",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "kitchen",
+          "mood": "calm",
+          "things": [],
+          "view": "ms",
+          "picture": "factory making more cans",
+          "move": "orbit",
+          "card": {
+            "text": "137,000",
+            "kind": "screen",
+            "sub": "PLAY-DOH CANS A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "And about 1.6 every single second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "nervous",
+          "things": [],
+          "view": "cu",
+          "picture": "giant clock",
+          "move": "orbit",
+          "card": {
+            "text": "1.6 A SECOND",
+            "kind": "screen",
+            "sub": "EVERY SECOND"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "If each can is about 7 centimeters tall, all of them make about 210,000 kilometers.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "dazed",
+          "things": [],
+          "view": "face",
+          "picture": "row of cans stretching away",
+          "move": "fly",
+          "card": {
+            "text": "ABOUT 210,000 KM",
+            "kind": "screen",
+            "sub": "IF A CAN IS 7 CM"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That wraps around the Earth about 5 times.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "ring of cans round the Earth",
+          "move": "orbit",
+          "card": {
+            "text": "ABOUT 5 LAPS",
+            "kind": "screen",
+            "sub": "AROUND EARTH"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Hasbro via Business Wire: Hasbro's Iconic PLAY-DOH Brand Celebrates 60 Years (2016)",
+      "url": "https://www.businesswire.com/news/home/20160212005544/en/Hasbro%E2%80%99s-Iconic-PLAY-DOH-Brand-Celebrates-60-Years-of-Inspiring-Kids-to-Explore-What%E2%80%99s-Possible"
+    }
+  ],
+  "brand": {
+    "name": "Play-Doh",
+    "colors": [
+      "#e4002b",
+      "#ffd100",
+      "#0072ce",
+      "#00a651"
+    ],
+    "props": [
+      "can"
+    ],
+    "wall_text": [
+      "PLAY-DOH",
+      "MODELING COMPOUND"
+    ],
+    "hq": "factory",
+    "centerpiece": "can",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}
