@@ -1,0 +1,38 @@
+{
+ "s_191.jpg": {
+  "max_abs": 0,
+  "mean_abs": 0.0,
+  "ssim": 1.0,
+  "pct_px_diff_gt16": 0.0
+ },
+ "s_320.jpg": {
+  "max_abs": 0,
+  "mean_abs": 0.0,
+  "ssim": 1.0,
+  "pct_px_diff_gt16": 0.0
+ },
+ "s_446.jpg": {
+  "max_abs": 0,
+  "mean_abs": 0.0,
+  "ssim": 1.0,
+  "pct_px_diff_gt16": 0.0
+ },
+ "s_583.jpg": {
+  "max_abs": 0,
+  "mean_abs": 0.0,
+  "ssim": 1.0,
+  "pct_px_diff_gt16": 0.0
+ },
+ "s_63.jpg": {
+  "max_abs": 0,
+  "mean_abs": 0.0,
+  "ssim": 1.0,
+  "pct_px_diff_gt16": 0.0
+ },
+ "s_726.jpg": {
+  "max_abs": 0,
+  "mean_abs": 0.0,
+  "ssim": 1.0,
+  "pct_px_diff_gt16": 0.0
+ }
+}

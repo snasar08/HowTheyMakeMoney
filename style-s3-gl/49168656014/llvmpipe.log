@@ -1,0 +1,51 @@
+bundle 3.8s
+[error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[error] THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.[39m
+[error] Uncaught Error: THREE.WebGLRenderer: Error creating WebGL context.
+    at new WebGLRenderer (http://localhost:3000/bundle.js:77873:13)
+    at createRenderer (http://localhost:3000/bundle.js:82596:10)
+    at run (http://localhost:3000/bundle.js:90086:96)
+    at Object.configure (http://localhost:3000/bundle.js:90093:74)
+    at http://localhost:3000/bundle.js:90673:20
+    at commitHookEffectListMount (http://localhost:3000/bundle.js:172740:24)
+    at commitLayoutEffectOnFiber (http://localhost:300
+
+[33m💡 You might need to set the OpenGL renderer to "angle". Learn why at https://www.remotion.dev/docs/three[39m
+[33m💡 Check how it's done at https://www.remotion.dev/docs/chromium-flags#--gl[39m
+💡 Get help for this issue at https://remotion.dev/docs/troubleshooting/webgl2-context
+FAILED 63 Error: THREE.WebGLRenderer: Error creating WebGL context.
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.[39m
+[error] Uncaught Error: THREE.WebGLRenderer: Error creating WebGL context.
+    at new WebGLRenderer (http://localhost:3001/bundle.js:77873:13)
+    at createRenderer (http://localhost:3001/bundle.js:82596:10)
+    at run (http://localhost:3001/bundle.js:90086:96)
+    at Object.configure (http://localhost:3001/bundle.js:90093:74)
+    at http://localhost:3001/bundle.js:90673:20
+    at commitHookEffectListMount (http://localhost:3001/bundle.js:172740:24)
+    at commitLayoutEffectOnFiber (http://localhost:300
+
+[33m💡 You might need to set the OpenGL renderer to "angle". Learn why at https://www.remotion.dev/docs/three[39m
+[33m💡 Check how it's done at https://www.remotion.dev/docs/chromium-flags#--gl[39m
+💡 Get help for this issue at https://remotion.dev/docs/troubleshooting/webgl2-context
+FAILED 191 Error: THREE.WebGLRenderer: Error creating WebGL context.
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.[39m
+FAILED 320 Error: THREE.WebGLRenderer: Error creating WebGL context.
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.[39m
+FAILED 446 Error: THREE.WebGLRenderer: Error creating WebGL context.
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.[39m
+FAILED 583 Error: THREE.WebGLRenderer: Error creating WebGL context.
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2052 [49m [31mTHREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.[39m
+FAILED 726 Error: THREE.WebGLRenderer: Error creating WebGL context.
