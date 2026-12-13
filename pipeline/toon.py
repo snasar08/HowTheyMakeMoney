@@ -323,6 +323,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
                         **({"act": d["use"]} if build and d.get("use") and not d.get("act") else {}),
                         **({"build": bld} if bld else {}),
                         **({"world": {"picture": d.get("picture") or ss[j], "label": world_format._label(d, ss[j])}, "move": d.get("move")} if world else {}),
+                        **({"gag": d["gag"]} if world and d.get("gag") else {}),
                         **{k: d[k] for k in ("math", "units", "journey", "react") if k in d},      # POV format (Nov 24)
                         "things": (prev_things := things_for(ss[j], given, prev_things)), "line": ss[j][:80], "text": ss[j]})
             a += m

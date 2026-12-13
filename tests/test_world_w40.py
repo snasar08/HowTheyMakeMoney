@@ -42,7 +42,7 @@ def test_kiss_prop_registered():
 def test_job_has_hard_clock_and_five_reels():
     job = json.load(open("ci/gate_job.json"))
     assert [r["name"] for r in job["reels"]] == ["converse", "hotwheels", "crayola", "oreo", "krispykreme"]
-    assert job["hard_min"] > job["budget_min"] and job["hard_min"] <= 52
+    assert job["hard_min"] > job["budget_min"] and job["hard_min"] <= 104
     src = Path("ci/run_gate.py").read_text(encoding="utf-8")
     assert "_hard_stop" in src and "out_of_time" in src
 

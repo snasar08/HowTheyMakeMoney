@@ -45,6 +45,8 @@ def enabled(script: dict) -> bool:
 
 def _plural(w: str) -> str:
     w = (w or "").strip() or "thing"
+    if w.endswith(("ch", "sh", "x", "ss")):      # Dec 13 w61: boxes, not "boxs"
+        return w + "es"
     return w[:-1] + "ies" if w.endswith("y") and w[-2:-1] not in "aeiou" else (w if w.endswith("s") else w + "s")
 
 
@@ -65,12 +67,14 @@ def slots(script: dict) -> list:
             lab = wf._label(d, sc.get("narration", ""))
             pic = d.get("picture") or sc.get("narration", "")
             out.append({"label": lab, "kind": wf.label_kind(lab), "qv": wf.dist_metres(lab), "pic": pic, "key0": wf.pic_key(pic), "move": d.get("move"),
-                        "place": d.get("place") or (sc.get("visual") or {}).get("set") or ""})
+                        "place": d.get("place") or (sc.get("visual") or {}).get("set") or "", "gag": d.get("gag") or ""})
     return out
 
 
 def _pool(s: dict, ring_later: bool = False) -> list:
     k0 = s["key0"]
+    if s.get("gag"):      # Dec 13 w61: a GAG line keeps the piece the writer chose (the tower / heap / truck the gag happens to)
+        return [k0]
     if k0 in RING or k0.startswith("missing:"):
         return [k0]
     if s["qv"]:      # (a later lap line owns the Earth / ring pictures: a distance is then a row or a tower, never a second Earth)

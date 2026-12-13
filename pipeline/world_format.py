@@ -65,7 +65,7 @@ DEFAULT_THEME = dict(sky=["#10264f", "#9fc7ff"], pad="#3b6a8a", rim="#ffd23f", a
 LANDMARKS = [(r"\bearth|planet|globe\b", "globe"), (r"\brocket|space station|orbit\b", "rocket"), (r"\bstadium\b", "stadium"), (r"\bfactor(?:y|ies)\b", "factory"),
              (r"\beiffel|tower\b", "eiffeltower"), (r"\bplane|flight|airline\b", "plane"), (r"\bhouses?|homes?\b", "house"), (r"\byacht|ship|boat\b", "yacht"),
              (r"\bsatellites?\b", "satellite"), (r"\brollercoaster|theme park\b", "rollercoaster")]
-PROP_WORDS = [(r"\bkiss(?:es)?\b", "kiss"), (r"\bcans?\b", "can"), (r"\bdoughnuts?|donuts?\b", "donut"), (r"\bbricks?|lego\b", "brick"), (r"\bpizzas?\b", "pizza"), (r"\bcookies?|oreos?\b", "cookie"),
+PROP_WORDS = [(r"\bkiss(?:es)?\b", "kiss"), (r"\bcans?\b", "can"), (r"\bdoughnuts?|donuts?\b", "donut"), (r"\bbricks?|lego\b", "brick"), (r"\bpizzas?\b", "pizza"), (r"\bburgers?|big macs?\b", "burger"), (r"\bcookies?|oreos?\b", "cookie"),
               (r"m&m|\bcandy|candies\b", "candy"), (r"\bcards?\b", "card"), (r"\bcoins?|dollars?|bills?\b", "coin"), (r"\bswitch(?:es)?|consoles?\b", "console"),
               (r"\bpackages?|boxes\b", "box"), (r"\bcrayons?\b", "crayon"), (r"\bbottles?\b|ketchup", "bottle"),
               (r"\bsneakers?|shoes?|kicks|chucks?\b", "sneaker"), (r"hot wheels|toy cars?|matchbox", "toycar")]
@@ -458,7 +458,7 @@ def world_lines(plan: dict) -> list:
         R = r0(ho)          # camera distance scales with where the hero stands: the lens is 13.5-20 m from him
         word = w.get("picture", "")[:40]
         variant = orbit_v or (4 if re.search(r"many|again|rings|laps", word.lower()) else 1)
-        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant, "orbit": orbit_v == 6, **({"bd_pref": w["bd"]} if w.get("bd") else {}),
+        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant, **({"gag": e["gag"]} if e.get("gag") in GAGS else {}), "orbit": orbit_v == 6, **({"bd_pref": w["bd"]} if w.get("bd") else {}),
                       **({"was": was, "named": named_prop(w.get("picture", ""))} if was else {})})
     prev, pl = None, None      # round 6 scale_order: this line's distance over the PREVIOUS distance line's (the renderer draws the earlier quantity beside it at that true ratio)
     for ln in lines:
@@ -605,10 +605,39 @@ def skeleton_errors(script: dict) -> list:
     return [f"world: skeleton {sk!r} was used by one of the last {SKEL_RECENT} world scripts ({', '.join(recent)}): pick another (WRITER_GUIDE 2e)"] if sk in recent else []
 
 
+# ---- Dec 13 w61 (Sam: Shorts must be FUN, not just facts): every world script carries a HOOK line first, a GAG in the middle and a PAYOFF last. Each toon entry may carry "arc": hook|gag|payoff;
+# a gag line also carries "gag": one of GAGS = the prop-side act the renderer draws FROM THE LINE (copies tumble off the tower / rain into a heap behind him / spill over a too-small vehicle).
+GAGS = ("topple", "buried", "overflow")
+FIRST_ARC = 283
+
+
+def arc_errors(script: dict) -> list:
+    """lint: world scripts with id >= FIRST_ARC need an "arc": "hook" on line 0, one or more "gag" lines strictly between, "payoff" on the LAST line; a gag line carries "gag" (GAGS)"""
+    try:
+        me = int(re.sub(r"\D", "", str(script.get("id", ""))) or 0)
+    except ValueError:
+        me = 0
+    if script.get("format") != "world" or me < FIRST_ARC:
+        return []
+    ent = [t for s in script.get("scenes", []) for t in (s.get("toon") or [])]
+    arcs = [t.get("arc") for t in ent]
+    errs = []
+    if not ent or arcs[0] != "hook":
+        errs.append('world: the FIRST line needs "arc": "hook" (a vivid what-if, not a bare number; WRITER_GUIDE 2f)')
+    if not ent or arcs[-1] != "payoff":
+        errs.append('world: the LAST line needs "arc": "payoff" (a punchline, not just the final number; WRITER_GUIDE 2f)')
+    if not any(a == "gag" for a in arcs[1:-1]):
+        errs.append('world: no GAG beat in the middle (a line with "arc": "gag" + "gag": one of ' + ", ".join(GAGS) + "; WRITER_GUIDE 2f)")
+    for k, t in enumerate(ent):
+        if t.get("arc") == "gag" and t.get("gag") not in GAGS:
+            errs.append(f'world line {k}: a gag line needs "gag": one of {", ".join(GAGS)}')
+    return errs
+
+
 def lint_world(script: dict) -> list:
     """Errors for a world script: every sentence needs a picture tag that maps to a set-piece with a hero verb, no picture twice, labels short + verbatim."""
     from . import toon
-    errs = skeleton_errors(script)
+    errs = skeleton_errors(script) + arc_errors(script)
     try:
         plan = toon.make_plan(script)
     except Exception as ex:      # pragma: no cover

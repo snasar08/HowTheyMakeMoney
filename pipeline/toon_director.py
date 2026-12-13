@@ -143,6 +143,8 @@ def clean(sc: dict) -> dict:
         out["use"] = sc["act"].strip()[:40]    # Dec 3 build format: the act the hero plays with the newest piece (read by toon.make_plan only for "build" scripts)
     if isinstance(sc.get("picture"), str) and sc["picture"].strip():
         out["picture"] = sc["picture"].strip()[:60]       # Dec 3 world format: the literal picture this line shows at world scale
+    if sc.get("gag") in ("topple", "buried", "overflow"):
+        out["gag"] = sc["gag"]       # Dec 13 w61: the line's GAG act (world_format.GAGS)
     if sc.get("move") in ("push", "orbit", "pullout", "fly"):
         out["move"] = sc["move"]
     if isinstance(sc.get("add"), list):        # Dec 3 build format: pieces this line adds to the room [{"name", "at", scale?, rot?, text?}]

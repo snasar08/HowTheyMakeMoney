@@ -13,7 +13,7 @@ import { capLayout } from "./worldcap";
 import { makeBackdrop } from "./worldbd";
 
 type V3 = [number, number, number];
-export type WLine = { /** Dec 12 w36: the story prop the picture word names (python world_lines); the orbit view's line is a row of it */ named?: string; tilt?: boolean; /** plan-time act phase (s): added to the hero's act clock so the shots of the line cut onto his WORK, not onto the walk back (pipeline/world_plan.py) */ ph?: number; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string; /** round 9 scale ladder: this line's backdrop (python assign_backdrops: room / street / skyline / coast / fields / orbit, "" = the global sky) */ bd?: string };
+export type WLine = { /** Dec 12 w36: the story prop the picture word names (python world_lines); the orbit view's line is a row of it */ named?: string; tilt?: boolean; /** plan-time act phase (s): added to the hero's act clock so the shots of the line cut onto his WORK, not onto the walk back (pipeline/world_plan.py) */ ph?: number; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string; /** Dec 13 w61 (Sam: Shorts must be FUN): the line's GAG act: topple (bricks tumble off the tower toward him) / buried (copies rain into a heap behind him) / overflow (the vehicle is too small, copies spill over its sides); python world_lines passes the script's "gag" */ gag?: string; /** round 9 scale ladder: this line's backdrop (python assign_backdrops: room / street / skyline / coast / fields / orbit, "" = the global sky) */ bd?: string };
 export type WPart = { a: number; n: number; line: number; kind: "wide" | "act" | "insert"; off: number; side: number; /** round 8 composition of an act shot (python world_parts): background / camera height / hero position in the frame / size class */ comp?: { bg: string; h: string; pos: string; size: string } };
 export type WTheme = { /** sky body: the Moon, a sun or stars only */ body?: string; /** lighting lift added by the face-brightness gate autofix */ lift?: number; sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
 export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look; track: number[][]; step: number; parts: WPart[] };
@@ -399,9 +399,37 @@ const mountainPart: Proc = (th, _i, ln) => {
 };
 const PROC: Record<string, Proc> = { handheld, moon: moonPart, mountain: mountainPart };
 
+/** Dec 13 w61 GAG acts (Sam: fun, not just facts): copies of the story's prop fall as a pure function of the line clock (tl): a ballistic drop from a spawn point, one bounce, then they lie where they land. They land BEHIND / BESIDE the hero (the piece side, never between him and the lens), his work is untouched.
+ *  topple: they tumble off the top of the tower; buried: they rain from above into a growing heap behind him; overflow: they spill over the sides of the (too small) vehicle. */
+const gagFx = (p: Piece, ln: WLine, th: WTheme, i: number): void => {
+  const kind = ln.gag!, phi = ln.phiL ?? 0.8, rnd = seeded(th.seed + i * 53 + 11), N = kind === "buried" ? 16 : 12, T = Math.max(2, ln.n / 30), ho = ln.ho ?? 6;
+  const th0 = Math.min(0.9, T * 0.18), span = Math.max(1, T * 0.55), items: { o: THREE.Group; t0: number; s: V3; e: V3; y0: number }[] = [];
+  const top = p.q?.h ?? 9, qa = p.q?.at ?? [0, 0, 0];
+  for (let k = 0; k < N; k++) {
+    const o = unit(th.prop, th.cols, k + 3, 1.2); o.scale.setScalar(HELD_K * (kind === "overflow" ? 1.1 : 1)); o.visible = false; p.g.add(o);
+    const t0 = th0 + (k / N) * span + rnd() * 0.12, a = rnd() * 6.28, r = 1.2 + rnd() * 2.6;
+    let s: V3, e: V3, y0: number;
+    if (kind === "topple") { s = [qa[0], 0, qa[2]]; y0 = Math.max(4, Math.min(top, 14)) * (0.7 + rnd() * 0.3); e = F(phi, -2.5 + rnd() * 5, 0.6 + rnd() * Math.max(0.5, ho - 3.4)); }
+    else if (kind === "overflow") { s = [(rnd() - 0.5) * 4, 0, (rnd() - 0.5) * 2]; y0 = 3.4; e = F(phi, (rnd() < 0.5 ? -1 : 1) * (4 + rnd() * 3), -1.5 + rnd() * 3); }
+    else { s = F(phi, Math.cos(a) * 2.4, ho - 3.2 + Math.sin(a) * 0.8); y0 = 9 + rnd() * 3; e = F(phi, Math.cos(a) * r * 1.2, Math.max(0.2, ho - 3.0 - Math.abs(Math.sin(a)) * r)); }
+    items.push({ o, t0, s, e, y0 });
+  }
+  const prev = p.tick, DUR = 0.75;
+  p.tick = (t, tl, hp, ph) => {
+    prev?.(t, tl, hp, ph);
+    for (const it of items) {
+      const u = (tl - it.t0) / DUR; it.o.visible = u >= 0;
+      if (u < 0) continue;
+      const q = clamp(u), fall = Math.sqrt(Math.max(0, 1 - q * q)), bounce = u > 1 ? Math.abs(Math.sin((u - 1) * 6)) * 0.55 * Math.exp(-(u - 1) * 2.4) : 0;
+      it.o.position.set(lerp(it.s[0], it.e[0], q), 0.45 + (q < 1 ? it.y0 * fall * fall : bounce), lerp(it.s[2], it.e[2], q));
+      it.o.rotation.set(q * 5 + it.t0, q * 4, q * 3);
+    }
+  };
+};
 /** round 6 scale_order: when the line's distance follows an earlier number line, the earlier quantity stands next to this one at its TRUE ratio (a speck beside a bigger number, a taller tower beside a smaller one) */
 const makePiece = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
   const p = makePiece0(key, th, i, ln);
+  if (ln.gag) gagFx(p, ln, th, i);
   if (p.q && ln.qratio && !p.q.ref) {
     const phi = ln.phiL ?? 0.8, h = clamp(p.q.h / ln.qratio, 1.3, p.q.h * 60), r = refTower(th, h), u = F(phi, -(p.q.w + 2.6), 0.6);
     r.position.set(p.q.at[0] + u[0], p.q.at[1], p.q.at[2] + u[2]); p.g.add(r); p.q.ref = r;
@@ -484,7 +512,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       tick: (t) => { ws.tick(); items.forEach((p, k) => { const x = ((((-BL / 2 + k * SP + t * 2.2) + BL / 2) % BL) + BL) % BL - BL / 2, e = Math.min(1, (BL / 2 - Math.abs(x)) / 2.5), q = lat(x); p.position.set(q[0], 0.5, q[2]); p.scale.setScalar(Math.max(0.001, 1.7 * e)); }); } };      // round 10: he takes a brick off the heap and stacks it at the end of the row
   }
   if (base === "stack") {
-    const tw = towerOf(th, 42, th.body === "moon"); g.add(tw.g); flagAt(g, 0, tw.top, 0, "#ffd23f");
+    const tw = towerOf(th, th.body === "moon" ? 42 : 30, th.body === "moon"); g.add(tw.g); flagAt(g, 0, tw.top, 0, "#ffd23f");      // Dec 13 w61 (w60: wide_unreadable, hero 10% on a 42 m stack): a TALLER-FIT wide: the tower is 30 m (a portrait frame holds it with the hero at ~12%+), the wide is fitted to its real box + his path (fit), not the fixed 11 m half-width
     let wideS = { c: [0, tw.top / 2, 2] as V3, hw: 11, hh: tw.top / 2 + 3 };
     if (ln.far && ln.qv) {   // round 7 scale class "far": the tower seen from far away with Everest (true ratio, text label) standing beside it
       const eh = clamp(tw.top * 8848 / ln.qv, 3, tw.top * 0.95), ev = everest(eh), E = F(phi, 4 + eh * 0.42, -4); ev.position.set(E[0], 0, E[2]); g.add(ev);
@@ -497,7 +525,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const mini: THREE.Group[] = [], mh = propH(pr, th.cols) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
     for (let k = 0; k < Math.min(4, maxN + 1); k++) { const p = unit(pr, th.cols, k + 5, 1.2, true); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.set(0, phi, 0); g.add(p); mini.push(p); }
     let last = carryCycle(0, A, B, phi);
-    return { g, act: "stack_bricks", main: [tw.g], q: { obj: tw.g, h: tw.top, w: 1.8, at: [0, 0, 0] }, dmain: [...mini, heap], wide: wideS, detail: { c: [K[0], 2.5, K[2]], d: 15 },
+    return { g, act: "stack_bricks", main: [tw.g], q: { obj: tw.g, h: tw.top, w: 1.8, at: [0, 0, 0] }, dmain: [...mini, heap], wide: { ...wideS, fit: true }, detail: { c: [K[0], 2.5, K[2]], d: 15 },
       tools: [...mini, heap],
       heroAt: (t) => { last = carryCycle(t, A, B, phi); return withReach(last, Math.min(maxN, 2 + (last.c % 3)), mh); },      // round 10: every class (the far wide too) stacks bricks with his hands on them, never patrols
       tick: (t) => { const n = Math.min(maxN, 2 + (last.c % 3) + (last.placed ? 1 : 0)); mini.forEach((p, k) => { p.visible = k < n; }); } };

@@ -1,0 +1,224 @@
+{
+ "format": "world",
+ "visual_style": "lowpoly",
+ "hook_style": "whatif",
+ "title_style": "whatif",
+ "theme": "bold_bright",
+ "status": "draft",
+ "hook_rules": "nov23",
+ "images": {},
+ "look": "afterhour",
+ "id": "285",
+ "slug": "world-maersk-containers",
+ "company": "Maersk",
+ "title": "One Ship, 18,270 Boxes, and Too Few Trucks",
+ "name_card": "What if one giant ship parked at your town",
+ "name_sub": "Maersk Triple E, 18,270 containers",
+ "description": "What if one giant container ship docked at your town and its boxes had to drive home? Wikipedia lists the Maersk Triple E class at 399.2 m long and 18,270 TEU capacity for the first ships (a TEU is a twenty-foot container; a 40-foot box counts as 2 TEU). Our math, a made-up trip: 18,270 / 2 = 9,135 forty-foot boxes; if each box rides its own truck and each truck takes about 20 m of road (our estimate), 9,135 x 20 m = 182,700 m = about 183 km of trucks.\n\nSources:\n- Wikipedia: Maersk Triple E-class container ship (399.2 m; 18,270 TEU first generation): https://en.wikipedia.org/wiki/Maersk_Triple_E-class_container_ship\n\n#shorts #maersk #shipping #whatif #howtheymakemoney",
+ "tags": [
+  "maersk",
+  "shipping",
+  "containers",
+  "whatif",
+  "shorts"
+ ],
+ "loop": "So next time you open a package, remember:",
+ "cta": "Ship or truck? Pick one.",
+ "cta_question": "Ship or truck?",
+ "first_comment": "Going with ship. Ship or truck? 👇",
+ "hud_label": "BOXES ON ONE SHIP",
+ "hero": {
+  "skin": "a86b45",
+  "hair": "short",
+  "hair_color": "1a1a1a",
+  "beard": "none",
+  "outfit": "tee",
+  "shirt": "0a6ebd",
+  "pants": "2b2f3a",
+  "shoes": "ffffff",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0,
+  "extras": []
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Maersk Triple E-class container ship",
+   "url": "https://en.wikipedia.org/wiki/Maersk_Triple_E-class_container_ship"
+  }
+ ],
+ "brand": {
+  "name": "Maersk",
+  "colors": [
+   "#42b0d5",
+   "#ffffff",
+   "#0a6ebd",
+   "#222222"
+  ],
+  "props": [
+   "box"
+  ],
+  "wall_text": [
+   "MAERSK",
+   "SHIP"
+  ],
+  "hq": "factory",
+  "centerpiece": "box",
+  "hq_details": [
+   "conveyor",
+   "racks",
+   "antenna"
+  ]
+ },
+ "skeleton": "journey",
+ "scenes": [
+  {
+   "narration": "Picture one giant ship dropping off every box it carries in your town.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "street",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "street",
+     "mood": "excited",
+     "things": [],
+     "view": "wide",
+     "picture": "pile of boxes",
+     "move": "push",
+     "arc": "hook"
+    }
+   ]
+  },
+  {
+   "narration": "A Maersk Triple E ship is about 399 meters long.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "factory",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "factory",
+     "mood": "shock",
+     "things": [],
+     "view": "ms",
+     "picture": "yacht",
+     "move": "orbit",
+     "card": {
+      "text": "399 M",
+      "kind": "screen",
+      "sub": "ONE SHIP"
+     },
+     "arc": null
+    }
+   ]
+  },
+  {
+   "narration": "It carries 18,270 standard boxes.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "factory",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "factory",
+     "mood": "dazed",
+     "things": [],
+     "view": "wide",
+     "picture": "tower of boxes stacked up",
+     "move": "pullout",
+     "card": {
+      "text": "18,270",
+      "kind": "screen",
+      "sub": "BOXES, TEU"
+     },
+     "arc": null
+    }
+   ]
+  },
+  {
+   "narration": "But the truck is far too small, so the boxes spill over the sides.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "street",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "street",
+     "mood": "dazed",
+     "things": [],
+     "view": "ms",
+     "picture": "truck overflowing with boxes",
+     "move": "push",
+     "arc": "gag",
+     "gag": "overflow"
+    }
+   ]
+  },
+  {
+   "narration": "About 9,000 trucks bumper to bumper would stretch about 183 kilometers.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "street",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "street",
+     "mood": "shock",
+     "things": [],
+     "view": "wide",
+     "picture": "row of trucks stretching away",
+     "move": "fly",
+     "card": {
+      "text": "ABOUT 183 KM",
+      "kind": "screen",
+      "sub": "OUR MATH"
+     },
+     "arc": null
+    }
+   ]
+  },
+  {
+   "narration": "All that, just so your socks can arrive on Tuesday.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "store",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": null
+   },
+   "toon": [
+    {
+     "place": "store",
+     "mood": "grin",
+     "things": [],
+     "view": "ms",
+     "picture": "phone",
+     "move": "pullout",
+     "arc": "payoff"
+    }
+   ]
+  }
+ ]
+}

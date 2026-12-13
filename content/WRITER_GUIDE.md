@@ -167,6 +167,13 @@ Every WORLD script has `"skeleton": "<id>"` (lint: id >= 280; it must differ fro
 - race: you race a famous thing (a rocket, a plane, a horse, a record). Lines: their number, yours, the gap, who is ahead after a day, a week, the finish. Pictures: rocket / plane / horse / car (distance), line, clock, chart.
 A skeleton twice within 3 world scripts is a lint ERROR. The opening line differs too (not always "In <year>, <brand> said ...").
 
+## 2f. WORLD Shorts must be FUN (Dec 13 w61, Sam: fun, not just facts). Lint ERROR for world ids >= 283 without all three beats
+Mark them on the toon entries (`"arc"`), then the GAG line also names its act (`"gag"`):
+- `"arc": "hook"` on line 1: a vivid what-if or picture ("Picture every Barbie ever sold stacked head to toe"), NOT a bare number.
+- `"arc": "gag"` + `"gag": "topple" | "buried" | "overflow"` on at least one MIDDLE line, a joke that comes FROM the line: topple = the tower / pile topples onto him, buried = the copies rain into a heap behind him (he gives up), overflow = the vehicle is far too small and the copies spill over its sides. The renderer draws it (worldpic.ts gagFx, copies fall behind / beside him, his work is untouched); the look planner keeps the picture you wrote on a gag line (use a `tower of ... stacked up` / `pile of ...` / `truck` word that fits the gag).
+- `"arc": "payoff"` on the LAST line: a punchline (the joke lands, a callback), not just the final number.
+5-6 lines in all. Kid-safe jokes, numbers real with a source, estimates hedged (2c / NUMBER HONESTY).
+
 ## 3. How to WRITE a story Short (the moves)
 - Second person, present tense, the whole way: "You are X, the [role], and you are the king of [world]." Identity and
   status in the first 2 sentences. No setup before it.

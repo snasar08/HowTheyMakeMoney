@@ -1,12 +1,20 @@
 {
  "reels": [
   {
-   "name": "rubiks",
-   "props": "ci/gate_props/rubiks.json"
+   "name": "barbie",
+   "props": "ci/gate_props/barbie.json"
   },
   {
-   "name": "billy",
-   "props": "ci/gate_props/billy.json"
+   "name": "bigmac",
+   "props": "ci/gate_props/bigmac.json"
+  },
+  {
+   "name": "maersk",
+   "props": "ci/gate_props/maersk.json"
+  },
+  {
+   "name": "rubiks",
+   "props": "ci/gate_props/rubiks.json"
   },
   {
    "name": "spam",
@@ -19,6 +27,6 @@
  "quick": false,
  "plan": true,
  "search": true,
- "budget_min": 44,
- "hard_min": 50
+ "budget_min": 88,
+ "hard_min": 100
 }
