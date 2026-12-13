@@ -183,6 +183,21 @@ def main() -> int:
             except Exception:
                 pass
         print(f"[gate] render_failed: {n}/{len(fl)} stills, probe {len(pr or [])}", flush=True)
+    try:      # Dec 13 (Sam: no Short may look like another Short): BLOCKING like_other_short = this reel against the last N reels of the committed ledger (content/look_ledger.json); <prefix>look.json = its fingerprint, which ci/look_check.py (the workflow's `look` job) judges against the OTHER reels of this job
+        from pipeline import look_ledger as ll
+        fp, lk = ll.check_reel(props, prefix, fl, job["name"], str(job.get("style") or "world"))
+        if lk:
+            v["ok"] = False
+            v["fails"] = list(v.get("fails") or []) + lk
+            v.setdefault("summary", {})["like_other_short"] = len(lk)
+            gp = Path(f"{prefix}gates.json")
+            g = json.loads(gp.read_text(encoding="utf-8")) if gp.exists() else {}
+            if isinstance(g, dict):
+                g["ok"] = False; g["fails"] = v["fails"]; g.setdefault("summary", {})["like_other_short"] = len(lk)
+                gp.write_text(json.dumps(g, indent=1, default=str), encoding="utf-8")
+        print(f"[look] {job['name']}: {len(lk)} like_other_short vs the ledger", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"[look] skipped: {type(e).__name__}: {e}", flush=True)
     _t.cancel()
     print(json.dumps({"ok": v["ok"], "quick": v.get("quick"), "stills": n, "fails": v["fails"][:30], "summary": v["summary"]}, indent=1, default=str))
     return 0

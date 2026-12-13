@@ -98,10 +98,49 @@ jobs:
             git worktree add -q --detach /tmp/gr; (cd /tmp/gr && git checkout -q --orphan gate-results && git rm -rqf . )
           fi
           mkdir -p "/tmp/gr/$D"
-          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/*world_plan.json gate_out/*search.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
+          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/*look.json gate_out/*world_plan.json gate_out/*search.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
           cd /tmp/gr
           git add -A; git commit -q -m "style-gate $GITHUB_REF_NAME run $GITHUB_RUN_ID ($GITHUB_SHA)" || exit 0
           # parallel reel jobs push to the same branch: fetch + rebase + retry (never a force push); each job only adds its own folder, so a rebase never conflicts
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git push -q origin HEAD:refs/heads/gate-results && exit 0
+            sleep $((RANDOM % 5 + 1)); git fetch -q origin gate-results; git rebase -q origin/gate-results || { git rebase --abort; exit 1; }
+          done
+          exit 1
+  look:
+    # Dec 13 (Sam: no Short may look like another Short): the reels of this job are judged against EACH OTHER (blocking like_other_short, pipeline/look_ledger.py); each reel was already judged against the committed ledger content/look_ledger.json inside its own gate job.
+    # The matrix jobs run in parallel and cannot see each other, so this job reads their artifacts afterwards and rewrites each reel's g_gates.json on gate-results (fails added, ok=false) + writes look_pairs.json (the pairwise score table).
+    needs: gate
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q pillow numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: style-gate-${{ github.ref_name }}-*
+          path: art
+      - run: python ci/look_check.py art art_out "style-gate-${{ github.ref_name }}-" | tee look_check.log
+      - name: Publish the look verdicts to the branch gate-results
+        run: |
+          set -e
+          git config user.name "style-gate"; git config user.email "style-gate@users.noreply.github.com"
+          R="${GITHUB_REF_NAME}/${GITHUB_RUN_ID}"
+          git fetch -q origin gate-results; git worktree add -q /tmp/gr -B gate-results origin/gate-results
+          mkdir -p "/tmp/gr/$R"
+          cp art_out/look_pairs.json look_check.log "/tmp/gr/$R/" 2>/dev/null || true
+          for d in art/*/; do
+            n=$(basename "$d"); n="${n#style-gate-${GITHUB_REF_NAME}-}"
+            mkdir -p "/tmp/gr/$R/$n"; cp "$d"/*gates.json "/tmp/gr/$R/$n/g_gates.json" 2>/dev/null || true
+          done
+          cd /tmp/gr
+          git add -A; git commit -q -m "style-gate look $GITHUB_REF_NAME run $GITHUB_RUN_ID" || exit 0
           for i in 1 2 3 4 5 6 7 8 9 10; do
             git push -q origin HEAD:refs/heads/gate-results && exit 0
             sleep $((RANDOM % 5 + 1)); git fetch -q origin gate-results; git rebase -q origin/gate-results || { git rebase --abort; exit 1; }

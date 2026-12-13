@@ -11,6 +11,18 @@
   {
    "name": "tabasco",
    "props": "ci/gate_props/tabasco.json"
+  },
+  {
+   "name": "playdoh",
+   "props": "ci/gate_props/playdoh.json"
+  },
+  {
+   "name": "jellybelly",
+   "props": "ci/gate_props/jellybelly.json"
+  },
+  {
+   "name": "milano",
+   "props": "ci/gate_props/milano.json"
   }
  ],
  "prefix": "gate_out/g_",
