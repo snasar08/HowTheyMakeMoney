@@ -11,7 +11,9 @@ const [id0, propsFile, outDir, shardS, shardsS, scale = "0.5"] = process.argv.sl
 const shard = Number(shardS), shards = Number(shardsS);
 const inputProps = JSON.parse(fs.readFileSync(propsFile, "utf8"));
 const id = inputProps.ah ? "AhShort" : id0;   // Nov 16: the afterhour look, chosen by the plan
-const chromiumOptions = { gl: process.env.GL || "swangle" };
+// Dec 13: GL=llvmpipe -> Chrome via ANGLE GL backend on Mesa llvmpipe (set LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS); llvmpipe-egl = ANGLE gl-egl; default stays swangle
+const GLMAP = { llvmpipe: "angle", "llvmpipe-egl": "angle-egl" };
+const chromiumOptions = { gl: GLMAP[process.env.GL] || process.env.GL || "swangle" };
 const probes = {};   // Dec 4 render probe (AH_PROBE=1): one AHPROBE line every 15 frames -> <shard dir>/probe.json (pipeline/quality_gates.py)
 if (process.env.AH_PROBE === "1" && inputProps.ah) { inputProps.ah.probe = true; inputProps.ah.probeEvery = 15; }
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });

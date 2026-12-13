@@ -12,7 +12,9 @@ const propsFile = propsFile0 && propsFile0 !== "-" ? propsFile0 : null;
 const inputProps = propsFile ? JSON.parse(fs.readFileSync(propsFile, "utf8")) : {};
 if (inputProps.ah) inputProps.ah.probe = true;   // Dec 4 render probe: AHPROBE lines -> <prefix>probe.json
 const probes = {};
-const chromiumOptions = { gl: process.env.GL || "swangle" };
+// Dec 13: GL=llvmpipe -> Chrome via ANGLE GL backend on Mesa llvmpipe (set LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS); llvmpipe-egl = ANGLE gl-egl; default stays swangle
+const GLMAP = { llvmpipe: "angle", "llvmpipe-egl": "angle-egl" };
+const chromiumOptions = { gl: GLMAP[process.env.GL] || process.env.GL || "swangle" };
 const browserExecutable = process.env.CHROME || undefined;
 const t00 = Date.now();
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
