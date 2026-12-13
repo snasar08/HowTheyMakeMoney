@@ -70,20 +70,33 @@ def reload() -> None:
 SAME_AS_HOLD = ("lift", "sip", "wrap", "hold")      # Dec 11 (cocoa230: serve lift / hold / wrap on a mug all measured 0.150 m, the planner knew only hold): a serve step with no extra part (spoon, straw, tea bag) shows the vessel alone, so an unmeasured one is the vessel's hold cell
 
 
+class _Sig(tuple):
+    """(height, width) with .n = how many renders the table's cell averages (H33)"""
+
+    def __new__(cls, hw, n):
+        o = super().__new__(cls, hw)
+        o.n = n
+        return o
+
+
+LOW_N, LOW_MARGIN = 5, 2.0      # H33 (cold262 H29-H32: inserts 10 vs 6 and 14 vs 8 measured 5% / 3% apart in height while the table said 14% / 10% apart): a cell averaged over fewer than LOW_N renders is not trusted to 9% - its margins double (a camera moves a measured height by ~10%)
+
+
 def sig(kind: str, sub: str = "", pkg: str = "", target: str = "") -> tuple | None:
     """(height, width) in metres of the object this insert shows, or None when never measured."""
     tab = _tab().get("obj") or {}
     e = tab.get(cell_key(kind, sub, pkg, target))
     if not e and kind.replace("hand_", "").replace("_mid", "") == "serve" and sub in SAME_AS_HOLD:
         e = tab.get(cell_key(kind, "hold", pkg, target))
-    return (float(e["h"]), float(e["w"])) if e else None
+    return _Sig((float(e["h"]), float(e["w"])), int(e.get("n") or 1)) if e else None
 
 
 def clash(a: tuple | None, b: tuple | None) -> bool:
     """predicted 'same object' (the gate's rule with a margin); unknown sizes never clash"""
     if not a or not b:
         return False
-    return abs(a[0] - b[0]) / max(a[0], b[0], 1e-6) <= PRED_H and abs(a[1] - b[1]) / max(a[1], b[1], 1e-6) <= PRED_W
+    m = LOW_MARGIN if min(getattr(a, "n", LOW_N), getattr(b, "n", LOW_N)) < LOW_N else 1.0
+    return abs(a[0] - b[0]) / max(a[0], b[0], 1e-6) <= PRED_H * m and abs(a[1] - b[1]) / max(a[1], b[1], 1e-6) <= PRED_W * m
 
 
 def fore_key(view: str, kind: str, sub: str = "", pkg: str = "") -> str:

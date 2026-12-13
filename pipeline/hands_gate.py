@@ -222,6 +222,20 @@ def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()
                 arg["spot"] = sp
                 a["at"] = list(hands.SPOT_AT[sp])
                 return f"place -> {sp}"
+    if "repeated_object" in rules and not mid and arg.get("sub") and str(a["kind"]).startswith("hand_") and not str(a["kind"]).startswith("hand_throw"):      # H33 (cold262 inserts 10 vs 6, 14 vs 8: "same object"; the surface / backdrop swaps never change the object): another hand step of this act whose object (hands_obj.sig, low-n margin) no other insert of the act shows
+        from . import hands_obj
+        bk = str(a["kind"])[len(hands.ACT_PREFIX):]
+        done_o = tried.setdefault(("sub", i), {arg.get("sub")})
+        others_ = [hands_obj.sig(bk, str(sh["act"]["arg"].get("sub") or ""), str(sh["act"]["arg"].get("pkg") or ""), hands.sig_target(bk, sh["act"]["arg"])) for j, sh in enumerate(shots) if j != i and str(sh["act"]["kind"]) == str(a["kind"]) and (sh["act"].get("arg") or {}).get("sub")]
+        for sb in hands.SUBS.get(bk) or []:
+            if sb in done_o:
+                continue
+            sg_ = hands_obj.sig(bk, sb, str(arg.get("pkg") or ""), hands.sig_target(bk, {**arg, "sub": sb}))
+            if any(hands_obj.clash(sg_, q) for q in others_ if q):
+                continue
+            done_o.add(sb)
+            arg["sub"] = sb
+            return f"hand step -> {sb} (an insert that shows the same object as an earlier insert)"
     if "repeated_picture" in rules and "repeated_crop" not in rules and not mid and arg.get("surf") and s["view"] in hands.CLOSE_VIEWS + hands.CLOSE_LOW + hands.CLOSE_FALLBACK:      # Dec 10 (tea15 shots 13 / 14 vs 6): a repeated INSERT first changes what is around the object (the work surface, the backdrop colour, then the table layout and the place), then the camera
         ins_j = [j for j, sh in enumerate(shots) if j != i and (sh.get("act") or {}).get("arg", {}).get("surf") and not str(sh["act"]["kind"]).endswith("_mid") and sh["view"] in hands.CLOSE_VIEWS + hands.CLOSE_LOW + hands.CLOSE_FALLBACK]
         others = [shots[j]["act"]["arg"] for j in ins_j]
