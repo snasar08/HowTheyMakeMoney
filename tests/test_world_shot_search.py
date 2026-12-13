@@ -110,3 +110,15 @@ def test_a_move_is_judged_on_its_whole_line(tmp_path):
     ln = reel.shots[i]["world"]["line"]
     want = sorted(f for k, s in enumerate(reel.shots) if (s.get("world") or {}).get("line") == ln for f in reel.of[k])
     assert sorted(reel.scope(i)) == want and set(reel.of[i]) < set(reel.scope(i))
+
+
+def test_repeated_act_at_off_zero_gets_far_views(tmp_path):
+    """Dec 13 w51 (tabasco w50 shot 12): a repeated ACT part whose own off is 0.0 was offered only off-0.0 candidates and ran out; it now also gets the other side of the ring / a doubled yaw"""
+    props = _props()
+    reel = ss.Reel(props, tmp_path)
+    full = reel.full
+    acts = [pi for pi, q in enumerate(full["parts"]) if q.get("comp") and q["kind"] == "act"]
+    pi, other = acts[1], acts[0]
+    full["parts"][pi]["off"] = 0.0
+    out = ss.variants(reel, pi, 12, set(), [other], {"repeated_shot"})
+    assert out and any(abs(c.get("off", 0.0)) > 0.5 for c in out), out
