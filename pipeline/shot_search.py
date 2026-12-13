@@ -272,6 +272,11 @@ def _new_fail_keys(vj: dict, v: dict) -> set:
     return {(x["shot"], x["rule"]) for x in vj["fails"]} - {(x["shot"], x["rule"]) for x in v["fails"]}
 
 
+def blocking_new(nk: set, i: int) -> set:
+    """Dec 13 w55 (cloud 49094300093, skittles shot 5: 30+ candidates cured its repeat of shot 2 but each made a LATER shot (12, 13, 7, 9) repeat shot 5, 'new fail' rejected them all for 18 rounds): a new repeated_shot on a LATER shot is not blocking, that shot is searched next (it moves against the now fixed shot i, and a candidate that makes an EARLIER shot fail is still rejected, so the picks only move forward); the count never rises (the caller still needs tot <= cur and mine < cur_i)"""
+    return {k for k in nk if not (k[1] == "repeated_shot" and k[0] is not None and k[0] > i)}
+
+
 def fails_of(v: dict) -> dict:
     out: dict = {}
     for x in v["fails"]:
@@ -495,7 +500,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                         nk = _new_fail_keys(vj, v)
                         if len(rep.setdefault("rejected", [])) < 60:      # Dec 12 (w39): WHY a candidate was not taken (the w38 logs showed only the accepted ones: 8 shots stayed open with no trace of what was tried)
                             rep["rejected"].append({"shot": i, "round": rnd, "cand": cands[i][j], "fails_now": sorted(set(fails_of(vj).get(i, []))), "new": sorted(f"{a}:{b}" for a, b in nk), "total": tot})
-                        if nk:      # Dec 11 (w20, from BUILD B9): a candidate that adds ANY fail (a rule or a shot that passed before) is rejected, whatever its total (w19 redbull shot 13 took '5 -> 5': one repeat traded for another)
+                        if blocking_new(nk, i):      # Dec 11 (w20, from BUILD B9): a candidate that adds ANY fail (a rule or a shot that passed before) is rejected, whatever its total (w19 redbull shot 13 took '5 -> 5': one repeat traded for another)
                             continue
                         if tot < cur_total or (tot == cur_total and mine < cur_i):
                             ranked_ok.append(((tot, mine), j, cands[i][j]))
@@ -515,7 +520,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                                 vw = reel.verdict()
                             nkw = _new_fail_keys(vw, v)
                             rep["line_judged"] = rep.get("line_judged", 0) + 1
-                            if nkw or len(vw["fails"]) > score[0]:
+                            if blocking_new(nkw, i) or len(vw["fails"]) > score[0]:
                                 if len(rep.setdefault("rejected", [])) < 60:
                                     rep["rejected"].append({"shot": i, "round": rnd, "cand": c, "line_mates": True, "new": sorted(f"{a}:{b}" for a, b in nkw), "total": len(vw["fails"])})
                                 continue

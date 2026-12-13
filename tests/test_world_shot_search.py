@@ -115,3 +115,12 @@ def test_a_move_is_judged_on_its_whole_line(tmp_path):
 def test_timed_search_round_cap_is_not_the_old_ten():
     """w54: under a deadline the clock ends the search, not 10 rounds (skittles / tabasco stopped at 10 with ~1000 s unused)"""
     assert ss.SEARCH_ROUNDS_TIMED > 10
+
+
+def test_later_repeat_is_not_a_blocking_new_fail():
+    """w55: a candidate for shot 5 that makes shot 12 repeat it is searched on (shot 12 moves next); an earlier shot failing, or another rule, still blocks"""
+    nk = {(12, "repeated_shot")}
+    assert ss.blocking_new(nk, 5) == set()
+    assert ss.blocking_new({(2, "repeated_shot")}, 5) == {(2, "repeated_shot")}
+    assert ss.blocking_new({(12, "head_edge")}, 5) == {(12, "head_edge")}
+    assert ss.blocking_new({(5, "caption_over_hero")}, 5) == {(5, "caption_over_hero")}
