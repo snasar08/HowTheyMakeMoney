@@ -199,10 +199,11 @@ def quick_frames(frames: list[int], shots: list[dict]) -> list[int]:
     return sorted(out)
 
 
-def check(probes: list[dict]) -> dict:
+def check(probes: list[dict], end_line: int | None = None) -> dict:
     """{"ok", "fails": [{rule, shot, frame, detail}], "summary": {...}}"""
     fails, by_shot = [], {}
-    end_line = max([p.get("line") for p in probes if p.get("world") and p.get("line") is not None] or [None], key=lambda v: -1 if v is None else v)
+    if end_line is None:      # Dec 13 w53: a caller that judges a SUBSET of the reel (the planner, one part at a time) passes the reel's real last line; the max of the subset is not the ending
+        end_line = max([p.get("line") for p in probes if p.get("world") and p.get("line") is not None] or [None], key=lambda v: -1 if v is None else v)
     for p in probes:
         by_shot.setdefault(p.get("shot"), []).append(p)
         h = p.get("hero")

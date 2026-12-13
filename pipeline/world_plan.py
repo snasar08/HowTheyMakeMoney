@@ -116,8 +116,11 @@ def _by_cand(probes: list) -> dict:
     return d
 
 
+_END = [None]      # Dec 13 w53 (tabasco w52 part 6 "unsolvable" ending_presenting at line 2 of 5): the reel's real last line, set by solve(); qg.check on one part's probes took that part's own line as the ending
+
+
 def _fails(probes: list, shot: int | None = None) -> list:
-    out = qg.check(probes)["fails"]
+    out = qg.check(probes, end_line=_END[0])["fails"]
     return [f for f in out if shot is None or f["shot"] == shot]
 
 
@@ -168,6 +171,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     measure = measure or measure_par
     full = share(props)
     parts, lines, shots = full["parts"], full["lines"], [s for s in props["ah"]["shots"]]
+    _END[0] = len(lines) - 1
     shot_of = {s["a"]: i for i, s in enumerate(shots)}
     ps = [(pi, q, shot_of[q["a"]]) for pi, q in enumerate(parts) if q["a"] in shot_of]
     comp_ps = [(pi, q, si) for pi, q, si in ps if q.get("comp")]

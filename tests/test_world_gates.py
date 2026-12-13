@@ -85,3 +85,10 @@ def test_ending_presenting_fails_a_hero_facing_the_lens_with_the_reel():
     assert "ending_presenting" not in rules(facing=0.973, limb=0.6, pose="carry")      # hands at work
     ends = check([probe(line=0), probe(line=1, shot=1, facing=0.99, limb=0.05, pose="carry")])["fails"]
     assert [f["shot"] for f in ends if f["rule"] == "ending_presenting"] == [1]      # only the last line is the ending
+
+
+def test_ending_is_the_reels_last_line_when_a_subset_is_judged():
+    """w53 (tabasco part 6): the planner judges one part's probes; their own max line is not the ending, the caller's end_line is"""
+    sub = [probe(line=2, shot=6, facing=0.99, limb=0.05, pose="carry")]
+    assert "ending_presenting" in [f["rule"] for f in check(sub)["fails"]]
+    assert "ending_presenting" not in [f["rule"] for f in check(sub, end_line=4)["fails"]]
