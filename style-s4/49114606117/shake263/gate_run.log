@@ -1,0 +1,195 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/263-hands-strawberry-milkshake.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 12 s of 3000 s
+planpix 10 frames: bundle 25.1s, page+frames 106.4s
+planpix 12 frames: bundle 35.5s, page+frames 127.9s
+planpix 12 frames: bundle 35.9s, page+frames 132.4s
+[plan_pix] 17 of 17 shots drawn in 168.8 s: plan-time fails [(1, 'object_buried'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (3, 'hands_unlevel'), (4, 'idle_hands'), (4, 'result_invisible'), (4, 'unsupported'), (5, 'idle_hands'), (6, 'repeated_shot'), (7, 'repeated_shot'), (8, 'hands_unlevel'), (9, 'forearm_long'), (9, 'idle_hands'), (9, 'near_intrusion'), (9, 'object_cut'), (9, 'product_generic'), (9, 'repeated_shot'), (9, 'unsupported'), (10, 'hands_unlevel'), (11, 'idle_hands'), (11, 'obj_occluded'), (11, 'obj_small'), (11, 'object_cut'), (11, 'repeated_object'), (11, 'repeated_shot'), (12, 'repeated_object'), (12, 'repeated_setup'), (12, 'repeated_shot'), (13, 'hands_unlevel'), (14, 'idle_hands'), (15, 'idle_hands'), (15, 'repeated_shot'), (15, 'unsupported'), (15, 'work_hidden'), (16, 'face_covered'), (16, 'idle_hands'), (16, 'near_intrusion'), (16, 'repeated_shot'), (16, 'unsupported')]
+planpix 36 frames: bundle 0.9s, page+frames 391.6s
+planpix 36 frames: bundle 0.9s, page+frames 396.8s
+planpix 36 frames: bundle 0.9s, page+frames 397.1s
+planpix 8 frames: bundle 1.0s, page+frames 99.2s
+planpix 36 frames: bundle 1.1s, page+frames 287.9s
+planpix 36 frames: bundle 1.5s, page+frames 295.3s
+[plan_pix] repair pass 0: targets [1, 6, 7, 9, 11, 12, 15, 16, 0, 2, 14, 13, 5, 3] (8 failing), 94 candidates asked, 94 drawn, plan fails 15 (8 a shot, est 714 s of 1215 s)
+[plan_pix] pass 0: repaired [0, 7, 11]; plan fails now [(0, 'near_intrusion'), (1, 'object_buried'), (9, 'forearm_long'), (9, 'near_intrusion'), (11, 'repeated_shot'), (12, 'repeated_object'), (12, 'repeated_shot'), (15, 'repeated_shot'), (15, 'work_hidden'), (16, 'near_intrusion'), (16, 'repeated_shot')]
+planpix 36 frames: bundle 0.9s, page+frames 396.9s
+planpix 36 frames: bundle 0.9s, page+frames 397.7s
+planpix 36 frames: bundle 0.8s, page+frames 398.3s
+[plan_pix] repair pass 1: targets [0, 1, 9, 11, 12, 15, 16, 6, 7, 2, 14, 13, 5] (7 failing), 56 candidates asked, 54 drawn, plan fails 11 (4 a shot, est 714 s of 508 s)
+[plan_pix] pass 1: repaired [0, 7, 9, 11]; plan fails now [(0, 'near_intrusion'), (1, 'object_buried'), (11, 'repeated_shot'), (12, 'repeated_object'), (12, 'repeated_shot'), (15, 'repeated_shot'), (15, 'work_hidden'), (16, 'near_intrusion'), (16, 'repeated_shot')]
+[budget] plan_pix done: 1292 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 31.4s
+bundle 31.5s
+bundle 31.7s
+still 29 29.0s
+still 27 29.3s
+still 13 30.1s
+still 77 27.4s
+still 34 27.6s
+still 71 29.7s
+still 121 26.8s
+still 57 27.7s
+still 116 28.5s
+still 162 27.9s
+still 81 27.5s
+still 164 27.1s
+still 202 29.0s
+still 112 27.9s
+still 213 27.2s
+still 261 19.8s
+still 145 21.0s
+[shot_search] round 0: 17 candidates (17 rendered, 0 cached, 0 failed), unresolved [11, 12, 15, 16]
+[shot_search] {"changed": [], "unresolved": [11, 12, 15, 16], "rounds": 1, "stopped": "deadline before round 1 (325 s left, confirm needs 475 s)", "renders": 17, "cached": 0, "failed": 0, "seconds": 195.0, "per_still": 33.1}
+[budget] search done: 1487 s of 3000 s
+bundle 16.7s
+still 5 11.8s
+still 13 11.9s
+still 27 11.3s
+still 34 11.4s
+still 48 11.6s
+still 57 11.8s
+still 73 11.1s
+still 81 11.3s
+still 99 11.7s
+still 112 11.4s
+still 134 11.5s
+still 145 11.5s
+still 168 11.5s
+still 184 11.5s
+still 213 11.9s
+still 228 11.9s
+still 257 11.3s
+still 273 11.3s
+still 303 11.3s
+still 321 11.2s
+still 353 10.7s
+still 370 10.7s
+still 402 10.9s
+still 418 11.0s
+still 450 10.2s
+still 467 10.4s
+still 499 11.1s
+still 515 11.1s
+still 545 10.9s
+still 559 10.9s
+still 586 11.0s
+still 600 10.8s
+still 626 11.6s
+still 640 11.5s
+bundle 3.4s
+still 402 10.9s
+still 418 11.0s
+[verify] shot 11 candidate 0: repeats / fails ['repeated_shot'] (26 s)
+bundle 3.4s
+still 402 11.1s
+still 418 11.2s
+[verify] shot 11 candidate 1: repeats / fails ['repeated_shot'] (27 s)
+bundle 3.4s
+still 450 10.3s
+still 467 10.4s
+[verify] shot 12 candidate 0: repeats / fails ['repeated_shot'] (25 s)
+bundle 3.4s
+still 450 10.3s
+still 467 10.3s
+[verify] shot 12 candidate 1: repeats / fails ['repeated_shot'] (25 s)
+bundle 3.4s
+still 450 10.2s
+still 467 10.3s
+[verify] shot 12 candidate 2: repeats / fails ['repeated_shot'] (25 s)
+bundle 3.7s
+still 450 10.3s
+still 467 10.3s
+[verify] shot 12 candidate 3: repeats / fails ['repeated_shot'] (25 s)
+bundle 3.7s
+still 586 11.0s
+still 600 10.9s
+[verify] shot 15 global re-slot (window 2): repeats / fails ['repeated_shot'] (27 s)
+bundle 3.6s
+still 99 11.5s
+still 112 11.3s
+still 134 11.6s
+still 145 11.6s
+still 257 11.2s
+still 273 11.2s
+still 353 10.9s
+still 370 11.0s
+still 499 12.0s
+still 515 12.0s
+still 586 11.3s
+still 600 11.3s
+still 626 10.6s
+still 640 10.8s
+[verify] shot 15 global re-slot (window all): repeats / fails ['shot 4:repeated_shot'] (163 s)
+[gates] round 0: fails [('repeated_shot', 15), ('repeated_shot', 11), ('repeated_shot', 12)] -> autofix ['shot 11: insert phase -> 0.6 s into the act (another pose of the object: another crop)', 'shot 12: insert phase -> 1.2 s into the act (another pose of the object: another crop)', 'shot 15: head slot -> (-0.14, 0.34, 0.24) from actmidY (a mid that looks like an earlier one: another camera + slot)', "shot 11: candidate 2 refused (a plan rule breaks: [('insert on wood from a three-quarter angle, the same surface + angle as', 12)])", "shot 11: candidate 3 refused (a plan rule breaks: [('insert on wood from a three-quarter angle, the same surface + angle as', 12)])", "shot 11: candidate 4 refused (a plan rule breaks: [('insert on wood from a three-quarter angle, the same surface + angle as', 12)])", "shot 11: candidate 5 refused (a plan rule breaks: [('insert on wood from a three-quarter angle, the same surface + angle as', 12)])", "shot 11: candidate 6 refused (a plan rule breaks: [('insert acthIk is within # deg azimuth of the previous insert acthIE', 11), ('insert on wood from a three-quarter angle, the same surface + angle as', 12)])", "shot 11: candidate 7 refused (a plan rule breaks: [('insert acthIk is within # deg azimuth of the previous insert acthIE', 11), ('insert on wood from a three-quarter angle, the same surface + angle as', 12)])", "shot 11: candidate 8 refused (a plan rule breaks: [('insert on wood from a three-quarter angle, the same surface + angle as', 12)])", "shot 11: candidate 9 refused (a plan rule breaks: [('insert on wood from a three-quarter angle, the same surface + angle as', 12)])", "shot 11: candidate 10 refused (a plan rule breaks: [('insert acthIg is within # deg azimuth of the previous insert acthID', 12), ('insert on wood from a three-quarter angle, the same surface + angle as', 12)])", "shot 11: candidate 11 refused (a plan rule breaks: [('insert acthIg is within # deg azimuth of the previous insert acthID', 12), ('insert on wood from a three-quarter angle, the same surface + angle as', 12)])", 'shot 11: global re-slot skipped (kind hand_blend, slot None)', 'shot 11: verified on a real render, candidate 0 kept (still repeats: best of 12)', 'shot 12: global re-slot skipped (kind hand_blend, slot None)', 'shot 12: verified on a real render, candidate 0 kept (still repeats: best of 4)', "shot 15: candidate 0 refused (a plan rule breaks: [('repeated_composition', 15), ('repeated_composition', 16)])", 'shot 15: candidate 1 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'#q\') as the", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 2 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 16), (\'repeated_composition\', 15)])', "shot 15: candidate 3 refused (a plan rule breaks: [('repeated_composition', 15)])", 'shot 15: candidate 4 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'high\', \'wide\', \'side\') as ", 15), (\'repeated_composition\', 15)])', "shot 15: candidate 5 refused (a plan rule breaks: [('repeated_composition', 15)])", 'shot 15: candidate 6 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'high\', \'wide\', \'#q\') as th", 15), (\'repeated_composition\', 15)])', "shot 15: candidate 7 refused (a plan rule breaks: [('repeated_composition', 15)])", 'shot 15: candidate 8 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'high\', \'mid\', \'#q\') as the", 15), ("mid_type_repeat: the mid is the same type (\'low\', \'mid\', \'#q\') as the ", 16)])', "shot 15: candidate 9 refused (a plan rule breaks: [('repeated_composition', 15)])", "shot 15: candidate 10 refused (a plan rule breaks: [('repeated_composition', 15)])", 'shot 15: candidate 11 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'#q\') as the", 15), (\'repeated_composition\', 15)])', 'shot 15: mids around it re-allocated with the pair (1, 15) forbidden (window 2): still repeats', 'shot 15: global re-slot (window 4) gave the placement already rendered as a repeat', 'shot 15: mids around it re-allocated with the pair (1, 15) forbidden (window all): still repeats', 'shot 15: global re-slot (window 2) gave the placement already rendered as a repeat', 'shot 15: global re-slot (window 4) gave the placement already rendered as a repeat', 'shot 15: global re-slot (window all) gave the placement already rendered as a repeat', 'shot 15: every candidate broke a plan rule; candidate 3 kept (fewest: 1)']
+bundle 3.5s
+still 5 11.5s
+still 13 11.7s
+still 27 11.4s
+still 34 11.4s
+still 48 11.6s
+still 57 11.6s
+still 73 11.2s
+still 81 11.3s
+still 99 11.5s
+still 112 11.5s
+still 134 11.5s
+still 145 11.5s
+still 168 11.4s
+still 184 11.5s
+still 213 12.0s
+still 228 12.1s
+still 257 11.4s
+still 273 11.6s
+still 303 11.4s
+still 321 11.4s
+still 353 11.0s
+still 370 10.7s
+still 402 11.2s
+still 418 11.2s
+still 450 10.3s
+still 467 10.4s
+still 499 11.2s
+still 515 11.1s
+still 545 11.0s
+still 559 11.0s
+still 586 11.1s
+still 600 11.0s
+still 626 11.3s
+still 640 11.4s
+[budget] gate done: 2621 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 586,
+   "detail": "looks like shot 8: SSIM 0.45 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 402,
+   "detail": "insert looks like the earlier insert of shot 9: object-crop SSIM 0.51 > 0.45"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.008,
+  "hands_fails": 2,
+  "jersey_colour_warnings": 0
+ }
+}
