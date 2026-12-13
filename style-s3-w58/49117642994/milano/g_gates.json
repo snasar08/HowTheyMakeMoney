@@ -1,6 +1,75 @@
 {
- "ok": true,
- "fails": [],
+ "ok": false,
+ "fails": [
+  {
+   "rule": "like_other_short",
+   "other": "jellybelly",
+   "scores": {
+    "stage": 0.486,
+    "zones": 0.5,
+    "props": 0.5,
+    "acts": 0.7,
+    "cams": 0.705,
+    "thumbs": 0.341,
+    "score": 0.523
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'jellybelly' in the same job (score): stage 0.486, zones 0.5, props 0.5, acts 0.7, cams 0.705, thumbs 0.341, score 0.523"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "playdoh",
+   "scores": {
+    "stage": 0.486,
+    "zones": 0.5,
+    "props": 0.5,
+    "acts": 0.8,
+    "cams": 0.789,
+    "thumbs": 0.364,
+    "score": 0.56
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'playdoh' in the same job (score): stage 0.486, zones 0.5, props 0.5, acts 0.8, cams 0.789, thumbs 0.364, score 0.56"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "poptarts",
+   "scores": {
+    "stage": 0.6,
+    "zones": 0.35,
+    "props": 0.5,
+    "acts": 0.6,
+    "cams": 0.737,
+    "thumbs": 0.291,
+    "score": 0.489
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'poptarts' in the same job (score): stage 0.6, zones 0.35, props 0.5, acts 0.6, cams 0.737, thumbs 0.291, score 0.489"
+  },
+  {
+   "rule": "like_other_short",
+   "other": "skittles",
+   "scores": {
+    "stage": 0.486,
+    "zones": 0.4,
+    "props": 0.5,
+    "acts": 0.7,
+    "cams": 0.895,
+    "thumbs": 0.345,
+    "score": 0.536
+   },
+   "tripped": [
+    "score"
+   ],
+   "detail": "looks like the Short 'skittles' in the same job (score): stage 0.486, zones 0.4, props 0.5, acts 0.7, cams 0.895, thumbs 0.345, score 0.536"
+  }
+ ],
  "summary": {
   "frames": 28,
   "shots": 14,
@@ -41,7 +110,8 @@
   "ending_presenting": 0,
   "min_motion": 0.889,
   "face_dark": 0,
-  "jersey_colour_warnings": 0
+  "jersey_colour_warnings": 0,
+  "like_other_short": 4
  },
  "warnings": [],
  "ssim_best": {

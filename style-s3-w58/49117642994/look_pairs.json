@@ -1,0 +1,202 @@
+[
+ {
+  "a": "jellybelly",
+  "b": "milano",
+  "stage": 0.486,
+  "zones": 0.5,
+  "props": 0.5,
+  "acts": 0.7,
+  "cams": 0.705,
+  "thumbs": 0.341,
+  "score": 0.523,
+  "tripped": [
+   "score"
+  ]
+ },
+ {
+  "a": "jellybelly",
+  "b": "playdoh",
+  "stage": 0.629,
+  "zones": 0.55,
+  "props": 0.5,
+  "acts": 0.6,
+  "cams": 0.659,
+  "thumbs": 0.434,
+  "score": 0.547,
+  "tripped": [
+   "score"
+  ]
+ },
+ {
+  "a": "jellybelly",
+  "b": "poptarts",
+  "stage": 0.571,
+  "zones": 0.45,
+  "props": 0.714,
+  "acts": 0.6,
+  "cams": 0.591,
+  "thumbs": 0.417,
+  "score": 0.541,
+  "tripped": [
+   "score"
+  ]
+ },
+ {
+  "a": "jellybelly",
+  "b": "skittles",
+  "stage": 0.629,
+  "zones": 0.3,
+  "props": 0.714,
+  "acts": 0.6,
+  "cams": 0.727,
+  "thumbs": 0.489,
+  "score": 0.566,
+  "tripped": [
+   "score"
+  ]
+ },
+ {
+  "a": "jellybelly",
+  "b": "tabasco",
+  "stage": 0.529,
+  "zones": 0.3,
+  "props": 0.2,
+  "acts": 0.4,
+  "cams": 0.795,
+  "thumbs": 0.389,
+  "score": 0.427,
+  "tripped": []
+ },
+ {
+  "a": "milano",
+  "b": "playdoh",
+  "stage": 0.486,
+  "zones": 0.5,
+  "props": 0.5,
+  "acts": 0.8,
+  "cams": 0.789,
+  "thumbs": 0.364,
+  "score": 0.56,
+  "tripped": [
+   "score"
+  ]
+ },
+ {
+  "a": "milano",
+  "b": "poptarts",
+  "stage": 0.6,
+  "zones": 0.35,
+  "props": 0.5,
+  "acts": 0.6,
+  "cams": 0.737,
+  "thumbs": 0.291,
+  "score": 0.489,
+  "tripped": [
+   "score"
+  ]
+ },
+ {
+  "a": "milano",
+  "b": "skittles",
+  "stage": 0.486,
+  "zones": 0.4,
+  "props": 0.5,
+  "acts": 0.7,
+  "cams": 0.895,
+  "thumbs": 0.345,
+  "score": 0.536,
+  "tripped": [
+   "score"
+  ]
+ },
+ {
+  "a": "milano",
+  "b": "tabasco",
+  "stage": 0.529,
+  "zones": 0.1,
+  "props": 0.333,
+  "acts": 0.4,
+  "cams": 0.825,
+  "thumbs": 0.247,
+  "score": 0.384,
+  "tripped": []
+ },
+ {
+  "a": "playdoh",
+  "b": "poptarts",
+  "stage": 0.529,
+  "zones": 0.35,
+  "props": 0.5,
+  "acts": 0.6,
+  "cams": 0.75,
+  "thumbs": 0.384,
+  "score": 0.506,
+  "tripped": [
+   "score"
+  ]
+ },
+ {
+  "a": "playdoh",
+  "b": "skittles",
+  "stage": 0.457,
+  "zones": 0.15,
+  "props": 0.5,
+  "acts": 0.8,
+  "cams": 0.789,
+  "thumbs": 0.44,
+  "score": 0.53,
+  "tripped": [
+   "score"
+  ]
+ },
+ {
+  "a": "playdoh",
+  "b": "tabasco",
+  "stage": 0.457,
+  "zones": 0.2,
+  "props": 0.333,
+  "acts": 0.4,
+  "cams": 0.725,
+  "thumbs": 0.368,
+  "score": 0.407,
+  "tripped": []
+ },
+ {
+  "a": "poptarts",
+  "b": "skittles",
+  "stage": 0.486,
+  "zones": 0.45,
+  "props": 0.5,
+  "acts": 0.5,
+  "cams": 0.711,
+  "thumbs": 0.391,
+  "score": 0.49,
+  "tripped": [
+   "score"
+  ]
+ },
+ {
+  "a": "poptarts",
+  "b": "tabasco",
+  "stage": 0.486,
+  "zones": 0.4,
+  "props": 0.2,
+  "acts": 0.4,
+  "cams": 0.725,
+  "thumbs": 0.311,
+  "score": 0.404,
+  "tripped": []
+ },
+ {
+  "a": "skittles",
+  "b": "tabasco",
+  "stage": 0.6,
+  "zones": 0.15,
+  "props": 0.2,
+  "acts": 0.3,
+  "cams": 0.825,
+  "thumbs": 0.382,
+  "score": 0.399,
+  "tripped": []
+ }
+]
