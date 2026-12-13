@@ -770,12 +770,17 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                 best = (score, copy.deepcopy(shots[i]), k)
             if ok:
                 break
-        if (best is None or best[0][0]) and str(shots[i]["act"].get("kind") or "").endswith("_mid") and shots[i]["act"]["arg"].get("slot") is not None:      # H36 (shake263 shot 15 vs 8, H35: every camera / slot swap of the one mid was refused, its neighbours had no room): the mids around it move too, with the measured pair forbidden to the allocator (H21's re-plan), and the result is judged on a real render
+        if (best is None or best[0][0]) and not (str(pre[i]["act"].get("kind") or "").endswith("_mid") and pre[i]["act"]["arg"].get("slot") is not None):
+            notes.append(f"shot {i}: global re-slot skipped (kind {pre[i]['act'].get('kind')}, slot {pre[i]['act']['arg'].get('slot')})")
+        if (best is None or best[0][0]) and str(pre[i]["act"].get("kind") or "").endswith("_mid") and pre[i]["act"]["arg"].get("slot") is not None:      # H39 (shake263 + toast265 shot 15, cloud 49090236525: every candidate refused, the re-slot never ran, no note): judged on the shot as it was BEFORE the candidates, the last swap may have dropped its slot      # H36 (shake263 shot 15 vs 8, H35: every camera / slot swap of the one mid was refused, its neighbours had no room): the mids around it move too, with the measured pair forbidden to the allocator (H21's re-plan), and the result is judged on a real render
+            shots[i] = copy.deepcopy(pre[i])
             try:
                 from . import framing_slots
                 why_ = " ".join(str(x.get("detail")) for x in verdict["fails"] if x["rule"] == "repeated_shot" and x["shot"] == i)
                 mm = re.findall(r"shot (\d+)", why_)
                 mids_ = framing_slots.mids_of(shots)
+                if not (mm and i in mids_ and int(mm[0]) in mids_):
+                    notes.append(f"shot {i}: global re-slot not tried (pair {mm[:1]}, mids {mids_})")      # H39: no silent exit
                 if mm and i in mids_ and int(mm[0]) in mids_:
                     snap_ = copy.deepcopy(shots)
                     pos_ = mids_.index(i)
