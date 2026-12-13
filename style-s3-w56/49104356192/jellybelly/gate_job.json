@@ -1,0 +1,24 @@
+{
+ "reels": [
+  {
+   "name": "playdoh",
+   "props": "ci/gate_props/playdoh.json"
+  },
+  {
+   "name": "jellybelly",
+   "props": "ci/gate_props/jellybelly.json"
+  },
+  {
+   "name": "milano",
+   "props": "ci/gate_props/milano.json"
+  }
+ ],
+ "prefix": "gate_out/g_",
+ "frames": "auto",
+ "rounds": 0,
+ "quick": false,
+ "plan": true,
+ "search": true,
+ "budget_min": 44,
+ "hard_min": 50
+}
