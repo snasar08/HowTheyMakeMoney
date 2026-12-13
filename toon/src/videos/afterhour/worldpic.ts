@@ -284,8 +284,9 @@ const leanFwd = (h: Hero): number => (h.pose === "pickup" ? 2.2 : h.pose === "pl
 /** the hero of a cycle moment with the hand height of the tower's top while he places (n copies stand on it BEFORE his own is set down) */
 /** Dec 12 w41: the cycle phase s0 (seconds added to the line time) that puts every judged moment of a line inside the work part of a cycle stretched by X: tg = the later gate frames (u 0.8 .. 2.85 + X), te = the shots' end windows (u 0.4 .. 2.95 + X); bv = the smallest margin (s) of all of them.
  *  tlE (the last line only) adds the tie-breaks "the reel's final frame is the set-down" and "as little pickup as possible" */
-const alignCycle = (tg: number[], te: number[], tlE: number | null, X: number, TC = 3.5) => {
-  const TX = TC + X, wrapX = (v: number) => ((v % TX) + TX) % TX, scX = (u: number) => Math.min(u - 0.8, 2.85 + X - u); let bs = 0, bv = -1e9;
+const alignCycle = (tg: number[], te: number[], tlE: number | null, X: number, TC = 3.5, placeOnly = false) => {
+  // Dec 12 w48 (skittles w47 f627: ending_presenting at a CARRY in a wide side view, limb 0.059 < 0.15: the carry's hands are not seen there, and END_POSES stays {place, pickup}): placeOnly = the LAST line's later gate frames must stand in the PLACE phase (u 1.9 .. 2.85 + X, hands on the tower), not in the carry
+  const TX = TC + X, wrapX = (v: number) => ((v % TX) + TX) % TX, scX = (u: number) => placeOnly ? Math.min(u - 1.9, 2.85 + X - u) : Math.min(u - 0.8, 2.85 + X - u); let bs = 0, bv = -1e9;
   for (let c = 0; c < Math.ceil(TX / 0.05); c++) { const s0 = c * 0.05; let v = 1e9, pk = 0; for (const t of tg) { const u = wrapX(s0 + t); v = Math.min(v, scX(u)); if (u < 1.0) pk++; } for (const t of te) { const u = wrapX(s0 + t); v = Math.min(v, Math.min(u - 0.4, 2.95 + X - u)); }
     if (tlE !== null) v += 0.05 * Math.max(-1, Math.min(0.3, scX(wrapX(s0 + tlE)))) - 0.03 * pk - 0.02 * Math.abs(wrapX(s0 + tlE) - (2.4 + X)); if (v > bv) { bs = s0; bv = v; } }
   return { bs, bv, X };
@@ -607,8 +608,10 @@ const makeCore = (w: WorldFull): Core => {
         if ((n - 1) / 30 - f2 / 30 > 0.25) te.push((q.a + n - 1 - L[li].a) / 30); }      // Dec 11 w28: the probe judges the shot's END window too (limb / idle = the worse of the two): its end moment stands in work, never the walk back (u 0.4-2.95)
       // Dec 12 w41 (cloud 48999635472: converse 13 / hotwheels 14 hero_idle, oreo 11 ending_presenting): a last line of 3.7-5.2 s has judged moments 2.6-3.5 s apart, a 3.5 s cycle has 2.05 s of work: no phase fits them all (the best phase left a frame in the pickup or the walk back). The phase search first runs on the plain cycle (CYC_X 0, nothing changes for a line it solves);
       // a line it cannot solve (some judged moment outside the work part, bv < 0) lengthens the work part (CYC_X: squaring the piece on the tower before the set-down) by 0.25 s steps up to 2.5 s, the first that puts every judged moment inside it with a 0.15 s margin (else the best)
-      const search = (X: number) => alignCycle(tg, te, tlE, X, TC);
+      const search = (X: number, po = false) => alignCycle(tg, te, tlE, X, TC, po);
       let best = search(0); if (best.bv < 0) { for (let X = 0.25; X <= 2.5 + 1e-9; X += 0.25) { const r = search(X); if (r.bv > best.bv) best = r; if (r.bv >= 0.15) { best = r; break; } } }
+      { let pb = search(0, true); if (pb.bv < 0.1) for (let X = 0.25; X <= 2.5 + 1e-9; X += 0.25) { const r = search(X, true); if (r.bv > pb.bv) pb = r; if (r.bv >= 0.1) break; }
+        if (pb.bv >= 0.1) best = pb; }      // w48: the place-only phase wins whenever one puts every judged frame inside the set-down with a 0.1 s margin (else the plain phase above)
       const bs = best.bs, cx = best.X, TX = TC + cx;
       if (cyc) pc.heroAt = (t, tl, phi, ho) => { CYC_X = cx; try { return h0(t + ((((bs + tl - t) % TX) + TX) % TX), tl, phi, ho); } finally { CYC_X = 0; } };
     } }

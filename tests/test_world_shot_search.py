@@ -87,3 +87,14 @@ def test_failed_baseline_render_skips_without_raising(tmp_path):
 
 def test_search_is_off_in_tests():
     assert not ss.enabled()
+
+
+def test_partner_moves_wait_for_own_candidates_and_go_one_at_a_time():
+    """Dec 13 w48 (tabasco w47): the repeated shot keeps its own candidates first; a spent shot moves ONE partner (most alike first), each partner once"""
+    moved: set = set()
+    like = {12: [6, 4, 11, 8]}
+    assert ss.partner_moves([12], {12: ["repeated_shot"]}, like, moved, {12}, 15) == []
+    assert ss.partner_moves([12], {12: ["repeated_shot"]}, like, moved, set(), 15) == [6]
+    assert ss.partner_moves([12], {12: ["repeated_shot"]}, like, moved, set(), 15) == [4]
+    assert ss.partner_moves([12], {12: ["repeated_shot"], 11: ["x"]}, like, moved, set(), 15) == [8]
+    assert moved == {6, 4, 8}

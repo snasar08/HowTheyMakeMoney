@@ -317,6 +317,20 @@ def spread(ranked: list, avoid: list, k: int) -> list:
     return (out + rest) if avoid else list(ranked)
 
 
+def partner_moves(todo: list, by: dict, like: dict, moved: set, has_own: set, n_shots: int) -> list:
+    """Dec 13 (w48): the partner shots to move this round: only for a shot whose OWN candidates are spent (not in has_own), ONE partner per such shot (the first of `like[i]`, the most alike), never a failing shot, a shot already in the round or one moved before; `moved` is updated"""
+    out: list = []
+    for i in list(todo):
+        if i in has_own:
+            continue
+        for j in like.get(i, []):
+            if j not in todo and j not in out and j not in by and j not in moved and 0 <= j < n_shots:
+                out.append(j)
+                moved.add(j)
+                break
+    return out
+
+
 def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, rules: set | None = None) -> list:
     """up to k fresh candidates for part pi: the planner's composition ranking (compositions whose repeat key no other part uses, not the neighbour's background + height + place), a wide also from the other side of the pad; a part with no
     composition (an insert) steps its camera-side offset"""
@@ -409,6 +423,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
         rep: dict = {"baseline": _count(v), "accepted": [], "unresolved": [], "rounds": 0, "scale": scale}
         log(f"[shot_search] baseline: {len(v['fails'])} fails {rep['baseline']} ({stats['sec'] / max(1, slots):.0f} s, {per_frame(stats):.1f} s a still)")
         tried: dict = {}
+        moved: set = set()      # w48: the partner shots already moved (each once)
 
         def confirm_cost(extra=()) -> float:
             """seconds the final confirm render needs: one bundle + the stale frames (plus `extra`, the frames a candidate would add) over the slots"""
@@ -434,10 +449,11 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                 if any(r in by.get(i, []) for r in ("repeated_shot", "similar_shot")):
                     like[i] = list(dict.fromkeys(like.get(i, []) + partners(reel, v, i)))
             if rnd >= 2:      # Dec 12 (w40, hotwheels w39 shot 10 vs shot 0: 10 rounds / 50 candidates of the LATER shot, all still SSIM > 0.45 against the opener): when the later shot's own cameras are spent, the EARLIER shot it looks like is moved instead (a wide / act the repeat check names, never a shot that is failing itself)
-                for i in list(todo):
-                    for j in like.get(i, []):
-                        if j not in todo and j not in by and 0 <= j < len(reel.shots) and reel.part(j) is not None:
-                            todo.append(j)
+                # Dec 13 (w48, tabasco w47: shot 12 got 8 own candidates, then rounds 2-8 moved the partners 6 / 4 / 11 / 8 ALL AT ONCE, 23 of 26 trials rejected, deadline in round 8): the repeated shot keeps its OWN remaining candidates first;
+                # only a shot whose own cameras are spent moves a partner, ONE partner per shot per round (the most alike first: `like` is ordered by SSIM), each partner once
+                for j in partner_moves(todo, by, like, moved, {i for i in todo if variants(reel, reel.part(i), 1, set(tried.get(i, ())), [reel.part(q) for q in like.get(i, []) if reel.part(q) is not None], set(by.get(i, [])))}, len(reel.shots)):
+                    if reel.part(j) is not None:
+                        todo.append(j)
             cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, []))) for i in todo}
             todo = [i for i in todo if cands[i]]
             if not todo:
