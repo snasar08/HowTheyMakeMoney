@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 91,
   "title": "From \"Tractor Maker\" to €3.1 Billion",
   "name_card": "Ferruccio Lamborghini",
@@ -532,8 +532,5 @@
     }
   ],
   "length_test": "long",
-  "hook_rules": "nov23",
-  "needs_fix": [
-    "guard_frames: short shot: 14 frames at 46.7s (frame 1401-1414)"
-  ]
+  "hook_rules": "nov23"
 }

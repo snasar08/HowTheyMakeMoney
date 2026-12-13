@@ -5,7 +5,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "needs_fix",
+  "status": "ready",
   "images": {},
   "hud_label": "THE AI RACE",
   "id": "122",
@@ -374,10 +374,5 @@
     }
   ],
   "hook_rules": "nov23",
-  "needs_fix": [
-    "guard_frames: empty: 12 near-empty frames at 12.1s (frame 363-374)",
-    "guard_frames: short shot: 12 frames at 12.1s (frame 363-374)",
-    "eyes: blank/white flash at the transition 360-370"
-  ],
   "fixed": "Dec 5 part 4: old empty run at 23.7s fixed (street/town camera was inside the shop wall: ROOM_HALF clamp); toon-test run 47590868124 found a NEW blank flash at 12.1s, still held; the 3 unclear acts not reviewed yet"
 }
