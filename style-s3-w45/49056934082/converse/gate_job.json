@@ -1,0 +1,32 @@
+{
+ "reels": [
+  {
+   "name": "converse",
+   "props": "ci/gate_props/converse.json"
+  },
+  {
+   "name": "hotwheels",
+   "props": "ci/gate_props/hotwheels.json"
+  },
+  {
+   "name": "crayola",
+   "props": "ci/gate_props/crayola.json"
+  },
+  {
+   "name": "oreo",
+   "props": "ci/gate_props/oreo.json"
+  },
+  {
+   "name": "krispykreme",
+   "props": "ci/gate_props/krispykreme.json"
+  }
+ ],
+ "prefix": "gate_out/g_",
+ "frames": "auto",
+ "rounds": 0,
+ "quick": false,
+ "plan": true,
+ "search": true,
+ "budget_min": 44,
+ "hard_min": 50
+}
