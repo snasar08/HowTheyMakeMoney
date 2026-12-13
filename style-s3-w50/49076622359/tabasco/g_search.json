@@ -1,0 +1,417 @@
+{
+ "baseline": {
+  "repeated_shot": 1
+ },
+ "accepted": [],
+ "unresolved": [
+  12
+ ],
+ "rounds": 7,
+ "scale": "0.4",
+ "trials": 19,
+ "rejected": [
+  {
+   "shot": 12,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "tower",
+     "h": "high",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 12,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "tower",
+     "h": "eye",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "caption_over_hero",
+    "hero_big",
+    "repeated_shot"
+   ],
+   "new": [
+    "12:caption_over_hero",
+    "12:hero_big"
+   ],
+   "total": 4
+  },
+  {
+   "shot": 12,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "tower",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "caption_over_hero",
+    "repeated_shot"
+   ],
+   "new": [
+    "12:caption_over_hero"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 12,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "tower",
+     "h": "high",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "caption_over_hero",
+    "repeated_shot"
+   ],
+   "new": [
+    "12:caption_over_hero"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 12,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "body_covered",
+    "caption_over_hero",
+    "occlusion",
+    "repeated_shot"
+   ],
+   "new": [
+    "12:body_covered",
+    "12:caption_over_hero",
+    "12:occlusion"
+   ],
+   "total": 7
+  },
+  {
+   "shot": 12,
+   "round": 1,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "caption_over_hero",
+    "occlusion",
+    "repeated_shot"
+   ],
+   "new": [
+    "12:caption_over_hero",
+    "12:occlusion"
+   ],
+   "total": 5
+  },
+  {
+   "shot": 12,
+   "round": 1,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "body_covered",
+    "caption_over_hero",
+    "occlusion",
+    "repeated_shot"
+   ],
+   "new": [
+    "12:body_covered",
+    "12:caption_over_hero",
+    "12:occlusion"
+   ],
+   "total": 8
+  },
+  {
+   "shot": 6,
+   "round": 2,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails_now": [
+    "body_covered"
+   ],
+   "new": [
+    "6:body_covered",
+    "8:repeated_shot"
+   ],
+   "total": 3
+  },
+  {
+   "shot": 6,
+   "round": 2,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails_now": [
+    "body_covered"
+   ],
+   "new": [
+    "6:body_covered",
+    "8:repeated_shot"
+   ],
+   "total": 3
+  },
+  {
+   "shot": 6,
+   "round": 2,
+   "cand": {
+    "comp": {
+     "bg": "mountain",
+     "h": "low",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 8,
+   "round": 3,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": 0.0
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 8,
+   "round": 3,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": 0.0
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 8,
+   "round": 3,
+   "cand": {
+    "comp": {
+     "bg": "mountain",
+     "h": "eye",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": 0.0
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 4,
+   "round": 4,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails_now": [
+    "hero_big"
+   ],
+   "new": [
+    "4:hero_big"
+   ],
+   "total": 3
+  },
+  {
+   "shot": 4,
+   "round": 4,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails_now": [
+    "hero_big"
+   ],
+   "new": [
+    "4:hero_big"
+   ],
+   "total": 3
+  },
+  {
+   "shot": 4,
+   "round": 4,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": -0.55
+   },
+   "fails_now": [
+    "body_covered"
+   ],
+   "new": [
+    "4:body_covered",
+    "8:repeated_shot"
+   ],
+   "total": 3
+  },
+  {
+   "shot": 11,
+   "round": 5,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "caption_over_hero",
+    "hero_big"
+   ],
+   "new": [
+    "11:caption_over_hero",
+    "11:hero_big"
+   ],
+   "total": 5
+  },
+  {
+   "shot": 11,
+   "round": 5,
+   "cand": {
+    "comp": {
+     "bg": "tower",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "caption_over_hero",
+    "hero_big"
+   ],
+   "new": [
+    "11:caption_over_hero",
+    "11:hero_big"
+   ],
+   "total": 5
+  },
+  {
+   "shot": 11,
+   "round": 5,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "caption_over_hero",
+    "hero_big"
+   ],
+   "new": [
+    "11:caption_over_hero",
+    "11:hero_big"
+   ],
+   "total": 5
+  }
+ ],
+ "final": {
+  "repeated_shot": 1
+ },
+ "why": {
+  "12": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 20,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 511.9,
+ "per_still": 21.2,
+ "stills_per_candidate": 1.05
+}
