@@ -1,0 +1,12 @@
+{
+ "id": "279-world-milano-cookies",
+ "dry": true,
+ "upload_mode": "none",
+ "started": "2026-12-13T23:39:57.578914+00:00",
+ "rendered": false,
+ "posted": false,
+ "blockers": [
+  "gated plan not used: no gate run id recorded in content/world_gate_clean.json - not posted"
+ ],
+ "note": "the gated plan could not be used: nothing rendered, nothing posted, the script keeps its status"
+}
