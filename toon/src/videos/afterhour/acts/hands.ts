@@ -537,12 +537,12 @@ const stack: Body = (c, th, G, hero) => {
     let hand = new Vec(pile.x, TY + 0.2, 0.7);
     pcs.forEach((p, i) => { const u = (t - starts[i]) / 0.27, y = at.y + h * i + h / 2 + (i % 2 ? 0.004 : 0);
       if (u <= 0) { p.position.set(pile.x, TY + 0.02 + h * 3 + 0.02, pile.z); p.visible = false; return; }
-      p.visible = true; const k = sm(u), arc = Math.sin(cl(u) * PI) * 0.16;
+      p.visible = true; const k = sm(u), arc = Math.sin(cl(u) * PI) * (RIGS.has(hero) ? 0.07 : 0.16);   // H38 (toast265 shot 14, forearm_long 1.74 x at the arc's top, every insert camera): in a close-up the carrying hand rides a low arc, so its fixed-length arm stays near the frame edge it comes in through
       p.position.set(mix(pile.x, at.x + (i % 3 - 1) * 0.004, k), mix(TY + 0.07, y, k) + arc, mix(pile.z, at.z, k)); p.rotation.y = (1 - k) * 0.7 + (i % 3 - 1) * 0.04;
-      if (u > 0 && u < 1.6) hand = new Vec(p.position.x, p.position.y + 0.08, p.position.z + 0.06); });
-    const done = t > starts[N - 1] + 0.3; if (done) hand = new Vec(pile.x - 0.04, TY + 0.2, 0.75);
+      if (u > 0 && u < 1.6) hand = new Vec(p.position.x, p.position.y + (RIGS.has(hero) ? 0.05 : 0.08), p.position.z + 0.06); });
+    const done = t > starts[N - 1] + 0.3; if (done) hand = new Vec(pile.x - 0.04, TY + (RIGS.has(hero) ? 0.12 : 0.2), 0.75);
     const topY = at.y + h * Math.min(N, Math.max(0, Math.floor((t - 0.2) / 0.27) + 1));
-    if (!done) hand.y = Math.max(hand.y, topY + 0.1);
+    if (!done) hand.y = Math.max(hand.y, topY + (RIGS.has(hero) ? 0.07 : 0.1));
     twoHands(hero, W(c, at.x - 0.17, TY + 0.1 + Math.min(0.2, topY - at.y) * 0.5, 0.6), W(c, hand.x, hand.y, hand.z));
     spk(t - starts[N - 1] - 0.3);
   };

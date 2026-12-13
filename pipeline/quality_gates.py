@@ -690,7 +690,12 @@ def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str
         sh = [shots[i]]
         pr = [dict(p, shot=0) for p in got]
         other = [x["rule"] for x in check_hands(pr, sh) + check_held(pr, sh) + check_props(pr, sh) + check_face_cut(pr) + check_person_cut(pr) + check_near(pr) + check_hands_level(pr)]
-        return (i not in bad and not (bad - base_bad) and not other), mine + other, time.time() - t0      # H37 (toast265 shot 14 forearm_long 2.3x + card264 shot 4 object_buried 58%, both logged "clean" by verify while the final gate failed them): the hand / object / framing rules of the candidate's own stills decide too, not only the repeats
+        sf_new = {x["shot"] for x in check_framing(allp) if x["rule"] == "same_framing"}      # H38 (card264 shot 4: verify logged candidate 5 clean, the final gate failed same_framing vs shot 2): same_framing compares the candidate's head with the mids around it, so it is judged on the stills too
+        sf_base = {x["shot"] for x in check_framing(probes) if x["rule"] == "same_framing"}
+        if i in sf_new:
+            mine.append("same_framing")
+        sf_bad = (i in sf_new) or bool(sf_new - sf_base)
+        return (i not in bad and not (bad - base_bad) and not other and not sf_bad), mine + other, time.time() - t0      # H37 (toast265 shot 14 forearm_long 2.3x + card264 shot 4 object_buried 58%, both logged "clean" by verify while the final gate failed them): the hand / object / framing rules of the candidate's own stills decide too, not only the repeats
     finally:
         for f in Path(tp).parent.glob(Path(tp).name + "*"):
             try:
@@ -773,16 +778,29 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                 mids_ = framing_slots.mids_of(shots)
                 if mm and i in mids_ and int(mm[0]) in mids_:
                     snap_ = copy.deepcopy(shots)
-                    shots[i] = copy.deepcopy(pre[i])
-                    t_ = copy.deepcopy(shots)
                     pos_ = mids_.index(i)
-                    if framing_slots.assign_global(t_, forbid=[(int(mm[0]), i)], free={m_ for k_, m_ in enumerate(mids_) if abs(k_ - pos_) <= 2}) and not (hands.plan_rule_fails(t_) - base_plan_i(i)):
+                    done_ = False
+                    for wid_ in (2, 4, None):      # H38 (card264 shots 3 + 4 + 10: the +-2 window of the pinned neighbours had no assignment, the call returned False and verify gave up silently; the whole mid list has one): widen the window until the allocator finds a placement
+                        if deadline is not None and time.time() + (sum(spent) / len(spent) if spent else 40.0) + 60 > deadline:
+                            notes.append(f"shot {i}: no time for the global re-slot")
+                            break
+                        shots[i] = copy.deepcopy(pre[i])
+                        t_ = copy.deepcopy(shots)
+                        if not framing_slots.assign_global(t_, forbid=[(int(mm[0]), i)], free=None if wid_ is None else {m_ for k_, m_ in enumerate(mids_) if abs(k_ - pos_) <= wid_}) or (hands.plan_rule_fails(t_) - base_plan_i(i)):
+                            notes.append(f"shot {i}: global re-slot (window {wid_ or 'all'}) found no placement")
+                            shots[:] = copy.deepcopy(snap_)
+                            continue
                         shots[:] = t_
                         ok2, why2, sec2 = _judge_candidate(props, shots, i, probes, prefix, f"vfy{i}_g", scale, base_bad, tooldir, env)
-                        print(f"[verify] shot {i} global re-slot: {'clean' if ok2 else 'repeats / fails ' + str(why2)} ({sec2:.0f} s)", flush=True)
-                        notes.append(f"shot {i}: mids around it re-allocated with the pair ({mm[0]}, {i}) forbidden: {'repeats nothing' if ok2 else 'still repeats'}")
+                        spent.append(sec2)
+                        print(f"[verify] shot {i} global re-slot (window {wid_ or 'all'}): {'clean' if ok2 else 'repeats / fails ' + str(why2)} ({sec2:.0f} s)", flush=True)
+                        notes.append(f"shot {i}: mids around it re-allocated with the pair ({mm[0]}, {i}) forbidden (window {wid_ or 'all'}): {'repeats nothing' if ok2 else 'still repeats'}")
                         if ok2:
-                            continue
+                            done_ = True
+                            break
+                        shots[:] = copy.deepcopy(snap_)
+                    if done_:
+                        continue
                     shots[:] = snap_      # no better: the shots as they were before this try
             except Exception as e:  # noqa: BLE001
                 notes.append(f"shot {i}: global re-slot stopped ({type(e).__name__})")
