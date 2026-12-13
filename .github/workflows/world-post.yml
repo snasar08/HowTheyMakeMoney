@@ -444,7 +444,7 @@ jobs:
         env:
           IDS: ${{ needs.plan.outputs.ids }}
 
-      - name: Publish the dry-run summary + gate verdict (branch world-post-results; the mp4 is attached nowhere)
+      - name: Publish the dry-run summary + gate verdict (branch world-post-results, with the mp4)
         if: ${{ always() && env.DRY == '1' }}
         run: |
           set -e
@@ -457,6 +457,7 @@ jobs:
           fi
           mkdir -p "/tmp/wr/$D"
           cp world_post_out/* make.log "/tmp/wr/$D/" 2>/dev/null || true
+          find . -maxdepth 5 -name "[0-9]*-world-*.mp4" -not -path "./.git/*" -exec cp {} "/tmp/wr/$D/" \; 2>/dev/null || true   # Dec 13: keep the mp4 so it can be watched
           cd /tmp/wr
           git add -A; git commit -q -m "world-post dry run $GITHUB_REF_NAME $GITHUB_RUN_ID" || exit 0
           for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -500,6 +501,7 @@ jobs:
           fi
           mkdir -p "/tmp/wr/$D"
           cp world_post_out/* make.log "/tmp/wr/$D/" 2>/dev/null || true
+          find . -maxdepth 5 -name "[0-9]*-world-*.mp4" -not -path "./.git/*" -exec cp {} "/tmp/wr/$D/" \; 2>/dev/null || true   # Dec 13: keep the mp4 so it can be watched
           cd /tmp/wr
           git add -A; git commit -q -m "world-post $GITHUB_REF_NAME $GITHUB_RUN_ID" || exit 0
           for i in 1 2 3 4 5 6 7 8 9 10; do
