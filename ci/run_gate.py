@@ -142,7 +142,8 @@ def main() -> int:
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
         sh0 = pj["ah"]["shots"]
         n_conf = len(qg.parse_frames(",".join(str(f) for f in qg.auto_frames(sh0)))) if frames == "auto" else len(qg.parse_frames(str(frames)))
-        rep = ss.run_hands(sh0, pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
+        reserve = min(0.4 * budget, 2.1 * 13.0 * n_conf + 200.0)      # H35 (shake263 / card264 / toast265 H34: the search ran to the job's end and "deadline before autofix round 1 (224 s left, a round takes 388 s)": the verify of a repeated shot never ran): the gate keeps what it needs: the first render (13 s a frame) + autofix + verify (~150 s) + the re-render
+        rep = ss.run_hands(sh0, pj["plan"], deadline=T0 + budget - 60 - reserve, confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
         Path(props).write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}search.json").write_text(json.dumps(rep, indent=1, default=str), encoding="utf-8")

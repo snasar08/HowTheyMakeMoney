@@ -710,6 +710,7 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
     shots = props["ah"]["shots"]
     notes: list = []
     ids = sorted({x["shot"] for x in verdict["fails"] if x["rule"] == "repeated_shot" and isinstance(x.get("shot"), int) and 0 <= x["shot"] < len(shots) and (shots[x["shot"]].get("act") or {}).get("arg") is not None})
+    ids = sorted(set(ids) | {i for i in range(min(len(shots), len(pre))) if (shots[i].get("act") or {}).get("arg") is not None and shots[i] != pre[i] and str(shots[i]["act"].get("kind") or "").startswith("hand_")})      # H35 (card264 H34: the autofix of shot 4's object_buried moved its camera to one that repeats shots 10 + 14, never judged): a shot the autofix CHANGED is judged on a real render too
     if not ids or os.environ.get("QG_VERIFY", "1") == "0":
         return notes
     base_bad = {x["shot"] for x in check_repeat_hands(probes, prefix, pre)}
