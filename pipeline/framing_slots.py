@@ -361,6 +361,21 @@ def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = 
             if keep:
                 dom[n] = keep[:1]
     pairs_ = {tuple(sorted(p)) for p in (forbid or [])}
+    if pairs_:      # H40 (shake263 shot 15 vs 1 / 8: three plan-valid re-slots all still rendered as one picture, SSIM 0.45): the search takes the first placement that clears the planner's variety rule, which does not predict SSIM; a measured pair's options are tried in the order of MOST differing from its partner in the dimensions that move the pixels (camera side, camera height tier, head size tier, table class)
+        from . import hands as hh
+        for pa_, pb_ in pairs_:
+            for x_, y_ in ((pa_, pb_), (pb_, pa_)):
+                if x_ in mids and y_ in mids:
+                    ay = shots[y_]["act"]["arg"]
+                    try:
+                        side_, el_, r_, cls_ = hh.cam_side(ay["view"]), hh.cam_elev_at(ay["view"], int(ay["hs"]), ay.get("dolly") or 1.0, ay.get("pan")), (ay.get("slot") or [0, 0, 0])[2], _table_class(ay)
+                    except Exception:  # noqa: BLE001
+                        continue
+
+                    def dif_(o, side_=side_, el_=el_, r_=r_, cls_=cls_):
+                        return (hh.cam_side(o[1]) != side_) + (abs(o[6] - el_) >= (cell_el or 10.0)) + (abs(o[3]["box"][2] - r_) / max(o[3]["box"][2], r_, 1e-6) >= SIZE_APART) + (o[5] != cls_)
+                    nx_ = mids.index(x_)
+                    dom[nx_] = sorted(dom[nx_], key=lambda o: -dif_(o))
     n_ = len(mids)
     spots = [str(shots[i]["act"]["arg"].get("spot") or "table") for i in mids]
     hss = [int(shots[i]["act"]["arg"]["hs"]) for i in mids]

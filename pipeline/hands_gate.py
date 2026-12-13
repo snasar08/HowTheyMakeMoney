@@ -271,6 +271,21 @@ def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()
                 a["at"] = list(hands.SPOT_AT[slots[0][0]])
                 did.append(f"place -> {slots[0][0]}, table layout {hands.LAY_CLASS[slots[0][1]]}")
             return " + ".join(did) + " (a repeated insert: the surround changes, not only the camera)"
+    if "repeated_crop" in rules and not mid and str(a["kind"]).startswith("hand_") and str(a["kind"])[len(hands.ACT_PREFIX):] in hands.INS_PHASE and arg.get("sub") != "glide":      # H40 (shake263 shot 12 vs 7, object-crop SSIM 0.50: a blend insert with no hand steps, 4 camera swaps all repeated the crop): the same act shown at ANOTHER PHASE is another pose / extent of the object, so another crop; tried before the camera
+        bk_ = str(a["kind"])[len(hands.ACT_PREFIX):]
+        ph_step, ph_n = hands.INS_PHASE[bk_]
+        off0_ = float(hands.INS_OFF.get(bk_, 0.0))
+        lim_ = max(off0_, 2.9 - float(s.get("n") or 30) / 30)
+        done_p = tried.setdefault(("phase", i), {round(float(a.get("off") or 0), 3)})
+        used_p = {round(float(sh["act"].get("off") or 0), 3) for j, sh in enumerate(shots) if j != i and str(sh["act"]["kind"]) == str(a["kind"])}
+        for p_ in range(1, ph_n + 2):
+            off_ = round(min(off0_ + ph_step * p_, lim_), 3)
+            if off_ in done_p or off_ in used_p:
+                continue
+            done_p.add(off_)
+            a["off"] = off_
+            arg["t0"] = off_
+            return f"insert phase -> {off_} s into the act (another pose of the object: another crop)"
     if "repeated_picture" in rules:
         # a picture that already appeared in the reel is never replaced by another earlier picture: take a (camera, mirror) pair NO other shot of the reel shows, views no shot uses first, then a mirrored view
         pool2 = list(pool)      # Dec 8: never a wide as the fallback for a repeated mid (tea6 shot 6: a tiny hero in a whole cafe); wide_hero_small gates any wide that is planned

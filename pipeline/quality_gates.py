@@ -785,6 +785,7 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                     snap_ = copy.deepcopy(shots)
                     pos_ = mids_.index(i)
                     done_ = False
+                    tried_g: set = set()
                     for wid_ in (2, 4, None):      # H38 (card264 shots 3 + 4 + 10: the +-2 window of the pinned neighbours had no assignment, the call returned False and verify gave up silently; the whole mid list has one): widen the window until the allocator finds a placement
                         if deadline is not None and time.time() + (sum(spent) / len(spent) if spent else 40.0) + 60 > deadline:
                             notes.append(f"shot {i}: no time for the global re-slot")
@@ -795,6 +796,13 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                             notes.append(f"shot {i}: global re-slot (window {wid_ or 'all'}) found no placement")
                             shots[:] = copy.deepcopy(snap_)
                             continue
+                        a_i = t_[i]["act"]["arg"]
+                        sig_ = (a_i.get("view"), tuple(a_i.get("slot") or ()), a_i.get("lay"))      # H40 (shake263 shot 15): a window that lands the shot on a placement a smaller window already rendered as a repeat is not rendered again
+                        if sig_ in tried_g:
+                            notes.append(f"shot {i}: global re-slot (window {wid_ or 'all'}) gave the placement already rendered as a repeat")
+                            shots[:] = copy.deepcopy(snap_)
+                            continue
+                        tried_g.add(sig_)
                         shots[:] = t_
                         ok2, why2, sec2 = _judge_candidate(props, shots, i, probes, prefix, f"vfy{i}_g", scale, base_bad, tooldir, env)
                         spent.append(sec2)
