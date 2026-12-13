@@ -1,0 +1,113 @@
+{
+ "unsolvable": [
+  {
+   "part": 9,
+   "shot": 9,
+   "kind": "act",
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 57
+  }
+ ],
+ "phase": {
+  "0": 0.0,
+  "1": 1.8,
+  "2": 3.6,
+  "3": 0.6,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "body_covered",
+    "face_covered",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "line": 4,
+   "pic": "ringearth",
+   "rules": [
+    "payoff_cropped"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 9,
+   "frame": 474
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.25,
+   0
+  ],
+  "2": [
+   0.18,
+   0
+  ],
+  "3": [
+   0.24,
+   0
+  ],
+  "4": [
+   0.13,
+   3
+  ],
+  "5": [
+   0.13,
+   1
+  ],
+  "6": [
+   0.23,
+   4
+  ],
+  "7": [
+   0.26,
+   0
+  ],
+  "10": [
+   0.22,
+   0
+  ],
+  "11": [
+   0.3,
+   3
+  ]
+ },
+ "repeat_risk": {
+  "11": [
+   0.3,
+   3
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 33,
+ "ok": false
+}
