@@ -164,6 +164,7 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   else { const mm = mesh(v === 1 ? new THREE.CircleGeometry(0.55, 28) : new THREE.PlaneGeometry(1.0, 0.62), pmat((th.seed >> 2) % 4, th.mat, mixc(th.mat, "#ffffff", 0.2), 1), 0, TY + 0.006, 0.6); mm.rotation.x = -PI / 2; mm.castShadow = false; G.add(mm);
     if (v !== 1) bx(G, 1.25, 0.014, 0.05, th.accent, 0, TY + 0.009, 0.28, 0); }
   for (let i = s0; i < G.children.length; i++) G.children[i].traverse((q) => { q.userData.noOcc = true; });   // the surface (board / tray rim) is what the object stands on, never an occluder of it
+  G.userData.surfParts = G.children.slice(s0);   // H37: the work surface's own parts, moved with the object in a mid (see the end of the act's fit)
   const nKeep = G.children.length;   // the table + the surface stay whatever the camera does (cull below)
   // --- the brand's wall behind the hero: its colour, a pattern, the name in plain text, the hq details
   const spot = th.spot, W0 = th.kit === "range" ? 12 : spot === "shelf" ? 4.4 : 5.2, wy = 1.7, wz = -1.4, wx = th.kit === "range" ? 2.4 : 0;
@@ -1254,6 +1255,9 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     const mc = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60); mc.position.copy(cp2[0]).add(cp2[1]).multiplyScalar(0.5); mc.lookAt(L2.clone().add(pn2)); mc.updateMatrixWorld(true);
     flipText(top1, mc);
   }
+  { // H37 (card264 shot 4 object_buried 58%, H34-H36: a mid works 0.2 m nearer him and slides aside (dx), the note sat half outside the tray, its left rim / back rim 3 cm over the paper): the work surface (tray / board / cloth) follows the object's final spot
+    const sx = (c as unknown as { dx?: number }).dx ?? 0, sz = insert ? 0 : DZ;
+    if (sx || sz) for (const q of (G.userData.surfParts as THREE.Object3D[] | undefined) ?? []) { q.position.x += sx; q.position.z += sz; } }
   FITTING = false;
   return { tick: tickAt };
 } });

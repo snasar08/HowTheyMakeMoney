@@ -690,7 +690,7 @@ def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str
         sh = [shots[i]]
         pr = [dict(p, shot=0) for p in got]
         other = [x["rule"] for x in check_hands(pr, sh) + check_held(pr, sh) + check_props(pr, sh) + check_face_cut(pr) + check_person_cut(pr) + check_near(pr) + check_hands_level(pr)]
-        return (i not in bad and not (bad - base_bad)), mine + other, time.time() - t0
+        return (i not in bad and not (bad - base_bad) and not other), mine + other, time.time() - t0      # H37 (toast265 shot 14 forearm_long 2.3x + card264 shot 4 object_buried 58%, both logged "clean" by verify while the final gate failed them): the hand / object / framing rules of the candidate's own stills decide too, not only the repeats
     finally:
         for f in Path(tp).parent.glob(Path(tp).name + "*"):
             try:
