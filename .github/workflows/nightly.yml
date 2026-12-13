@@ -4,11 +4,12 @@ on:
   # GitHub starts scheduled runs late (Oct 26-28: 5.5-6.5 h late), so render the EVENING BEFORE
   # and keep a morning backup. Both only fill open slots (pipeline/publish.py), so extra runs —
   # backup, late or manual — never double-post.
-  schedule:
-    - cron: "0 8 * * *"     # ~3 AM New York (EST; Sam, Nov 3) — fills today's 5 slots (Sam, Nov 12: 5 a day); even 6 h late it's before noon
-    - cron: "41 13 * * *"   # ~9:41 AM New York backup — fills anything still open today
-    - cron: "7 2 * * *"     # Dec 6: ~9 PM New York spare; GitHub dropped the 08:00 run Dec 4-6, so the noon slot had no run in time
-    - cron: "23 19 * * *"   # Nov 9: third run (GitHub dropped one run and failed to start the other); arrives in the evening and fills tomorrow's slots early
+  # Shorts schedule PAUSED Dec 13 by Sam until the new styles are ready (0-view reach). Restore = uncomment the 5 lines below.
+  # PAUSED Dec 13 (Sam): schedule:
+  # PAUSED Dec 13 (Sam): - cron: "0 8 * * *"     # ~3 AM New York (EST; Sam, Nov 3) — fills today's 5 slots (Sam, Nov 12: 5 a day); even 6 h late it's before noon
+  # PAUSED Dec 13 (Sam): - cron: "41 13 * * *"   # ~9:41 AM New York backup — fills anything still open today
+  # PAUSED Dec 13 (Sam): - cron: "7 2 * * *"     # Dec 6: ~9 PM New York spare; GitHub dropped the 08:00 run Dec 4-6, so the noon slot had no run in time
+  # PAUSED Dec 13 (Sam): - cron: "23 19 * * *"   # Nov 9: third run (GitHub dropped one run and failed to start the other); arrives in the evening and fills tomorrow's slots early
   push:
     branches: ["nightly-test", "remake"]   # nightly-test: dry run on script 040 (nothing posted); remake: see content/remake.txt
   workflow_dispatch:
