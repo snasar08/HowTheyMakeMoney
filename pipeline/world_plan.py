@@ -250,6 +250,8 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         """(composition, camera side): a wide shot keeps its side first; the other side of the pad (its offset flipped) is tried for the best-ranked compositions when the first side fails (the hero stands behind the thing)"""
         o = off0[pi]
         vs = [(c, o) for c in ranked]
+        if q["kind"] == "act" and o:      # Dec 13 w60 (cloud 49123656941: rubiks / spam acts 2 and 15 "unsolvable: similar_shot" after 50-65 compositions, camera 11-19 deg from the neighbour's): an act's camera is its hero's facing + off * 0.5, so no composition moves it; a wider swing (same side) is the only option that changes the angle
+            return vs + [(c, max(-1.1, min(1.1, o * 1.9))) for c in ranked[:24]]
         return vs + ([(c, -o) for c in ranked[:24]] if q["kind"] == "wide" and o else [])
 
     def walk() -> tuple[dict, list, list]:

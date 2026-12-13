@@ -173,7 +173,8 @@ def _choose(script: dict) -> dict:
             moves.append(rng.choice(["push"] if k in wf.TILT_KEYS else [m for m in wf.MOVES if not moves or m != moves[-1]]))
         bds, pv = [], None
         for s, k in zip(sl, keys):
-            pv = rng.choice(_bd_options({"qv": s["qv"], "pic": k}, pv) or [n for n, _ in wf.LADDER if n != pv])
+            op = _bd_options({"qv": s["qv"], "pic": k}, pv) or [n for n, _ in wf.LADDER if n != pv]
+            pv = rng.choice([n for n in op if n not in bds] or op)      # Dec 13 w60 (spam w59: street / room / street / room / street = three shots of one backdrop, repeated_shot 7): a backdrop not yet used in the reel first
             bds.append(pv)
         sets = rng.sample(SET_POOL, len(sl)) if len(sl) <= len(SET_POOL) else [rng.choice(SET_POOL) for _ in sl]
         th = dict(th0)

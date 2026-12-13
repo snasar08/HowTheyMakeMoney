@@ -545,7 +545,7 @@ def assign_backdrops(lines: list) -> list:
             continue
         sz = math.log10(max(1e-4, line_size_m(ln)))
         prev = hist[-1] if hist else None
-        cand = sorted((abs(math.log10(c) - sz) + (0.6 if n in hist[-3:-1] else 0.0), k, n) for k, (n, c) in enumerate(LADDER) if n != prev)
+        cand = sorted((abs(math.log10(c) - sz) + (0.6 if n in hist[-3:-1] else 0.0) + (0.3 if n in hist else 0.0), k, n) for k, (n, c) in enumerate(LADDER) if n != prev)
         ln["bd"] = cand[0][2]
         hist.append(ln["bd"])
     return lines
