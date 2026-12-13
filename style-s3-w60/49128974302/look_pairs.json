@@ -1,0 +1,38 @@
+[
+ {
+  "a": "billy",
+  "b": "rubiks",
+  "stage": 0.457,
+  "zones": 0.333,
+  "props": 0.444,
+  "acts": 0.417,
+  "cams": 0.269,
+  "thumbs": 0.287,
+  "score": 0.36,
+  "tripped": []
+ },
+ {
+  "a": "billy",
+  "b": "spam",
+  "stage": 0.414,
+  "zones": 0.5,
+  "props": 0.2,
+  "acts": 0.4,
+  "cams": 0.452,
+  "thumbs": 0.358,
+  "score": 0.384,
+  "tripped": []
+ },
+ {
+  "a": "rubiks",
+  "b": "spam",
+  "stage": 0.171,
+  "zones": 0.375,
+  "props": 0.444,
+  "acts": 0.5,
+  "cams": 0.25,
+  "thumbs": 0.392,
+  "score": 0.37,
+  "tripped": []
+ }
+]
