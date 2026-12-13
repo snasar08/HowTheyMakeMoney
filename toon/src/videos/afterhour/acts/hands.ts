@@ -142,7 +142,8 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   if (v === 1) { cy(G, 0.85, 0.08, th.top, 0, TY - 0.04, 0.6, 0.02); cy(G, 0.14, 0.82, th.table, 0, 0.41, 0.6, 0.012); cy(G, 0.5, 0.05, th.table, 0, 0.03, 0.6, 0); }
   else {
     bx(G, tw, 0.08, 1.0, th.top, 0, TY - 0.04, 0.62, 0.02);
-    if (v === 2) bx(G, 0.7, 0.08, 0.9, th.top, -tw / 2 + 0.35, TY - 0.04, -0.2, 0.02);                  // L-shaped desk: a wing at the back
+    if (v === 2) { bx(G, 0.7, 0.08, 0.9, th.top, -tw / 2 + 0.35, TY - 0.04, -0.2, 0.02);                  // L-shaped desk: a wing at the back
+      for (const lx of [-tw / 2 + 0.06, -tw / 2 + 0.64]) for (const lz of [-0.6, 0.2]) bx(G, 0.07, TY - 0.08, 0.07, th.table, lx, (TY - 0.08) / 2, lz, 0.012); }      // H36 (toast265 shot 3, floating_prop H34 + H35: the wing hung 0.78 m up, a pedestal / leg-less piece of the room): a wing stands on its own four legs, on the floor
     if (st === "counter" || st === "bench" || v === 3) bx(G, tw - 0.1, 0.82, 0.9, v === 3 ? th.mat : th.table, 0, 0.41, 0.66, 0.02);   // solid front in the brand colour (v 3) / a shop counter
     else for (const sx of [-1, 1]) for (const sz of [0.2, 1.0]) bx(G, 0.07, 0.82, 0.07, th.table, sx * (tw / 2 - 0.1), 0.41, sz, 0.012);
   }

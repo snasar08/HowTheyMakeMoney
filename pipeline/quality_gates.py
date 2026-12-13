@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -764,6 +765,27 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                 best = (score, copy.deepcopy(shots[i]), k)
             if ok:
                 break
+        if (best is None or best[0][0]) and str(shots[i]["act"].get("kind") or "").endswith("_mid") and shots[i]["act"]["arg"].get("slot") is not None:      # H36 (shake263 shot 15 vs 8, H35: every camera / slot swap of the one mid was refused, its neighbours had no room): the mids around it move too, with the measured pair forbidden to the allocator (H21's re-plan), and the result is judged on a real render
+            try:
+                from . import framing_slots
+                why_ = " ".join(str(x.get("detail")) for x in verdict["fails"] if x["rule"] == "repeated_shot" and x["shot"] == i)
+                mm = re.findall(r"shot (\d+)", why_)
+                mids_ = framing_slots.mids_of(shots)
+                if mm and i in mids_ and int(mm[0]) in mids_:
+                    snap_ = copy.deepcopy(shots)
+                    shots[i] = copy.deepcopy(pre[i])
+                    t_ = copy.deepcopy(shots)
+                    pos_ = mids_.index(i)
+                    if framing_slots.assign_global(t_, forbid=[(int(mm[0]), i)], free={m_ for k_, m_ in enumerate(mids_) if abs(k_ - pos_) <= 2}) and not (hands.plan_rule_fails(t_) - base_plan_i(i)):
+                        shots[:] = t_
+                        ok2, why2, sec2 = _judge_candidate(props, shots, i, probes, prefix, f"vfy{i}_g", scale, base_bad, tooldir, env)
+                        print(f"[verify] shot {i} global re-slot: {'clean' if ok2 else 'repeats / fails ' + str(why2)} ({sec2:.0f} s)", flush=True)
+                        notes.append(f"shot {i}: mids around it re-allocated with the pair ({mm[0]}, {i}) forbidden: {'repeats nothing' if ok2 else 'still repeats'}")
+                        if ok2:
+                            continue
+                    shots[:] = snap_      # no better: the shots as they were before this try
+            except Exception as e:  # noqa: BLE001
+                notes.append(f"shot {i}: global re-slot stopped ({type(e).__name__})")
         if best is not None:
             shots[i] = best[1]
             notes.append(f"shot {i}: verified on a real render, candidate {best[2]} kept ({'repeats nothing' if best[0][0] == 0 else 'still repeats: best of ' + str(len(cands))})")
