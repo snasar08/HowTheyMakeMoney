@@ -110,3 +110,8 @@ def test_a_move_is_judged_on_its_whole_line(tmp_path):
     ln = reel.shots[i]["world"]["line"]
     want = sorted(f for k, s in enumerate(reel.shots) if (s.get("world") or {}).get("line") == ln for f in reel.of[k])
     assert sorted(reel.scope(i)) == want and set(reel.of[i]) < set(reel.scope(i))
+
+
+def test_timed_search_round_cap_is_not_the_old_ten():
+    """w54: under a deadline the clock ends the search, not 10 rounds (skittles / tabasco stopped at 10 with ~1000 s unused)"""
+    assert ss.SEARCH_ROUNDS_TIMED > 10

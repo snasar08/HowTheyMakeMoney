@@ -400,6 +400,9 @@ def _lines_groups(todo: list, reel: Reel) -> list:
     return groups
 
 
+SEARCH_ROUNDS_TIMED = 40      # Dec 13 w54 (cloud 49090896817: skittles shot 5 / tabasco shot 11 stayed repeats, "rounds": 10 = the old cap, search ended at 1608 / 1911 s of a 2580 s deadline, 37 candidates judged): under a deadline the clock ends the search; the round count is only a runaway guard
+
+
 def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, render=None, cache_dir=None, scale: str | None = None, slots: int | None = None, deadline: float | None = None, log=print) -> dict:
     """search the WORLD props in place; never raises (a failure leaves the plan as it was). Returns the report.
     deadline = time.time() by which the search AND the confirm render of the stale frames must be done (SHOT_SEARCH_BUDGET seconds from now when not given); None = no limit. rep["_reuse"] (not JSON: the caller pops it) feeds confirm_reuse."""
@@ -407,7 +410,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
     try:
         k = k or int(os.environ.get("SHOT_SEARCH_K", "5"))
         k_late = int(os.environ.get("SHOT_SEARCH_K_LATE", "3"))
-        rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS") or (10 if (deadline is not None or os.environ.get("SHOT_SEARCH_BUDGET")) else 3))      # Dec 11 (w21: switch w20 ended its 3 rounds at 1343 s of 2640 with 2 repeats open): under a deadline the TIME ends the search, not a round count
+        rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS") or (SEARCH_ROUNDS_TIMED if (deadline is not None or os.environ.get("SHOT_SEARCH_BUDGET")) else 3))      # Dec 11 (w21: switch w20 ended its 3 rounds at 1343 s of 2640 with 2 repeats open): under a deadline the TIME ends the search, not a round count
         scale = scale or os.environ.get("SHOT_SEARCH_SCALE") or (f"{0.4 * qg.QUICK_SCALE_FACTOR:g}" if qg.quick_on() else "0.4")
         render = render or stills_render
         slots = slots or int(os.environ.get("RENDER_SLOTS", "1") or 1)
