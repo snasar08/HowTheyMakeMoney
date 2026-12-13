@@ -110,10 +110,15 @@ def main() -> int:
         print(f"bad job file {job_file}: {e}")
         return 2
     budget = float(job.get("budget_min") or os.environ.get("GATE_BUDGET_MIN") or 32) * 60
+    try:      # Dec 13 w57 (jellybelly w56 run 49104356192: 819 frames, plan 879 s + search cut at the 2640 s deadline before round 5, 42 min against 11 for the 3-5 shorter reels): the plan and the search work per frame, so a reel longer than the 700-frame reference gets its share of the job clock in proportion (same clock: the job's 60 min, setup and collect keep their 6 min -> at most 46 min)
+        nfr = sum(int(sh.get("n") or 0) for sh in shots)
+        budget = min(budget * max(1.0, nfr / 700.0), 46 * 60.0) if budget < 46 * 60.0 else budget
+    except Exception:  # noqa: BLE001
+        pass
     slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
     tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
     hard = float(job.get("hard_min") or os.environ.get("GATE_HARD_MIN") or 0) * 60 or budget + 360.0      # the workflow gives the job 60 min, its setup (checkout, npm, apt, browser) ~5 and the collect step ~1: the script's hard end is hard_min (default budget + 6 min, never past 52 min)
-    hard = min(hard, 52 * 60.0)
+    hard = min(max(hard, budget + 360.0), 52 * 60.0)
     import threading
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)
     _t = threading.Timer(max(1.0, T0 + hard - time.time()), _hard_stop, args=(prefix, shots, f"still running at {hard:.0f} s (budget {budget:.0f} s)"))
