@@ -1,0 +1,222 @@
+{
+ "id": "264",
+ "slug": "hands-thank-you-card",
+ "company": "Home kitchen",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Write A Thank-You Card",
+ "name_card": "Hands-on: thank-you card",
+ "name_sub": "five steps",
+ "description": "A step-by-step thank-you card: fold a sheet of paper in half, write a kind note inside, slide it into an envelope, and stack it with the cards to post. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Greeting card https://en.wikipedia.org/wiki/Greeting_card (general method; no figures used)\n\nOur math: none.\n#shorts #crafts #howtheymakemoney",
+ "tags": [
+  "crafts",
+  "cards",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time someone is kind to you, remember:",
+ "cta": "Pen or pencil? Pick one.",
+ "cta_question": "Pen or pencil?",
+ "first_comment": "Pen for me: it feels special. Which team are you?",
+ "hero": {
+  "skin": "5c3a21",
+  "hair": "short",
+  "hair_color": "2b1b10",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "3d7a6b",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Greeting card (general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Greeting_card"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Here is how to write a thank-you card, in five easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "5c3a21",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "3d7a6b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "write",
+     "hands": "note"
+    }
+   ]
+  },
+  {
+   "narration": "Fold a sheet of paper in half to make your card.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "5c3a21",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "3d7a6b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "fold",
+     "hands": "paper"
+    }
+   ]
+  },
+  {
+   "narration": "Write a kind thank-you note inside.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "5c3a21",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "3d7a6b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "write",
+     "hands": "note"
+    }
+   ]
+  },
+  {
+   "narration": "Slide the card into an envelope.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "5c3a21",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "3d7a6b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "open",
+     "hands": "envelope"
+    }
+   ]
+  },
+  {
+   "narration": "Stack it on a pile of paper, ready to post.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "5c3a21",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "3d7a6b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "stack",
+     "hands": "paper"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "NOTE NOOK",
+  "colors": [
+   "#3d7a6b",
+   "#f6e7c8",
+   "#c9593f"
+  ],
+  "props": [
+   "books",
+   "plant"
+  ],
+  "wall_text": [
+   "NOTE NOOK",
+   "THANKS"
+  ],
+  "hq": "shop",
+  "centerpiece": "globe",
+  "hq_details": [
+   "shelves",
+   "window"
+  ]
+ }
+}

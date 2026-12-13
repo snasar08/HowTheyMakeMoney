@@ -1,0 +1,222 @@
+{
+ "id": "263",
+ "slug": "hands-strawberry-milkshake",
+ "company": "Home kitchen",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Make A Strawberry Milkshake",
+ "name_card": "Hands-on: strawberry milkshake",
+ "name_sub": "five steps",
+ "description": "A step-by-step strawberry milkshake: pour cold milk into a blender jar, add strawberries, ask a grown-up to blend it smooth, and pour it into a tall glass. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Milkshake https://en.wikipedia.org/wiki/Milkshake (general method; no figures used)\n\nOur math: none.\n#shorts #milkshake #howtheymakemoney",
+ "tags": [
+  "milkshake",
+  "cooking",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time you want a sweet treat, remember:",
+ "cta": "Strawberry or banana? Pick one.",
+ "cta_question": "Strawberry or banana?",
+ "first_comment": "Strawberry for me: it tastes like summer. Which team are you?",
+ "hero": {
+  "skin": "c68642",
+  "hair": "short",
+  "hair_color": "2b1b10",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "b5483a",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Milkshake (general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Milkshake"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Here is how to make a strawberry milkshake, in five easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "b5483a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "serve",
+     "hands": "cup of milkshake"
+    }
+   ]
+  },
+  {
+   "narration": "Pour a cup of cold milk into the blender jar.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "b5483a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "milk"
+    }
+   ]
+  },
+  {
+   "narration": "Add a handful of fresh strawberry fruit.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "b5483a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "blend",
+     "hands": "fruit"
+    }
+   ]
+  },
+  {
+   "narration": "Ask a grown-up to run the blender until it is smooth.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "b5483a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "blend",
+     "hands": "blender"
+    }
+   ]
+  },
+  {
+   "narration": "Pour the milkshake into a tall glass and enjoy.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "b5483a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "milkshake"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "BERRY SHAKE CO",
+  "colors": [
+   "#d6336c",
+   "#fff0f3",
+   "#4f8f3a"
+  ],
+  "props": [
+   "plant",
+   "books"
+  ],
+  "wall_text": [
+   "BERRY SHAKE CO",
+   "SWEET"
+  ],
+  "hq": "cafe",
+  "centerpiece": "globe",
+  "hq_details": [
+   "window",
+   "posters"
+  ]
+ }
+}

@@ -1,0 +1,222 @@
+{
+ "id": "265",
+ "slug": "hands-honey-toast",
+ "company": "Home kitchen",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Make Honey Butter Toast",
+ "name_card": "Hands-on: honey butter toast",
+ "name_sub": "five steps",
+ "description": "A step-by-step honey butter toast: toast a slice of bread until golden, spread on a little butter, drizzle with honey, and cut it in half. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Toast (food) https://en.wikipedia.org/wiki/Toast_(food) (general method; no figures used)\n\nOur math: none.\n#shorts #breakfast #howtheymakemoney",
+ "tags": [
+  "breakfast",
+  "cooking",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time you want a quick breakfast, remember:",
+ "cta": "Honey or jam? Pick one.",
+ "cta_question": "Honey or jam?",
+ "first_comment": "Honey for me: it is sweet and golden. Which team are you?",
+ "hero": {
+  "skin": "f1c27d",
+  "hair": "short",
+  "hair_color": "2b1b10",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "c98a2b",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Toast (food) (general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Toast_(food)"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Here is how to make honey butter toast, in five easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f1c27d",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "c98a2b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "stack",
+     "hands": "toast"
+    }
+   ]
+  },
+  {
+   "narration": "Toast a slice of bread until it is golden.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f1c27d",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "c98a2b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "cook",
+     "hands": "toast"
+    }
+   ]
+  },
+  {
+   "narration": "Spread a little butter on the warm toast.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f1c27d",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "c98a2b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "butter"
+    }
+   ]
+  },
+  {
+   "narration": "Drizzle on some honey.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f1c27d",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "c98a2b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "honey"
+    }
+   ]
+  },
+  {
+   "narration": "Cut the toast in half and enjoy.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f1c27d",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "c98a2b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "stack",
+     "hands": "toast"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "GOLDEN TOAST",
+  "colors": [
+   "#e0a526",
+   "#fff3d6",
+   "#8a5a2b"
+  ],
+  "props": [
+   "coffee",
+   "plant"
+  ],
+  "wall_text": [
+   "GOLDEN TOAST",
+   "YUM"
+  ],
+  "hq": "cafe",
+  "centerpiece": "pizza",
+  "hq_details": [
+   "shelves",
+   "window"
+  ]
+ }
+}
