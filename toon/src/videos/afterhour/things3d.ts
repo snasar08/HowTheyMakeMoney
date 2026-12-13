@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, canvasTex, seeded } from "./common";
 import { hasModel, makeModelGroup, MODEL_SIZE } from "./models";
 import { drawCard } from "./cards";
 
-export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "fountain" | "bubblewrap" | "wallpaper_roll" | "shower_curtain" | "mailbox" | "cart" | "frisbee";
+export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "fountain" | "bubblewrap" | "wallpaper_roll" | "shower_curtain" | "mailbox" | "cart" | "frisbee" | "rocketshoes" | "backpack";
 export type Thing = { root: THREE.Group; size: number; tick?(t: number): void };
 
 type M = string | THREE.Material;
@@ -945,6 +945,58 @@ const B: Record<ThingName, Builder> = {
     sp(o, 0.03, "#c9d0da", 0.0, 0.85, 0.16, undefined, 8);
     return { g, tick: (t) => { flag.rotation.z = Math.sin(t * 3) * 0.05; } };
   },
+  // Nov 28: a chunky rocket with an open side hatch packed with bright plain sneakers (no logos); some poke out of the hatch, the flame flickers and the whole rocket bobs a touch
+  rocketshoes: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); const body = c ?? "#f4f4f4"; const hot = "#e5262f";
+    lathe(o, [[0, 0.6], [0.35, 0.6], [0.55, 0.9], [0.58, 1.4], [0.58, 2.3], [0.5, 2.7], [0.35, 3.05]], body, 0, 0.6, 0);
+    lathe(o, [[0.35, 0], [0.22, 0.45], [0.1, 0.8], [0, 0.95]], hot, 0, 3.6, 0);
+    lathe(o, [[0.58, 0], [0.58, 0.25]], hot, 0, 1.0, 0);
+    to(o, 0.585, 0.05, hot, 0, 0.9, 0, [PI / 2, 0, 0]);
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * PI * 2 + PI / 4 + PI / 2; const f = new THREE.Group(); f.rotation.y = a; o.add(f); ext(f, [[0, 0], [0.7, -0.25], [0.7, 0.3], [0.3, 1.3], [0, 1.4]], 0.07, hot, 0.0, 0.7, 0, [0, 0, 0], 0).position.x = 0.7 + 0.1; }
+    cy(o, 0.28, 0.36, 0.25, "#454a58", 0, 0.5, 0);
+    // big cargo bay: steel frame + dark panel, three chunky plain sneakers (side view) stacked inside, two more spilling out below, two tumbling out of the nose
+    rbx(o, 1.1, 1.62, 0.16, 0.08, "#8a97a8", 0, 1.9, 0.56);
+    rbx(o, 0.94, 1.46, 0.18, 0.06, "#2a2c3a", 0, 1.9, 0.58);
+    const cols = ["#e01a24", "#f0b400", "#0a7fe0", "#1a9e45", "#e0309f", "#f06a00", "#7a3fe0"];
+    const big = (col: string) => {                                                                          // one big sneaker, toe to +x, about 0.85 long
+      const h = new THREE.Group();
+      rbx(h, 0.86, 0.12, 0.34, 0.05, "#f4f4f4", 0, 0.06, 0);                                               // sole
+      rbx(h, 0.4, 0.34, 0.32, 0.1, col, -0.2, 0.26, 0);                                                     // heel / ankle
+      rbx(h, 0.5, 0.2, 0.32, 0.09, col, 0.15, 0.2, 0);                                                      // toe box
+      sp(h, 0.17, "#ffffff", 0.34, 0.2, 0, [1.1, 0.8, 1.0], 14);                                            // toe cap
+      bx(h, 0.2, 0.05, 0.3, "#ffffff", 0.0, 0.36, 0, [0, 0, -0.5]);                                         // tongue
+      for (let i = 0; i < 3; i++) bx(h, 0.04, 0.03, 0.3, "#ffffff", 0.04 + i * 0.08, 0.3 - i * 0.03, 0, [0, 0, -0.5]);   // laces
+      bx(h, 0.2, 0.06, 0.3, "#2a2c3a", -0.3, 0.43, 0);                                                      // dark collar
+      bx(h, 0.6, 0.03, 0.01, "#ffffff", -0.02, 0.17, 0.165);                                                // side stripe
+      return h;
+    };
+    const put1 = (i: number, x: number, y: number, z: number, ry: number, rz: number, sc = 1) => { const sh = big(cols[i % cols.length]); sh.scale.setScalar(sc); sh.position.set(x, y, z); sh.rotation.set(0, ry, rz); o.add(sh); return sh; };
+    put1(0, -0.05, 1.3, 0.74, 0, 0.0); put1(1, 0.05, 1.68, 0.74, PI, 0.0); put1(2, -0.05, 2.06, 0.74, 0, 0.0); put1(4, 0.05, 2.44, 0.74, PI, 0.0);
+    put1(5, -0.2, 0.95, 0.9, 0.5, -0.5); put1(6, 0.25, 0.85, 0.95, PI - 0.4, 0.3);                          // spilling out below the bay
+    const fall: THREE.Object3D[] = [put1(1, 0.15, 3.0, 0.3, 0.6, 0.3, 0.7), put1(2, -0.2, 3.3, 0.2, -0.5, -0.4, 0.7)];   // tumbling out of the nose cone
+    const fl = new THREE.Group(); fl.userData.skip = 1; fl.position.y = 0.4; o.add(fl);
+    const f1 = cone(fl, 0.27, 1.5, glowMat("#ff8a1f", 1.8), 0, -0.7, 0, [PI, 0, 0], 12); const f2 = cone(fl, 0.15, 1.0, glowMat("#fff0a0", 2.4), 0, -0.5, 0, [PI, 0, 0], 12);
+    return { g, tick: (t) => { const k = 1 + 0.18 * Math.sin(t * 38) + 0.1 * Math.sin(t * 23); f1.scale.set(1 - (k - 1) * 0.4, k, 1 - (k - 1) * 0.4); f2.scale.set(1, 1 + 0.25 * Math.sin(t * 31 + 1), 1); o.position.y = Math.sin(t * 2.4) * 0.03; o.rotation.z = Math.sin(t * 1.8) * 0.015; fall.forEach((f, i) => { const u = ((t * 0.5 + i * 0.5) % 1); f.position.set(0.15 - i * 0.35 + u * (i ? -0.5 : 0.6), 3.1 - u * 1.3, 0.3 + u * 0.6); f.rotation.set(u * 5, 0.6 - i, 0.3 + u * 6); }); } };
+  },
+  // Dec 12 (v3): a chunky school backpack three-quarter view: blue rounded body with a domed top, big navy front pocket with an arched gold zipper, orange top grab handle, orange shoulder straps looping out behind, side bottle pocket
+  backpack: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.85; const col = c ?? "#1649b8", dark = "#0b2260", acc = "#e8740c", gold = "#ffc400";
+    const body = new THREE.Group(); body.position.y = 0.04; o.add(body);
+    rbx(body, 0.62, 0.62, 0.32, 0.1, col, 0, 0.34, 0);                                                      // main body
+    sp(body, 0.31, col, 0, 0.62, 0, [1, 0.85, 0.52], 22);                                                   // domed top
+    rbx(body, 0.52, 0.4, 0.15, 0.07, dark, 0, 0.23, 0.2);                                                   // big front pocket
+    sp(body, 0.26, dark, 0, 0.43, 0.2, [1, 0.55, 0.3], 20);                                                 // pocket arch
+    to(body, 0.2, 0.014, gold, 0, 0.45, 0.285, [0, 0, 0], PI);                                              // arched zipper
+    bx(body, 0.4, 0.028, 0.02, gold, 0, 0.45, 0.285);                                                       // zipper base line
+    sp(body, 0.04, gold, 0.2, 0.46, 0.3, [1, 1, 0.7], 8); to(body, 0.03, 0.01, gold, 0.2, 0.4, 0.3, [0, 0, 0]);   // pull + ring
+    rbx(body, 0.13, 0.36, 0.14, 0.05, dark, -0.37, 0.22, 0.03);                                             // side bottle pocket
+    sp(body, 0.06, "#7fd6ff", -0.37, 0.45, 0.03, [0.9, 1.5, 0.9], 10);                                      // bottle top peeking out
+    to(body, 0.11, 0.035, acc, 0, 0.84, 0, [0, 0, 0], PI);                                                  // top grab handle
+    bx(body, 0.07, 0.05, 0.07, acc, -0.11, 0.84, 0); bx(body, 0.07, 0.05, 0.07, acc, 0.11, 0.84, 0);
+    for (const x of [-0.17, 0.17]) { const pts = [[x, 0.8, -0.1], [x, 0.88, -0.24], [x, 0.62, -0.38], [x, 0.25, -0.34], [x, 0.07, -0.2], [x, 0.05, -0.1]].map((a) => new THREE.Vector3(a[0], a[1], a[2])); put(body, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.032, 8), acc); }   // shoulder straps looping out the back
+    bx(body, 0.5, 0.06, 0.3, dark, 0, 0.03, 0);                                                             // base
+    return { g, tick: (t) => { body.position.y = 0.04 + Math.abs(Math.sin(t * 2.5)) * 0.03; body.rotation.z = Math.sin(t * 2.5) * 0.03; } };
+  },
   // Dec 5: a chunky shopping cart: chrome wire basket (rails + bars) on a frame, four little wheels, a red handle bar with a child seat flap, a couple of boxed goods inside; the cart rolls a hair back and forth
   cart: (c) => {
     const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); const wire = metalMat(c ?? "#c9d0da", 0.3), red = "#e8242b";
@@ -1381,7 +1433,7 @@ function arrow(col: string, dir: 1 | -1): Built {
 
 // rough sizes help pick outline widths before the object exists
 const OLW = (n: ThingName): number => {
-  const big: Partial<Record<ThingName, number>> = { house: 0.14, factory: 0.3, stadium: 0.9, plane: 0.25, yacht: 0.18, bus: 0.07, truck: 0.07, car: 0.04, sportscar: 0.04, rocket: 0.04, hoop: 0.03, shovel: 0.012, pickaxe: 0.012, tv: 0.012, satellite: 0.02, robot: 0.018, arrowup: 0.025, arrowdown: 0.025, chart: 0.012, fire: 0.01, pizza: 0.006, drone: 0.006, crate: 0.012, box: 0.01, giantshovel: 0.03, eiffeltower: 0.008, noodlecup: 0.004, dome: 0.03, chatbot: 0.006, fountain: 0.012 };
+  const big: Partial<Record<ThingName, number>> = { house: 0.14, factory: 0.3, stadium: 0.9, plane: 0.25, yacht: 0.18, bus: 0.07, truck: 0.07, car: 0.04, sportscar: 0.04, rocket: 0.04, rocketshoes: 0.012, hoop: 0.03, shovel: 0.012, pickaxe: 0.012, tv: 0.012, satellite: 0.02, robot: 0.018, arrowup: 0.025, arrowdown: 0.025, chart: 0.012, fire: 0.01, pizza: 0.006, drone: 0.006, crate: 0.012, box: 0.01, giantshovel: 0.03, eiffeltower: 0.008, noodlecup: 0.004, dome: 0.03, chatbot: 0.006, fountain: 0.012 };
   return big[n] ?? 0.0035;
 };
 
