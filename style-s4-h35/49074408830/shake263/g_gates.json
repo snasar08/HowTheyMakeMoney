@@ -1,0 +1,28 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 586,
+   "detail": "same composition as shot 8 (looks like shot 8): his head box (-0.14, 0.08, 0.24) vs (-0.4, 0.08, 0.24) mirror-folded, camera 15 vs 14 deg up, the same round table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.009,
+  "hands_fails": 1,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 1,
+ "quick": false
+}
