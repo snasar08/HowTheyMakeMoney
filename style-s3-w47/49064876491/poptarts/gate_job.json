@@ -1,0 +1,24 @@
+{
+ "reels": [
+  {
+   "name": "skittles",
+   "props": "ci/gate_props/skittles.json"
+  },
+  {
+   "name": "poptarts",
+   "props": "ci/gate_props/poptarts.json"
+  },
+  {
+   "name": "tabasco",
+   "props": "ci/gate_props/tabasco.json"
+  }
+ ],
+ "prefix": "gate_out/g_",
+ "frames": "auto",
+ "rounds": 0,
+ "quick": false,
+ "plan": true,
+ "search": true,
+ "budget_min": 44,
+ "hard_min": 50
+}
