@@ -71,17 +71,43 @@ def props_key(props: dict, frames: list, scale: str, src: str) -> str:
 
 # ---------------------------------------------------------------- rendering
 
-def _stills_one(props: dict, frames: list, outdir: Path, scale: str) -> list:
-    outdir.mkdir(parents=True, exist_ok=True)
-    pf = (outdir / "props.json").resolve()
-    pf.write_text(json.dumps(props), encoding="utf-8")
-    prefix = str(outdir.resolve()) + "/r_"
+def _stills_jobs(jobs: list, scale: str) -> list:
+    """W63: ONE node process for many renders (scripts/stills_many.mjs: one bundle, one browser, one composition start-up, every still reuses them; a still costs ~3.8 s instead of ~12 s locally, the ~40 s start-up is paid once).
+    jobs = [(props, frames, outdir)] -> one probe list per job ([] when that job did not run). Falls back to one stills.mjs call per job when stills_many.mjs is missing or produced nothing."""
+    entries = []
+    for n, (props, frames, outdir) in enumerate(jobs):
+        outdir.mkdir(parents=True, exist_ok=True)
+        pf = (outdir / "props.json").resolve()
+        pf.write_text(json.dumps(props), encoding="utf-8")
+        entries.append({"prefix": str(outdir.resolve()) + "/r_", "frames": [int(f) for f in frames], "props": str(pf)})
     env = {**os.environ, "GL": os.environ.get("GL", "angle")}
-    try:
-        subprocess.run([*qg.node_cmd(), "scripts/stills.mjs", "AhShort", prefix, ",".join(str(f) for f in frames), scale, str(pf)], cwd=TOON, env=env, check=False)
-        return json.loads(Path(f"{prefix}probe.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
+    out: list = [[] for _ in jobs]
+    if (TOON / "scripts" / "stills_many.mjs").exists() and os.environ.get("SHOT_SEARCH_NO_BATCH") != "1":
+        jf = (jobs[0][2] / "jobs.json").resolve()
+        jf.write_text(json.dumps(entries), encoding="utf-8")
+        try:
+            subprocess.run([*qg.node_cmd(), "scripts/stills_many.mjs", "AhShort", str(jf), scale], cwd=TOON, env=env, check=False)
+        except OSError:
+            pass
+        for n, e in enumerate(entries):
+            try:
+                out[n] = json.loads(Path(f"{e['prefix']}probe.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                out[n] = []
+    for n, (props, frames, outdir) in enumerate(jobs):
+        if out[n] or entries[n] is None:
+            continue
+        e = entries[n]
+        try:
+            subprocess.run([*qg.node_cmd(), "scripts/stills.mjs", "AhShort", e["prefix"], ",".join(str(f) for f in frames), scale, e["props"]], cwd=TOON, env=env, check=False)
+            out[n] = json.loads(Path(f"{e['prefix']}probe.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            out[n] = []
+    return out
+
+
+def _stills_one(props: dict, frames: list, outdir: Path, scale: str) -> list:
+    return _stills_jobs([(props, frames, outdir)], scale)[0]
 
 
 def stills_render(props: dict, frames: list, outdir: Path, scale: str, par: int = 1) -> list:
@@ -147,6 +173,48 @@ def render_cached(props: dict, frames: list, cache: Cache, render, scale: str, s
     tmp.rename(d) if tmp.exists() else d.mkdir(parents=True, exist_ok=True)
     (d / "probes.json").write_text(json.dumps([p for p in probes if p.get("f") in ok]), encoding="utf-8")
     return d, [p for p in probes if p.get("f") in ok]
+
+
+def render_cached_many(items: list, cache: Cache, render, scale: str, src: str, stats: dict, slots: int = 1) -> list:
+    """W63: render_cached for SEVERAL candidates at once: items = [(props, frames)] -> [(dir, probes)] (same order). The cache misses are split over `slots` node processes, each ONE stills_many.mjs run (one bundle + one browser for all its candidates);
+    a stub render (tests) falls back to one render_cached per item"""
+    if render is not stills_render:
+        return [render_cached(p, fr, cache, render, scale, src, stats) for p, fr in items]
+    res: list = [None] * len(items)
+    miss = []
+    for n, (p, fr) in enumerate(items):
+        key = props_key(p, fr, scale, src)
+        if cache.has(key, fr):
+            stats["cached"] += 1
+            res[n] = (cache.dir(key), cache.probes(key))
+        else:
+            miss.append((n, key, p, fr))
+    if miss:
+        chunks = [miss[i::max(1, min(slots, len(miss)))] for i in range(max(1, min(slots, len(miss))))]
+
+        def run(chunk):
+            tmps = [cache.root / f"tmp_{os.getpid()}_{key}" for _, key, _, _ in chunk]
+            for t in tmps:
+                shutil.rmtree(t, ignore_errors=True)
+            t0 = time.time()
+            outs = _stills_jobs([(p, fr, t) for (_, _, p, fr), t in zip(chunk, tmps)], scale)
+            return chunk, tmps, outs, time.time() - t0
+
+        with ThreadPoolExecutor(max_workers=len(chunks)) as ex:
+            done = list(ex.map(run, chunks))
+        for chunk, tmps, outs, sec in done:
+            stats["sec"] = stats.get("sec", 0.0) + sec
+            stats["frames"] = stats.get("frames", 0) + sum(len(fr) for _, _, _, fr in chunk)
+            for (n, key, p, fr), tmp, probes in zip(chunk, tmps, outs):
+                got = {q.get("f") for q in probes}
+                ok = [f for f in fr if (tmp / f"r_{f}.jpg").exists() and f in got]
+                stats["failed" if len(ok) < len(fr) else "renders"] += 1
+                d = cache.dir(key)
+                shutil.rmtree(d, ignore_errors=True)
+                tmp.rename(d) if tmp.exists() else d.mkdir(parents=True, exist_ok=True)
+                (d / "probes.json").write_text(json.dumps([q for q in probes if q.get("f") in ok]), encoding="utf-8")
+                res[n] = (d, [q for q in probes if q.get("f") in ok])
+    return res
 
 
 def per_frame(stats: dict) -> float:
@@ -478,15 +546,18 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                 owners = [[i for i in g if j < len(cands[i])] for j in range(nb)]
                 cur = reel.props
 
-                def one(j, cur=cur, batches=batches, owners=owners):
-                    fr = sorted({f for i in owners[j] for f in reel.of[i]})
-                    if not fits(fr):      # not enough time left for this candidate AND the confirm render: skip it, the best plan so far stays
+                frs = [sorted({f for i in owners[j] for f in reel.of[i]}) for j in range(nb)]
+                take, tot_fr = [], 0
+                for j in range(nb):      # W63: the group's candidates are rendered together (render_cached_many: one node start per slot); a candidate is taken only while it and the confirm render still end before the deadline
+                    if not fits([0] * -(-(tot_fr + len(frs[j])) // max(1, min(slots, len(take) + 1)))):
                         rep["stopped"] = f"deadline in round {rnd}"
-                        return None, []
-                    return render_cached(apply(cur, batches[j]), fr, cache, render, scale, src, stats)
-
-                with ThreadPoolExecutor(max_workers=max(1, slots)) as ex:
-                    res = list(ex.map(one, range(nb)))
+                        break
+                    take.append(j)
+                    tot_fr += len(frs[j])
+                got = render_cached_many([(apply(cur, batches[j]), frs[j]) for j in take], cache, render, scale, src, stats, slots)
+                res = [(None, [])] * nb
+                for j, r in zip(take, got):
+                    res[j] = r
                 for i in g:
                     cur_total, cur_i = len(v["fails"]), len(by.get(i, []))
                     ranked_ok = []

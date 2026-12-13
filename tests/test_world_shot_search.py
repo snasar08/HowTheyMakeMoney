@@ -124,3 +124,30 @@ def test_later_repeat_is_not_a_blocking_new_fail():
     assert ss.blocking_new({(2, "repeated_shot")}, 5) == {(2, "repeated_shot")}
     assert ss.blocking_new({(12, "head_edge")}, 5) == {(12, "head_edge")}
     assert ss.blocking_new({(5, "caption_over_hero")}, 5) == {(5, "caption_over_hero")}
+
+
+def test_render_cached_many_one_node_start_per_slot(tmp_path, monkeypatch):
+    """W63: the candidates of a group are rendered by ONE _stills_jobs call per slot, cache hits are not rendered again"""
+    import json as _j
+    from pipeline import shot_search as ss
+    calls = []
+
+    def fake(jobs, scale):
+        calls.append(len(jobs))
+        outs = []
+        for props, frames, outdir in jobs:
+            outdir.mkdir(parents=True, exist_ok=True)
+            for f in frames:
+                (outdir / f"r_{f}.jpg").write_bytes(b"x")
+            outs.append([{"f": f} for f in frames])
+        return outs
+
+    monkeypatch.setattr(ss, "_stills_jobs", fake)
+    mk = lambda n: {"ah": {"shots": [{"n": n}]}, "plan": None}
+    cache = ss.Cache(tmp_path / "c")
+    stats = {"renders": 0, "cached": 0, "failed": 0, "sec": 0.0, "frames": 0}
+    items = [(mk(n), [1, 2]) for n in range(5)]
+    r = ss.render_cached_many(items, cache, ss.stills_render, "0.4", "src", stats, 2)
+    assert sorted(calls) == [2, 3] and all(d is not None and len(p) == 2 for d, p in r) and stats["renders"] == 5
+    ss.render_cached_many(items, cache, ss.stills_render, "0.4", "src", stats, 2)
+    assert sorted(calls) == [2, 3] and stats["cached"] == 5
