@@ -1,0 +1,244 @@
+{
+ "check": {
+  "frames": 16,
+  "of": 16,
+  "per_frame": 13.43,
+  "scale": "0.1",
+  "by_shot": {
+   "1": [
+    "object_buried"
+   ],
+   "2": [
+    "idle_hands",
+    "obj_small",
+    "object_cut",
+    "product_generic",
+    "repeated_object"
+   ],
+   "4": [
+    "idle_hands",
+    "near_intrusion",
+    "obj_occluded",
+    "object_cut",
+    "product_generic"
+   ],
+   "7": [
+    "repeated_object"
+   ],
+   "8": [
+    "result_invisible"
+   ],
+   "9": [
+    "idle_hands",
+    "object_cut",
+    "product_generic"
+   ],
+   "10": [
+    "hands_unlevel"
+   ],
+   "11": [
+    "idle_hands"
+   ],
+   "13": [
+    "hands_unlevel"
+   ],
+   "14": [
+    "arm_floating",
+    "forearm_long",
+    "idle_hands",
+    "object_cut",
+    "product_generic"
+   ],
+   "15": [
+    "repeated_shot"
+   ]
+  },
+  "fails": [
+   {
+    "rule": "object_buried",
+    "shot": 1,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "obj_small",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "product_generic",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_object",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "near_intrusion",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "obj_occluded",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "product_generic",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_object",
+    "shot": 7,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "result_invisible",
+    "shot": 8,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 9,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 9,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "product_generic",
+    "shot": 9,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "hands_unlevel",
+    "shot": 10,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 11,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "hands_unlevel",
+    "shot": 13,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "arm_floating",
+    "shot": 14,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "forearm_long",
+    "shot": 14,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 14,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 14,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "product_generic",
+    "shot": 14,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 15,
+    "frame": null,
+    "detail": "plan-time preview"
+   }
+  ],
+  "seconds": 187.2
+ },
+ "repaired": [
+  {
+   "shot": 2,
+   "view": [
+    "acthIv",
+    "acthIo"
+   ],
+   "delta": -1
+  },
+  {
+   "shot": 7,
+   "view": [
+    "acthIE",
+    "acthIH"
+   ],
+   "delta": -1
+  },
+  {
+   "shot": 4,
+   "view": [
+    "acthIG",
+    "acthIH"
+   ],
+   "delta": -1
+  },
+  {
+   "shot": 14,
+   "view": [
+    "acthIp",
+    "acthIl"
+   ],
+   "delta": -1
+  }
+ ]
+}
