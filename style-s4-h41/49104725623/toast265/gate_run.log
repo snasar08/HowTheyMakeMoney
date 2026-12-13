@@ -1,0 +1,145 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/265-hands-honey-toast.json: planned with the current planner (16 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 14 s of 3000 s
+planpix 8 frames: bundle 43.4s, page+frames 114.5s
+planpix 12 frames: bundle 33.9s, page+frames 135.0s
+planpix 12 frames: bundle 42.9s, page+frames 135.4s
+[plan_pix] 16 of 16 shots drawn in 178.8 s: plan-time fails [(1, 'object_buried'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'repeated_object'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'obj_occluded'), (4, 'object_cut'), (4, 'product_generic'), (7, 'repeated_object'), (8, 'result_invisible'), (9, 'idle_hands'), (9, 'object_cut'), (9, 'product_generic'), (10, 'hands_unlevel'), (11, 'idle_hands'), (13, 'hands_unlevel'), (14, 'arm_floating'), (14, 'forearm_long'), (14, 'idle_hands'), (14, 'object_cut'), (14, 'product_generic'), (15, 'repeated_shot')]
+planpix 36 frames: bundle 0.9s, page+frames 412.6s
+planpix 36 frames: bundle 0.8s, page+frames 413.5s
+planpix 36 frames: bundle 0.9s, page+frames 428.3s
+planpix 4 frames: bundle 1.0s, page+frames 61.7s
+planpix 36 frames: bundle 1.6s, page+frames 287.6s
+planpix 36 frames: bundle 1.8s, page+frames 289.7s
+[plan_pix] repair pass 0: targets [1, 2, 4, 7, 14, 15, 0, 6, 12, 9, 8, 13] (6 failing), 92 candidates asked, 92 drawn, plan fails 6 (8 a shot, est 714 s of 1202 s)
+[plan_pix] pass 0: repaired [2, 7]; plan fails now [(1, 'object_buried'), (4, 'near_intrusion'), (14, 'forearm_long'), (15, 'repeated_shot')]
+planpix 34 frames: bundle 0.9s, page+frames 370.4s
+planpix 36 frames: bundle 0.9s, page+frames 394.0s
+planpix 36 frames: bundle 0.9s, page+frames 404.6s
+[plan_pix] repair pass 1: targets [1, 4, 14, 15, 0, 2, 12, 9, 8, 13] (4 failing), 53 candidates asked, 53 drawn, plan fails 4 (5 a shot, est 357 s of 485 s)
+[plan_pix] pass 1: repaired [2, 4, 7, 14]; plan fails now [(1, 'object_buried'), (15, 'repeated_shot')]
+[budget] plan_pix done: 1322 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 31.4s
+bundle 31.7s
+bundle 31.8s
+still 21 24.3s
+still 13 27.1s
+still 24 34.6s
+still 53 26.9s
+still 34 26.1s
+still 65 25.9s
+still 95 25.7s
+still 57 28.1s
+still 105 23.9s
+still 144 25.4s
+still 81 24.6s
+still 144 28.1s
+still 112 18.8s
+still 181 18.9s
+still 145 18.5s
+still 218 15.9s
+[shot_search] round 0: 16 candidates (16 rendered, 0 cached, 0 failed), unresolved [13, 15]
+[shot_search] {"changed": [], "unresolved": [13, 15], "rounds": 1, "stopped": "deadline before round 1 (364 s left, confirm needs 416 s)", "renders": 16, "cached": 0, "failed": 0, "seconds": 180.6, "per_still": 30.8}
+[budget] search done: 1502 s of 3000 s
+bundle 17.0s
+still 5 12.3s
+still 13 12.3s
+still 27 11.2s
+still 34 11.1s
+still 48 11.4s
+still 57 11.8s
+still 73 10.8s
+still 81 10.7s
+still 99 11.2s
+still 112 11.3s
+still 134 10.9s
+still 145 10.9s
+still 167 13.6s
+still 181 13.5s
+still 208 10.6s
+still 222 10.5s
+still 248 10.5s
+still 262 10.5s
+still 288 12.5s
+still 301 12.6s
+still 325 11.2s
+still 338 11.0s
+still 362 11.0s
+still 375 11.0s
+still 399 10.5s
+still 411 10.3s
+still 433 11.1s
+still 443 10.9s
+still 467 10.4s
+still 485 10.6s
+still 517 10.9s
+still 534 11.0s
+bundle 3.7s
+still 517 11.0s
+still 534 11.0s
+[verify] shot 15 global re-slot (window 2): repeats / fails ['repeated_shot'] (27 s)
+bundle 3.6s
+still 248 10.4s
+still 262 10.4s
+still 362 10.8s
+still 375 11.0s
+still 517 11.0s
+still 534 11.2s
+[verify] shot 15 global re-slot (window 4): clean (69 s)
+[gates] round 0: fails [('repeated_shot', 15)] -> autofix ['shot 15: head slot -> (0.14, 0.08, 0.24) from actmidYr (a mid that looks like an earlier one: another camera + slot)', "shot 15: candidate 0 refused (a plan rule breaks: [('repeated_composition', 15)])", 'shot 15: candidate 1 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'side\') as t", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 2 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'high\', \'wide\', \'#q\') as th", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 3 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'side\') as t", 15), (\'repeated_composition\', 15)])', "shot 15: candidate 4 refused (a plan rule breaks: [('repeated_composition', 15)])", 'shot 15: candidate 5 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'side\') as t", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 6 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'mid\', \'#q\') as the ", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 7 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'side\') as t", 15), (\'repeated_composition\', 15)])', "shot 15: candidate 8 refused (a plan rule breaks: [('repeated_composition', 15)])", 'shot 15: candidate 9 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'side\') as t", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 10 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'#q\') as the", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 11 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'#q\') as the", 15), (\'repeated_composition\', 15)])', 'shot 15: mids around it re-allocated with the pair (8, 15) forbidden (window 2): still repeats', 'shot 15: mids around it re-allocated with the pair (8, 15) forbidden (window 4): repeats nothing']
+bundle 4.1s
+still 5 12.1s
+still 13 12.1s
+still 27 11.0s
+still 34 11.0s
+still 48 11.2s
+still 57 11.4s
+still 73 10.6s
+still 81 10.6s
+still 99 11.0s
+still 112 11.2s
+still 134 10.8s
+still 145 10.6s
+still 167 13.4s
+still 181 13.5s
+still 208 10.5s
+still 222 10.5s
+still 248 10.3s
+still 262 10.3s
+still 288 12.4s
+still 301 12.4s
+still 325 10.8s
+still 338 11.0s
+still 362 10.8s
+still 375 11.0s
+still 399 10.4s
+still 411 10.5s
+still 433 10.9s
+still 443 10.7s
+still 467 10.2s
+still 485 10.6s
+still 517 11.1s
+still 534 11.1s
+[budget] gate done: 2338 s of 3000 s
+{
+ "ok": true,
+ "quick": false,
+ "stills": 32,
+ "fails": [],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 0,
+  "jersey_colour_warnings": 0
+ }
+}

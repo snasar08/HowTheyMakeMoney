@@ -1,0 +1,118 @@
+{
+ "changed": [],
+ "unresolved": [
+  13,
+  15
+ ],
+ "rounds": 1,
+ "pred": {
+  "1": {
+   "err": [
+    -0.004,
+    0.004,
+    0.002
+   ],
+   "ok": true
+  },
+  "3": {
+   "err": [
+    0.001,
+    0.003,
+    0.002
+   ],
+   "ok": true
+  },
+  "5": {
+   "err": [
+    -0.001,
+    0.003,
+    0.002
+   ],
+   "ok": true
+  },
+  "8": {
+   "err": [
+    0.001,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  },
+  "10": {
+   "err": [
+    -0.003,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  },
+  "11": {
+   "err": [
+    0.003,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  },
+  "13": {
+   "err": [
+    -0.003,
+    0.003,
+    0.002
+   ],
+   "ok": true
+  },
+  "15": {
+   "err": [
+    0.001,
+    0.001,
+    0.002
+   ],
+   "ok": true
+  }
+ },
+ "stopped": "deadline before round 1 (364 s left, confirm needs 416 s)",
+ "joint": "partners [1, 8, 10]: no time (364 s left)",
+ "replan": {
+  "round": 0,
+  "pairs": [
+   [
+    1,
+    13
+   ],
+   [
+    10,
+    13
+   ],
+   [
+    3,
+    13
+   ],
+   [
+    8,
+    15
+   ],
+   [
+    13,
+    15
+   ],
+   [
+    1,
+    15
+   ]
+  ],
+  "changed": [
+   1,
+   3,
+   13,
+   15
+  ],
+  "result": "no time (364 s left, 4 shots to draw)"
+ },
+ "renders": 16,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 180.6,
+ "per_still": 30.8,
+ "shots": 6
+}
