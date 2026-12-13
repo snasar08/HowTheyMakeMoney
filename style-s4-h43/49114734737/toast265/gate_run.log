@@ -1,0 +1,208 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/265-hands-honey-toast.json: planned with the current planner (16 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 10 s of 3000 s
+planpix 8 frames: bundle 26.9s, page+frames 71.4s
+planpix 12 frames: bundle 26.8s, page+frames 86.4s
+planpix 12 frames: bundle 26.8s, page+frames 88.6s
+[plan_pix] 16 of 16 shots drawn in 115.9 s: plan-time fails [(1, 'object_buried'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'repeated_object'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'obj_occluded'), (4, 'object_cut'), (4, 'product_generic'), (7, 'repeated_object'), (8, 'result_invisible'), (9, 'idle_hands'), (9, 'object_cut'), (9, 'product_generic'), (10, 'hands_unlevel'), (11, 'idle_hands'), (13, 'hands_unlevel'), (14, 'arm_floating'), (14, 'forearm_long'), (14, 'idle_hands'), (14, 'object_cut'), (14, 'product_generic'), (15, 'repeated_shot')]
+planpix 36 frames: bundle 0.8s, page+frames 265.5s
+planpix 36 frames: bundle 0.8s, page+frames 268.7s
+planpix 36 frames: bundle 0.8s, page+frames 274.5s
+planpix 4 frames: bundle 1.4s, page+frames 41.2s
+planpix 36 frames: bundle 0.9s, page+frames 184.7s
+planpix 36 frames: bundle 1.4s, page+frames 187.7s
+[plan_pix] repair pass 0: targets [1, 2, 4, 7, 14, 15, 0, 6, 12, 9, 8, 13] (6 failing), 92 candidates asked, 92 drawn, plan fails 6 (8 a shot, est 714 s of 1269 s)
+[plan_pix] pass 0: repaired [2, 7]; plan fails now [(1, 'object_buried'), (4, 'near_intrusion'), (14, 'forearm_long'), (15, 'repeated_shot')]
+planpix 36 frames: bundle 0.9s, page+frames 261.7s
+planpix 36 frames: bundle 0.8s, page+frames 265.2s
+planpix 36 frames: bundle 0.8s, page+frames 277.8s
+planpix 2 frames: bundle 1.0s, page+frames 23.4s
+planpix 36 frames: bundle 1.0s, page+frames 109.2s
+[plan_pix] repair pass 1: targets [1, 4, 14, 15, 0, 2, 12, 9, 8, 13] (4 failing), 73 candidates asked, 73 drawn, plan fails 4 (8 a shot, est 714 s of 806 s)
+[plan_pix] pass 1: repaired [2, 7]; plan fails now [(1, 'object_buried'), (4, 'near_intrusion'), (14, 'forearm_long'), (15, 'repeated_shot')]
+[budget] plan_pix done: 965 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 23.5s
+bundle 23.5s
+bundle 25.7s
+still 13 17.8s
+still 21 19.4s
+still 24 21.8s
+still 34 18.4s
+still 65 16.9s
+still 53 18.3s
+still 57 18.1s
+still 105 15.9s
+still 95 22.5s
+still 81 19.0s
+still 144 21.0s
+still 144 17.6s
+still 112 16.5s
+still 181 14.6s
+still 145 11.8s
+still 218 11.8s
+bundle 4.5s
+bundle 4.5s
+bundle 4.6s
+still 30 16.4s
+still 29 17.1s
+still 17 17.9s
+still 78 17.8s
+still 80 20.0s
+still 46 18.4s
+still 127 18.5s
+still 75 18.0s
+still 130 18.4s
+still 176 17.9s
+still 104 17.2s
+still 180 19.3s
+still 225 18.4s
+still 146 19.2s
+still 230 17.4s
+bundle 3.4s
+bundle 3.5s
+still 29 12.5s
+still 29 12.6s
+still 78 12.8s
+still 78 12.9s
+still 127 7.5s
+bundle 3.6s
+bundle 3.6s
+still 29 12.7s
+still 29 12.9s
+still 78 12.0s
+still 78 12.9s
+still 127 7.8s
+bundle 5.2s
+bundle 5.2s
+bundle 5.3s
+still 24 19.0s
+still 24 19.0s
+still 11 19.7s
+still 65 16.3s
+still 52 19.6s
+still 30 19.9s
+still 106 18.2s
+still 71 18.2s
+still 49 17.8s
+bundle 2.9s
+still 11 7.6s
+still 48 7.6s
+[shot_search] round 0: 16 candidates (16 rendered, 0 cached, 0 failed), unresolved [13, 14, 15]
+[shot_search] round 1: 15 candidates (31 rendered, 0 cached, 0 failed), unresolved [15]
+[shot_search] round 2: 5 candidates (36 rendered, 0 cached, 0 failed), unresolved [15]
+[shot_search] round 3: 5 candidates (41 rendered, 0 cached, 0 failed), unresolved [15]
+[shot_search] replan 0: forbidden pairs [(8, 15), (1, 15)], shots moved [1, 15]: unresolved [15] -> [15] (score (1, 1, 1) -> (1, 1, 1))
+[shot_search] replan 1: forbidden pairs [(8, 15), (1, 15)], shots moved [1, 15]: unresolved [15] -> [15] (score (1, 1, 1) -> (1, 1, 1))
+[shot_search] replan 2: forbidden pairs [(8, 15), (1, 15)], shots moved [1, 15]: unresolved [15] -> [15] (score (1, 1, 1) -> (1, 1, 1))
+[shot_search] {"changed": [13, 14], "unresolved": [15], "rounds": 4, "renders": 52, "cached": 0, "failed": 0, "seconds": 381.9, "per_still": 19.0}
+[budget] search done: 1347 s of 3000 s
+bundle 2.8s
+still 5 8.1s
+still 13 8.1s
+still 27 7.3s
+still 34 7.5s
+still 48 7.6s
+still 57 7.5s
+still 73 7.4s
+still 81 7.4s
+still 99 9.1s
+still 112 9.3s
+still 134 7.8s
+still 145 7.4s
+still 167 9.7s
+still 181 9.6s
+still 208 7.4s
+still 222 7.3s
+still 248 7.0s
+still 262 6.9s
+still 288 9.1s
+still 301 8.6s
+still 325 7.2s
+still 338 7.3s
+still 362 7.2s
+still 375 7.3s
+still 399 7.4s
+still 411 7.4s
+still 433 7.6s
+still 443 7.6s
+still 467 8.1s
+still 485 8.3s
+still 517 7.5s
+still 534 7.2s
+bundle 2.7s
+still 517 7.4s
+still 534 7.6s
+[verify] shot 15 candidate 0: repeats / fails ['repeated_shot'] (19 s)
+bundle 2.8s
+still 433 7.8s
+still 443 7.7s
+still 517 7.6s
+still 534 7.4s
+[verify] shot 15 global re-slot (window 2): repeats / fails ['repeated_shot'] (34 s)
+bundle 2.9s
+still 248 7.1s
+still 262 7.1s
+still 362 7.4s
+still 375 7.1s
+still 433 7.4s
+still 443 7.5s
+still 517 7.3s
+still 534 7.5s
+[verify] shot 15 global re-slot (window 4): clean (62 s)
+[gates] round 0: fails [('repeated_shot', 15)] -> autofix ['shot 15: head slot -> (0.4, 0.34, 0.21) from actmidYr (a mid that looks like an earlier one: another camera + slot)', 'shot 15: candidate 1 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'mid\', \'#q\') as the ", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 2 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'side\') as t", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 3 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'high\', \'mid\', \'side\') as t", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 4 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'mid\', \'side\') as th", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 5 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'side\') as t", 15), (\'repeated_composition\', 15)])', "shot 15: candidate 6 refused (a plan rule breaks: [('repeated_composition', 15)])", 'shot 15: candidate 7 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'side\') as t", 15), (\'repeated_composition\', 15)])', "shot 15: candidate 8 refused (a plan rule breaks: [('repeated_composition', 15)])", 'shot 15: candidate 9 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'side\') as t", 15), (\'repeated_composition\', 15)])', 'shot 15: candidate 10 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'eye\', \'wide\', \'side\') as t", 15), (\'repeated_composition\', 15)])', "shot 15: candidate 11 refused (a plan rule breaks: [('repeated_composition', 15)])", 'shot 15: mids around it re-allocated with the pair (8, 15) forbidden (window 2): still repeats', 'shot 15: mids around it re-allocated with the pair (8, 15) forbidden (window 4): repeats nothing']
+bundle 2.8s
+still 5 8.3s
+still 13 7.8s
+still 27 7.2s
+still 34 7.5s
+still 48 7.6s
+still 57 7.7s
+still 73 7.0s
+still 81 7.2s
+still 99 9.0s
+still 112 8.8s
+still 134 7.1s
+still 145 7.1s
+still 167 9.1s
+still 181 9.1s
+still 208 7.0s
+still 222 6.9s
+still 248 6.6s
+still 262 6.4s
+still 288 8.3s
+still 301 8.4s
+still 325 7.0s
+still 338 7.0s
+still 362 7.1s
+still 375 7.3s
+still 399 7.5s
+still 411 7.6s
+still 433 7.5s
+still 443 7.1s
+still 467 7.7s
+still 485 7.8s
+still 517 7.1s
+still 534 7.3s
+[budget] gate done: 1961 s of 3000 s
+{
+ "ok": true,
+ "quick": false,
+ "stills": 32,
+ "fails": [],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 0,
+  "jersey_colour_warnings": 0
+ }
+}
