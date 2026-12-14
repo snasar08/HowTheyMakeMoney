@@ -1,0 +1,17 @@
+{
+ "reels": [
+  {
+   "name": "billy",
+   "props": "ci/gate_props/billy.json",
+   "voice": "281"
+  }
+ ],
+ "prefix": "gate_out/g_",
+ "frames": "auto",
+ "rounds": 0,
+ "quick": false,
+ "plan": true,
+ "search": true,
+ "budget_min": 88,
+ "hard_min": 100
+}
