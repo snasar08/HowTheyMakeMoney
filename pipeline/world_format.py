@@ -211,7 +211,10 @@ PIECE_HO = {"earth": 7.0, "ringearth": 8.5, "pile": 6.5, "line": 4.5, "stack": 5
 DH = {"push": (20.0, 13.5), "orbit": (16.0, 16.0), "pullout": (13.5, 20.0), "fly": (16.0, 16.0)}   # camera-to-HERO distance (m) at the start / end of each move: the hero is 30-45% of the frame in EVERY act shot (no wides)
 TILT_KEYS = {"thing:moon", "thing:rocket"}                              # lines whose camera tilts up to the sky Moon
 HERO_NEAR = 13.5                                                        # never nearer than this to the hero (never a huge head)
-T_TRANSIT = 16.0                                                        # frames of the camera transit between two pads (worldpic.ts uses the same)
+# Dec 14 (practice post 49216048251, guard_frames: 3 'short shot' of 16-17 frames = exactly the 16-frame flight between two lines, seen between two transitions): the flight is itself a visible piece, so it is never shorter than
+# guard_frames.MIN_SHOT (20) -> 22 frames, and a short line gives it up to 40% of its length (was 30%)
+TRANSIT_SHARE = 0.4
+T_TRANSIT = 22.0                                                        # frames of the camera transit between two pads (worldpic.ts uses the same)
 
 
 def r0(ho: float) -> float:
@@ -394,7 +397,7 @@ def camera_track(lines: list, total: int, step: int = 3) -> list:
             i += 1
         ln = lines[i]
         t = max(0.0, min(1.0, (f - ln["a"]) / max(1, ln["n"])))
-        T0 = min(T_TRANSIT, ln["n"] * 0.3)
+        T0 = min(T_TRANSIT, ln["n"] * TRANSIT_SHARE)
         tt = (f - (ln["a"] + ln["n"] - T0)) / T0
         if i + 1 < len(lines) and tt > 0:
             A, B, e = _pose(i, 1.0, lines), _pose(i + 1, 0.0, lines), _sm(tt)
@@ -751,7 +754,7 @@ def world_warnings(script: dict) -> list:
 
 KIND_CYCLE = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "act"], 5: ["wide", "act", "insert", "act", "wide"]}      # a line whose object is small (insert_ok)
 KIND_CYCLE_BIG = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "act"], 4: ["wide", "act", "act", "wide"], 5: ["wide", "act", "act", "wide", "act"]}      # round 7: a big payoff object: no forearm insert, the hero acts beside it from two sides
-TAIL = 17      # frames: the camera flight to the next pad (quality_gates.TRANSIT 16 + 1) at the end of every line but the last
+TAIL = 23      # frames: the camera flight to the next pad (quality_gates.TRANSIT 22 + 1) at the end of every line but the last
 MAX_CUT = 66      # frames: the longest a cut may be while the line still has a cut to spare (toon.AH_TAKE_MAX: ~2.2 s)
 MIN_PART = 24      # frames: the shortest cut that has a judged gate frame (quality_gates.gate_fracs: 0.73 s)
 ACT_OFF = [-0.55, 0.55]      # radians (31 deg) either side of the line's own camera azimuth: two act shots of a line are always >= 25 deg apart

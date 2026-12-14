@@ -122,7 +122,7 @@ JUDGE_AIR = 0.08           # Dec 10 idle_unjudged: the LATER gate frame of a sho
 FPS = 30
 
 
-TRANSIT = 16      # frames: the camera flies to the next line's pad during the LAST 16 frames of a line (worldpic.ts T_TRANSIT / camAt); that stretch shows the next pad, not the shot's own hero
+TRANSIT = 22      # frames (>= guard_frames.MIN_SHOT 20: the flight is a visible piece of its own): the camera flies to the next line's pad during the LAST 22 frames of a line (worldpic.ts T_TRANSIT / camAt); that stretch shows the next pad, not the shot's own hero
 
 
 def shot_tail(shot: dict) -> int:
@@ -732,6 +732,27 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     return done
 
 
+def short_world_pieces(shots: list[dict]) -> list[dict]:
+    """Dec 14: the plan-time twin of pipeline/guard_frames (b), so a gate-clean plan is post-clean: every WORLD cut AND every camera flight between two lines is a visible piece, and none may run under guard_frames.MIN_SHOT frames.
+    A cut's own picture is its length minus the flight at its end (shot_tail); the flight is min(TRANSIT, 40% of its line). Returns [{shot, frames, what}]."""
+    from .guard_frames import MIN_SHOT
+    out = []
+    for i, s in enumerate(shots):
+        w = s.get("world") if isinstance(s, dict) else None
+        if not w:
+            continue
+        tail = shot_tail(s)
+        own = int(s["n"]) - tail
+        if own < MIN_SHOT:
+            out.append({"shot": i, "frames": own, "what": "cut"})
+        if tail:
+            ln = int(w["full"]["lines"][int(w["line"])]["n"])
+            fl = min(TRANSIT, round(ln * 0.4))
+            if fl < MIN_SHOT:
+                out.append({"shot": i, "frames": fl, "what": "flight"})
+    return out
+
+
 def full_verdict(probes: list[dict], prefix: str, cur: list[dict]) -> dict:
     """the whole gate on one set of probes + stills: the probe rules, the colour / lighting / caption / environment pixel gates and the SSIM repeat. run_loop and the WORLD shot search (pipeline/shot_search.py) both call this one function."""
     verdict = check(probes)
@@ -742,6 +763,7 @@ def full_verdict(probes: list[dict], prefix: str, cur: list[dict]) -> dict:
     else:
         verdict["warnings"] = col
     skin = ((cur[0].get("world") or {}).get("full") or {}).get("look", {}).get("skin") if cur else None
+    verdict["fails"] += [{"rule": "short_shot", "shot": x["shot"], "frame": None, "detail": f"{x['what']} of {x['frames']} frames (< guard_frames.MIN_SHOT): the post guard holds it"} for x in short_world_pieces(cur)]
     verdict["fails"] += check_face(probes, prefix, skin) + check_dark(probes, prefix) + check_caption(probes, prefix) + check_env(probes, prefix) + check_repeat(probes, prefix)     # WORLD lighting gate (no-op for the other styles: only frames flagged "world")
     verdict["summary"]["face_dark"] = sum(1 for x in verdict["fails"] if x["rule"] == "face_dark")
     from . import repeat_check as _rc

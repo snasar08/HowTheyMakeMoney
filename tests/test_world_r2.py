@@ -13,10 +13,10 @@ def _shot(a, n, line, nxt):
 
 
 def test_last_shot_of_a_line_keeps_its_gate_frames_in_front_of_the_camera_flight():
-    s = _shot(174, 41, 1, 215)      # mms shot 4: frames 184 / 198, the old later frame 204 was 11 frames before the next line
+    s = _shot(168, 47, 1, 215)      # (Dec 14: the shortest last cut is MIN_PART + TAIL = 47) mms shot 4: frames 184 / 198, the old later frame 204 was 11 frames before the next line
     assert qg.shot_tail(s) == qg.TRANSIT + 1
     k1, k2 = qg.gate_fracs(s["n"], qg.shot_tail(s))
-    assert 174 + int(s["n"] * k2) <= 215 - qg.TRANSIT - 1
+    assert 168 + int(s["n"] * k2) <= 215 - qg.TRANSIT - 1
     assert (int(s["n"] * k2)) / 30 > qg.JUDGE_TL      # still a judged frame
     mid = _shot(150, 24, 1, 215)      # a shot in the middle of a line has no tail
     assert qg.shot_tail(mid) == 0
@@ -74,3 +74,19 @@ def test_a_line_that_fails_no_work_rule_does_not_move_its_act_phase():
         return out
     rep = wp.solve(props, measure=measure, limit=6, log=log.append, demote=False)
     assert not rep["ok"] and sum("trying" in x for x in log) <= wp.GEO_PHASES - 1, log      # Dec 11 (w10): a distance-only wide may try GEO_PHASES act phases in all (the hero's path is part of its frame), never the 6 of the old walk
+
+
+def test_no_cut_and_no_flight_is_shorter_than_the_guard_minimum():
+    """Dec 14 (practice post 49216048251: guard_frames held 3 'short shots' of 16-17 frames = the camera flights): the planner never makes a piece under guard_frames.MIN_SHOT and the gate checks the same"""
+    from pipeline.guard_frames import MIN_SHOT
+    assert wf.T_TRANSIT >= MIN_SHOT and qg.TRANSIT >= MIN_SHOT and wf.TAIL == qg.TRANSIT + 1
+    for ns in ([145, 111, 169, 122, 134], [106, 341, 56, 183, 160], [276, 56, 70, 90, 60]):
+        a, sc = 0, []
+        for n in ns:
+            sc.append({"a": a, "n": n}); a += n
+        parts = wf.world_parts(sc)
+        lines = [{"a": e["a"], "n": e["n"]} for e in sc]
+        shots = [{"a": q["a"], "n": q["n"], "world": {"line": q["line"], "full": {"lines": lines}}} for q in parts]
+        assert qg.short_world_pieces(shots) == [], ns
+    bad = [{"a": 0, "n": 30, "world": {"line": 0, "full": {"lines": [{"a": 0, "n": 30}, {"a": 30, "n": 100}]}}}]
+    assert [x["what"] for x in qg.short_world_pieces(bad)] == ["cut", "flight"]
