@@ -1,0 +1,152 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "head_edge",
+   "shot": 11,
+   "frame": 577,
+   "detail": "head circle at -0.71,0.10 radius 0.23 x / 0.13 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 12,
+   "frame": 630,
+   "detail": "looks like shot 11: same size class, camera angle 23 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 15,
+   "frame": 790,
+   "detail": "looks like shot 13: same size class, camera angle 20 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 12,
+   "frame": 630,
+   "detail": "median 28.6% < 30.0%"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 104,
+   "detail": "looks like shot 0: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 630,
+   "detail": "looks like shot 10: SSIM 0.67 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 27.2,
+  "hero_pct_median": 37.25,
+  "small_shots": [
+   12
+  ],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 2,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 1,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.493,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.38,
+   0
+  ],
+  "2": [
+   0.51,
+   1
+  ],
+  "3": [
+   0.38,
+   0
+  ],
+  "4": [
+   0.31,
+   0
+  ],
+  "5": [
+   0.45,
+   2
+  ],
+  "6": [
+   0.37,
+   2
+  ],
+  "7": [
+   0.15,
+   3
+  ],
+  "8": [
+   0.24,
+   6
+  ],
+  "9": [
+   0.14,
+   3
+  ],
+  "10": [
+   0.4,
+   2
+  ],
+  "11": [
+   0.37,
+   4
+  ],
+  "12": [
+   0.67,
+   10
+  ],
+  "13": [
+   0.34,
+   5
+  ],
+  "14": [
+   0.37,
+   0
+  ],
+  "15": [
+   0.29,
+   2
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 32,
+ "rendered": 0
+}
