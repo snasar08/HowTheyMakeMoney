@@ -1,0 +1,70 @@
+planprobe 324 measurements 14.1s
+planprobe 480 measurements 20.1s
+planprobe 176 measurements 22.4s
+planprobe 176 measurements 23.0s
+planprobe 176 measurements 22.8s
+planprobe 176 measurements 22.6s
+planprobe 560 measurements 11.5s
+planprobe 320 measurements 15.1s
+planprobe 400 measurements 8.7s
+planprobe 256 measurements 13.4s
+planprobe 512 measurements 19.8s
+planprobe 232 measurements 26.4s
+planprobe 232 measurements 27.9s
+planprobe 232 measurements 28.2s
+planprobe 232 measurements 28.0s
+planprobe 188 measurements 25.4s
+planprobe 184 measurements 24.6s
+planprobe 188 measurements 25.1s
+planprobe 188 measurements 25.6s
+planprobe 388 measurements 12.0s
+planprobe 160 measurements 15.9s
+planprobe 160 measurements 16.3s
+planprobe 160 measurements 16.6s
+planprobe 160 measurements 16.3s
+planprobe 160 measurements 11.2s
+planprobe 256 measurements 13.0s
+planprobe 384 measurements 20.2s
+planprobe 128 measurements 6.8s
+planprobe 128 measurements 6.8s
+planprobe 128 measurements 6.9s
+planprobe 108 measurements 7.1s
+planprobe 256 measurements 13.4s
+planprobe 448 measurements 19.0s
+planprobe 176 measurements 23.5s
+planprobe 176 measurements 23.3s
+planprobe 176 measurements 23.8s
+planprobe 176 measurements 24.1s
+planprobe 448 measurements 19.0s
+planprobe 512 measurements 29.4s
+planprobe 256 measurements 9.2s
+planprobe 128 measurements 6.9s
+planprobe 128 measurements 6.6s
+planprobe 128 measurements 6.7s
+planprobe 108 measurements 7.0s
+planprobe 32 measurements 9.3s
+planprobe 64 measurements 11.8s
+planprobe 60 measurements 9.0s
+[world_plan] run 1: measuring 81 candidate(s)
+[world_plan] act phase per line {0: 0.6, 1: 0.6, 2: 3.6, 3: 1.8, 4: 0.0} (work-rule fails {line, phase}: {(0, 0.6): 0, (1, 0.6): 0, (2, 3.6): 0, (3, 1.8): 0, (4, 0.0): 4})
+[world_plan] run 2: measuring 120 candidate(s)
+[world_plan] run 3: measuring 176 candidate(s)
+[world_plan] run 4: measuring 140 candidate(s)
+[world_plan] line 0: camera distance ladder [(0.5, 1, 0), (0.57, 1, 0), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 2), (1.1, 0, 2), (1.14, 1, 0), (1.22, 1, 0), (1.32, 1, 0), (1.45, 1, 0), (1.6, 0, 4)] -> x1.22
+[world_plan] shot 3 (line 1, thing:truck): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 1: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 80 candidate(s)
+[world_plan] run 6: measuring 100 candidate(s)
+[world_plan] shot 9 (line 3, thing:factory): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 8), (0.72, 0, 6), (0.76, 0, 6), (0.8, 0, 6), (0.84, 0, 6), (0.88, 0, 6), (0.92, 0, 6), (0.95, 0, 6), (0.98, 0, 6), (1.0, 0, 6), (1.03, 0, 6), (1.06, 0, 6), (1.1, 0, 6), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] run 7: measuring 64 candidate(s)
+[world_plan] run 8: measuring 128 candidate(s)
+[world_plan] run 9: measuring 232 candidate(s)
+[world_plan] run 10: measuring 187 candidate(s)
+[world_plan] run 11: measuring 97 candidate(s)
+[world_plan] run 12: measuring 160 candidate(s)
+[world_plan] shot 11 (line 4, stack): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 4: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 13: measuring 40 candidate(s)
+[world_plan] run 14: measuring 64 candidate(s)
+[world_plan] run 15: measuring 96 candi
