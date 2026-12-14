@@ -105,3 +105,9 @@ def test_gate_results_fetch_makes_the_remote_ref_in_a_single_branch_checkout():
     from pathlib import Path
     for f in ("gate_plan.py", "gate_voice.py"):   # actions/checkout is single-branch: a bare `fetch origin gate-results` leaves no origin/gate-results
         assert "+gate-results:refs/remotes/origin/gate-results" in (Path(__file__).resolve().parent.parent / "pipeline" / f).read_text(encoding="utf-8")
+
+
+def test_gate_voice_load_needs_no_heavy_imports():
+    import subprocess, sys
+    r = subprocess.run([sys.executable, "-c", "import sys; sys.modules['numpy']=None; from pipeline import gate_voice as g; print(g.cache_dir())"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

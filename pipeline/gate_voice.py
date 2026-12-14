@@ -35,8 +35,8 @@ def _sha(b: bytes) -> str:
 
 
 def cache_dir() -> Path:
-    from . import tts
-    return Path(tts.VOICE_CACHE)
+    # same path as tts.VOICE_CACHE, without importing tts (numpy etc. are not installed in the bare voice/load job)
+    return Path(os.environ.get("HTMM_CACHE", ".cache")) / "voice"
 
 
 def save(sid: str, prefix: str, cache: Path | None = None) -> dict:
