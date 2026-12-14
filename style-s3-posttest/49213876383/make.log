@@ -1,0 +1,49 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/modules/rnn.py:1012: UserWarning: dropout option adds dropout after all but last recurrent layer, so non-zero dropout expects num_layers greater than 1, but got dropout=0.2 and num_layers=1
+  super().__init__("LSTM", *args, **kwargs)
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:145: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Collecting en-core-web-sm==3.8.0
+  Downloading en_core_web_sm-3.8.0-py3-none-any.whl (12.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 86.5 MB/s  0:00:00
+Installing collected packages: en-core-web-sm
+Successfully installed en-core-web-sm-3.8.0
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+[render] Blender frames: 836/836
+::warning::[tts] new voice not ready for every line of this Short; using Kokoro
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[38;5;2m✔ Download and installation successful[0m
+You can now load the package via spacy.load('en_core_web_sm')
+[render] 3D on: llvmpipe (LLVM 22.1.2, 256 bits)
+::notice::[render] repeat check:0 near-copies, 0 reused pictures
+[world_post] rendered 281-world-ikea-billy.mp4: 22.02s, 20349632 bytes
+[render] Blender frames: 836/836
+[toon] director: script, 5 sentences
+::notice title=281-world-ikea-billy eyes::score 8/10 (gemini-3.1-flash-lite); fix: Introduce more frequent visual variety or camera movements (e.g., zooms or different angles) to keep the viewer engaged during the longer narration segments.
+::warning title=281-world-ikea-billy eyes::The video lacks a clear visual transition or change in scenery for long stretches, particularly during the middle section where the character remains static with the same background.
+::warning title=281-world-ikea-billy eyes::The captioning at the bottom is occasionally repetitive or slightly out of sync with the narration's pacing.
+::notice title=281-world-ikea-billy frames::{"frames": 661, "blank_frames": 0, "longest_frozen_s": 0.2}
+::warning::281-world-ikea-billy scene scan: shot 4 @161: jump inside shot (19) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @162: jump inside shot (21) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @163: jump inside shot (23) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @164: jump inside shot (24) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 5 @167: only 5 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 6 @203: jump inside shot (23) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 8 @223: only 9 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 9 @279: jump inside shot (28) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 11 @319: only 6 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 13 @353: only 4 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 17 @436: only 4 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 19 @543: jump inside shot (21) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 20 @544: only 9 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 22 @570: only 4 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 23 @574: only 4 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 24 @578: only 8 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 26 @651: jump inside shot (16) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 26 @652: jump inside shot (15) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 26 @656: jump inside shot (16) - something teleports?
+::error title=281-world-ikea-billy blocked::not posted - guard_frames: short shot: 16 frames at 3.0s (frame 90-105); guard_frames: short shot: 16 frames at 3.5s (frame 106-121); guard_frames: short shot: 9 frames at 7.4s (frame 223-231); guard_frames: short shot: 4 frames at 11.8s (frame 353-356); guard_frames: short shot: 17 frames at 13.2s (frame 395-411); guard_frames: short shot: 4 frames at 14.5s (frame 436-439); guard_frames: short shot: 18 frames at 19.5s (frame 584-601)
