@@ -1,0 +1,65 @@
+planprobe 324 measurements 12.5s
+planprobe 480 measurements 19.7s
+planprobe 192 measurements 21.3s
+planprobe 192 measurements 21.9s
+planprobe 192 measurements 22.1s
+planprobe 192 measurements 22.6s
+planprobe 400 measurements 8.2s
+planprobe 240 measurements 6.7s
+planprobe 352 measurements 13.1s
+planprobe 560 measurements 8.6s
+planprobe 416 measurements 20.5s
+planprobe 512 measurements 20.2s
+planprobe 224 measurements 27.1s
+planprobe 224 measurements 28.1s
+planprobe 224 measurements 27.8s
+planprobe 224 measurements 28.1s
+planprobe 176 measurements 21.3s
+planprobe 176 measurements 21.6s
+planprobe 176 measurements 21.8s
+planprobe 176 measurements 21.7s
+planprobe 172 measurements 20.5s
+planprobe 168 measurements 20.9s
+planprobe 168 measurements 21.3s
+planprobe 168 measurements 21.4s
+planprobe 384 measurements 14.6s
+planprobe 256 measurements 8.0s
+planprobe 448 measurements 19.5s
+planprobe 52 measurements 5.0s
+planprobe 224 measurements 10.5s
+planprobe 384 measurements 13.5s
+planprobe 416 measurements 13.7s
+planprobe 384 measurements 13.1s
+planprobe 256 measurements 13.1s
+planprobe 160 measurements 8.8s
+planprobe 80 measurements 5.4s
+planprobe 32 measurements 7.8s
+planprobe 64 measurements 9.6s
+planprobe 112 measurements 12.6s
+planprobe 60 measurements 7.8s
+[world_plan] run 1: measuring 81 candidate(s)
+[world_plan] act phase per line {0: 1.8, 1: 0.0, 2: 0.0, 3: 0.0, 4: 0.0} (work-rule fails {line, phase}: {(0, 1.8): 2, (1, 0.0): 0, (2, 0.0): 0, (3, 0.0): 0, (4, 0.0): 4})
+[world_plan] run 2: measuring 120 candidate(s)
+[world_plan] run 3: measuring 192 candidate(s)
+[world_plan] run 4: measuring 100 candidate(s)
+[world_plan] shot 0 (line 0, stack): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 0: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 60 candidate(s)
+[world_plan] shot 3 (line 1, thing:chart): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 1: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 4)] -> x1.0
+[world_plan] run 6: measuring 88 candidate(s)
+[world_plan] run 7: measuring 140 candidate(s)
+[world_plan] shot 6 (line 2, line): no camera frames the wide (back_view,payoff_cropped,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 2: camera distance ladder [(0.5, 0, 10), (0.57, 0, 10), (0.65, 0, 10), (0.72, 0, 10), (0.76, 0, 10), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] shot 8 (line 3, thing:factory): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] run 8: measuring 104 candidate(s)
+[world_plan] run 9: measuring 128 candidate(s)
+[world_plan] run 10: measuring 224 candidate(s)
+[world_plan] run 11: measuring 176 candidate(s)
+[world_plan] run 12: measuring 169 candidate(s)
+[world_plan] run 13: measuring 96 candidate(s)
+[world_plan] run 14: measuring 64 candidate(s)
+[world_plan] run 15: measuring 112 candidate(s)
+[world_plan] run 16: measuring 13 candidate(s)
+[world_plan] line 0: no composition passes at the best act pha
