@@ -350,6 +350,9 @@ def partner_moves(todo: list, by: dict, like: dict, moved: set, has_own: set, n_
     return out
 
 
+EXTRA_OFFS = (0.0, 0.3, -0.3, 0.7, -0.7, 0.45, -0.45, 1.0, -1.0)
+
+
 def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, rules: set | None = None) -> list:
     """up to k fresh candidates for part pi: the planner's composition ranking (compositions whose repeat key no other part uses, not the neighbour's background + height + place), a wide also from the other side of the pad; a part with no
     composition (an insert) steps its camera-side offset"""
@@ -393,6 +396,9 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, 
         for r in range(len(views)):
             for n, c in enumerate(sp[:60]):
                 add({"comp": c, "off": views[(n + r) % len(views)]})
+        for o in EXTRA_OFFS:      # Dec 14 (postfix billy 49415971020: the search ended at 1822 s of 5000 s with shots 3 / 5 open, their own pool spent: every candidate left was head_edge / face_cut at the 4 stock yaws): when the stock views are spent the same compositions are tried at finer camera yaws
+            for c in sp[:60]:
+                add({"comp": c, "off": o})
         if q["kind"] == "wide" and off:
             for c in [q["comp"]] + ranked[:24]:
                 add({"comp": c, "off": -off})

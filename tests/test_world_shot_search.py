@@ -150,3 +150,7 @@ def test_line_verdict_uses_the_reel_acceptance_not_the_screening_total():
     assert ss.line_ok(vw, {(5, "repeated_shot")}, 4, 3, 1)
     assert not ss.line_ok(vw, {(2, "repeated_shot")}, 4, 3, 1)
     assert not ss.line_ok(vw, set(), 4, 2, 0)
+
+
+def test_extra_yaws_extend_a_spent_pool():
+    assert len(set(ss.EXTRA_OFFS)) == len(ss.EXTRA_OFFS) >= 9 and all(abs(o) <= 1.2 for o in ss.EXTRA_OFFS)
