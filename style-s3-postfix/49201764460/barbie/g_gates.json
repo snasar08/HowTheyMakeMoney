@@ -1,0 +1,174 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "caption_over_hero",
+   "shot": 7,
+   "frame": 367,
+   "detail": {
+    "label": [
+     -0.666,
+     0.262,
+     0.666,
+     0.927
+    ],
+    "hero": [
+     -0.446,
+     -0.399,
+     0.546,
+     0.539
+    ]
+   }
+  },
+  {
+   "rule": "caption_over_hero",
+   "shot": 7,
+   "frame": 382,
+   "detail": {
+    "label": [
+     -0.666,
+     0.262,
+     0.666,
+     0.927
+    ],
+    "hero": [
+     -0.525,
+     -0.589,
+     0.565,
+     0.387
+    ]
+   }
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 7,
+   "frame": 367,
+   "detail": "looks like shot 5: same size class, camera angle 18 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 15,
+   "frame": 741,
+   "detail": "looks like shot 13: same size class, camera angle 13 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 16,
+   "frame": 789,
+   "detail": "looks like shot 15: same size class, camera angle 17 deg apart (< 25) and neither is an insert"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": 28.9,
+  "hero_pct_median": 37.849999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 2,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 3,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.63,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.04,
+   0
+  ],
+  "2": [
+   0.24,
+   1
+  ],
+  "3": [
+   0.14,
+   2
+  ],
+  "4": [
+   0.29,
+   2
+  ],
+  "5": [
+   0.41,
+   0
+  ],
+  "6": [
+   0.23,
+   0
+  ],
+  "7": [
+   0.42,
+   1
+  ],
+  "8": [
+   0.33,
+   0
+  ],
+  "9": [
+   0.36,
+   4
+  ],
+  "10": [
+   0.26,
+   9
+  ],
+  "11": [
+   0.3,
+   9
+  ],
+  "12": [
+   0.29,
+   3
+  ],
+  "13": [
+   0.19,
+   6
+  ],
+  "14": [
+   0.32,
+   7
+  ],
+  "15": [
+   0.45,
+   6
+  ],
+  "16": [
+   0.45,
+   15
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 34,
+ "rendered": 0
+}
