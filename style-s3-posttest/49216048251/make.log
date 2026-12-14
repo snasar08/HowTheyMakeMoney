@@ -1,0 +1,36 @@
+[render] Blender frames: 836/836
+[render] 3D on: llvmpipe (LLVM 22.1.2, 256 bits)
+::notice::[render] repeat check:0 near-copies, 0 reused pictures
+[world_post] rendered 281-world-ikea-billy.mp4: 27.83s, 23562128 bytes
+::warning title=281-world-ikea-billy audio::clarity 92% (min 95%) — hard to hear: 'bookcase' at 2.2s; '17,280' at 6.0s; '17,000' at 11.1s; 'Billys.' at 18.0s; 'bookcase,' at 25.6s
+[render] Blender frames: 836/836
+[toon] director: script, 5 sentences
+::notice title=281-world-ikea-billy eyes::score 9/10 (gemini-3.1-flash-lite); fix: Remove the 'FAST CARGO' text from the side of the truck to avoid any potential brand confusion or copyright issues.
+::warning title=281-world-ikea-billy eyes::The text 'FAST CARGO' appears on the truck, which is a generic brand-like element that could be perceived as a real company logo or brand mark.
+::notice title=281-world-ikea-billy frames::{"frames": 836, "blank_frames": 0, "longest_frozen_s": 0.2}
+::warning::281-world-ikea-billy scene scan: shot 4 @159: jump inside shot (10) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @163: jump inside shot (13) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @193: jump inside shot (11) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @195: jump inside shot (18) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @196: jump inside shot (19) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @197: jump inside shot (21) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @198: jump inside shot (23) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @199: jump inside shot (24) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 5 @202: only 5 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 6 @238: jump inside shot (23) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 9 @353: jump inside shot (28) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 11 @393: only 6 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 13 @444: jump inside shot (14) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 17 @527: only 11 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 17 @537: jump inside shot (25) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 19 @567: jump inside shot (23) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 20 @671: jump inside shot (22) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 21 @672: only 9 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 23 @698: only 4 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 24 @702: only 4 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 25 @706: only 8 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 28 @825: jump inside shot (11) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 28 @826: jump inside shot (18) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 28 @827: jump inside shot (15) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 28 @828: jump inside shot (13) - something teleports?
+::error title=281-world-ikea-billy blocked::not posted - guard_frames: short shot: 16 frames at 3.0s (frame 90-105); guard_frames: short shot: 17 frames at 14.4s (frame 431-447); guard_frames: short shot: 17 frames at 16.2s (frame 486-502)
