@@ -1,0 +1,176 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 8,
+   "frame": 370,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.108,
+    "dist": 11.95
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 8,
+   "frame": 370,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.085,
+    "dist": 13.43
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 8,
+   "frame": 384,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.107,
+    "dist": 11.96
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 8,
+   "frame": 384,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.084,
+    "dist": 13.44
+   }
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 15,
+   "frame": 740,
+   "detail": "looks like shot 13: same size class, camera angle 14 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 16,
+   "frame": 789,
+   "detail": "looks like shot 14: same size class, camera angle 7 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 789,
+   "detail": "looks like shot 15: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": 27.7,
+  "hero_pct_median": 37.85,
+  "small_shots": [],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 2,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.677,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.14,
+   0
+  ],
+  "2": [
+   0.27,
+   1
+  ],
+  "3": [
+   0.22,
+   2
+  ],
+  "4": [
+   0.12,
+   1
+  ],
+  "5": [
+   0.35,
+   0
+  ],
+  "6": [
+   0.23,
+   1
+  ],
+  "7": [
+   0.38,
+   3
+  ],
+  "8": [
+   0.32,
+   3
+  ],
+  "9": [
+   0.36,
+   4
+  ],
+  "10": [
+   0.27,
+   9
+  ],
+  "11": [
+   0.17,
+   10
+  ],
+  "12": [
+   0.24,
+   2
+  ],
+  "13": [
+   0.21,
+   6
+  ],
+  "14": [
+   0.32,
+   8
+  ],
+  "15": [
+   0.38,
+   13
+  ],
+  "16": [
+   0.49,
+   15
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 34,
+ "rendered": 0
+}
