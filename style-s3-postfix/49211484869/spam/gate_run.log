@@ -1,0 +1,70 @@
+planprobe 324 measurements 14.3s
+planprobe 480 measurements 18.8s
+planprobe 176 measurements 21.7s
+planprobe 176 measurements 21.9s
+planprobe 176 measurements 21.3s
+planprobe 176 measurements 21.4s
+planprobe 400 measurements 9.6s
+planprobe 240 measurements 8.1s
+planprobe 352 measurements 13.1s
+planprobe 560 measurements 10.7s
+planprobe 416 measurements 20.6s
+planprobe 576 measurements 18.4s
+planprobe 208 measurements 22.2s
+planprobe 208 measurements 22.3s
+planprobe 208 measurements 23.4s
+planprobe 208 measurements 23.1s
+planprobe 256 measurements 24.4s
+planprobe 256 measurements 25.0s
+planprobe 256 measurements 25.0s
+planprobe 256 measurements 25.2s
+planprobe 160 measurements 18.8s
+planprobe 160 measurements 19.2s
+planprobe 160 measurements 19.1s
+planprobe 160 measurements 19.1s
+planprobe 592 measurements 17.3s
+planprobe 520 measurements 15.8s
+planprobe 288 measurements 10.7s
+planprobe 316 measurements 11.4s
+planprobe 260 measurements 10.9s
+planprobe 216 measurements 9.5s
+planprobe 128 measurements 11.4s
+planprobe 192 measurements 15.0s
+planprobe 384 measurements 23.2s
+planprobe 256 measurements 10.3s
+planprobe 128 measurements 7.1s
+planprobe 128 measurements 7.1s
+planprobe 128 measurements 7.0s
+planprobe 124 measurements 6.9s
+planprobe 384 measurements 20.4s
+planprobe 512 measurements 23.1s
+planprobe 160 measurements 20.6s
+planprobe 164 measurements 20.9s
+planprobe 164 measurements 20.8s
+planprobe 164 measurements 21.3s
+planprobe 576 measurements 16.5s
+planprobe 192 measurements 26.2s
+planprobe 192 measurements 26.6s
+planprobe 192 measurements 27.0s
+planprobe 192 measurements 27.4s
+planprobe 272 measurements 11.3s
+planprobe 64 measurements 10.5s
+planprobe 128 measurements 15.0s
+planprobe 192 measurements 21.5s
+planprobe 60 measurements 8.9s
+[world_plan] run 1: measuring 81 candidate(s)
+[world_plan] act phase per line {0: 1.8, 1: 0.0, 2: 0.0, 3: 0.6, 4: 0.0} (work-rule fails {line, phase}: {(0, 1.8): 2, (1, 0.0): 0, (2, 0.0): 0, (3, 0.6): 0, (4, 0.0): 6})
+[world_plan] run 2: measuring 120 candidate(s)
+[world_plan] run 3: measuring 176 candidate(s)
+[world_plan] run 4: measuring 100 candidate(s)
+[world_plan] shot 0 (line 0, stack): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 0: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 60 candidate(s)
+[world_plan] shot 3 (line 1, thing:chart): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 1: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 4)] -> x1.0
+[world_plan] run 6: measuring 88 candidate(s)
+[world_plan] run 7: measuring 140 candidate(s)
+[world_plan] shot 6 (line 2, line): no camera frames the wide (back_view,payoff_cropped,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 2: camera distance ladder [(0.5, 0, 10), (0.57, 0, 10), (0.65, 0, 10), (0.72, 0, 10), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] shot 9 (line 3, thing:factory): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 4), (0.57, 0, 2), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 6), (1.32, 0, 6), (1.45, 0, 6), (
