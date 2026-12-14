@@ -1,9 +1,24 @@
 {
  "reels": [
   {
-   "name": "billy",
-   "props": "ci/gate_props/billy.json",
-   "voice": "281"
+   "name": "barbie",
+   "props": "ci/gate_props/barbie.json"
+  },
+  {
+   "name": "bigmac",
+   "props": "ci/gate_props/bigmac.json"
+  },
+  {
+   "name": "maersk",
+   "props": "ci/gate_props/maersk.json"
+  },
+  {
+   "name": "rubiks",
+   "props": "ci/gate_props/rubiks.json"
+  },
+  {
+   "name": "spam",
+   "props": "ci/gate_props/spam.json"
   }
  ],
  "prefix": "gate_out/g_",
