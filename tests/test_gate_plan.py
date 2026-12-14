@@ -99,3 +99,9 @@ def test_post_workflow_loads_gate_voice_before_any_plan_step_and_never_voices():
     vo = y[y.index("\n  voice:"):y.index("\n  lpplan:")]
     assert "include-hidden-files: true" in vo and "if-no-files-found: error" in vo   # .cache is hidden: the artifact must not be empty
     assert not re.search(r"voice_prepass|pipeline\.tts", vo)
+
+
+def test_gate_results_fetch_makes_the_remote_ref_in_a_single_branch_checkout():
+    from pathlib import Path
+    for f in ("gate_plan.py", "gate_voice.py"):   # actions/checkout is single-branch: a bare `fetch origin gate-results` leaves no origin/gate-results
+        assert "+gate-results:refs/remotes/origin/gate-results" in (Path(__file__).resolve().parent.parent / "pipeline" / f).read_text(encoding="utf-8")

@@ -75,7 +75,7 @@ def load(sid: str, run_id: str | None = None, cache: Path | None = None, ref: st
             return False, "no gate run id recorded in content/world_gate_clean.json"
         _, script = _script(sid)
         if fetch:
-            _git("fetch", "-q", "origin", "gate-results")
+            _git("fetch", "-q", "--depth=1", "origin", "+gate-results:refs/remotes/origin/gate-results")
         names = [n for n in _git("ls-tree", "-r", "--name-only", ref).splitlines() if f"/{run_id}/" in n and n.endswith(MANIFEST)]
         for n in names:
             man = json.loads(_git("show", f"{ref}:{n}"))

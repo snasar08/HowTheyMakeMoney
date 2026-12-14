@@ -49,7 +49,7 @@ def fetch_saved(slug: str, run_id: str, ref: str = RESULTS_REF, fetch: bool = Tr
     """(meta, props text) of the gate run `run_id` for this slug from the gate-results branch, or (None, why)"""
     try:
         if fetch:
-            _git("fetch", "-q", "origin", "gate-results")
+            _git("fetch", "-q", "--depth=1", "origin", "+gate-results:refs/remotes/origin/gate-results")
         names = [n for n in _git("ls-tree", "-r", "--name-only", ref).splitlines() if f"/{run_id}/" in n and n.endswith("gate_plan_meta.json")]
     except Exception as e:  # noqa: BLE001
         return None, f"gate-results unreadable ({e!r})"
