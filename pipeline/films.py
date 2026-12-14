@@ -36,7 +36,7 @@ FILMS = ROOT / "content" / "films2d"
 TZ = ZoneInfo(os.environ.get("CHANNEL_TZ", "America/New_York"))
 FILM_EVERY_DAYS = int(os.environ.get("FILM_EVERY_DAYS", "3"))  # Sam, Dec 10: a film every 3 days
 PUBLISH_HOUR = 17          # 17:00 New York time
-RUN_LATE_UTC = 16          # films.yml runs 13:00 UTC; after 16:00 UTC the next run is tomorrow
+RUN_LATE_UTC = 21          # films.yml starts at 19:00 UTC (posts 17:00 ET); after 21:00 UTC the next run is tomorrow
 INTERNAL_MIN = 900         # ids 900+ never post (internal / reference films)
 TEST_FILM = "content/films2d/test/tiny.json"
 # Sam, Nov 20: films paused until the YouTube API audit is approved (no hand uploads / hand thumbnails).
@@ -150,11 +150,14 @@ def film_days(now: dt.datetime, items=None, ahead: int = 3) -> set[dt.date]:
 
 
 def publish_at(now: dt.datetime) -> dt.datetime:
-    """17:00 New York on today's date; if that is already (nearly) past, now + 15 min (YouTube needs a future time)."""
+    """The post time (Dec 14: the run POSTS public at this time, no YouTube scheduling): 17:00 New York on today's date;
+    a late run (already past 17:00) or FILM_POST=now posts at once (= now)."""
+    if os.environ.get("FILM_POST") == "now":
+        return now.astimezone(dt.timezone.utc)
     local = now.astimezone(TZ)
     t = local.replace(hour=PUBLISH_HOUR, minute=0, second=0, microsecond=0)
-    if t <= local + dt.timedelta(minutes=10):
-        t = local + dt.timedelta(minutes=15)
+    if t <= local:
+        return now.astimezone(dt.timezone.utc)
     return t.astimezone(dt.timezone.utc)
 
 
@@ -277,7 +280,7 @@ def thumbfix(dry: bool = False) -> int:
 
 
 def upload(film_path: Path, mp4: Path, thumb_img: Path, posted: str) -> dict | None:
-    """FILM_UPLOAD=youtube: private + publishAt via pipeline.yt_upload. Anything else / any failure: None + a warning
+    """FILM_UPLOAD=youtube: waits for the post time, then uploads PUBLIC (no publishAt) via pipeline.yt_upload. Anything else / any failure: None + a warning
     (the release already exists; Sam uploads from there). Never raises."""
     try:
         if os.environ.get("FILM_UPLOAD", "release") != "youtube":
@@ -286,7 +289,9 @@ def upload(film_path: Path, mp4: Path, thumb_img: Path, posted: str) -> dict | N
         from . import yt_upload
         film = json.loads(film_path.read_text(encoding="utf-8"))
         film.setdefault("id", film_path.stem)
-        res = yt_upload.upload_film(mp4, film, _parse(posted), thumb_img)
+        when = _parse(posted)
+        yt_upload.wait_until(when)
+        res = yt_upload.upload_film(mp4, film, when, thumb_img, public=True)
         if res is None:
             print(f"::warning title=film upload::YouTube upload failed: Sam must upload {mp4.name} from the release by hand")
         return res

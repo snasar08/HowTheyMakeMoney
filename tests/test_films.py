@@ -69,10 +69,10 @@ class Due(unittest.TestCase):
         it = [item(1, "draft", "2026-12-07T22:00:00Z")]
         self.assertTrue(F.is_due(it, T("2026-12-07T23:00")))
 
-    def test_late_run_same_day_posts_in_15_minutes(self):
+    def test_late_run_same_day_posts_at_once(self):
         now = T("2026-12-09T23:30")                              # Wed 18:30 ET, 17:00 already gone
         self.assertTrue(F.is_due([item(1, "ready")], now))
-        self.assertEqual(F.publish_at(now), now + dt.timedelta(minutes=15))
+        self.assertEqual(F.publish_at(now), now)
         self.assertEqual(F.publish_at(T("2026-12-09T18:00")).strftime("%H:%M"), "22:00")    # on time: 17:00 ET
 
 
@@ -115,9 +115,9 @@ class Time(unittest.TestCase):
         p = F.publish_at(T("2026-07-10T13:00"))          # summer: ET = UTC-4
         self.assertEqual(p.strftime("%H:%M"), "21:00")
 
-    def test_late_run_gets_a_future_time(self):
+    def test_late_run_posts_now_not_in_the_past(self):
         now = T("2026-11-23T23:30")                       # 18:30 ET, 17:00 already gone
-        self.assertGreater(F.publish_at(now), now)
+        self.assertEqual(F.publish_at(now), now)
 
     def test_mark(self):
         with tempfile.TemporaryDirectory() as d:
@@ -201,8 +201,8 @@ class FilmDayShorts(unittest.TestCase):
 
     def test_first_film_is_the_next_run(self):
         self.assertEqual(F.film_days(T("2026-12-09T09:00:00"), [item(101, "ready")]), {self.D(2026, 12, 9)})
-        # after today's run window (16:00 UTC) the first film goes tomorrow
-        self.assertEqual(F.film_days(T("2026-12-09T17:00:00"), [item(101, "ready")]), {self.D(2026, 12, 10)})
+        # after today's run window (21:00 UTC) the first film goes tomorrow
+        self.assertEqual(F.film_days(T("2026-12-09T22:00:00"), [item(101, "ready")]), {self.D(2026, 12, 10)})
 
     def test_a_delivered_day_is_not_counted_twice(self):
         items = [item(101, "delivered", "2026-12-09T22:00:00Z"), item(102, "ready")]

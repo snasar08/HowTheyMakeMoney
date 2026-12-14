@@ -82,7 +82,8 @@ def _setup(tmp_path, monkeypatch, gate_ok=True, mode="youtube", blockers=()):
     monkeypatch.setattr(wp, "_ffprobe_seconds", lambda v: 31.5)
     up = []
     import pipeline.yt_upload as y
-    monkeypatch.setattr(y, "upload_short", lambda v, s, w: up.append(w) or {"video_id": "abc", "url": "https://youtube.com/shorts/abc"})
+    monkeypatch.setattr(y, "upload_short", lambda v, s, w, public=False: up.append(w) or {"video_id": "abc", "url": "https://youtube.com/shorts/abc"})
+    monkeypatch.setattr(y, "wait_until", lambda *a, **k: 0)   # never sleep in tests
     return d, up
 
 

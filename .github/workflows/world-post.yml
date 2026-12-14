@@ -2,13 +2,13 @@ name: World post (one WORLD Short a day, posted only when every gate passes)
 
 # Dec 13 (Sam paused the old-look Shorts, nightly.yml schedule off): the WORLD look as a full posting path. Same jobs as nightly.yml (plan -> voice -> lpplan -> toonplan -> 20 toon shards -> make) for ONE script,
 # plus the stills gate on the very props the shards render (ci/run_gate.py: blocking render gates + like_other_short vs content/look_ledger.json). `make` renders the mp4 with the old pipeline's voice / captions / music / mux,
-# runs the mp4 gate + guards, reads the stills verdict, and ONLY when everything passes uploads through pipeline/yt_upload.py (private + publishAt = the slot, AI disclosure, tags), adds the reel to the look ledger and commits it.
+# runs the mp4 gate + guards, reads the stills verdict, and ONLY when everything passes uploads through pipeline/yt_upload.py (Dec 14: PUBLIC at post time, no publishAt: waits for the slot when it is <= 3 h away, else posts at once; AI disclosure, tags), adds the reel to the look ledger and commits it.
 # Anything else: needs_fix, nothing posted. Dry run (push to style-s3-posttest, or dispatch with dry_run): everything except the upload and any status / ledger change; a summary + the gate verdict land on branch world-post-results.
 # Slot: the existing slot logic with POST_SLOTS=12:00, MAX_PER_DAY=1 (count 1). Scheduled runs only fire from the default branch: this file does nothing on a style branch except the dry-run push trigger.
 on:
   schedule:
-    - cron: "0 8 * * *"     # ~3 AM New York: fills the open 12:00 slot (today or tomorrow, 36 h horizon)
-    - cron: "41 13 * * *"   # ~9:41 AM New York backup (only fills an open slot, never double-posts)
+    - cron: "0 13 * * *"    # ~8 AM New York (9 AM summer): renders ~3 h before the 12:00 ET slot, then posts public AT the slot (no YouTube scheduling)
+    - cron: "41 14 * * *"   # backup (only fills an open slot, never double-posts); a render that ends after the slot posts at once
   push:
     branches: ["style-s3-posttest", "world-post-now"]   # style-s3-posttest = dry run (nothing posted, no status change); world-post-now = one REAL post of script 281 (all gates blocking)
   workflow_dispatch:
@@ -323,7 +323,7 @@ jobs:
     needs: [plan, voice, lpplan, toon, wgate]
     if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 270
     env:
       UPLOAD_MODE: ${{ vars.WORLD_UPLOAD_MODE || 'youtube' }}   # youtube = yt_upload.upload_short; the dry run never uploads whatever this says
       WORLD_GATE_DIR: ${{ github.workspace }}/world-gate

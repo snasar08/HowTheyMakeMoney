@@ -67,13 +67,17 @@ def _tags(doc: dict, kind: str = "short") -> list[str]:
     return metadata.tags(doc, kind)  # all tags together stay under YouTube's 500-character cap
 
 
-def video_body(script: dict, when: dt.datetime | None, category: str = CATEGORY) -> dict:
-    """videos.insert body. when=None -> private with no publishAt (test uploads). category FILM_CATEGORY = a film."""
+def video_body(script: dict, when: dt.datetime | None, category: str = CATEGORY, public: bool = False) -> dict:
+    """videos.insert body. public=True (Dec 14, Sam: no scheduled uploads): privacyStatus public, never a publishAt; the
+    caller posts AT the post time. Otherwise when=None -> private with no publishAt (test uploads); a `when` still
+    gives the old private + publishAt. category FILM_CATEGORY = a film."""
     from . import metadata
     kind = "film" if category == FILM_CATEGORY else "short"
     status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
               "containsSyntheticMedia": metadata.synthetic(script)}
-    if when is not None:
+    if public:
+        status["privacyStatus"] = "public"
+    elif when is not None:
         status["publishAt"] = when.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {"snippet": {"title": _clean(script["title"])[:100], "description": _description(script, kind),
                         "tags": _tags(script, kind), "categoryId": category},
@@ -223,24 +227,33 @@ def _upload(video: Path, body: dict, tag: str, watch_url: str, thumb_fn) -> dict
     return out
 
 
-def upload_short(video: Path, script: dict, when: dt.datetime | None, thumbnail: bool = True) -> dict | None:
+def wait_until(when: dt.datetime, max_s: float = 6 * 3600) -> float:
+    """Sleep until `when` (a post time); returns the seconds slept. Past times return at once (post now)."""
+    s = min(max(0.0, (when - dt.datetime.now(dt.timezone.utc)).total_seconds()), max_s)
+    if s > 0:
+        print(f"[yt_upload] waiting {s / 60:.0f} min until the post time {when.isoformat()}", flush=True)
+        time.sleep(s)
+    return s
+
+
+def upload_short(video: Path, script: dict, when: dt.datetime | None, thumbnail: bool = True, public: bool = False) -> dict | None:
     """Upload a Short, set the cover thumbnail, return {video_id, url, status...}; None (with a ::warning::) on any failure."""
     def thumb(vid: str, access: str) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             img = Path(tmp) / "cover.jpg"
             cover(video, img)
             set_thumb(vid, img, access)
-    return _upload(video, video_body(script, when), script.get("id", "?"), "https://youtube.com/shorts/{id}",
+    return _upload(video, video_body(script, when, public=public), script.get("id", "?"), "https://youtube.com/shorts/{id}",
                    thumb if thumbnail else None)
 
 
-def upload_film(video: Path, film: dict, when: dt.datetime | None, thumb_img: Path | None = None) -> dict | None:
+def upload_film(video: Path, film: dict, when: dt.datetime | None, thumb_img: Path | None = None, public: bool = False) -> dict | None:
     """Upload a long-form 16:9 film (no #shorts, category Film & Animation), optional JPEG thumbnail (1280x720).
     Never raises; None (with a ::warning::) on any failure, the caller keeps the release as the fallback."""
     def thumb(vid: str, access: str) -> None:
         set_thumb(vid, thumb_img, access)
     try:
-        body = video_body(film, when, FILM_CATEGORY)
+        body = video_body(film, when, FILM_CATEGORY, public=public)
     except Exception as exc:
         print(f"::warning title=YouTube upload film::bad film metadata ({exc!r})")
         return None
