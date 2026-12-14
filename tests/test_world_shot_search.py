@@ -124,3 +124,11 @@ def test_later_repeat_is_not_a_blocking_new_fail():
     assert ss.blocking_new({(2, "repeated_shot")}, 5) == {(2, "repeated_shot")}
     assert ss.blocking_new({(12, "head_edge")}, 5) == {(12, "head_edge")}
     assert ss.blocking_new({(5, "caption_over_hero")}, 5) == {(5, "caption_over_hero")}
+
+
+def test_long_line_gets_a_fifth_cut():
+    """Dec 13: a line of the real (longer) voice is never cut into shots past ~2.2 s: > 4 x MAX_CUT frames -> 5 cuts"""
+    from pipeline import world_format as wf
+    long_ = wf.world_parts([{"a": 0, "n": 276}, {"a": 276, "n": 60}])
+    assert [q["line"] for q in long_].count(0) == 5 and max(q["n"] for q in long_ if q["line"] == 0) <= wf.MAX_CUT
+    assert [q["line"] for q in wf.world_parts([{"a": 0, "n": 240}, {"a": 240, "n": 60}])].count(0) == 4

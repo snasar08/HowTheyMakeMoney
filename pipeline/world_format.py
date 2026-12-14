@@ -749,9 +749,10 @@ def world_warnings(script: dict) -> list:
     return out
 
 
-KIND_CYCLE = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "act"]}      # a line whose object is small (insert_ok)
-KIND_CYCLE_BIG = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "act"], 4: ["wide", "act", "act", "wide"]}      # round 7: a big payoff object: no forearm insert, the hero acts beside it from two sides
+KIND_CYCLE = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "act"], 5: ["wide", "act", "insert", "act", "wide"]}      # a line whose object is small (insert_ok)
+KIND_CYCLE_BIG = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "act"], 4: ["wide", "act", "act", "wide"], 5: ["wide", "act", "act", "wide", "act"]}      # round 7: a big payoff object: no forearm insert, the hero acts beside it from two sides
 TAIL = 17      # frames: the camera flight to the next pad (quality_gates.TRANSIT 16 + 1) at the end of every line but the last
+MAX_CUT = 66      # frames: the longest a cut may be while the line still has a cut to spare (toon.AH_TAKE_MAX: ~2.2 s)
 MIN_PART = 24      # frames: the shortest cut that has a judged gate frame (quality_gates.gate_fracs: 0.73 s)
 ACT_OFF = [-0.55, 0.55]      # radians (31 deg) either side of the line's own camera azimuth: two act shots of a line are always >= 25 deg apart
 OFF = {"wide": 0.12, "insert": 0.8}
@@ -826,7 +827,9 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick", seed: 
     differs, or the angle differs >= 25 deg (60 deg between two acts), or it is an insert."""
     out, used, meta = [], [], []
     for i, e in enumerate(sc):
-        np_ = max(2, min(4, round(e["n"] / 48)))
+        # Dec 13 (billy 281 on its REAL Gemini voice, +20% vs the word-count estimate: its 276-frame line was capped at 4 cuts = 69-frame / 2.3 s shots, one picture held past Sam's ~2 s switch rule, the long
+        # hold's hero drifting small / to the edge in every composition): the cap of 4 cuts holds up to 4 x MAX_CUT frames; a longer line gets a 5th cut so no shot runs past ~2.2 s
+        np_ = max(2, min(5 if e["n"] > 4 * MAX_CUT else 4, round(e["n"] / 48)))
         tail = TAIL if i + 1 < len(sc) else 0      # Dec 10 (mms shot 4): the camera flies to the next pad during the last 16 frames of a line; the last cut keeps a judged gate frame in front of that flight
 
         def last_len(k: int) -> int:
