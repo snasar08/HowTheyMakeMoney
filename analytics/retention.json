@@ -1,10 +1,10 @@
 {
- "at": "2026-12-13T02:49:26.809730+00:00",
+ "at": "2026-12-14T02:27:33.714102+00:00",
  "shorts": [
   {
    "video": "PLGFv6MAndY",
    "title": "Spotify Hands Almost 70% of Your Bill Away",
-   "views": 1223,
+   "views": 1224,
    "avg_pct": 70.2,
    "avg_seconds": 27,
    "tags": {
@@ -23,13 +23,13 @@
     "score": 87,
     "story_rules": "old"
    },
-   "engagedViews": 681,
+   "engagedViews": 682,
    "shares": 0,
    "subscribersGained": 0,
    "stayed_pct": 55.7,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 50,
+    "YT_SEARCH": 51,
     "YT_OTHER_PAGE": 14,
     "SHORTS": 1159
    },
@@ -131,7 +131,7 @@
    "video": "69AHj72t_q8",
    "title": "His Parents Put $245,573 Into Amazon",
    "views": 1156,
-   "avg_pct": 89.2,
+   "avg_pct": 89.1,
    "avg_seconds": 24,
    "tags": {
     "script": "174",
@@ -149,15 +149,15 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 640,
+   "engagedViews": 641,
    "shares": 0,
    "subscribersGained": 1,
    "stayed_pct": 55.4,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 11,
+    "YT_SEARCH": 10,
     "YT_OTHER_PAGE": 15,
-    "SHORTS": 1126,
+    "SHORTS": 1129,
     "SOUND_PAGE": 2
    },
    "start": 141,
@@ -212,47 +212,47 @@
    "drop_size": 15
   },
   {
-   "video": "OUUNCf_DG1Y",
-   "title": "The $33 Million Teenager Who Beat Venus Williams",
-   "views": 1101,
-   "avg_pct": 59.7,
-   "avg_seconds": 19,
+   "video": "h-fO-Cuc0dY",
+   "title": "What If You Ate All 40 Billion Oreos?",
+   "views": 1118,
+   "avg_pct": 179.9,
+   "avg_seconds": 48,
    "tags": {
-    "script": "138",
-    "slug": "famous-coco-gauff",
-    "topic": "Coco Gauff",
-    "format": "famous",
+    "script": "144",
+    "slug": "whatif-oreo-year",
+    "topic": "Oreo",
+    "format": "whatif",
     "visual_style": "lowpoly",
     "theme": "bold_bright",
     "hook_style": "number",
-    "title_style": "number",
-    "length_s": 31.09,
-    "length_bucket": "30-38",
-    "post_at": "2026-11-28T13:00:00-05:00",
-    "post_slot": "13:00",
+    "title_style": "whatif",
+    "length_s": 26.87,
+    "length_bucket": "<30",
+    "post_at": "2026-11-29T20:45:00-05:00",
+    "post_slot": "20:45",
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 660,
-   "shares": 1,
-   "subscribersGained": 2,
-   "stayed_pct": 59.9,
+   "engagedViews": 671,
+   "shares": 0,
+   "subscribersGained": 1,
+   "stayed_pct": 60.0,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "SUBSCRIBER": 1,
-    "YT_CHANNEL": 3,
-    "YT_SEARCH": 30,
+    "YT_CHANNEL": 5,
+    "YT_SEARCH": 42,
     "YT_OTHER_PAGE": 5,
-    "SHORTS": 1062
+    "EXT_URL": 1,
+    "SHORTS": 1065
    },
-   "start": 117,
-   "q25": 89,
-   "q50": 57,
-   "q75": 42,
-   "end": 14,
-   "drop_at_pct": 83,
-   "drop_at_s": 26.4,
-   "drop_size": 17
+   "start": 227,
+   "q25": 201,
+   "q50": 182,
+   "q75": 171,
+   "end": 130,
+   "drop_at_pct": 87,
+   "drop_at_s": 23.2,
+   "drop_size": 28
   },
   {
    "video": "8-TucYdBfJY",
@@ -297,94 +297,9 @@
    "drop_size": 19
   },
   {
-   "video": "wl47_hqplxk",
-   "title": "27 Billion Dollars Sit in Unused Gift Cards",
-   "views": 1073,
-   "avg_pct": 61.0,
-   "avg_seconds": 29,
-   "tags": {
-    "script": "179",
-    "slug": "pov-gift-card",
-    "topic": "Gift cards (Walmart, Starbucks)",
-    "format": "pov",
-    "visual_style": "lowpoly",
-    "theme": "dark_neon",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 47.35,
-    "length_bucket": "38+",
-    "post_at": "2026-11-28T20:30:00-05:00",
-    "post_slot": "20:30",
-    "score": 89,
-    "story_rules": "old"
-   },
-   "engagedViews": 701,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 65.3,
-   "traffic": {
-    "NO_LINK_OTHER": 1,
-    "SUBSCRIBER": 1,
-    "YT_CHANNEL": 3,
-    "YT_SEARCH": 10,
-    "YT_OTHER_PAGE": 4,
-    "SHORTS": 1054
-   },
-   "start": 113,
-   "q25": 83,
-   "q50": 65,
-   "q75": 43,
-   "end": 14,
-   "drop_at_pct": 91,
-   "drop_at_s": 43.3,
-   "drop_size": 13
-  },
-  {
-   "video": "EygvOOC545w",
-   "title": "You're Ronaldo. You Need 1,000 Goals.",
-   "views": 1034,
-   "avg_pct": 119.2,
-   "avg_seconds": 39,
-   "tags": {
-    "script": "134",
-    "slug": "plan-ronaldo-1000",
-    "topic": "",
-    "format": "story",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "surprise",
-    "title_style": "number",
-    "length_s": 32.82,
-    "length_bucket": "30-38",
-    "post_at": "2026-12-03T19:15:00-05:00",
-    "post_slot": "19:15",
-    "score": 93,
-    "story_rules": "old"
-   },
-   "engagedViews": 609,
-   "shares": 0,
-   "subscribersGained": 4,
-   "stayed_pct": 58.9,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 39,
-    "YT_OTHER_PAGE": 2,
-    "EXT_URL": 2,
-    "SHORTS": 991
-   },
-   "start": 165,
-   "q25": 141,
-   "q50": 119,
-   "q75": 109,
-   "end": 65,
-   "drop_at_pct": 85,
-   "drop_at_s": 27.8,
-   "drop_size": 26
-  },
-  {
    "video": "Q0SBy-sf7nk",
    "title": "Switch 2 Sold 26.35 Million. Can It Catch 157?",
-   "views": 1034,
+   "views": 1035,
    "avg_pct": 68.6,
    "avg_seconds": 25,
    "tags": {
@@ -406,11 +321,11 @@
    "engagedViews": 489,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 47.3,
+   "stayed_pct": 47.2,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 2,
-    "YT_SEARCH": 25,
+    "YT_SEARCH": 26,
     "YT_OTHER_PAGE": 12,
     "SHORTS": 995
    },
@@ -426,8 +341,8 @@
   {
    "video": "rjyJU6hYO5g",
    "title": "Tiger Woods: $40 Million at 20, Then $1 Billion",
-   "views": 1029,
-   "avg_pct": 80.7,
+   "views": 1033,
+   "avg_pct": 80.8,
    "avg_seconds": 22,
    "tags": {
     "script": "135",
@@ -445,15 +360,15 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 476,
+   "engagedViews": 477,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 46.3,
+   "stayed_pct": 46.2,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 2,
-    "YT_SEARCH": 26,
-    "SHORTS": 1001
+    "YT_SEARCH": 28,
+    "SHORTS": 1003
    },
    "start": 149,
    "q25": 108,
@@ -463,6 +378,49 @@
    "drop_at_pct": 3,
    "drop_at_s": 0.8,
    "drop_size": 13
+  },
+  {
+   "video": "r8kDnRe0vSo",
+   "title": "One Day of Reels Would Take 4,400 Years",
+   "views": 1020,
+   "avg_pct": 74.7,
+   "avg_seconds": 22,
+   "tags": {
+    "script": "067",
+    "slug": "whatif-reels",
+    "topic": "Instagram",
+    "format": "whatif",
+    "visual_style": "lowpoly",
+    "theme": "dark_neon",
+    "hook_style": "number",
+    "title_style": "statement",
+    "length_s": 29.9,
+    "length_bucket": "<30",
+    "post_at": "2026-12-01T13:45:00-05:00",
+    "post_slot": "13:45",
+    "score": 88,
+    "story_rules": "old"
+   },
+   "engagedViews": 598,
+   "shares": 0,
+   "subscribersGained": 1,
+   "stayed_pct": 58.6,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_CHANNEL": 3,
+    "YT_SEARCH": 24,
+    "YT_OTHER_PAGE": 3,
+    "EXT_URL": 1,
+    "SHORTS": 989
+   },
+   "start": 127,
+   "q25": 102,
+   "q50": 76,
+   "q75": 52,
+   "end": 27,
+   "drop_at_pct": 23,
+   "drop_at_s": 6.8,
+   "drop_size": 12
   },
   {
    "video": "4V-BHYEON7A",
@@ -506,49 +464,6 @@
    "drop_at_pct": 15,
    "drop_at_s": 6.3,
    "drop_size": 15
-  },
-  {
-   "video": "r8kDnRe0vSo",
-   "title": "One Day of Reels Would Take 4,400 Years",
-   "views": 1017,
-   "avg_pct": 74.6,
-   "avg_seconds": 22,
-   "tags": {
-    "script": "067",
-    "slug": "whatif-reels",
-    "topic": "Instagram",
-    "format": "whatif",
-    "visual_style": "lowpoly",
-    "theme": "dark_neon",
-    "hook_style": "number",
-    "title_style": "statement",
-    "length_s": 29.9,
-    "length_bucket": "<30",
-    "post_at": "2026-12-01T13:45:00-05:00",
-    "post_slot": "13:45",
-    "score": 88,
-    "story_rules": "old"
-   },
-   "engagedViews": 596,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 58.6,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 3,
-    "YT_SEARCH": 21,
-    "YT_OTHER_PAGE": 3,
-    "EXT_URL": 1,
-    "SHORTS": 989
-   },
-   "start": 128,
-   "q25": 102,
-   "q50": 76,
-   "q75": 52,
-   "end": 27,
-   "drop_at_pct": 23,
-   "drop_at_s": 6.8,
-   "drop_size": 12
   },
   {
    "video": "8ZKVOqW-UC4",
@@ -636,7 +551,7 @@
   {
    "video": "bL7Em6J0Bck",
    "title": "From Selling Ice Pops to a $365 Million Deal",
-   "views": 1005,
+   "views": 1007,
    "avg_pct": 71.7,
    "avg_seconds": 19,
    "tags": {
@@ -658,7 +573,7 @@
    "engagedViews": 436,
    "shares": 0,
    "subscribersGained": 1,
-   "stayed_pct": 43.4,
+   "stayed_pct": 43.3,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 1,
@@ -679,7 +594,7 @@
   {
    "video": "qwiW-JeCegE",
    "title": "You're McDavid. 40 Assists in 22 Games.",
-   "views": 1003,
+   "views": 1004,
    "avg_pct": 95.1,
    "avg_seconds": 26,
    "tags": {
@@ -705,7 +620,7 @@
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 8,
-    "YT_SEARCH": 64,
+    "YT_SEARCH": 65,
     "YT_OTHER_PAGE": 6,
     "SHORTS": 925
    },
@@ -717,6 +632,47 @@
    "drop_at_pct": 17,
    "drop_at_s": 4.6,
    "drop_size": 18
+  },
+  {
+   "video": "KwRnTSwv74A",
+   "title": "The $264 Million Pick Hidden by a Taco Bell Ad",
+   "views": 999,
+   "avg_pct": 99.8,
+   "avg_seconds": 29,
+   "tags": {
+    "script": "147",
+    "slug": "famous-nikola-jokic",
+    "topic": "Nikola Joki\u0107",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "clean_navy",
+    "hook_style": "surprise",
+    "title_style": "number",
+    "length_s": 29.0,
+    "length_bucket": "<30",
+    "post_at": "2026-12-09T12:30:00-05:00",
+    "post_slot": "12:30",
+    "score": 90,
+    "story_rules": "old"
+   },
+   "engagedViews": 509,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 51.0,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 9,
+    "YT_OTHER_PAGE": 3,
+    "SHORTS": 987
+   },
+   "start": 165,
+   "q25": 125,
+   "q50": 95,
+   "q75": 84,
+   "end": 42,
+   "drop_at_pct": 93,
+   "drop_at_s": 27.0,
+   "drop_size": 27
   },
   {
    "video": "oomdTSrQNh0",
@@ -762,47 +718,6 @@
    "drop_size": 16
   },
   {
-   "video": "KwRnTSwv74A",
-   "title": "The $264 Million Pick Hidden by a Taco Bell Ad",
-   "views": 983,
-   "avg_pct": 100.2,
-   "avg_seconds": 30,
-   "tags": {
-    "script": "147",
-    "slug": "famous-nikola-jokic",
-    "topic": "Nikola Joki\u0107",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "clean_navy",
-    "hook_style": "surprise",
-    "title_style": "number",
-    "length_s": 29.0,
-    "length_bucket": "<30",
-    "post_at": "2026-12-09T12:30:00-05:00",
-    "post_slot": "12:30",
-    "score": 90,
-    "story_rules": "old"
-   },
-   "engagedViews": 502,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 51.1,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 9,
-    "YT_OTHER_PAGE": 3,
-    "SHORTS": 971
-   },
-   "start": 165,
-   "q25": 125,
-   "q50": 96,
-   "q75": 84,
-   "end": 42,
-   "drop_at_pct": 93,
-   "drop_at_s": 27.8,
-   "drop_size": 27
-  },
-  {
    "video": "rlILU76lLEY",
    "title": "52 Points, Zero Turnovers: Cade's Perfect Plan",
    "views": 480,
@@ -824,15 +739,15 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 264,
+   "engagedViews": 265,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 55.0,
+   "stayed_pct": 55.2,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 26,
+    "YT_SEARCH": 28,
     "YT_OTHER_PAGE": 1,
-    "SHORTS": 453
+    "SHORTS": 451
    },
    "start": 132,
    "q25": 82,
@@ -846,7 +761,7 @@
   {
    "video": "kOO8TQNNIn0",
    "title": "One Viewer Watching 95 Billion Hours of Netflix",
-   "views": 69,
+   "views": 70,
    "avg_pct": 64.7,
    "avg_seconds": 18,
    "tags": {
@@ -868,11 +783,11 @@
    "engagedViews": 38,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 55.1,
+   "stayed_pct": 54.3,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_SEARCH": 5,
-    "SHORTS": 64
+    "SHORTS": 65
    },
    "start": 134,
    "q25": 76,
@@ -882,6 +797,38 @@
    "drop_at_pct": 15,
    "drop_at_s": 4.2,
    "drop_size": 24
+  },
+  {
+   "video": "_DF6F0gBoN4",
+   "title": "He Lost His Rabbit. The Mouse Made $94.4 Billion.",
+   "views": 8,
+   "avg_pct": 74.1,
+   "avg_seconds": 22,
+   "tags": {
+    "script": "133",
+    "slug": "story-disney-rabbit",
+    "topic": "Disney",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "surprise",
+    "title_style": "number",
+    "length_s": 29.4,
+    "length_bucket": "<30",
+    "post_at": "2026-12-11T13:00:00-05:00",
+    "post_slot": "13:00",
+    "score": 90,
+    "story_rules": "old"
+   },
+   "engagedViews": 3,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 37.5,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 8,
+    "SHORTS": 0
+   }
   },
   {
    "video": "ZOs6IF-RDa0",
@@ -917,7 +864,7 @@
   {
    "video": "4Zt4GVwtIcw",
    "title": "Your 1 Coin Joins 1.5 Million Euros a Year",
-   "views": 0,
+   "views": 1,
    "avg_pct": 0,
    "avg_seconds": 0,
    "tags": {
@@ -939,35 +886,11 @@
    "engagedViews": 0,
    "shares": 0,
    "subscribersGained": 0,
+   "stayed_pct": 0.0,
    "traffic": {
-    "NO_LINK_OTHER": 0
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 1
    }
-  },
-  {
-   "video": "_DF6F0gBoN4",
-   "title": "He Lost His Rabbit. The Mouse Made $94.4 Billion.",
-   "views": 0,
-   "avg_pct": 0,
-   "avg_seconds": 0,
-   "tags": {
-    "script": "133",
-    "slug": "story-disney-rabbit",
-    "topic": "Disney",
-    "format": "story",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "surprise",
-    "title_style": "number",
-    "length_s": 29.4,
-    "length_bucket": "<30",
-    "post_at": "2026-12-11T13:00:00-05:00",
-    "post_slot": "13:00",
-    "score": 90,
-    "story_rules": "old"
-   },
-   "engagedViews": 0,
-   "shares": 0,
-   "subscribersGained": 0
   },
   {
    "video": "aHXfta1O2dA",
@@ -1022,24 +945,50 @@
    "subscribersGained": 0
   },
   {
-   "video": "Dh62cpCN5Pk",
-   "title": "17 Fastballs Earned a Cadet $9.2 Million",
+   "video": "11hWvYiSrcc",
+   "title": "Dallas Traded You. Now Make Them Regret It.",
    "views": 0,
    "avg_pct": 0,
    "avg_seconds": 0,
    "tags": {
-    "script": "149",
-    "slug": "famous-paul-skenes",
-    "topic": "Paul Skenes",
+    "script": "127",
+    "slug": "plan-luka-revenge",
+    "topic": "",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "surprise",
+    "title_style": "statement",
+    "length_s": 30.87,
+    "length_bucket": "30-38",
+    "post_at": "2026-12-13T19:15:00-05:00",
+    "post_slot": "19:15",
+    "score": 94,
+    "story_rules": "old"
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "GkfSQmpAtu0",
+   "title": "Tennis's $197M Man Learned in an Empty Pool",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "157",
+    "slug": "famous-novak-djokovic",
+    "topic": "Novak Djokovic",
     "format": "famous",
     "visual_style": "lowpoly",
     "theme": "clean_navy",
-    "hook_style": "surprise",
+    "hook_style": "question",
     "title_style": "number",
-    "length_s": 32.48,
-    "length_bucket": "30-38",
-    "post_at": "2026-12-12T12:00:00-05:00",
-    "post_slot": "12:00",
+    "length_s": 27.85,
+    "length_bucket": "<30",
+    "post_at": "2026-12-13T12:15:00-05:00",
+    "post_slot": "12:15",
     "score": 90,
     "story_rules": "dec10"
    },
