@@ -756,6 +756,17 @@ MAX_CUT = 66      # frames: the longest a cut may be while the line still has a 
 MIN_PART = 24      # frames: the shortest cut that has a judged gate frame (quality_gates.gate_fracs: 0.73 s)
 ACT_OFF = [-0.55, 0.55]      # radians (31 deg) either side of the line's own camera azimuth: two act shots of a line are always >= 25 deg apart
 OFF = {"wide": 0.12, "insert": 0.8}
+ACT_OFF_NEXT = 0.9      # Dec 13: an act straight after another act of its line (KIND_CYCLE_BIG) swings 0.9 rad (the act camera = his facing + off * 0.5 and the facing differs: +-0.55 measured 22-23 deg apart, the gate's limit is 25)
+YAW_PER_OFF = {"act": 0.5, "wide": 1.0, "insert": 1.0}      # camera yaw (rad) per rad of `off`, by kind
+
+
+def yaw_apart_ok(kind: str, off: float, others: list, margin: float = 1.3) -> bool:
+    """True when `off` for a shot of `kind` puts its camera at least the gate's similar_shot angle (x margin) from every (kind, off) of `others` of the same size class (an insert is exempt)"""
+    from .quality_gates import YAW_APART
+    if kind == "insert":
+        return True
+    cls = lambda k: 2 if k == "wide" else 1
+    return all(cls(k2) != cls(kind) or k2 == "insert" or abs(YAW_PER_OFF[kind] * off - YAW_PER_OFF[k2] * o2) >= YAW_APART * margin for k2, o2 in others)
 
 
 # round 8 composition variety (Sam: different lines must LOOK different, not just differ in angle): every ACT and WIDE shot gets a composition = (background behind the hero, camera height, the hero's place in the frame,
@@ -857,6 +868,8 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick", seed: 
             side = 0
             if kind == "act":
                 off, side = ACT_OFF[acts % 2], (1 if acts % 2 == 0 else -1)
+                if j and kinds[j - 1] == "act":      # the previous cut of the line is an act too: swing further than the usual +-0.55 (similar_shot)
+                    off = ACT_OFF_NEXT * (1 if off > 0 else -1)
                 acts += 1
             else:
                 off = OFF["insert" if (kind == "wide" and wides) else kind] * (-1 if (i + j) % 2 else 1)      # a second wide of a line is seen from the other side

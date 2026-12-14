@@ -376,6 +376,11 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, 
         if like and q["kind"] == "wide":      # Dec 11 (w22, redbull w21 shot 13: a wide of the same ring round the globe as the opener, 10 rounds of other wides stayed 0.47 > 0.45): the act shot of the line is a different picture (big hero at the work), tried first
             for c in sp[:2]:
                 add({"comp": c, "off": 0.0, "kind": "act"})
+        if like and off:      # Dec 13: a similar / repeated shot first tries the views whose camera yaw is >= the gate's similar_shot angle from every shot it looks like (same size class)
+            nb = [(parts[j]["kind"], parts[j].get("off", 0.0)) for j in like if 0 <= j < len(parts)]
+            kd = q["kind"]
+            good = [o for o in dict.fromkeys(views + [0.9, -0.9, 1.2, -1.2, 0.55, -0.55]) if wf.yaw_apart_ok(kd, o, nb)]
+            views = good + [o for o in views if o not in good] if good else views
         for r in range(len(views)):
             for n, c in enumerate(sp[:60]):
                 add({"comp": c, "off": views[(n + r) % len(views)]})

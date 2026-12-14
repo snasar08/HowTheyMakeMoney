@@ -132,3 +132,13 @@ def test_long_line_gets_a_fifth_cut():
     long_ = wf.world_parts([{"a": 0, "n": 276}, {"a": 276, "n": 60}])
     assert [q["line"] for q in long_].count(0) == 5 and max(q["n"] for q in long_ if q["line"] == 0) <= wf.MAX_CUT
     assert [q["line"] for q in wf.world_parts([{"a": 0, "n": 240}, {"a": 240, "n": 60}])].count(0) == 4
+
+
+def test_adjacent_acts_swing_past_the_similar_shot_angle():
+    """Dec 13: two consecutive same-size shots of a line are never nominally closer than the gate's similar_shot angle (billy 13 / 14 were 22-23 deg apart)"""
+    from pipeline import world_format as wf
+    from pipeline.quality_gates import YAW_APART
+    assert wf.YAW_PER_OFF["act"] * 2 * wf.ACT_OFF_NEXT >= YAW_APART * 1.3
+    assert wf.yaw_apart_ok("act", 0.9, [("act", -0.9)]) and not wf.yaw_apart_ok("act", 0.55, [("act", 0.4)])
+    assert wf.yaw_apart_ok("wide", 0.1, [("act", 0.1)]) and wf.yaw_apart_ok("insert", 0.0, [("insert", 0.0)])
+    assert YAW_APART > 0.4
