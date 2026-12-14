@@ -142,3 +142,11 @@ def test_adjacent_acts_swing_past_the_similar_shot_angle():
     assert wf.yaw_apart_ok("act", 0.9, [("act", -0.9)]) and not wf.yaw_apart_ok("act", 0.55, [("act", 0.4)])
     assert wf.yaw_apart_ok("wide", 0.1, [("act", 0.1)]) and wf.yaw_apart_ok("insert", 0.0, [("insert", 0.0)])
     assert YAW_APART > 0.4
+
+
+def test_line_verdict_uses_the_reel_acceptance_not_the_screening_total():
+    """Dec 14: the whole-line judgement of shot 4 said 2 fails, the optimistic screening said 1, the reel had 3: taken (2 < 3); a line that gains a fail on an earlier shot or does not improve is not."""
+    vw = {"fails": [{"rule": "repeated_shot", "shot": 5}, {"rule": "repeated_shot", "shot": 14}]}
+    assert ss.line_ok(vw, {(5, "repeated_shot")}, 4, 3, 1)
+    assert not ss.line_ok(vw, {(2, "repeated_shot")}, 4, 3, 1)
+    assert not ss.line_ok(vw, set(), 4, 2, 0)

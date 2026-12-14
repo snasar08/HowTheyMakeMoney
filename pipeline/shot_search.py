@@ -286,6 +286,15 @@ def fails_of(v: dict) -> dict:
 
 # ---------------------------------------------------------------- levers
 
+def line_ok(vw: dict, nkw: set, i: int, cur_total: int, cur_i: int) -> bool:
+    """Dec 14 (postfix billy 49219268952, shots 4 / 5: the screening judged shot 4's candidates on its own 2 frames with the line-mates' OLD stills, total 1; the whole-line judgement, the only one that sees the mates under the new camera track, said 2 and 'total > screening' rejected all 7 of them although 2 < the 3 fails the reel had).
+    The screening total is optimistic by construction, so the whole-line verdict is held to the SAME acceptance test as the screening (fewer fails than the reel has now, or as many with fewer on shot i), not to the screening's number."""
+    if blocking_new(nkw, i):
+        return False
+    tot, mine = len(vw["fails"]), len(fails_of(vw).get(i, []))
+    return tot < cur_total or (tot == cur_total and mine < cur_i)
+
+
 def apply(props: dict, assign: dict) -> dict:
     """a copy of props with the candidates written into the shared world: {part index: {"comp"?, "off"?}}"""
     p = copy.deepcopy(props)
@@ -525,7 +534,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                                 vw = reel.verdict()
                             nkw = _new_fail_keys(vw, v)
                             rep["line_judged"] = rep.get("line_judged", 0) + 1
-                            if blocking_new(nkw, i) or len(vw["fails"]) > score[0]:
+                            if not line_ok(vw, nkw, i, cur_total, cur_i):
                                 if len(rep.setdefault("rejected", [])) < 60:
                                     rep["rejected"].append({"shot": i, "round": rnd, "cand": c, "line_mates": True, "new": sorted(f"{a}:{b}" for a, b in nkw), "total": len(vw["fails"])})
                                 continue
