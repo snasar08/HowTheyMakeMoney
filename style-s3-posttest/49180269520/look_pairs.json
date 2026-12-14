@@ -1,0 +1,122 @@
+[
+ {
+  "a": "barbie",
+  "b": "bigmac",
+  "stage": 0.271,
+  "zones": 0.292,
+  "props": 0.154,
+  "acts": 0.333,
+  "cams": 0.352,
+  "thumbs": 0.387,
+  "score": 0.312,
+  "tripped": []
+ },
+ {
+  "a": "barbie",
+  "b": "maersk",
+  "stage": 0.357,
+  "zones": 0.333,
+  "props": 0.167,
+  "acts": 0.083,
+  "cams": 0.36,
+  "thumbs": 0.341,
+  "score": 0.27,
+  "tripped": []
+ },
+ {
+  "a": "barbie",
+  "b": "rubiks",
+  "stage": 0.314,
+  "zones": 0.292,
+  "props": 0.273,
+  "acts": 0.25,
+  "cams": 0.423,
+  "thumbs": 0.33,
+  "score": 0.312,
+  "tripped": []
+ },
+ {
+  "a": "barbie",
+  "b": "spam",
+  "stage": 0.286,
+  "zones": 0.25,
+  "props": 0.182,
+  "acts": 0.167,
+  "cams": 0.36,
+  "thumbs": 0.353,
+  "score": 0.271,
+  "tripped": []
+ },
+ {
+  "a": "bigmac",
+  "b": "maersk",
+  "stage": 0.343,
+  "zones": 0.5,
+  "props": 0.154,
+  "acts": 0.167,
+  "cams": 0.407,
+  "thumbs": 0.326,
+  "score": 0.307,
+  "tripped": []
+ },
+ {
+  "a": "bigmac",
+  "b": "rubiks",
+  "stage": 0.171,
+  "zones": 0.333,
+  "props": 0.364,
+  "acts": 0.5,
+  "cams": 0.389,
+  "thumbs": 0.371,
+  "score": 0.367,
+  "tripped": []
+ },
+ {
+  "a": "bigmac",
+  "b": "spam",
+  "stage": 0.286,
+  "zones": 0.292,
+  "props": 0.556,
+  "acts": 0.333,
+  "cams": 0.333,
+  "thumbs": 0.339,
+  "score": 0.353,
+  "tripped": []
+ },
+ {
+  "a": "maersk",
+  "b": "rubiks",
+  "stage": 0.386,
+  "zones": 0.292,
+  "props": 0.273,
+  "acts": 0.25,
+  "cams": 0.327,
+  "thumbs": 0.324,
+  "score": 0.307,
+  "tripped": []
+ },
+ {
+  "a": "maersk",
+  "b": "spam",
+  "stage": 0.343,
+  "zones": 0.25,
+  "props": 0.182,
+  "acts": 0.333,
+  "cams": 0.4,
+  "thumbs": 0.336,
+  "score": 0.313,
+  "tripped": []
+ },
+ {
+  "a": "rubiks",
+  "b": "spam",
+  "stage": 0.171,
+  "zones": 0.375,
+  "props": 0.444,
+  "acts": 0.5,
+  "cams": 0.327,
+  "thumbs": 0.369,
+  "score": 0.374,
+  "tripped": []
+ }
+]
