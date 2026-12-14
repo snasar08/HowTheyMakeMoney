@@ -1,0 +1,170 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 16,
+   "frame": 743,
+   "detail": "looks like shot 14: same size class, camera angle 18 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 17,
+   "frame": 790,
+   "detail": "looks like shot 16: same size class, camera angle 21 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 266,
+   "detail": "looks like shot 3: SSIM 0.52 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 311,
+   "detail": "looks like shot 0: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 495,
+   "detail": "looks like shot 9: SSIM 0.65 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 650,
+   "detail": "looks like shot 0: SSIM 0.65 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 697,
+   "detail": "looks like shot 14: SSIM 0.60 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 790,
+   "detail": "looks like shot 15: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 30.1,
+  "hero_pct_median": 37.849999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 2,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.854,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.14,
+   0
+  ],
+  "2": [
+   0.27,
+   1
+  ],
+  "3": [
+   0.22,
+   2
+  ],
+  "4": [
+   0.16,
+   2
+  ],
+  "5": [
+   0.35,
+   0
+  ],
+  "6": [
+   0.52,
+   3
+  ],
+  "7": [
+   0.49,
+   0
+  ],
+  "8": [
+   0.24,
+   3
+  ],
+  "9": [
+   0.35,
+   4
+  ],
+  "10": [
+   0.35,
+   5
+  ],
+  "11": [
+   0.65,
+   9
+  ],
+  "12": [
+   0.3,
+   9
+  ],
+  "13": [
+   0.33,
+   11
+  ],
+  "14": [
+   0.65,
+   0
+  ],
+  "15": [
+   0.6,
+   14
+  ],
+  "16": [
+   0.41,
+   15
+  ],
+  "17": [
+   0.46,
+   15
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 36,
+ "rendered": 0
+}

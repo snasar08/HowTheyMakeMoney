@@ -1,0 +1,204 @@
+{
+ "unsolvable": [
+  {
+   "part": 16,
+   "shot": 16,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 49
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 33
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 1.8,
+  "2": 0.0,
+  "3": 2.4,
+  "4": 1.2,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 7,
+   "shot": 7,
+   "line": 2,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 16,
+   "frame": 743
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 17,
+   "frame": 790
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.21,
+   0
+  ],
+  "3": [
+   0.24,
+   0
+  ],
+  "4": [
+   0.15,
+   3
+  ],
+  "5": [
+   0.45,
+   3
+  ],
+  "6": [
+   0.51,
+   5
+  ],
+  "7": [
+   0.34,
+   0
+  ],
+  "8": [
+   0.35,
+   3
+  ],
+  "9": [
+   0.05,
+   4
+  ],
+  "10": [
+   0.31,
+   9
+  ],
+  "11": [
+   0.54,
+   9
+  ],
+  "12": [
+   0.18,
+   9
+  ],
+  "13": [
+   0.24,
+   8
+  ],
+  "14": [
+   0.15,
+   0
+  ],
+  "15": [
+   0.32,
+   0
+  ]
+ },
+ "repeat_risk": {
+  "5": [
+   0.45,
+   3
+  ],
+  "6": [
+   0.51,
+   5
+  ],
+  "7": [
+   0.34,
+   0
+  ],
+  "8": [
+   0.35,
+   3
+  ],
+  "10": [
+   0.31,
+   9
+  ],
+  "11": [
+   0.54,
+   9
+  ],
+  "15": [
+   0.32,
+   0
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 37,
+ "ok": false
+}
