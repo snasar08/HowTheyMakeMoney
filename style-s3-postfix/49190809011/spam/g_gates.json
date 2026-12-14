@@ -1,0 +1,198 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 15,
+   "frame": 751,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.112,
+    "dist": 17.64
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 15,
+   "frame": 751,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.112,
+    "dist": 17.64
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 15,
+   "frame": 772,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.112,
+    "dist": 17.64
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 15,
+   "frame": 772,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.112,
+    "dist": 17.64
+   }
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 11,
+   "frame": 521,
+   "detail": "looks like shot 9: same size class, camera angle 22 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 11,
+   "frame": 521,
+   "detail": "median 27.8% < 30.0%"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 427,
+   "detail": "looks like shot 4: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 474,
+   "detail": "looks like shot 3: SSIM 0.61 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 521,
+   "detail": "looks like shot 5: SSIM 0.61 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 691,
+   "detail": "looks like shot 12: SSIM 0.51 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 751,
+   "detail": "looks like shot 14: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 24.5,
+  "hero_pct_median": 39.1,
+  "small_shots": [
+   11
+  ],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 1,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.744,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.23,
+   0
+  ],
+  "2": [
+   0.36,
+   0
+  ],
+  "3": [
+   0.35,
+   1
+  ],
+  "4": [
+   0.4,
+   0
+  ],
+  "5": [
+   0.4,
+   3
+  ],
+  "6": [
+   0.4,
+   0
+  ],
+  "7": [
+   0.41,
+   1
+  ],
+  "8": [
+   0.22,
+   3
+  ],
+  "9": [
+   0.46,
+   4
+  ],
+  "10": [
+   0.61,
+   3
+  ],
+  "11": [
+   0.61,
+   5
+  ],
+  "12": [
+   0.08,
+   2
+  ],
+  "13": [
+   0.38,
+   7
+  ],
+  "14": [
+   0.51,
+   12
+  ],
+  "15": [
+   0.46,
+   14
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 32,
+ "rendered": 0
+}
