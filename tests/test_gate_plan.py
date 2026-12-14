@@ -87,3 +87,15 @@ def test_gate_voice_save_load_hash_checked(tmp_path, monkeypatch):
     monkeypatch.setattr(gv, "_script", lambda sid: (Path("9-world-x.json"), {**script, "lines": ["y"]}))
     assert "script changed" in gv.load("9", "77", tmp_path / "d3", fetch=False)[1]
     assert gv.load("9", "78", tmp_path / "d4", fetch=False)[0] is False
+
+
+def test_post_workflow_loads_gate_voice_before_any_plan_step_and_never_voices():
+    import re
+    from pathlib import Path
+    y = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "world-post.yml").read_text(encoding="utf-8")
+    lp = y[y.index("\n  lpplan:"):y.index("\n  toonplan:")]
+    assert lp.index("pipeline.gate_voice load") < lp.index("pipeline.run --id")      # saved gate voice first, then the recorded plan
+    assert "download-artifact" not in lp and "continue-on-error" not in lp          # no silent fallback to a fresh voice
+    vo = y[y.index("\n  voice:"):y.index("\n  lpplan:")]
+    assert "include-hidden-files: true" in vo and "if-no-files-found: error" in vo   # .cache is hidden: the artifact must not be empty
+    assert not re.search(r"voice_prepass|pipeline\.tts", vo)

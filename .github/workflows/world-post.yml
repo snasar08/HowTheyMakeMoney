@@ -82,6 +82,8 @@ jobs:
         with:
           name: voice-${{ matrix.id }}
           path: .cache/voice/
+          include-hidden-files: true   # Dec 13: .cache is a hidden dir; upload-artifact v4 skipped it => EMPTY artifact => lpplan/make re-voiced (total 673 vs gated 846)
+          if-no-files-found: error
           retention-days: 2
   # Blender (Nov 3): low-poly Shorts get real lighting/shadows. lpplan records every 3D frame,
   # 20 machines render them in Cycles, make uses them only if ALL frames arrived (else the GL look).
@@ -123,14 +125,9 @@ jobs:
           restore-keys: htmm-models-v2-
       - id: rm
         run: echo "run=${{ github.run_id }}" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          pattern: voice-*
-          path: .cache/voice
-          merge-multiple: true
-          run-id: ${{ steps.rm.outputs.run }}   # remake: the voice of the first render
-          github-token: ${{ github.token }}
+      # Dec 13: the gate's saved voice, hash-checked, BEFORE any plan/timing step (not the artifact: nothing here may ever voice; a miss fails the job)
+      - run: |
+          for id in $(python -c "import json,os;print(' '.join(json.loads(os.environ['IDS'])))"); do python -m pipeline.gate_voice load --id "$id"; done
       - id: rec
         run: |
           mkdir -p plans
