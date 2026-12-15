@@ -1,0 +1,44 @@
+[render] Blender frames: 788/788
+[render] 3D on: llvmpipe (LLVM 22.1.2, 256 bits)
+::notice::[render] repeat check:0 near-copies, 0 reused pictures
+[world_post] rendered 281-world-ikea-billy.mp4: 26.25s, 21614332 bytes
+::warning title=281-world-ikea-billy audio::one-breath run of 9.5s at 0.0s (max 6s) — add a comma/period or split the line
+::warning title=281-world-ikea-billy audio::scene 2: 'That' at 5.1s is only 60ms — may be garbled
+::warning title=281-world-ikea-billy audio::scene 3: 'Picture' at 10.0s is only 0ms — may be garbled
+[render] Blender frames: 788/788
+[toon] director: script, 5 sentences
+::notice title=281-world-ikea-billy eyes::score 8/10 (gemini-3.1-flash-lite); fix: Remove the loop transition at the end and ensure the final frame holds cleanly for 1-2 seconds before fading out.
+::warning title=281-world-ikea-billy eyes::The video loops back to the beginning at frame 780, but the narration ends at frame 779, causing a jarring, repetitive jump-cut effect.
+::warning title=281-world-ikea-billy eyes::The text captions are occasionally cut off or obscured by the character's movement in the lower third of the frame.
+::notice title=281-world-ikea-billy frames::{"frames": 788, "blank_frames": 0, "longest_frozen_s": 0.3}
+::warning::281-world-ikea-billy scene scan: shot 1 @45: only 5 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 4 @150: jump inside shot (10) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @154: jump inside shot (13) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @184: jump inside shot (11) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @186: jump inside shot (18) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @187: jump inside shot (19) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @188: jump inside shot (21) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @189: jump inside shot (23) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @190: jump inside shot (24) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 5 @193: only 5 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 10 @409: jump inside shot (27) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 11 @433: jump inside shot (16) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 11 @436: jump inside shot (19) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 11 @437: jump inside shot (23) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 13 @503: jump inside shot (21) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 13 @504: jump inside shot (20) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 13 @505: jump inside shot (17) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 13 @506: jump inside shot (17) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 13 @507: jump inside shot (25) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 14 @509: only 5 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 15 @514: only 6 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 16 @533: jump inside shot (21) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @562: jump inside shot (21) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 17 @660: jump inside shot (11) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 17 @662: jump inside shot (28) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 20 @726: only 7 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 21 @778: jump inside shot (17) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 21 @779: jump inside shot (17) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 21 @780: jump inside shot (12) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 21 @781: jump inside shot (11) - something teleports?
+::error title=281-world-ikea-billy blocked::not posted - one-breath run of 9.52s; guard_frames: short shot: 7 frames at 24.2s (frame 726-732)
