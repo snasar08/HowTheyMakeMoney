@@ -1,0 +1,171 @@
+{
+ "unsolvable": [
+  {
+   "part": 5,
+   "shot": 5,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:factory",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 61
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 51
+  },
+  {
+   "part": 18,
+   "shot": 18,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "out_of_runs"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 3.6,
+  "1": 0.6,
+  "2": 1.2,
+  "3": 1.8,
+  "4": 0.6,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "line": 4,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "line": 1,
+   "pic": "thing:factory",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 18,
+   "shot": 18,
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "2": [
+   0.11,
+   0
+  ],
+  "3": [
+   0.21,
+   1
+  ],
+  "4": [
+   0.28,
+   1
+  ],
+  "6": [
+   0.23,
+   3
+  ],
+  "7": [
+   0.27,
+   6
+  ],
+  "8": [
+   0.17,
+   7
+  ],
+  "9": [
+   0.15,
+   0
+  ],
+  "10": [
+   0.2,
+   2
+  ],
+  "11": [
+   0.27,
+   3
+  ],
+  "12": [
+   0.21,
+   2
+  ],
+  "13": [
+   0.21,
+   5
+  ],
+  "15": [
+   0.28,
+   1
+  ],
+  "16": [
+   0.32,
+   6
+  ]
+ },
+ "repeat_risk": {
+  "16": [
+   0.32,
+   6
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 42,
+ "ok": false
+}

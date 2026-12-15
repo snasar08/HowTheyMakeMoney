@@ -1,0 +1,219 @@
+planprobe 408 measurements 24.4s
+planprobe 576 measurements 31.6s
+planprobe 160 measurements 25.2s
+planprobe 160 measurements 25.7s
+planprobe 160 measurements 25.8s
+planprobe 160 measurements 26.1s
+planprobe 320 measurements 12.9s
+planprobe 320 measurements 16.5s
+planprobe 160 measurements 18.0s
+planprobe 160 measurements 18.2s
+planprobe 160 measurements 18.5s
+planprobe 160 measurements 18.3s
+planprobe 288 measurements 21.8s
+planprobe 448 measurements 31.4s
+planprobe 160 measurements 7.4s
+planprobe 192 measurements 18.6s
+planprobe 416 measurements 32.0s
+planprobe 192 measurements 35.0s
+planprobe 192 measurements 35.0s
+planprobe 192 measurements 35.1s
+planprobe 192 measurements 35.6s
+planprobe 620 measurements 43.0s
+planprobe 472 measurements 40.7s
+planprobe 96 measurements 11.0s
+planprobe 192 measurements 12.8s
+planprobe 320 measurements 20.3s
+planprobe 356 measurements 32.9s
+planprobe 296 measurements 22.4s
+planprobe 320 measurements 24.7s
+planprobe 240 measurements 19.6s
+planprobe 128 measurements 8.5s
+planprobe 128 measurements 8.4s
+planprobe 88 measurements 7.4s
+planprobe 320 measurements 19.7s
+planprobe 436 measurements 29.9s
+planprobe 164 measurements 28.5s
+planprobe 160 measurements 29.2s
+planprobe 160 measurements 29.1s
+planprobe 160 measurements 29.7s
+planprobe 480 measurements 30.2s
+planprobe 308 measurements 15.6s
+planprobe 320 measurements 14.2s
+planprobe 448 measurements 33.4s
+planprobe 268 measurements 12.8s
+planprobe 304 measurements 15.8s
+planprobe 156 measurements 8.8s
+planprobe 132 measurements 8.7s
+planprobe 128 measurements 8.4s
+planprobe 92 measurements 7.3s
+planprobe 100 measurements 10.0s
+planprobe 128 measurements 10.3s
+planprobe 256 measurements 15.1s
+planprobe 152 measurements 11.0s
+planprobe 128 measurements 8.0s
+[world_plan] run 1: measuring 102 candidate(s)
+[world_plan] act phase per line {0: 3.6, 1: 0.0, 2: 1.2, 3: 1.8, 4: 0.0, 5: 0.0} (work-rule fails {line, phase}: {(0, 3.6): 0, (1, 0.0): 0, (2, 1.2): 2, (3, 1.8): 0, (4, 0.0): 0, (5, 0.0): 0})
+[world_plan] run 2: measuring 144 candidate(s)
+[world_plan] run 3: measuring 160 candidate(s)
+[world_plan] run 4: measuring 80 candidate(s)
+[world_plan] shot 6 (line 2, stack): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 2: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 80 candidate(s)
+[world_plan] run 6: measuring 160 candidate(s)
+[world_plan] shot 12 (line 4, line): no camera frames the wide (payoff_cropped,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 4: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] shot 15 (line 5, thing:trophy): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 5: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 6), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 4)] -> x1.0
+[world_plan] run 7: measuring 72 candidate(s)
+[world_plan] run 8: measuring 112 candidate(s)
+[world_plan] run 9: measuring 40 candidate(s)
+[world_plan] line 1: camera distance ladder [(0.5, 1, 0), (0.57, 1, 0), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 6), (0.84, 0, 4), (0.88, 0, 2), (0.92, 1, 0), (0.95, 1, 0), (0.98, 1, 0), (1.0, 1, 0), (1.03, 1, 0), (1.06, 1, 0), (1.1, 1, 0), (1.14, 1, 0), (1.22, 1, 0), (1.32, 1, 0), (1.45, 0, 2), (1.6, 0, 8)] -> x1.0
+[world_plan] run 10: measuring 48 candidate(s)
+[world_plan] run 11: measuring 104 candidate(s)
+[world_plan] run 12: measuring 192 candidate(s)
+[world_plan] run 13: measuring 155 candidate(s)
+[world_plan] run 14: measuring 118 candidate(s)
+[world_plan] shot 5 (line 1, thing:factory): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] run 15: measuring 24 candidate(s)
+[world_plan] run 16: measuring 48 candidate(s)
+[world_plan] run 17: measuring 80 candidate(s)
+[world_plan] run 18: measuring 89 candidate(s)
+[world_plan] run 19: measuring 74 candidate(s)
+[world_plan] run 20: measuring 80 candidate(s)
+[world_plan] run 21: measuring 60 candidate(s)
+[world_plan] run 22: measuring 32 candidate(s)
+[world_plan] run 23: measuring 32 candidate(s)
+[world_plan] run 24: measuring 22 candidate(s)
+[world_plan] line 1: no composition passes at the best act phase, trying 0.6
+[world_plan] run 25: measuring 80 candidate(s)
+[world_plan] run 26: measuring 109 candidate(s)
+[world_plan] run 27: measuring 161 candidate(s)
+[world_plan] run 28: measuring 120 candidate(s)
+[world_plan] run 29: measuring 77 candidate(s)
+[world_plan] run 30: measuring 80 candidate(s)
+[world_plan] run 31: measuring 112 candidate(s)
+[world_plan] run 32: measuring 67 candidate(s)
+[world_plan] run 33: measuring 76 candidate(s)
+[world_plan] run 34: measuring 39 candidate(s)
+[world_plan] run 35: measuring 33 candidate(s)
+[world_plan] run 36: measuring 32 candidate(s)
+[world_plan] run 37: measuring 23 candidate(s)
+[world_plan] line 4: no composition passes at the best act phase, trying 0.6
+[world_plan] run 38: measuring 25 candidate(s)
+[world_plan] run 39: measuring 32 candidate(s)
+[world_plan] run 40: measuring 64 candidate(s)
+[world_plan] run 41: measuring 38 candidate(s)
+[world_plan] run 42: measuring 32 candidate(s)
+[world_plan] shot 18 (line 5, thing:trophy): the plan ran out before a camera framed the wide (wide_unreadable): it becomes an act shot
+[world_plan] {"ok": false, "runs": 42, "unsolvable": [{"part": 5, "shot": 5, "kind": "act", "line": 1, "pic": "thing:factory", "rules": ["similar_shot"], "tried": 61}, {"part": 17, "shot": 17, "kind": "act", "line": 5, "pic": "thing:trophy", "rules": ["similar_shot"], "tried": 51}, {"part": 18, "shot": 18, "kind": "act", "line": 5, "pic": "thing:trophy", "rules": ["out_of_runs"], "tried": 0}], "phase": {"0": 3.6, "1": 0.6, "2": 1.2, "3": 1.8, "4": 0.6, "5": 0.0}}
+[budget] plan done: 991 s of 5760 s
+bundle 5.9s
+bundle 6.0s
+bundle 6.0s
+bundle 6.1s
+still 71 9.7s
+still 34 10.0s
+still 14 10.5s
+still 91 11.4s
+still 173 8.0s
+still 126 9.1s
+still 143 9.7s
+still 190 9.8s
+still 267 11.1s
+still 237 10.1s
+still 220 10.5s
+still 280 12.0s
+still 355 11.0s
+still 328 9.7s
+still 313 10.7s
+still 370 10.7s
+still 445 9.1s
+still 411 10.8s
+still 398 12.1s
+still 460 10.2s
+still 534 11.9s
+still 505 11.4s
+still 489 10.9s
+still 547 12.6s
+still 637 10.5s
+still 602 10.0s
+still 583 10.4s
+still 655 10.4s
+still 708 10.7s
+still 742 11.5s
+still 690 10.5s
+still 759 12.0s
+still 806 11.1s
+still 837 12.1s
+still 790 10.7s
+still 854 10.0s
+still 901 8.6s
+still 884 7.8s
+bundle 5.9s
+bundle 6.0s
+bundle 6.0s
+bundle 6.1s
+still 220 9.7s
+still 220 9.7s
+still 220 10.1s
+still 220 10.8s
+still 237 9.1s
+still 237 10.6s
+still 237 10.9s
+still 237 11.0s
+still 583 9.4s
+still 583 10.3s
+still 583 9.8s
+still 583 9.8s
+still 602 9.7s
+still 602 9.5s
+still 602 9.6s
+still 602 10.0s
+still 742 11.0s
+still 742 10.8s
+still 742 10.6s
+still 742 10.8s
+still 759 11.2s
+still 759 11.2s
+still 759 11.1s
+still 759 11.5s
+bundle 2.8s
+still 220 4.5s
+still 237 4.4s
+still 583 4.1s
+still 602 4.1s
+still 742 4.6s
+still 759 4.9s
+bundle 2.8s
+still 126 4.0s
+still 143 4.3s
+still 173 3.8s
+still 190 4.1s
+still 220 4.2s
+still 237 4.3s
+still 267 4.7s
+still 280 5.0s
+bundle 2.8s
+still 583 4.1s
+still 602 4.1s
+still 637 4.1s
+still 655 4.3s
+still 690 4.6s
+still 708 4.7s
+bundle 5.8s
+bundle 5.9s
+bundle 5.9s
+bundle 6.1s
+still 267 10.7s
+still 267 11.1s
+still 267 11.5s
+still 267 11.4s
+still 280 11.4s
+still 280 11.1s
+still 280 11.2s
+still 280 11.3s
+still 637 9.3s
+still 637 9.7s
+still 637 9.3s
+still 637
