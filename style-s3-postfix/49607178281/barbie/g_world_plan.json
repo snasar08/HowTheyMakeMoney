@@ -1,0 +1,178 @@
+{
+ "unsolvable": [
+  {
+   "part": 17,
+   "shot": 17,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "hero_big",
+    "similar_shot"
+   ],
+   "tried": 48
+  }
+ ],
+ "phase": {
+  "0": 0.0,
+  "1": 1.8,
+  "2": 0.6,
+  "3": 0.0,
+  "4": 1.2,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "hero_big",
+   "shot": 17,
+   "frame": 814
+  },
+  {
+   "rule": "hero_big",
+   "shot": 17,
+   "frame": 830
+  },
+  {
+   "rule": "hero_big",
+   "shot": 17,
+   "frame": 814
+  },
+  {
+   "rule": "hero_big",
+   "shot": 17,
+   "frame": 830
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 17,
+   "frame": 814
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.03,
+   0
+  ],
+  "3": [
+   0.2,
+   1
+  ],
+  "4": [
+   0.1,
+   1
+  ],
+  "5": [
+   0.13,
+   3
+  ],
+  "6": [
+   0.0,
+   null
+  ],
+  "7": [
+   0.23,
+   6
+  ],
+  "8": [
+   0.31,
+   7
+  ],
+  "9": [
+   0.12,
+   6
+  ],
+  "10": [
+   0.1,
+   9
+  ],
+  "11": [
+   0.18,
+   6
+  ],
+  "12": [
+   0.2,
+   0
+  ],
+  "13": [
+   0.27,
+   12
+  ],
+  "14": [
+   0.08,
+   0
+  ],
+  "15": [
+   0.18,
+   5
+  ],
+  "16": [
+   0.26,
+   14
+  ]
+ },
+ "repeat_risk": {
+  "8": [
+   0.31,
+   7
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 29,
+ "ok": false
+}
