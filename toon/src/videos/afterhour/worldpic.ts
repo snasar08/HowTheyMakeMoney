@@ -872,7 +872,30 @@ const makeCore = (w: WorldFull): Core => {
     return { from, look, part, ph };
   };
   let tickRef: (f: number, cam: THREE.Vector3) => void = () => {};
+  // Dec 15 (practice post 49631596639, billy 281: guard_frames 5 'short shot' of 7-12 frames INSIDE plan cuts): the raw camera is continuous only while the fit / swing / follow clamp stay in one branch; at a few frames of a cut the fit switches on
+  // (worst(from) crosses 1: a 3 m jump in ONE frame at 326), the occlusion swing flips with a carton coming into view, and the follow clamp whips the lens 18 m in 6 frames while he stands still (pickup -> carry). Each reads as a hard cut / whip to the guard
+  // (frame diff >= 0.12) although the plan has no cut there. camAt is the raw camera averaged over +-SMOOTH_K frames of the SAME cut (never across a cut or the flight to the next pad), so no single frame holds more than 1/5 of a jump.
+  const SMOOTH_K = 6, SMOOTH_STEP = 3;
+  const camRaw = (f: number): CamOut & { w: number; pa: number; pe: number } => {
+    const p0 = camAtRaw(f), L0 = curLine(f);
+    let best = 0, bw = -1; L.forEach((ln, i) => { const T0 = Math.min(16, ln.n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, wv = sm((f - (ln.a - 30)) / 10) * (1 - sm((f - (nx - T0)) / (T0 * 0.6))); if (wv > bw) { bw = wv; best = i; } });
+    const pt = partAt(Math.max(f, L[best].a), best);
+    void L0; return { ...p0, w: sm(bw), pa: pt.a, pe: pt.a + pt.n - 1 };
+  };
   const camAt = (f: number): CamOut => {
+    const r0 = camRaw(f);
+    if (r0.w < 0.999 || r0.pe - r0.pa < 2 * SMOOTH_STEP) return { from: r0.from, look: r0.look, blur: r0.blur };      // flights between pads are one continuous blend already; a tiny cut is left alone
+    const sum = { f: [0, 0, 0], l: [0, 0, 0] }; let n = 0;
+    for (let k = -SMOOTH_K; k <= SMOOTH_K; k += SMOOTH_STEP) {
+      const fk = Math.min(r0.pe, Math.max(r0.pa, f + k)), r = fk === f ? r0 : camRaw(fk);
+      if (r.w < 0.999 || r.pa !== r0.pa) continue;
+      for (let j = 0; j < 3; j++) { sum.f[j] += r.from[j]; sum.l[j] += r.look[j]; } n++;
+    }
+    tickRef(f, lastCam);      // the world is posed AT f again (the samples posed it at f +- k)
+    if (!n) return { from: r0.from, look: r0.look, blur: r0.blur };
+    return { from: [sum.f[0] / n, sum.f[1] / n, sum.f[2] / n], look: [sum.l[0] / n, sum.l[1] / n, sum.l[2] / n], blur: r0.blur };
+  };
+  const camAtRaw = (f: number): CamOut => {
     tickRef(f, lastCam);      // plan-time framing: the camera is a pure function of the frame: the world is posed AT f first (the fits read the pieces' boxes: a growing stack, a lifted brick), never left as the last frame / the build left it
     const p = trackAt(f); let best = 0, bw = -1;
     L.forEach((ln, i) => { const T0 = Math.min(16, ln.n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, wv = sm((f - (ln.a - 30)) / 10) * (1 - sm((f - (nx - T0)) / (T0 * 0.6))); if (wv > bw) { bw = wv; best = i; } });
