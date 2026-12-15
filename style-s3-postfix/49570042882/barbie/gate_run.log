@@ -1,0 +1,2138 @@
+planprobe 352 measurements 12.2s
+planprobe 512 measurements 17.2s
+planprobe 160 measurements 17.7s
+planprobe 160 measurements 18.3s
+planprobe 160 measurements 18.2s
+planprobe 160 measurements 18.1s
+planprobe 560 measurements 9.2s
+planprobe 288 measurements 11.4s
+planprobe 560 measurements 9.5s
+planprobe 352 measurements 13.1s
+planprobe 384 measurements 9.8s
+planprobe 512 measurements 10.4s
+planprobe 448 measurements 14.1s
+planprobe 160 measurements 14.8s
+planprobe 160 measurements 14.6s
+planprobe 160 measurements 15.1s
+planprobe 160 measurements 14.9s
+planprobe 192 measurements 12.2s
+planprobe 280 measurements 17.9s
+planprobe 384 measurements 26.5s
+planprobe 384 measurements 24.0s
+planprobe 368 measurements 22.6s
+planprobe 256 measurements 15.7s
+planprobe 256 measurements 14.8s
+planprobe 160 measurements 8.3s
+planprobe 128 measurements 6.3s
+planprobe 128 measurements 6.0s
+planprobe 128 measurements 6.2s
+planprobe 112 measurements 6.0s
+planprobe 148 measurements 10.7s
+planprobe 68 measurements 5.7s
+planprobe 4 measurements 5.0s
+planprobe 32 measurements 6.1s
+planprobe 64 measurements 8.3s
+planprobe 20 measurements 5.5s
+planprobe 64 measurements 7.8s
+[world_plan] run 1: measuring 88 candidate(s)
+[world_plan] act phase per line {0: 0.6, 1: 1.2, 2: 0.0, 3: 0.0, 4: 0.6, 5: 0.0} (work-rule fails {line, phase}: {(0, 0.6): 0, (1, 1.2): 0, (2, 0.0): 0, (3, 0.0): 0, (4, 0.6): 0, (5, 0.0): 4})
+[world_plan] run 2: measuring 128 candidate(s)
+[world_plan] run 3: measuring 160 candidate(s)
+[world_plan] run 4: measuring 140 candidate(s)
+[world_plan] shot 0 (line 0, line): no camera frames the wide (back_view,payoff_cropped,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 0: camera distance ladder [(0.5, 0, 12), (0.57, 0, 12), (0.65, 0, 12), (0.72, 0, 10), (0.76, 0, 10), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] shot 4 (line 1, stack): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 1: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 72 candidate(s)
+[world_plan] run 6: measuring 140 candidate(s)
+[world_plan] shot 6 (line 2, earth): no camera frames the wide (wide_unreadable): it becomes an act shot
+[world_plan] line 2: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 4)] -> x1.0
+[world_plan] shot 9 (line 3, thing:mountain): no camera frames the wide (wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 4)] -> x1.0
+[world_plan] run 7: measuring 88 candidate(s)
+[world_plan] run 8: measuring 96 candidate(s)
+[world_plan] run 9: measuring 128 candidate(s)
+[world_plan] run 10: measuring 112 candidate(s)
+[world_plan] run 11: measuring 160 candidate(s)
+[world_plan] shot 13 (line 5, thing:crown): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 5: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 6), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x0.98
+[world_plan] run 12: measuring 48 candidate(s)
+[world_plan] run 13: measuring 70 candidate(s)
+[world_plan] run 14: measuring 96 candidate(s)
+[world_plan] run 15: measuring 96 candidate(s)
+[world_plan] run 16: measuring 92 candidate(s)
+[world_plan] run 17: measuring 64 candidate(s)
+[world_plan] run 18: measuring 64 candidate(s)
+[world_plan] run 19: measuring 40 candidate(s)
+[world_plan] run 20: measuring 32 candidate(s)
+[world_plan] run 21: measuring 32 candidate(s)
+[world_plan] run 22: measuring 32 candidate(s)
+[world_plan] run 23: measuring 28 candidate(s)
+[world_plan] line 1: no composition passes at the best act phase, trying 1.8
+[world_plan] run 24: measuring 37 candidate(s)
+[world_plan] run 25: measuring 17 candidate(s)
+[world_plan] run 26: measuring 1 candidate(s)
+[world_plan] shot 16 (line 5, thing:crown): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] run 27: measuring 8 candidate(s)
+[world_plan] run 28: measuring 16 candidate(s)
+[world_plan] run 29: measuring 5 candidate(s)
+[world_plan] run 30: measuring 16 candidate(s)
+[world_plan] {"ok": false, "runs": 30, "unsolvable": [{"part": 14, "shot": 14, "kind": "act", "line": 5, "pic": "thing:crown", "rules": ["similar_shot"], "tried": 75}, {"part": 15, "shot": 15, "kind": "act", "line": 5, "pic": "thing:crown", "rules": ["similar_shot"], "tried": 48}, {"part": 16, "shot": 16, "kind": "act", "line": 5, "pic": "thing:crown", "rules": ["similar_shot"], "tried": 29}], "phase": {"0": 0.6, "1": 1.8, "2": 0.0, "3": 0.0, "4": 0.6, "5": 0.0}}
+[budget] plan done: 483 s of 5760 s
+bundle 6.9s
+bundle 6.9s
+bundle 7.1s
+bundle 7.1s
+still 52 10.1s
+still 10 10.1s
+still 67 10.0s
+still 25 10.7s
+still 95 8.6s
+still 138 9.8s
+still 110 9.6s
+still 151 10.3s
+still 186 9.0s
+still 235 10.2s
+still 203 9.7s
+still 248 11.3s
+still 282 10.6s
+still 325 10.7s
+still 297 11.0s
+still 340 9.6s
+still 369 8.9s
+still 418 10.3s
+still 438 9.5s
+still 382 11.2s
+still 473 9.6s
+still 529 8.8s
+still 550 9.1s
+still 492 9.8s
+still 589 9.3s
+still 645 9.7s
+still 662 9.9s
+still 610 10.2s
+still 692 10.3s
+still 739 9.7s
+still 756 10.7s
+still 709 9.3s
+still 786 7.3s
+still 803 4.9s
+bundle 6.9s
+bundle 7.0s
+bundle 7.0s
+bundle 7.1s
+still 418 10.1s
+still 418 10.3s
+still 418 10.7s
+still 418 10.2s
+still 438 10.6s
+still 438 10.6s
+still 438 10.5s
+still 438 10.8s
+still 692 9.2s
+still 692 9.8s
+still 692 9.9s
+still 692 10.0s
+still 709 9.5s
+still 709 9.6s
+still 709 10.3s
+still 709 10.4s
+bundle 3.1s
+still 418 4.2s
+still 438 4.3s
+still 692 4.3s
+still 709 4.6s
+bundle 6.8s
+bundle 7.2s
+bundle 7.2s
+bundle 7.3s
+still 739 10.2s
+still 739 9.7s
+still 739 10.7s
+still 739 10.8s
+still 756 9.8s
+still 756 10.1s
+still 756 10.4s
+still 756 10.3s
+bundle 3.2s
+still 739 4.2s
+still 756 4.4s
+bundle 6.7s
+bundle 6.9s
+bundle 7.0s
+bundle 7.0s
+still 786 10.2s
+still 786 10.5s
+still 786 11.3s
+still 786 10.9s
+still 803 11.2s
+still 803 10.7s
+still 803 11.0s
+still 803 11.1s
+bundle 2.9s
+still 786 4.1s
+still 803 4.4s
+bundle 5.0s
+bundle 5.4s
+bundle 5.4s
+still 418 8.4s
+still 418 8.1s
+still 418 8.2s
+still 438 7.8s
+still 438 7.7s
+still 438 8.7s
+still 692 7.5s
+still 692 7.5s
+still 692 8.0s
+still 709 8.1s
+still 709 8.2s
+still 709 7.9s
+bundle 5.6s
+bundle 5.6s
+bundle 5.7s
+still 739 8.1s
+still 739 8.2s
+still 739 8.4s
+still 756 8.0s
+still 756 8.3s
+still 756 8.1s
+bundle 5.2s
+bundle 5.5s
+bundle 5.5s
+still 786 8.3s
+still 786 8.6s
+still 786 8.3s
+still 803 8.0s
+still 803 8.5s
+still 803 8.4s
+bundle 5.2s
+bundle 5.5s
+bundle 5.5s
+still 418 7.6s
+still 418 8.0s
+still 418 7.9s
+still 438 7.6s
+still 438 8.5s
+still 438 7.7s
+still 692 7.0s
+still 692 7.1s
+still 692 7.4s
+still 709 7.3s
+still 709 7.7s
+still 709 7.3s
+bundle 5.3s
+bundle 5.4s
+bundle 5.4s
+still 739 7.6s
+still 739 7.6s
+still 739 8.0s
+still 756 7.5s
+still 756 7.8s
+still 756 7.8s
+bundle 5.2s
+bundle 5.5s
+bundle 5.5s
+still 786 7.8s
+still 786 7.6s
+still 786 7.6s
+still 803 7.9s
+still 803 8.1s
+still 803 8.0s
+bundle 5.2s
+bundle 5.3s
+bundle 5.5s
+still 418 8.4s
+still 418 8.0s
+still 418 8.3s
+still 438 8.2s
+still 438 8.4s
+still 438 8.4s
+still 692 7.3s
+still 692 7.3s
+still 692 7.3s
+still 709 7.5s
+still 709 7.4s
+still 709 7.7s
+bundle 5.1s
+bundle 5.3s
+bundle 5.4s
+still 739 7.6s
+still 739 7.6s
+still 739 8.2s
+still 756 7.7s
+still 756 7.5s
+still 756 7.6s
+bundle 5.3s
+bundle 5.4s
+bundle 5.4s
+still 786 7.5s
+still 786 7.9s
+still 786 8.2s
+still 803 8.0s
+still 803 7.6s
+still 803 8.2s
+bundle 4.5s
+bundle 5.3s
+bundle 5.3s
+still 418 7.4s
+still 418 8.3s
+still 418 8.5s
+still 438 7.8s
+still 438 8.2s
+still 438 8.6s
+still 692 7.5s
+still 692 7.3s
+still 692 7.7s
+still 709 7.4s
+still 709 7.0s
+still 709 6.8s
+bundle 5.1s
+bundle 5.5s
+bundle 5.5s
+still 739 7.8s
+still 739 7.5s
+still 739 7.9s
+still 756 7.2s
+still 756 7.9s
+still 756 8.1s
+bundle 5.3s
+bundle 5.3s
+bundle 5.4s
+still 786 7.5s
+still 786 7.8s
+still 786 7.8s
+still 803 7.7s
+still 803 7.7s
+still 803 7.8s
+bundle 4.9s
+bundle 5.4s
+bundle 5.4s
+still 418 7.9s
+still 418 7.9s
+still 418 8.0s
+still 438 7.9s
+still 438 7.8s
+still 438 7.8s
+still 692 6.8s
+still 692 6.9s
+still 692 7.3s
+still 709 7.5s
+still 709 7.3s
+still 709 7.1s
+bundle 5.2s
+bundle 5.2s
+bundle 5.3s
+still 739 7.5s
+still 739 7.6s
+still 739 7.8s
+still 756 7.6s
+still 756 7.3s
+still 756 7.9s
+bundle 4.8s
+bundle 5.2s
+bundle 5.2s
+still 786 7.9s
+still 786 7.6s
+still 786 7.9s
+still 803 7.9s
+still 803 8.4s
+still 803 8.0s
+bundle 5.2s
+bundle 5.4s
+bundle 5.5s
+still 418 7.9s
+still 418 7.8s
+still 418 7.9s
+still 438 7.7s
+still 438 8.1s
+still 438 8.3s
+still 692 7.2s
+still 692 6.8s
+still 692 7.6s
+still 709 7.7s
+still 709 7.7s
+still 709 7.0s
+bundle 5.4s
+bundle 5.4s
+bundle 5.6s
+still 739 8.2s
+still 739 8.3s
+still 739 8.1s
+still 756 8.3s
+still 756 8.4s
+still 756 8.5s
+bundle 5.3s
+bundle 5.6s
+bundle 5.7s
+still 786 7.8s
+still 786 8.0s
+still 786 8.1s
+still 803 8.1s
+still 803 8.1s
+still 803 8.0s
+bundle 5.3s
+bundle 5.4s
+bundle 5.4s
+still 418 7.7s
+still 418 8.1s
+still 418 8.1s
+still 438 7.9s
+still 438 7.8s
+still 438 8.4s
+still 692 7.3s
+still 692 7.5s
+still 692 7.7s
+still 709 7.5s
+still 709 7.8s
+still 709 7.5s
+bundle 5.4s
+bundle 5.6s
+bundle 5.5s
+still 739 7.4s
+still 739 8.1s
+still 739 8.0s
+still 756 7.9s
+still 756 7.6s
+still 756 7.6s
+bundle 4.6s
+bundle 5.2s
+bundle 5.2s
+still 786 7.6s
+still 786 8.0s
+still 786 8.0s
+still 803 8.5s
+still 803 7.8s
+still 803 8.1s
+bundle 5.1s
+bundle 5.5s
+bundle 5.5s
+still 418 7.7s
+still 418 8.2s
+still 418 7.9s
+still 438 7.7s
+still 438 7.7s
+still 438 7.9s
+still 692 7.7s
+still 692 7.6s
+still 692 7.5s
+still 709 7.9s
+still 709 8.0s
+still 709 7.7s
+bundle 5.4s
+bundle 5.6s
+bundle 5.5s
+still 739 7.7s
+still 739 7.7s
+still 739 8.2s
+still 756 7.6s
+still 756 7.5s
+still 756 7.6s
+bundle 5.1s
+bundle 5.2s
+bundle 5.3s
+still 786 7.4s
+still 786 7.8s
+still 786 8.2s
+still 803 8.1s
+still 803 8.1s
+still 803 8.0s
+bundle 5.4s
+bundle 5.5s
+bundle 5.5s
+still 418 8.0s
+still 418 7.8s
+still 418 8.4s
+still 438 7.9s
+still 438 7.8s
+still 438 8.6s
+still 692 7.6s
+still 692 8.1s
+still 692 7.8s
+still 709 7.7s
+still 709 8.1s
+still 709 7.6s
+bundle 4.4s
+bundle 5.3s
+bundle 5.4s
+still 739 7.3s
+still 739 8.3s
+still 739 8.3s
+still 756 8.3s
+still 756 7.1s
+still 756 7.4s
+bundle 5.2s
+bundle 5.3s
+bundle 5.4s
+still 786 7.8s
+still 786 7.8s
+still 786 7.9s
+still 803 8.3s
+still 803 8.2s
+still 803 8.3s
+bundle 5.2s
+bundle 5.4s
+bundle 5.5s
+still 418 7.4s
+still 418 8.0s
+still 418 8.3s
+still 438 7.9s
+still 438 7.9s
+still 438 8.3s
+still 692 7.1s
+still 692 7.4s
+still 692 7.5s
+still 709 8.2s
+still 709 7.8s
+still 709 7.5s
+bundle 5.4s
+bundle 5.5s
+bundle 5.5s
+still 739 7.7s
+still 739 7.8s
+still 739 8.0s
+still 756 7.9s
+still 756 7.7s
+still 756 7.7s
+bundle 4.9s
+bundle 5.2s
+bundle 5.3s
+still 786 7.9s
+still 786 7.9s
+still 786 8.1s
+still 803 8.4s
+still 803 8.1s
+still 803 8.1s
+bundle 5.1s
+bundle 5.2s
+bundle 5.3s
+still 418 7.3s
+still 418 8.3s
+still 418 7.8s
+still 438 8.2s
+still 438 7.8s
+still 438 7.9s
+still 692 7.2s
+still 692 7.5s
+still 692 7.9s
+still 709 7.8s
+still 709 8.1s
+still 709 7.9s
+bundle 4.9s
+bundle 5.3s
+bundle 5.4s
+still 739 7.6s
+still 739 7.7s
+still 739 7.7s
+still 756 7.4s
+still 756 7.5s
+still 756 7.5s
+bundle 4.8s
+bundle 5.1s
+bundle 5.3s
+still 786 7.2s
+still 786 7.8s
+still 786 7.7s
+still 803 7.6s
+still 803 7.6s
+still 803 7.9s
+bundle 5.0s
+bundle 5.4s
+bundle 5.4s
+still 418 7.3s
+still 418 7.9s
+still 418 8.2s
+still 438 7.2s
+still 438 7.6s
+still 438 7.9s
+still 692 6.9s
+still 692 7.0s
+still 692 7.4s
+still 709 7.2s
+still 709 7.1s
+still 709 6.7s
+bundle 4.9s
+bundle 5.1s
+bundle 5.2s
+still 739 7.0s
+still 739 7.8s
+still 739 7.9s
+still 756 7.4s
+still 756 7.8s
+still 756 7.3s
+bundle 5.1s
+bundle 5.3s
+bundle 5.4s
+still 786 7.2s
+still 786 7.8s
+still 786 8.2s
+still 803 8.0s
+still 803 8.0s
+still 803 8.0s
+bundle 4.9s
+bundle 5.2s
+bundle 5.3s
+still 418 7.3s
+still 418 7.0s
+still 418 7.5s
+still 438 7.0s
+still 438 7.6s
+still 438 7.3s
+still 692 6.7s
+still 692 7.0s
+still 692 7.3s
+still 709 6.9s
+still 709 7.1s
+still 709 6.7s
+bundle 5.1s
+bundle 5.1s
+bundle 5.2s
+still 739 7.5s
+still 739 7.5s
+still 739 7.5s
+still 756 7.6s
+still 756 7.5s
+still 756 7.9s
+bundle 5.0s
+bundle 5.1s
+bundle 5.3s
+still 786 7.1s
+still 786 7.4s
+still 786 7.5s
+still 803 7.6s
+still 803 7.8s
+still 803 7.4s
+bundle 5.1s
+bundle 5.3s
+bundle 5.4s
+still 418 7.1s
+still 418 8.2s
+still 418 8.0s
+still 438 7.7s
+still 438 7.9s
+still 438 8.2s
+still 692 7.6s
+still 692 7.1s
+still 692 7.3s
+still 709 7.4s
+still 709 7.5s
+still 709 7.3s
+bundle 4.7s
+bundle 5.3s
+bundle 5.4s
+still 739 7.6s
+still 739 8.0s
+still 739 8.0s
+still 756 7.9s
+still 756 7.7s
+still 756 7.9s
+bundle 4.9s
+bundle 5.4s
+bundle 5.5s
+still 786 7.6s
+still 786 7.9s
+still 786 7.8s
+still 803 8.0s
+still 803 7.6s
+still 803 7.9s
+bundle 5.1s
+bundle 5.3s
+bundle 5.4s
+still 418 7.3s
+still 418 8.0s
+still 418 8.2s
+still 438 7.5s
+still 438 7.4s
+still 438 8.1s
+still 692 8.1s
+still 692 8.4s
+still 692 7.5s
+still 709 7.8s
+still 709 8.2s
+still 709 7.9s
+bundle 5.1s
+bundle 5.3s
+bundle 5.4s
+still 739 7.8s
+still 739 7.4s
+still 739 8.1s
+still 756 7.9s
+still 756 8.0s
+still 756 7.6s
+bundle 4.7s
+bundle 5.4s
+bundle 5.5s
+still 786 7.3s
+still 786 8.6s
+still 786 8.0s
+still 803 8.5s
+still 803 8.5s
+still 803 8.0s
+bundle 5.2s
+bundle 5.5s
+bundle 5.6s
+still 418 8.1s
+still 418 7.8s
+still 418 7.8s
+still 438 7.1s
+still 438 8.0s
+still 438 8.7s
+still 692 7.7s
+still 692 7.7s
+still 692 7.9s
+still 709 7.3s
+still 709 7.8s
+still 709 7.3s
+bundle 5.4s
+bundle 5.5s
+bundle 5.6s
+still 739 7.9s
+still 739 7.8s
+still 739 8.2s
+still 756 8.4s
+still 756 8.3s
+still 756 7.9s
+bundle 5.4s
+bundle 5.6s
+bundle 5.6s
+still 786 8.4s
+still 786 8.1s
+still 786 8.2s
+still 803 8.5s
+still 803 8.6s
+still 803 8.6s
+bundle 5.5s
+bundle 5.5s
+bundle 5.6s
+still 418 8.3s
+still 418 8.5s
+still 418 8.6s
+still 438 7.8s
+still 438 8.7s
+still 438 8.9s
+still 692 7.6s
+still 692 6.9s
+still 692 7.2s
+still 709 6.5s
+still 709 7.4s
+still 709 7.6s
+bundle 5.3s
+bundle 5.4s
+bundle 5.5s
+still 739 7.7s
+still 739 8.6s
+still 739 8.2s
+still 756 8.6s
+still 756 8.0s
+still 756 7.8s
+bundle 5.3s
+bundle 5.4s
+bundle 5.5s
+still 786 7.7s
+still 786 7.6s
+still 786 7.9s
+still 803 8.4s
+still 803 8.3s
+still 803 8.2s
+bundle 5.2s
+bundle 5.4s
+bundle 5.5s
+still 418 7.6s
+still 418 8.4s
+still 418 8.6s
+still 438 8.4s
+still 438 8.6s
+still 438 8.5s
+still 692 7.9s
+still 692 7.6s
+still 692 7.4s
+still 709 7.8s
+still 709 7.5s
+still 709 7.7s
+bundle 5.3s
+bundle 5.4s
+bundle 5.5s
+still 739 8.0s
+still 739 7.8s
+still 739 8.1s
+still 756 7.8s
+still 756 8.2s
+still 756 8.3s
+bundle 5.3s
+bundle 5.4s
+bundle 5.7s
+still 786 8.1s
+still 786 8.0s
+still 786 8.5s
+still 803 8.0s
+still 803 8.3s
+still 803 8.0s
+bundle 5.5s
+bundle 5.5s
+bundle 5.6s
+still 418 8.2s
+still 418 8.3s
+still 418 8.6s
+still 438 8.5s
+still 438 8.2s
+still 438 8.4s
+still 692 7.2s
+still 692 7.9s
+still 692 7.5s
+still 709 7.3s
+still 709 7.6s
+still 709 7.6s
+bundle 5.2s
+bundle 5.3s
+bundle 5.5s
+still 739 7.7s
+still 739 8.4s
+still 739 8.5s
+still 756 8.0s
+still 756 7.8s
+still 756 7.7s
+bundle 5.6s
+bundle 5.8s
+bundle 5.7s
+still 786 8.0s
+still 786 8.0s
+still 786 8.8s
+still 803 8.2s
+still 803 8.6s
+still 803 8.2s
+bundle 5.2s
+bundle 5.5s
+bundle 5.6s
+still 418 7.9s
+still 418 8.0s
+still 418 8.4s
+still 438 8.0s
+still 438 8.2s
+still 438 8.7s
+still 692 7.5s
+still 692 7.3s
+still 692 7.7s
+still 709 7.7s
+still 709 8.1s
+still 709 7.5s
+bundle 5.4s
+bundle 5.6s
+bundle 5.6s
+still 739 7.9s
+still 739 7.8s
+still 739 7.9s
+still 756 7.6s
+still 756 7.7s
+still 756 7.9s
+bundle 4.8s
+bundle 5.3s
+bundle 5.5s
+still 786 8.2s
+still 786 7.5s
+still 786 7.7s
+still 803 8.1s
+still 803 8.1s
+still 803 8.5s
+bundle 5.0s
+bundle 5.5s
+bundle 5.6s
+still 418 7.2s
+still 418 8.0s
+still 418 8.5s
+still 438 7.9s
+still 438 8.0s
+still 438 8.1s
+still 692 7.1s
+still 692 7.2s
+still 692 7.3s
+still 709 7.5s
+still 709 7.0s
+still 709 6.6s
+bundle 5.0s
+bundle 5.4s
+bundle 5.4s
+still 739 7.5s
+still 739 7.5s
+still 739 8.4s
+still 756 7.5s
+still 756 7.8s
+still 756 7.3s
+bundle 5.3s
+bundle 5.5s
+bundle 5.6s
+still 786 7.8s
+still 786 7.8s
+still 786 8.4s
+still 803 8.1s
+still 803 8.0s
+still 803 7.8s
+bundle 5.7s
+bundle 5.7s
+bundle 5.8s
+still 418 8.1s
+still 418 8.4s
+still 418 8.3s
+still 438 8.4s
+still 438 8.6s
+still 438 8.9s
+still 692 8.1s
+still 692 8.1s
+still 692 8.5s
+still 709 8.3s
+still 709 7.8s
+still 709 8.1s
+bundle 5.1s
+bundle 5.5s
+bundle 5.5s
+still 739 7.1s
+still 739 8.3s
+still 739 8.5s
+still 756 7.9s
+still 756 7.5s
+still 756 7.7s
+bundle 5.3s
+bundle 5.4s
+bundle 5.5s
+still 786 8.0s
+still 786 7.9s
+still 786 8.2s
+still 803 8.3s
+still 803 8.2s
+still 803 8.3s
+bundle 5.2s
+bundle 5.5s
+bundle 5.5s
+still 418 7.8s
+still 418 7.9s
+still 418 8.0s
+still 438 7.4s
+still 438 8.3s
+still 438 8.3s
+still 692 8.4s
+still 692 8.1s
+still 692 8.2s
+still 709 8.6s
+still 709 7.6s
+still 709 7.9s
+bundle 5.0s
+bundle 5.2s
+bundle 5.3s
+still 739 7.7s
+still 739 8.0s
+still 739 8.0s
+still 756 8.2s
+still 756 8.0s
+still 756 8.0s
+bundle 5.4s
+bundle 5.4s
+bundle 5.5s
+still 786 8.6s
+still 786 8.5s
+still 786 8.4s
+still 803 8.3s
+still 803 8.8s
+still 803 8.9s
+bundle 5.2s
+bundle 5.7s
+bundle 5.8s
+still 418 8.3s
+still 418 8.3s
+still 418 8.5s
+still 438 9.1s
+still 438 8.4s
+still 438 8.2s
+still 692 8.1s
+still 692 8.1s
+still 692 8.3s
+still 709 8.8s
+still 709 8.9s
+still 709 8.8s
+bundle 5.0s
+bundle 5.7s
+bundle 5.7s
+still 739 7.4s
+still 739 8.2s
+still 739 8.7s
+still 756 7.4s
+still 756 8.0s
+still 756 7.5s
+bundle 4.9s
+bundle 5.5s
+bundle 5.5s
+still 786 8.6s
+still 786 7.9s
+still 786 8.4s
+still 803 8.8s
+still 803 8.9s
+still 803 8.6s
+bundle 4.7s
+bundle 5.5s
+bundle 5.6s
+still 418 8.2s
+still 418 8.3s
+still 418 8.2s
+still 438 8.4s
+still 438 8.3s
+still 438 8.6s
+still 692 8.4s
+still 692 7.9s
+still 692 7.5s
+still 709 8.2s
+still 709 8.0s
+still 709 8.1s
+bundle 4.9s
+bundle 5.5s
+bundle 5.6s
+still 739 8.9s
+still 739 8.1s
+still 739 8.3s
+still 756 8.1s
+still 756 8.5s
+still 756 8.6s
+bundle 5.7s
+bundle 5.8s
+bundle 5.8s
+still 786 8.6s
+still 786 8.4s
+still 786 9.0s
+still 803 9.0s
+still 803 9.0s
+still 803 8.8s
+bundle 4.7s
+bundle 5.4s
+bundle 5.5s
+still 418 8.6s
+still 418 8.0s
+still 418 8.2s
+still 438 7.7s
+still 438 7.8s
+still 438 9.0s
+still 692 8.0s
+still 692 8.2s
+still 692 8.2s
+still 709 8.0s
+still 709 8.2s
+still 709 7.7s
+bundle 5.4s
+bundle 5.6s
+bundle 5.8s
+still 739 8.2s
+still 739 7.8s
+still 739 8.1s
+still 756 7.7s
+still 756 7.8s
+still 756 8.1s
+bundle 5.3s
+bundle 5.4s
+bundle 5.5s
+still 786 7.8s
+still 786 7.8s
+still 786 8.1s
+still 803 8.1s
+still 803 8.1s
+still 803 8.0s
+bundle 4.7s
+bundle 5.5s
+bundle 5.5s
+still 418 7.5s
+still 418 7.5s
+still 418 7.7s
+still 438 7.4s
+still 438 7.8s
+still 438 8.0s
+still 692 7.5s
+still 692 7.2s
+still 692 7.7s
+still 709 7.5s
+still 709 7.2s
+still 709 7.6s
+bundle 5.3s
+bundle 5.5s
+bundle 5.5s
+still 739 7.4s
+still 739 8.0s
+still 739 8.0s
+still 756 7.5s
+still 756 7.4s
+still 756 7.7s
+bundle 5.3s
+bundle 5.5s
+bundle 5.5s
+still 786 7.9s
+still 786 7.9s
+still 786 8.5s
+still 803 7.7s
+still 803 8.2s
+still 803 8.0s
+bundle 5.0s
+bundle 5.3s
+bundle 5.3s
+still 418 7.5s
+still 418 7.9s
+still 418 8.4s
+still 438 8.0s
+still 438 8.0s
+still 438 8.6s
+still 692 7.2s
+still 692 8.0s
+still 692 7.7s
+still 709 7.7s
+still 709 7.6s
+still 709 7.4s
+bundle 5.5s
+bundle 5.6s
+bundle 5.6s
+still 739 8.0s
+still 739 7.5s
+still 739 7.8s
+still 756 7.7s
+still 756 7.9s
+still 756 7.6s
+bundle 5.1s
+bundle 5.3s
+bundle 5.4s
+still 786 7.7s
+still 786 8.2s
+still 786 8.1s
+still 803 8.3s
+still 803 7.9s
+still 803 8.2s
+bundle 5.2s
+bundle 5.5s
+bundle 5.5s
+still 418 7.4s
+still 418 7.9s
+still 418 8.4s
+still 438 7.5s
+still 438 8.2s
+still 438 7.7s
+still 692 6.9s
+still 692 7.3s
+still 692 7.5s
+still 709 7.4s
+still 709 6.9s
+still 709 7.3s
+bundle 5.4s
+bundle 5.5s
+bundle 5.7s
+still 739 7.4s
+still 739 7.8s
+still 739 8.4s
+still 756 7.5s
+still 756 7.7s
+still 756 7.7s
+bundle 4.7s
+bundle 5.2s
+bundle 5.3s
+still 786 7.2s
+still 786 7.5s
+still 786 8.1s
+still 803 8.3s
+still 803 7.6s
+still 803 7.3s
+bundle 5.2s
+bundle 5.4s
+bundle 5.4s
+still 418 7.6s
+still 418 8.1s
+still 418 8.0s
+still 438 8.0s
+still 438 8.1s
+still 438 8.1s
+still 692 7.5s
+still 692 7.4s
+still 692 8.1s
+still 709 7.9s
+still 709 7.6s
+still 709 7.6s
+bundle 5.1s
+bundle 5.3s
+bundle 5.4s
+still 739 7.7s
+still 739 8.1s
+still 739 8.1s
+still 756 7.9s
+still 756 8.1s
+still 756 8.2s
+bundle 5.4s
+bundle 5.5s
+bundle 5.6s
+still 786 7.7s
+still 786 7.8s
+still 786 8.0s
+still 803 8.0s
+still 803 7.8s
+still 803 8.3s
+bundle 4.7s
+bundle 5.2s
+bundle 5.3s
+still 418 8.4s
+still 418 7.9s
+still 418 8.4s
+still 438 8.4s
+still 438 8.3s
+still 438 8.0s
+still 692 7.5s
+still 692 7.6s
+still 692 8.2s
+still 709 8.3s
+still 709 7.9s
+still 709 8.2s
+bundle 5.1s
+bundle 5.5s
+bundle 5.5s
+still 739 7.5s
+still 739 7.8s
+still 739 8.1s
+still 756 7.7s
+still 756 7.7s
+still 756 7.7s
+bundle 5.2s
+bundle 5.4s
+bundle 5.5s
+still 786 7.6s
+still 786 7.8s
+still 786 8.1s
+still 803 8.0s
+still 803 8.3s
+still 803 8.3s
+bundle 5.1s
+bundle 5.3s
+bundle 5.4s
+still 418 8.2s
+still 418 8.5s
+still 418 8.4s
+still 438 8.1s
+still 438 8.5s
+still 438 8.6s
+still 692 7.0s
+still 692 7.6s
+still 692 7.0s
+still 709 6.8s
+still 709 7.6s
+still 709 7.8s
+bundle 5.3s
+bundle 5.3s
+bundle 5.4s
+still 739 7.6s
+still 739 7.9s
+still 739 8.1s
+still 756 7.8s
+still 756 8.0s
+still 756 8.1s
+bundle 4.9s
+bundle 5.4s
+bundle 5.4s
+still 786 7.2s
+still 786 8.3s
+still 786 8.4s
+still 803 8.7s
+still 803 7.5s
+still 803 7.9s
+bundle 5.7s
+bundle 5.7s
+bundle 5.7s
+still 418 7.8s
+still 418 8.5s
+still 418 8.5s
+still 438 8.5s
+still 438 7.8s
+still 438 8.3s
+still 692 7.2s
+still 692 7.4s
+still 692 7.4s
+still 709 7.7s
+still 709 7.9s
+still 709 7.6s
+bundle 5.3s
+bundle 5.6s
+bundle 5.7s
+still 739 8.1s
+still 739 7.9s
+still 739 8.5s
+still 756 8.1s
+still 756 8.2s
+still 756 7.8s
+bundle 5.2s
+bundle 5.3s
+bundle 5.5s
+still 786 8.1s
+still 786 7.8s
+still 786 8.7s
+still 803 8.7s
+still 803 8.0s
+still 803 8.8s
+bundle 5.2s
+bundle 5.4s
+bundle 5.6s
+still 418 8.0s
+still 418 8.5s
+still 418 8.4s
+still 438 7.9s
+still 438 8.3s
+still 438 8.4s
+still 692 6.6s
+still 692 7.3s
+still 692 7.4s
+still 709 6.8s
+still 709 7.5s
+still 709 7.1s
+bundle 4.9s
+bundle 5.2s
+bundle 5.4s
+still 739 7.7s
+still 739 8.3s
+still 739 7.9s
+still 756 7.5s
+still 756 8.0s
+still 756 8.0s
+bundle 5.1s
+bundle 5.3s
+bundle 5.4s
+still 786 7.7s
+still 786 7.5s
+still 786 8.4s
+still 803 8.0s
+still 803 8.0s
+still 803 7.7s
+bundle 4.6s
+bundle 5.3s
+bundle 5.3s
+still 418 7.7s
+still 418 7.7s
+still 418 7.6s
+still 438 8.0s
+still 438 7.7s
+still 438 7.8s
+still 692 7.1s
+still 692 6.8s
+still 692 7.0s
+still 709 7.8s
+still 709 7.5s
+still 709 7.5s
+bundle 5.3s
+bundle 5.4s
+bundle 5.4s
+still 739 7.3s
+still 739 7.6s
+still 739 7.8s
+still 756 7.2s
+still 756 7.5s
+still 756 7.7s
+bundle 4.4s
+bundle 5.1s
+bundle 5.2s
+still 786 7.4s
+still 786 7.7s
+still 786 7.8s
+still 803 8.1s
+still 803 7.4s
+still 803 7.7s
+bundle 4.4s
+bundle 5.2s
+bundle 5.3s
+still 418 7.0s
+still 418 7.6s
+still 418 7.6s
+still 438 7.7s
+still 438 7.6s
+still 438 7.7s
+still 692 7.0s
+still 692 6.7s
+still 692 7.0s
+still 709 7.2s
+still 709 6.8s
+still 709 6.8s
+bundle 4.5s
+bundle 5.1s
+bundle 5.2s
+still 739 7.7s
+still 739 7.3s
+still 739 7.4s
+still 756 7.7s
+still 756 7.3s
+still 756 7.6s
+bundle 5.0s
+bundle 5.2s
+bundle 5.3s
+still 786 7.2s
+still 786 7.7s
+still 786 8.2s
+still 803 7.7s
+still 803 8.2s
+still 803 7.6s
+bundle 5.0s
+bundle 5.0s
+bundle 5.2s
+still 418 6.9s
+still 418 7.7s
+still 418 8.3s
+still 438 7.8s
+still 438 7.5s
+still 438 8.0s
+still 692 7.0s
+still 692 7.9s
+still 692 7.9s
+still 709 7.6s
+still 709 7.5s
+still 709 6.9s
+bundle 5.0s
+bundle 5.3s
+bundle 5.4s
+still 739 7.4s
+still 739 7.8s
+still 739 7.5s
+still 756 7.5s
+still 756 8.0s
+still 756 8.1s
+bundle 5.3s
+bundle 5.4s
+bundle 5.5s
+still 786 7.7s
+still 786 7.6s
+still 786 8.3s
+still 803 8.0s
+still 803 8.0s
+still 803 7.7s
+bundle 5.2s
+bundle 5.4s
+bundle 5.5s
+still 418 7.1s
+still 418 8.1s
+still 418 8.0s
+still 438 7.6s
+still 438 7.9s
+still 438 7.8s
+still 692 7.7s
+still 692 7.4s
+still 692 7.4s
+still 709 7.5s
+still 709 7.4s
+still 709 7.6s
+bundle 5.2s
+bundle 5.2s
+bundle 5.3s
+still 739 7.5s
+still 739 7.6s
+still 739 7.5s
+still 756 7.7s
+still 756 7.7s
+still 756 7.7s
+bundle 4.8s
+bundle 5.2s
+bundle 5.2s
+still 786 7.3s
+still 786 7.3s
+still 786 7.5s
+still 803 7.4s
+still 803 7.1s
+still 803 7.4s
+bundle 4.8s
+bundle 5.3s
+bundle 5.3s
+still 418 7.3s
+still 418 7.6s
+still 418 8.0s
+still 438 9.0s
+still 438 7.9s
+still 438 7.6s
+still 692 7.5s
+still 692 7.6s
+still 692 7.5s
+still 709 7.3s
+still 709 7.8s
+still 709 7.8s
+bundle 5.0s
+bundle 5.1s
+bundle 5.2s
+still 739 7.7s
+still 739 8.3s
+still 739 8.5s
+still 756 7.5s
+still 756 7.9s
+still 756 8.6s
+bundle 5.1s
+bundle 5.2s
+bundle 5.2s
+still 786 6.9s
+still 786 7.5s
+still 786 8.4s
+still 803 7.6s
+still 803 7.4s
+still 803 7.2s
+bundle 5.2s
+bundle 5.3s
+bundle 5.4s
+still 418 7.6s
+still 418 8.0s
+still 418 8.2s
+still 438 7.8s
+still 438 8.0s
+still 438 7.7s
+still 692 7.1s
+still 692 7.5s
+still 692 7.7s
+still 709 7.7s
+still 709 7.3s
+still 709 7.2s
+bundle 5.3s
+bundle 5.3s
+bundle 5.4s
+still 739 7.4s
+still 739 7.8s
+still 739 8.1s
+still 756 7.4s
+still 756 7.4s
+still 756 7.2s
+bundle 4.8s
+bundle 5.1s
+bundle 5.2s
+still 786 7.6s
+still 786 7.4s
+still 786 7.8s
+still 803 8.1s
+still 803 8.4s
+still 803 8.0s
+bundle 5.3s
+bundle 5.3s
+bundle 5.4s
+still 418 7.2s
+still 418 7.7s
+still 418 7.6s
+still 438 7.1s
+still 438 7.6s
+still 438 7.9s
+still 692 7.6s
+still 692 7.1s
+still 692 7.8s
+still 709 7.4s
+still 709 7.9s
+still 709 7.4s
+bundle 5.3s
+bundle 5.3s
+bundle 5.5s
+still 739 7.4s
+still 739 8.1s
+still 739 8.1s
+still 756 7.3s
+still 756 7.8s
+still 756 7.6s
+bundle 5.2s
+bundle 5.5s
+bundle 5.5s
+still 786 7.8s
+still 786 8.0s
+still 786 8.1s
+still 803 8.1s
+still 803 8.0s
+still 803 8.0s
+bundle 5.1s
+bundle 5.2s
+bundle 5.6s
+still 418 7.5s
+still 418 7.6s
+still 418 8.3s
+still 438 7.6s
+still 438 8.1s
+still 438 8.3s
+still 692 7.7s
+still 692 7.7s
+still 692 7.8s
+still 709 8.2s
+still 709 7.9s
+still 709 7.9s
+bundle 4.9s
+bundle 5.3s
+bundle 5.3s
+still 739 7.5s
+still 739 7.7s
+still 739 8.1s
+still 756 7.9s
+still 756 7.5s
+still 756 7.6s
+bundle 4.8s
+bundle 5.2s
+bundle 5.2s
+still 786 8.0s
+still 786 8.0s
+still 786 8.1s
+still 803 8.6s
+still 803 8.0s
+still 803 8.2s
+bundle 5.0s
+bundle 5.2s
+bundle 5.3s
+still 418 7.8s
+still 418 7.5s
+still 418 8.1s
+still 438 7.6s
+still 438 7.5s
+still 438 8.4s
+still 692 7.4s
+still 692 7.7s
+still 692 7.6s
+still 709 7.7s
+still 709 7.6s
+still 709 7.0s
+bundle 4.2s
+bundle 4.8s
+bundle 5.0s
+still 739 7.2s
+still 739 7.3s
+still 739 7.5s
+still 756 6.9s
+still 756 7.3s
+still 756 6.9s
+bundle 4.6s
+bundle 5.2s
+bundle 5.3s
+still 786 7.4s
+still 786 7.7s
+still 786 8.0s
+still 803 8.4s
+still 803 7.5s
+still 803 7.9s
+bundle 4.9s
+bundle 5.1s
+bundle 5.2s
+still 418 7.3s
+still 418 7.8s
+still 418 7.8s
+still 438 7.6s
+still 438 7.1s
+still 438 8.2s
+still 692 7.2s
+still 692 7.1s
+still 692 6.9s
+still 709 6.9s
+still 709 7.1s
+still 709 6.9s
+bundle 4.8s
+bundle 5.1s
+bundle 5.2s
+still 739 7.6s
+still 739 7.5s
+still 739 7.7s
+still 756 7.4s
+still 756 7.3s
+still 756 7.2s
+bundle 5.0s
+bundle 5.0s
+bundle 5.2s
+still 786 7.9s
+still 786 7.6s
+still 786 8.1s
+still 803 8.3s
+still 803 8.2s
+still 803 7.7s
+bundle 5.0s
+bundle 5.0s
+bundle 5.2s
+still 418 7.7s
+still 418 8.2s
+still 418 8.7s
+still 438 7.4s
+still 438 8.5s
+still 438 8.5s
+still 692 8.6s
+still 692 7.4s
+still 692 7.9s
+still 709 7.5s
+still 709 8.0s
+still 709 7.6s
+bundle 5.0s
+bundle 5.3s
+bundle 5.5s
+still 739 7.3s
+still 739 7.4s
+still 739 7.9s
+still 756 7.8s
+still 756 7.3s
+still 756 7.3s
+bundle 5.1s
+bundle 5.1s
+bundle 5.2s
+still 786 7.5s
+still 786 8.2s
+still 786 8.1s
+still 803 8.1s
+still 803 8.3s
+still 803 8.3s
+bundle 5.4s
+bundle 5.6s
+bundle 5.6s
+still 418 7.9s
+still 418 8.3s
+still 418 8.2s
+still 438 8.0s
+still 438 8.4s
+still 438 8.4s
+still 692 7.7s
+still 692 7.5s
+still 692 7.8s
+still 709 7.8s
+still 709 7.4s
+still 709 7.7s
+bundle 5.1s
+bundle 5.3s
+bundle 5.4s
+still 739 7.3s
+still 739 7.7s
+still 739 8.2s
+still 756 7.6s
+still 756 7.9s
+still 756 7.3s
+bundle 4.6s
+bundle 5.1s
+bundle 5.2s
+still 786 7.7s
+still 786 7.4s
+still 786 8.2s
+still 803 7.5s
+still 803 7.7s
+still 803 7.3s
+bundle 4.9s
+bundle 5.1s
+bundle 5.1s
+still 418 7.3s
+still 418 7.8s
+still 418 7.9s
+still 438 7.7s
+still 438 7.5s
+still 438 8.3s
+still 692 6.7s
+still 692 6.9s
+still 692 6.6s
+still 709 7.4s
+still 709 7.0s
+still 709 6.6s
+bundle 4.6s
+bundle 4.9s
+bundle 4.9s
+still 739 7.1s
+still 739 7.3s
+still 739 8.2s
+still 756 7.5s
+still 756 7.8s
+still 756 7.1s
+bundle 4.5s
+bundle 5.2s
+bundle 5.2s
+still 786 7.7s
+still 786 7.2s
+still 786 7.5s
+still 803 7.7s
+still 803 7.5s
+still 803 7.5s
+bundle 4.9s
+bundle 5.1s
+bundle 5.3s
+still 418 7.6s
+still 418 7.9s
+still 418 7.6s
+still 438 7.7s
+still 438 8.1s
+still 438 8.0s
+still 692 7.1s
+still 692 7.0s
+still 692 6.9s
+still 709 7.1s
+still 709 7.5s
+still 709 7.3s
+bundle 4.9s
+bundle 5.1s
+bundle 5.2s
+still 739 6.9s
+still 739 7.2s
+still 739 7.8s
+still 756 7.1s
+still 756 7.2s
+still 756 7.0s
+bundle 4.7s
+bundle 5.0s
+bundle 5.0s
+still 786 7.0s
+still 786 8.0s
+still 786 8.0s
+still 803 7.6s
+still 803 7.5s
+still 803 7.5s
+bundle 5.1s
+bundle 5.3s
+bundle 5.3s
+still 418 7.6s
+still 418 7.6s
+still 418 7.9s
+still 438 7.6s
+still 438 7.4s
+still 438 8.1s
+still 692 6.8s
+still 692 6.9s
+still 692 7.0s
+still 709 7.0s
+still 709 7.0s
+still 709 6.8s
+bundle 5.0s
+bundle 5.3s
+bundle 5.3s
+still 739 7.8s
+still 739 7.3s
+still 739 8.0s
+still 756 7.5s
+still 756 7.8s
+still 756 7.4s
+bundle 4.3s
+bundle 5.1s
+bundle 5.1s
+still 786 7.7s
+still 786 7.4s
+still 786 7.9s
+still 803 8.3s
+still 803 7.9s
+still 803 7.5s
+bundle 4.3s
+bundle 5.0s
+bundle 5.1s
+still 418 7.9s
+still 418 7.8s
+still 418 7.8s
+still 438 8.8s
+still 438 8.1s
+still 438 8.3s
+still 692 7.8s
+still 692 7.7s
+still 692 7.6s
+still 709 7.6s
+still 709 8.1s
+still 709 8.1s
+bundle 5.4s
+bundle 5.5s
+bundle 5.5s
+still 739 7.8s
+still 739 8.2s
+still 739 8.3s
+still 756 8.4s
+still 756 8.4s
+still 756 8.5s
+bundle 5.4s
+bundle 5.4s
+bundle 5.5s
+still 786 7.5s
+still 786 7.8s
+still 786 8.0s
+still 803 8.2s
+still 803 8.2s
+still 803 8.2s
+bundle 5.2s
+bundle 5.5s
+bundle 5.6s
+still 418 7.3s
+still 418 8.4s
+still 418 8.8s
+still 438 8.1s
+still 438 7.7s
+still 438 8.3s
+still 692 7.0s
+still 692 7.0s
+still 692 7.2s
+still 709 7.3s
+still 709 7.4s
+still 709 6.8s
+bundle 4.8s
+bundle 5.3s
+bundle 5.4s
+still 739 8.0s
+still 739 7.1s
+still 739 8.4s
+still 756 7.8s
+still 756 7.8s
+still 756 7.5s
+bundle 5.4s
+bundle 5.6s
+bundle 5.7s
+still 786 7.6s
+still 786 8.5s
+still 786 8.5s
+still 803 8.0s
+still 803 8.1s
+still 803 8.1s
+bundle 5.2s
+bundle 5.3s
+bundle 5.4s
+still 418 7.8s
+still 418 7.6s
+still 418 8.0s
+still 438 7.6s
+still 438 8.1s
+still 438 8.1s
+still 692 7.9s
+still 692 7.6s
+still 692 8.0s
+still 709 8.3s
+still 709 8.0s
+still 709 8.1s
+bundle 5.5s
+bundle 5.6s
+bundle 5.6s
+still 739 7.8s
+still 739 8.3s
+still 739 8.2s
+still 756 7.9s
+still 756 7.8s
+still 756 7.7s
+bundle 4.6s
+bundle 5.2s
+bundle 5.3s
+still 786 7.9s
+still 786 7.8s
+still 786 8.1s
+still 803 8.2s
+still 803 8.0s
+still 803 8.0s
+bundle 4.9s
+bundle 5.4s
+bundle 5.3s
+still 418 7.9s
+still 418 7.5s
+still 418 8.3s
+still 438 7.6s
+still 438 7.8s
+still 438 8.0s
+still 692 7.7s
+still 692 7.7s
+still 692 7.6s
+still 709 7.5s
+still 709 7.9s
+still 709 7.4s
+bundle 5.0s
+bundle 5.2s
+bundle 5.3s
+still 739 7.8s
+still 739 8.0s
+still 739 8.0s
+still 756 7.7s
+still 756 7.7s
+still 756 7.9s
+bundle 5.5s
+bundle 5.5s
+bundle 5.6s
+still 786 8.0s
+still 786 8.1s
+still 786 8.2s
+still 803 8.5s
+still 803 8.3s
+still 803 8.4s
+bundle 4.9s
+bundle 5.3s
+bundle 5.4s
+still 418 7.5s
+still 418 8.1s
+still 418 8.4s
+still 438 8.2s
+still 438 7.6s
+still 438 8.3s
+still 692 7.7s
+still 692 8.1s
+still 692 8.3s
+still 709 8.3s
+still 709 8.1s
+still 709 8.1s
+bundle 5.7s
+bundle 5.8s
+bundle 5.8s
+still 739 7.9s
+still 739 8.3s
+still 739 8.4s
+still 756 7.7s
+still 756 8.0s
+still 756 8.4s
+bundle 4.9s
+bundle 5.5s
+bundle 5.6s
+still 786 8.8s
+still 786 8.3s
+still 786 8.9s
+still 803 8.1s
+still 803 8.3s
+still 803 8.9s
+bundle 5.6s
+bundle 5.7s
+bundle 5.6s
+still 418 7.6s
+still 418 7.8s
+still 418 7.9s
+still 438 7.9s
+still 438 8.2s
+still 438 8.0s
+still 692 7.6s
+still 692 7.9s
+still 692 8.1s
+still 709 8.0s
+still 709 7.7s
+still 709 7.9s
+bundle 5.4s
+bundle 5.7s
+bundle 5.8s
+still 739 7.9s
+still 739 8.2s
+still 739 8.6s
+still 756 8.6s
+still 756 8.3s
+still 756 8.4s
+bundle 5.6s
+bundle 5.7s
+bundle 5.8s
+still 786 8.1s
+still 786 8.5s
+still 786 8.7s
+still 803 8.5s
+still 803 8.4s
+still 803 8.5s
+bundle 5.5s
+bundle 5.6s
+bundle 5.7s
+still 418 7.7s
+still 418 8.6s
+still 418 8.6s
+still 438 8.1s
+still 438 8.5s
+still 438 8.7s
+still 692 9.0s
+still 692 7.3s
+still 692 8.0s
+still 709 8.3s
+still 709 8.4s
+still 709 8.8s
+bundle 5.1s
+bundle 5.6s
+bundle 5.6s
+still 739 9.0s
+still 739 8.3s
+still 739 8.3s
+still 756 8.0s
+still 756 8.4s
+still 756 8.7s
+bundle 5.6s
+bundle 5.8s
+bundle 5.8s
+still 786 7.9s
+still 786 8.2s
+still 786 8.4s
+still 803 9.1s
+still 803 8.6s
+still 803 8.5s
+[shot_search] baseline: 4 fails {'similar_shot': 3, 'repeated_shot': 1} (95 s, 11.2 s a still)
+[shot_search] world search skipped: TypeError: 'NoneType' object is not subscriptable
+[shot_search] {"skipped": "TypeError: 'NoneType' object is not subscriptable"}
+[budget] search done: 5623 s of 5760 s
+bundle 3.2s
+still 10 4.2s
+still 25 4.2s
+still 52 4.3s
+still 67 4.4s
+still 95 4.3s
+still 110 4.3s
+still 138 4.5s
+still 151 4.5s
+still 186 4.2s
+still 203 4.3s
+still 235 4.7s
+still 248 4.9s
+still 282 4.6s
+still 297 4.8s
+still 325 4.7s
+still 340 4.7s
+still 369 4.8s
+still 382 4.7s
+still 418 4.5s
+still 438 4.5s
+still 473 4.5s
+still 492 4.5s
+still 529 4.1s
+still 550 4.4s
+still 589 4.4s
+still 610 5.1s
+still 645 4.4s
+still 662 4.5s
+still 692 4.5s
+still 709 4.6s
+still 739 4.4s
+still 756 4.5s
+still 786 4.1s
+still 803 4.4s
+[budget] gate done: 5780 s of 5760 s
+[gate_plan] saved {"slug": "283-world-barbie-dolls", "props_sha256": "34a368b6c83c94051bf33950d2f0599db729e91dccbba7e064ba8e3cea9ed337", "shots": 17, "total": 822, "script_sha256": "cb92762ea70b2df56d932157855a310b5578d2db659a17677493a5970582e139"}
+[look] barbie: 0 like_other_short vs the ledger
+[post_checks] barbie: 0 fail(s) []
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 14,
+   "frame": 692,
+   "detail": "looks like shot 13: same size class, camera angle 22 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 15,
+   "frame": 739,
+   "detail": "looks like shot 13: same size class, camera angle 22 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 16,
+   "frame": 786,
+   "detail": "looks like shot 14: same size class, camera angle 20 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 418,
+   "detail": "looks like shot 6: SSIM 0.57 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": 30.3,
+  "hero_pct_median": 40.099999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 3,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.662,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}
