@@ -1,0 +1,136 @@
+planprobe 380 measurements 18.9s
+planprobe 544 measurements 24.1s
+planprobe 192 measurements 27.4s
+planprobe 192 measurements 27.4s
+planprobe 192 measurements 27.6s
+planprobe 192 measurements 28.0s
+planprobe 400 measurements 12.5s
+planprobe 384 measurements 17.8s
+planprobe 280 measurements 24.5s
+planprobe 280 measurements 24.3s
+planprobe 280 measurements 24.7s
+planprobe 280 measurements 24.9s
+planprobe 480 measurements 26.9s
+planprobe 576 measurements 20.6s
+planprobe 312 measurements 37.8s
+planprobe 312 measurements 36.6s
+planprobe 312 measurements 37.5s
+planprobe 312 measurements 38.4s
+planprobe 352 measurements 39.0s
+planprobe 352 measurements 39.5s
+planprobe 352 measurements 39.3s
+planprobe 352 measurements 39.8s
+planprobe 268 measurements 33.8s
+planprobe 264 measurements 34.9s
+planprobe 268 measurements 35.8s
+planprobe 268 measurements 36.0s
+planprobe 236 measurements 28.4s
+planprobe 236 measurements 29.3s
+planprobe 236 measurements 29.0s
+planprobe 236 measurements 29.5s
+planprobe 488 measurements 14.4s
+planprobe 160 measurements 19.2s
+planprobe 160 measurements 19.1s
+planprobe 160 measurements 19.6s
+planprobe 160 measurements 19.6s
+planprobe 196 measurements 17.8s
+planprobe 340 measurements 27.6s
+planprobe 160 measurements 34.4s
+planprobe 160 measurements 35.0s
+planprobe 160 measurements 35.2s
+planprobe 160 measurements 36.4s
+planprobe 384 measurements 30.5s
+planprobe 256 measurements 19.2s
+planprobe 256 measurements 19.5s
+planprobe 160 measurements 10.3s
+planprobe 160 measurements 22.0s
+planprobe 160 measurements 22.2s
+planprobe 160 measurements 22.7s
+planprobe 160 measurements 22.4s
+planprobe 144 measurements 10.2s
+planprobe 256 measurements 10.5s
+planprobe 520 measurements 15.2s
+planprobe 512 measurements 13.9s
+planprobe 516 measurements 14.3s
+planprobe 332 measurements 11.7s
+planprobe 96 measurements 7.9s
+planprobe 160 measurements 9.2s
+planprobe 320 measurements 11.4s
+planprobe 352 measurements 12.2s
+planprobe 384 measurements 15.6s
+planprobe 144 measurements 9.3s
+planprobe 148 measurements 9.1s
+planprobe 128 measurements 7.7s
+planprobe 124 measurements 7.6s
+planprobe 100 measurements 8.6s
+planprobe 204 measurements 10.2s
+planprobe 396 measurements 13.2s
+planprobe 128 measurements 14.8s
+planprobe 256 measurements 18.0s
+[world_plan] run 1: measuring 95 candidate(s)
+[world_plan] act phase per line {0: 0.0, 1: 0.0, 2: 0.0, 3: 0.0, 4: 0.0, 5: 0.0} (work-rule fails {line, phase}: {(0, 0.0): 0, (1, 0.0): 0, (2, 0.0): 0, (3, 0.0): 0, (4, 0.0): 4, (5, 0.0): 2})
+[world_plan] run 2: measuring 136 candidate(s)
+[world_plan] run 3: measuring 192 candidate(s)
+[world_plan] run 4: measuring 100 candidate(s)
+[world_plan] shot 0 (line 0, thing:factory): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 0: camera distance ladder [(0.5, 0, 6), (0.57, 0, 6), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 6), (1.0, 0, 6), (1.03, 0, 6), (1.06, 0, 6), (1.1, 0, 6), (1.14, 0, 6), (1.22, 0, 6), (1.32, 0, 6), (1.45, 0, 6), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 96 candidate(s)
+[world_plan] run 6: measuring 280 candidate(s)
+[world_plan] shot 3 (line 1, thing:yacht): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 1: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 6), (0.88, 0, 6), (0.92, 0, 6), (0.95, 0, 6), (0.98, 0, 6), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] shot 5 (line 2, line): no camera frames the wide (payoff_cropped,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 2: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] shot 7 (line 3, thing:truck): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 7: measuring 120 candidate(s)
+[world_plan] run 8: measuring 144 candidate(s)
+[world_plan] run 9: measuring 312 candidate(s)
+[world_plan] run 10: measuring 352 candidate(s)
+[world_plan] run 11: measuring 267 candidate(s)
+[world_plan] run 12: measuring 236 candidate(s)
+[world_plan] run 13: measuring 122 candidate(s)
+[world_plan] run 14: measuring 160 candidate(s)
+[world_plan] shot 13 (line 5, thing:phone): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 5: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 6), (1.1, 0, 6), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 4)] -> x1.0
+[world_plan] run 15: measuring 49 candidate(s)
+[world_plan] run 16: measuring 85 candidate(s)
+[world_plan] run 17: measuring 160 candidate(s)
+[world_plan] run 18: measuring 96 candidate(s)
+[world_plan] run 19: measuring 64 candidate(s)
+[world_plan] run 20: measuring 64 candidate(s)
+[world_plan] run 21: measuring 40 candidate(s)
+[world_plan] run 22: measuring 160 candidate(s)
+[world_plan] line 4: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 10), (0.8, 0, 10), (0.84, 0, 10), (0.88, 0, 10), (0.92, 0, 10), (0.95, 0, 10), (0.98, 0, 10), (1.0, 0, 10), (1.03, 0, 10), (1.06, 0, 10), (1.1, 0, 10), (1.14, 0, 10), (1.22, 0, 10), (1.32, 0, 10), (1.45, 0, 10), (1.6, 0, 10)] -> x0.72
+[world_plan] run 23: measuring 36 candidate(s)
+[world_plan] run 24: measuring 64 candidate(s)
+[world_plan] run 25: measuring 130 candidate(s)
+[world_plan] run 26: measuring 128 candidate(s)
+[world_plan] run 27: measuring 129 candidate(s)
+[world_plan] run 28: measuring 83 candidate(s)
+[world_plan] shot 10 (line 4, earth): no camera frames the wide (back_view,wide_unreadable): it becomes an act shot
+[world_plan] run 29: measuring 24 candidate(s)
+[world_plan] run 30: measuring 40 candidate(s)
+[world_plan] run 31: measuring 80 candidate(s)
+[world_plan] run 32: measuring 88 candidate(s)
+[world_plan] run 33: measuring 96 candidate(s)
+[world_plan] run 34: measuring 36 candidate(s)
+[world_plan] run 35: measuring 37 candidate(s)
+[world_plan] run 36: measuring 32 candidate(s)
+[world_plan] run 37: measuring 31 candidate(s)
+[world_plan] line 4: no composition passes at the best act phase, trying 1.8
+[world_plan] run 38: measuring 25 candidate(s)
+[world_plan] run 39: measuring 51 candidate(s)
+[world_plan] run 40: measuring 99 candidate(s)
+[world_plan] shot 16 (line 5, thing:phone): no camera frames the wide (payoff_small): it becomes an act shot
+[world_plan] run 41: measuring 32 candidate(s)
+[world_plan] run 42: measuring 64 candidate(s)
+[world_plan] {"ok": false, "runs": 42, "unsolvable": [{"part": 15, "shot": 15, "kind": "act", "line": 5, "pic": "thing:phone", "rules": ["similar_shot"], "tried": 47}, {"part": 10, "shot": 10, "kind": "act", "line": 4, "pic": "earth", "rules": ["out_of_runs"], "tried": 0}, {"part": 11, "shot": 11, "kind": "act", "line": 4, "pic": "earth", "rules": ["out_of_runs"], "tried": 0}, {"part": 12, "shot": 12, "kind": "act", "line": 4, "pic": "earth", "rules": ["out_of_runs"], "tried": 0}, {"part": 16, "shot": 16, "kind": "act", "line": 5, "pic": "thing:phone", "rules": ["out_of_runs"], "tried": 0}], "phase": {"0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0, "4": 1.8, "5": 0.0}}
+[budget] plan done: 1061 s of 5760 s
+bundle 9.4s
+bundle 9.7s
+bundle 9.9s
+bundle 10.4s
+still 12 13.6s
+still 79 14.9s
+still 30 15.0s
+still 62 

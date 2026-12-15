@@ -1,0 +1,42 @@
+{
+ "reels": [
+  {
+   "name": "billy",
+   "props": "ci/gate_props/billy.json",
+   "voice": "281"
+  },
+  {
+   "name": "barbie",
+   "props": "ci/gate_props/barbie.json",
+   "voice": "283"
+  },
+  {
+   "name": "bigmac",
+   "props": "ci/gate_props/bigmac.json",
+   "voice": "284"
+  },
+  {
+   "name": "maersk",
+   "props": "ci/gate_props/maersk.json",
+   "voice": "285"
+  },
+  {
+   "name": "rubiks",
+   "props": "ci/gate_props/rubiks.json",
+   "voice": "280"
+  },
+  {
+   "name": "spam",
+   "props": "ci/gate_props/spam.json",
+   "voice": "282"
+  }
+ ],
+ "prefix": "gate_out/g_",
+ "frames": "auto",
+ "rounds": 0,
+ "quick": false,
+ "plan": true,
+ "search": true,
+ "budget_min": 88,
+ "hard_min": 100
+}
