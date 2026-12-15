@@ -246,3 +246,16 @@ def test_round9_scale_order_reference_is_on_the_same_depth_and_orbit_wide_is_nev
     assert "scale_order" not in rules(mk(0.39, 0.644))      # same depth: x0.61, the real ratio
     src = open(q.__file__, encoding="utf-8").read()
     assert 'lines[q["line"]].get("orbit")' in src
+
+
+def test_world_camera_keeps_hero_below_caption_and_clear_of_rig_boxes():
+    """Dec 15 (barbie 49201764460 caption_over_hero shot 7; barbie 49190809011 / spam occlusion): the act camera of worldpic.ts knows the caption pill and the gate's screen-box occluder rule (the TS has no unit runner: pin the contract)"""
+    import pathlib, re
+    src = (pathlib.Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
+    # the fit window: top = the caption's lower edge, the lens looks above the union so the hero stands below the pill; no caption = the old +-0.92
+    assert "capLayout(ln.label).rect[1]" in src and "pt.y > 0 ? pt.y / capTop : -pt.y / 0.92" in src and "uc.y + capLift * dd" in src
+    # the swing is judged by the head rays AND the probe's occluder rule (8% of the frame, nearer than him, overlapping his box)
+    assert "const cost = (fr: V3): number => hitsOf(fr) + 3 * boxOcc(fr, look)" in src and "/ 4 >= 0.08" in src
+    assert len(re.findall(r"cost\(", src)) >= 2
+    # the gate rule the camera mirrors
+    assert "OCCLUDER_AREA = 0.08" in (pathlib.Path(__file__).resolve().parent.parent / "pipeline/quality_gates.py").read_text(encoding="utf-8")

@@ -801,7 +801,7 @@ const makeCore = (w: WorldFull): Core => {
         const tx = 0.9 * lat * Math.cos(ph), tz = -0.9 * lat * Math.sin(ph); from = [from[0] + tx, from[1], from[2] + tz]; look = [look[0] + tx, look[1], look[2] + tz]; }
       // round 11 (hero_off_frame / face_cut): a bent / reaching hero's head leans ~3 units out of his root and the thing he works on stands beside him: fit the camera to the UNION of the hero's whole path over this act window, his lean and the objects within his reach (10% margin),
       // from the same side and height; the framing is kept as is when it already holds all of that (and then keeps following him)
-      let fitted = false, fitWorst: (fr: V3, lk: V3) => number = () => 0;      // Dec 11 (w10): the fit's own margin check, kept for the swing below (a swung / nearer lens must still hold the head inside the frame)
+      let heroPts: THREE.Vector3[] = [], fitted = false, fitWorst: (fr: V3, lk: V3) => number = () => 0;      // Dec 11 (w10): the fit's own margin check, kept for the swing below (a swung / nearer lens must still hold the head inside the frame)
       { const pts: THREE.Vector3[] = [], tl0 = (part.a - ln.a) / 30; stn.grp.updateMatrixWorld(true);
         for (let k = 0; k <= 8; k++) { const tk = tl0 + (part.n / 30) * k / 8, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), X = c.x + hh.pos[0], Y = c.y + hh.pos[1], Z = c.z + hh.pos[2];
           pts.push(new THREE.Vector3(X, Y, Z), new THREE.Vector3(X, Y + 5.5, Z));      // Dec 11 w18 (redbull w17 shot 8 head_edge: head circle edge at 0.94): the head circle is R = 0.42 x 2.9 = 1.22 round a centre ~4.3 up, so the top is at 5.5 and the sides at +-1.5 (lean included), not 5.0 / +-1.1
@@ -809,12 +809,16 @@ const makeCore = (w: WorldFull): Core => {
           if (hh.pose === "pickup" || hh.pose === "place") { const lf = Math.max(3.0, leanFwd(hh) + 0.4), LX = X + Math.sin(hh.face) * lf, LZ = Z + Math.cos(hh.face) * lf;      // Dec 11 w26: the bent head is a whole circle (centre, both sides, top), not one point
             pts.push(new THREE.Vector3(LX, Y + 3.2, LZ), new THREE.Vector3(LX, Y + 4.8, LZ)); for (const sx of [-1.5, 1.5]) pts.push(new THREE.Vector3(LX + Math.cos(ph) * sx, Y + 3.4, LZ - Math.sin(ph) * sx)); } }
         const hbb = new THREE.Box3().setFromPoints(pts);
-        const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), worst = (fr: V3, lk: V3) => { cam.position.set(...fr); cam.lookAt(...lk); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); let mx = 0, my = 0; for (const q of pts) { pt.copy(q).project(cam); mx = Math.max(mx, Math.abs(pt.x)); my = Math.max(my, Math.abs(pt.y)); } return Math.max(mx / 0.88, my / 0.92); };
+        heroPts = pts;
+        // Dec 15 (caption_over_hero, barbie 49201764460 shot 7: the 3-line caption "ABOUT 290,000 KM" fills the frame down to y 0.26 and the head stood at 0.54 at ALL 68 compositions: the pill is a fixed 2D overlay, nothing in the camera knew it): the vertical window the hero (his whole path) must stay in is
+        // [-0.92, capTop]: the caption's lower edge less a margin when this line shows a caption (the gate: the hero box must not stand in the caption rect), else the old +-0.92. The fit centres the union in that window (the lens looks above it), so he stands BELOW the pill and not smaller
+        const capR = ln.label ? capLayout(ln.label).rect[1] : 9, capTop = capR < 0.9 ? Math.max(0.02, capR - 0.03) : 0.92, capLift = (0.92 - capTop) / 2 * Math.tan(22 * PI / 180);
+        const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), worst = (fr: V3, lk: V3) => { cam.position.set(...fr); cam.lookAt(...lk); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); let mx = 0, my = 0; for (const q of pts) { pt.copy(q).project(cam); mx = Math.max(mx, Math.abs(pt.x)); my = Math.max(my, pt.y > 0 ? pt.y / capTop : -pt.y / 0.92); } return Math.max(mx / 0.88, my); };
         fitWorst = worst;
         if (worst(from, look) > 1) {
           const ub = new THREE.Box3().setFromPoints(pts), uc = ub.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(from[0] - H[0], from[1] - H[1], from[2] - H[2]).normalize(), d0 = d;
           let dd = d0, fr: V3 = from, lk: V3 = look;
-          for (let it = 0; it < 10; it++) { lk = [uc.x, uc.y, uc.z]; fr = [uc.x + dir.x * dd, uc.y + dir.y * dd, uc.z + dir.z * dd]; const m = worst(fr, lk); if (m <= 1 && it > 0) break; dd = Math.min(d0 * 1.4, dd * clamp(m, 0.8, 1.6)); }      // Dec 12 w38 (crayola / heinz / hersheys w37: head_edge + face_cut at ALL 83-112 compositions, the fit stopped at +10% distance with the head still at 1.08): a walk that needs more room takes up to +40% (he stays >= 28% of the frame)
+          for (let it = 0; it < 10; it++) { lk = [uc.x, uc.y + capLift * dd, uc.z]; fr = [uc.x + dir.x * dd, uc.y + dir.y * dd, uc.z + dir.z * dd]; const m = worst(fr, lk); if (m <= 1 && it > 0) break; dd = Math.min(d0 * 1.4, dd * clamp(m, 0.8, 1.6)); }      // Dec 12 w38 (crayola / heinz / hersheys w37: head_edge + face_cut at ALL 83-112 compositions, the fit stopped at +10% distance with the head still at 1.08): a walk that needs more room takes up to +40% (he stays >= 28% of the frame)
           from = fr; look = lk; fitted = true;
         } }
       // round 11 (face_covered): nothing may stand between the lens and his head. A rig object (the truck's box, a stack, a wall) on the ray hides the face; the CAMERA swings round the look point (smallest angle first, then a nearer lens) until the five head rays are clear.
@@ -832,14 +836,31 @@ const makeCore = (w: WorldFull): Core => {
               if (rc.intersectObjects(occ, true).some((x) => !x.object.userData.noOcc && !x.object.userData.bill && (x.object as THREE.Mesh).isMesh && !isIn(x.object, stn.hero.root) && !isIn(x.object, stn.carry))) blocked++; }
             worst = Math.max(worst, blocked); }
           return worst; };
-        const hit0 = occ.length ? hitsOf(from) : 0;
+        // Dec 15 (occlusion, barbie 49190809011 shot 8 / spam shot 15: a BoxGeometry rig piece 12-17 m from the lens covered 8-11% of the frame over the hero at every swing the head rays accepted: five thin rays pass between boxes the gate's SCREEN rule still counts): the swing is also judged by the
+        // probe's own occluder rule (probe.ts: a visible mesh of a rig size, nearer than him and wholly in front of his far side, whose screen box covers > 8% of the frame and overlaps his box). boxOcc = 1 when any such mesh stands in front of the hero's whole path box at this lens
+        const heroBox = new THREE.Box3().setFromPoints(heroPts), cands: THREE.Mesh[] = [], bcam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), bv = new THREE.Vector3();
+        stn.grp.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || isIn(o, stn.hero.root) || isIn(o, stn.carry) || !o.visible || m.userData.noOcc || m.userData.label || m.userData.bill || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return;
+          const mat = m.material as THREE.Material | undefined; if (mat && mat.transparent && mat.opacity < 0.5) return; cands.push(m); });
+        const boxes = cands.map((m) => new THREE.Box3().setFromObject(m)).map((bb) => ({ bb, sz: bb.getSize(new THREE.Vector3()), ctr: bb.getCenter(new THREE.Vector3()) })).filter((x) => !x.bb.isEmpty() && Math.max(x.sz.x, x.sz.y, x.sz.z) <= 6.0 && x.bb.max.y >= heroBox.min.y + 0.35);
+        const ndc = (bb: THREE.Box3) => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = true; for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) { bv.set(X, Y, Z); const cz = bv.clone().applyMatrix4(bcam.matrixWorldInverse).z; if (cz > -0.1) front = false; bv.project(bcam); x0 = Math.min(x0, bv.x); x1 = Math.max(x1, bv.x); y0 = Math.min(y0, bv.y); y1 = Math.max(y1, bv.y); } return { x0, x1, y0, y1, front }; };
+        const boxOcc = (fr: V3, lk: V3): number => {
+          bcam.position.set(...fr); bcam.lookAt(...lk); bcam.updateMatrixWorld(true); bcam.updateProjectionMatrix();
+          const hb = ndc(heroBox), hd = bcam.position.distanceTo(heroBox.getCenter(bv.clone()));
+          for (const x of boxes) { if (bcam.position.distanceTo(x.ctr) >= hd - 0.2) continue;
+            let far = 0; for (const X of [x.bb.min.x, x.bb.max.x]) for (const Y of [x.bb.min.y, x.bb.max.y]) for (const Z of [x.bb.min.z, x.bb.max.z]) far = Math.max(far, bcam.position.distanceTo(bv.set(X, Y, Z))); if (far > hd + 0.3) continue;
+            const n = ndc(x.bb); if (!n.front) continue;
+            const w = Math.max(0, Math.min(1, n.x1) - Math.max(-1, n.x0)), hh2 = Math.max(0, Math.min(1, n.y1) - Math.max(-1, n.y0));
+            if ((w * hh2) / 4 >= 0.08 && n.x0 < hb.x1 && n.x1 > hb.x0 && n.y0 < hb.y1 && n.y1 > hb.y0) return 1; }
+          return 0; };
+        const cost = (fr: V3): number => hitsOf(fr) + 3 * boxOcc(fr, look);
+        const hit0 = occ.length ? cost(from) : 0;
         if (hit0 >= 2) {
           const px = look[0], pz = look[2]; let best2: V3 | null = null, bestH = hit0;
           swing: for (const sc of [1, 0.75, 0.55]) for (const dl of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.5, -1.5, 2.0, -2.0]) {
             const ca = Math.cos(dl), sa = Math.sin(dl), vx = (from[0] - px) * sc, vz = (from[2] - pz) * sc, cand: V3 = [px + vx * ca + vz * sa, from[1], pz - vx * sa + vz * ca];
             if (Math.abs(wrapA(Math.atan2(cand[0] - px, cand[2] - pz) - h.face)) > 0.85) continue;
             if (fitWorst(cand, look) > 1) continue;      // Dec 11 (w10, redbull ringearth shot 2: face_cut + head_edge at all 95 compositions): the swing (and its nearer lens, scale 0.75 / 0.55) is never judged by the fit, so a lens swung round the look point lost the margin the fit had made: a swing must still hold the head, his path and his lean inside the frame      // Dec 11 (w8, redbull ringearth shot 15: the swing round the look point went up to 115 degrees and put the lens BEHIND him, back_view 168 deg): a swing never leaves the front half (within 49 degrees of his facing at THIS frame, the head turns ~10 more)
-            const hc = hitsOf(cand); if (hc < bestH) { best2 = cand; bestH = hc; } if (hc === 0) break swing; }      // no swing clears every moment: the one with the fewest blocked rays (never worse than the camera as it was)
+            const hc = cost(cand); if (hc < bestH) { best2 = cand; bestH = hc; } if (hc === 0) break swing; }      // no swing clears every moment: the one with the fewest blocked rays (never worse than the camera as it was)
           if (best2) from = best2; }
       }
     }
