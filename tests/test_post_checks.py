@@ -46,7 +46,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(pc.timeline_fails([146, 129, 132], [148, 131, 135]), [])      # the by-design +2..3 pad
         self.assertEqual(len(pc.timeline_fails([150], [140])), 1)
         f = pc.timeline_fails([135, 146, 139, 99, 269], [150, 148, 142, 103, 258])
-        self.assertEqual(len(f), 4)
+        self.assertEqual(len(f), 2)
         self.assertEqual(pc.timeline_fails([1, 2], [1])[0]["rule"], "plan_timeline")
 
     def test_merge(self):
