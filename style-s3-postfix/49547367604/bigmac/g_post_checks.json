@@ -1,0 +1,45 @@
+{
+ "id": "284",
+ "fails": [
+  {
+   "rule": "plan_timeline",
+   "detail": "scene 0: 117 frames in the render, 120 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  },
+  {
+   "rule": "plan_timeline",
+   "detail": "scene 2: 108 frames in the render, 111 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  },
+  {
+   "rule": "plan_timeline",
+   "detail": "scene 3: 125 frames in the render, 128 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  },
+  {
+   "rule": "plan_timeline",
+   "detail": "scene 4: 130 frames in the render, 133 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  }
+ ],
+ "scenes_real": [
+  117,
+  194,
+  108,
+  125,
+  130,
+  213
+ ],
+ "total_real": 887,
+ "longest_breath": 6.12,
+ "audio_issues": [
+  "one-breath run of 6.1s at 4.0s (max 6s) \u2014 add a comma/period or split the line",
+  "scene 4: 'you' at 15.4s is only 20ms \u2014 may be garbled"
+ ],
+ "scenes_plan": [
+  120,
+  196,
+  111,
+  128,
+  133,
+  215
+ ],
+ "total_plan": 903,
+ "ok": false
+}
