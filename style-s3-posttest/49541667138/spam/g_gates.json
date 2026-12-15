@@ -1,0 +1,238 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "body_covered",
+   "shot": 14,
+   "frame": 720,
+   "detail": "44% of his body is hidden behind BoxGeometry (> 15%)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 720,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.145,
+    "dist": 11.28
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 720,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.145,
+    "dist": 11.28
+   }
+  },
+  {
+   "rule": "body_covered",
+   "shot": 14,
+   "frame": 738,
+   "detail": "39% of his body is hidden behind BoxGeometry (> 15%)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 738,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.145,
+    "dist": 11.28
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 738,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.145,
+    "dist": 11.28
+   }
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 720,
+   "detail": "same framing as shot 13 (line 4)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 13,
+   "frame": 667,
+   "detail": "looks like shot 11: same size class, camera angle 21 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 14,
+   "frame": 720,
+   "detail": "looks like shot 12: same size class, camera angle 18 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "vignette",
+   "shot": 12,
+   "frame": 614,
+   "detail": "corners 84 vs centre 120"
+  },
+  {
+   "rule": "vignette",
+   "shot": 12,
+   "frame": 632,
+   "detail": "corners 84 vs centre 119"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 3,
+   "frame": 169,
+   "detail": "looks like shot 1: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 207,
+   "detail": "looks like shot 2: SSIM 0.55 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 247,
+   "detail": "looks like shot 1: SSIM 0.50 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 297,
+   "detail": "looks like shot 4: SSIM 0.52 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 414,
+   "detail": "looks like shot 2: SSIM 0.55 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 511,
+   "detail": "looks like shot 3: SSIM 0.66 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 667,
+   "detail": "looks like shot 11: SSIM 0.76 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 720,
+   "detail": "looks like shot 13: SSIM 0.53 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 41.95,
+  "small_shots": [],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 2,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 2,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.435,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.22,
+   0
+  ],
+  "2": [
+   0.18,
+   1
+  ],
+  "3": [
+   0.48,
+   1
+  ],
+  "4": [
+   0.55,
+   2
+  ],
+  "5": [
+   0.67,
+   3
+  ],
+  "6": [
+   0.52,
+   4
+  ],
+  "7": [
+   0.42,
+   0
+  ],
+  "8": [
+   0.55,
+   2
+  ],
+  "9": [
+   0.44,
+   3
+  ],
+  "10": [
+   0.66,
+   3
+  ],
+  "11": [
+   0.12,
+   0
+  ],
+  "12": [
+   0.13,
+   11
+  ],
+  "13": [
+   0.76,
+   11
+  ],
+  "14": [
+   0.53,
+   13
+  ]
+ },
+ "round": 0,
+ "quick": false
+}
