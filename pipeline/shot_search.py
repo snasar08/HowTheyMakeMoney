@@ -425,7 +425,7 @@ def _lines_groups(todo: list, reel: Reel) -> list:
     return groups
 
 
-SEARCH_ROUNDS_TIMED = 40      # Dec 13 w54 (cloud 49090896817: skittles shot 5 / tabasco shot 11 stayed repeats, "rounds": 10 = the old cap, search ended at 1608 / 1911 s of a 2580 s deadline, 37 candidates judged): under a deadline the clock ends the search; the round count is only a runaway guard
+SEARCH_ROUNDS_TIMED = 150      # Dec 13 w54 (cloud 49090896817: skittles shot 5 / tabasco shot 11 stayed repeats, "rounds": 10 = the old cap, search ended at 1608 / 1911 s of a 2580 s deadline, 37 candidates judged): under a deadline the clock ends the search; the round count is only a runaway guard      # Dec 14 (postfix billy 49424188102: 40 rounds hit at 1865 s of 5000 s, shot 10 still open, 3 candidates a round): raised, the deadline ends the search
 
 
 def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, render=None, cache_dir=None, scale: str | None = None, slots: int | None = None, deadline: float | None = None, log=print) -> dict:
