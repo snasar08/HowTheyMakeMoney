@@ -1,0 +1,34 @@
+[render] Blender frames: 845/845
+[render] 3D on: llvmpipe (LLVM 22.1.2, 256 bits)
+::notice::[render] repeat check:0 near-copies, 0 reused pictures
+[world_post] rendered 281-world-ikea-billy.mp4: 28.14s, 24428277 bytes
+::warning title=281-world-ikea-billy audio::scene 3: 'Picture' at 10.8s is only 0ms — may be garbled
+[render] Blender frames: 845/845
+[toon] director: script, 5 sentences
+::notice title=281-world-ikea-billy eyes::score 8/10 (gemini-3.1-flash-lite); fix: Replace the 'Tall or wide?' caption with text that aligns with the narration and add a visual element (like a factory or warehouse) during the 1979 segment to keep the viewer engaged.
+::warning title=281-world-ikea-billy eyes::The caption '1979' appears on screen for too long (frames 700-749) without a visual change
+::warning title=281-world-ikea-billy eyes::The caption 'Tall or wide?' is confusingly placed and doesn't match the narration
+::warning title=281-world-ikea-billy eyes::The visual transition at frame 316-317 is slightly jarring due to the sudden jump in the number count
+::notice title=281-world-ikea-billy frames::{"frames": 845, "blank_frames": 0, "longest_frozen_s": 0.2}
+::warning::281-world-ikea-billy scene scan: shot 1 @56: only 9 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 9 @406: only 6 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 10 @412: only 5 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 11 @420: jump inside shot (22) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 11 @423: jump inside shot (20) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 11 @426: jump inside shot (19) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 11 @429: jump inside shot (17) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 12 @463: jump inside shot (15) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 12 @465: jump inside shot (13) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 15 @580: jump inside shot (20) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @678: jump inside shot (12) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @679: jump inside shot (15) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @685: jump inside shot (15) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 18 @740: jump inside shot (26) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 18 @743: jump inside shot (26) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 18 @746: jump inside shot (27) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 18 @749: jump inside shot (26) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 18 @752: jump inside shot (27) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 19 @835: jump inside shot (15) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 19 @836: jump inside shot (13) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 19 @837: jump inside shot (9) - something teleports?
+::error title=281-world-ikea-billy blocked::not posted - guard_frames: short shot: 13 frames at 15.1s (frame 453-465)

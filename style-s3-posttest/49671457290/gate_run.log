@@ -1,0 +1,85 @@
+bundle 3.3s
+still 14 4.3s
+still 33 4.8s
+still 69 4.3s
+still 89 4.0s
+still 124 4.5s
+still 143 5.2s
+still 178 3.9s
+still 196 4.5s
+still 229 4.4s
+still 247 4.3s
+still 280 4.3s
+still 296 5.2s
+still 331 4.6s
+still 349 4.3s
+still 382 4.6s
+still 400 4.5s
+still 433 4.7s
+still 449 5.0s
+still 486 4.2s
+still 506 4.2s
+still 544 4.5s
+still 564 4.6s
+still 601 5.1s
+still 620 5.0s
+still 655 5.5s
+still 673 5.1s
+still 708 4.4s
+still 726 4.4s
+still 761 5.1s
+still 780 5.2s
+still 815 5.2s
+still 834 5.3s
+[budget] gate done: 154 s of 2348 s
+[gate_plan] saved {"slug": "281-world-ikea-billy", "props_sha256": "e34ae06f51e0ba3a64d0cbf0db87cc0917c9d3c7d75bb685f1ae76b7f5bcc1d1", "shots": 16, "total": 856, "script_sha256": "6d74e890e955ca2c101ce9d850c58809ad6251009e4b7c0e49baddb1ead50445"}
+[look] 281-world-ikea-billy: 0 like_other_short vs the ledger
+[post_checks] 281-world-ikea-billy: 0 fail(s) []
+{
+ "ok": true,
+ "quick": false,
+ "stills": 32,
+ "fails": [],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 25.9,
+  "hero_pct_median": 38.05,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.454,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}
