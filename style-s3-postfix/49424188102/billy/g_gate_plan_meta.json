@@ -1,0 +1,34 @@
+{
+ "slug": "281-world-ikea-billy",
+ "props_sha256": "3e07bbb4ff3dca998d77dcee1faa5e780f51273b8a7f0b0eabe77d7c4cc09d25",
+ "shots": 14,
+ "total": 737,
+ "timing": [
+  [
+   0,
+   0,
+   142
+  ],
+  [
+   1,
+   142,
+   129
+  ],
+  [
+   2,
+   271,
+   112
+  ],
+  [
+   3,
+   383,
+   104
+  ],
+  [
+   4,
+   487,
+   250
+  ]
+ ],
+ "script_sha256": "6d74e890e955ca2c101ce9d850c58809ad6251009e4b7c0e49baddb1ead50445"
+}
