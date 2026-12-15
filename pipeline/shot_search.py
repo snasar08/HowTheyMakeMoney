@@ -327,6 +327,8 @@ def spread(ranked: list, avoid: list, k: int) -> list:
     if avoid:      # Dec 11 (w28, from HANDS H17): the camera HEIGHT separates look-alikes (>= 12 degrees apart never repeated, < 9 did); every one of the 5 w27 repeats stood 0.3-7 degrees from its twin. Cameras 12+ degrees from ALL the shots it looks like come first
         apart = [c for c in pool if all(wf.el_apart(c, a) for a in avoid)]
         pool = apart + [c for c in pool if c not in apart]
+        sizes = {a.get("size") for a in avoid}      # Dec 15 (postfix 49570042882: repeated / similar shots dominated after the retime): a repeat jumps the SIZE class (near / mid / far) of the shots it looks like first, within each group; the sort is stable
+        pool = sorted(pool, key=lambda c: (c not in apart, c.get("size") in sizes))
     out, seen = [], set()
     for c in pool:
         cell = (c["h"], c["pos"])
@@ -436,6 +438,29 @@ def search_seed(props: dict) -> int:
     return int(hashlib.sha1(key.encode("utf-8")).hexdigest()[:8], 16)
 
 
+def part_key(full: dict, pi: int) -> dict:
+    """Dec 15 (postfix 49570042882: the 0.16 s breath gaps retimed every scene, part numbers and frame ranges moved): a pick is keyed by the LINE and the part's place inside the line, which a timing change does not move"""
+    parts = full["parts"]
+    ln = parts[pi].get("line")
+    return {"line": ln, "nth": sum(1 for q in parts[:pi] if q.get("line") == ln), "kind": parts[pi].get("kind")}
+
+
+def picks_to_parts(full: dict, picks: list) -> dict:
+    """{part index: pick} for earlier picks: by (line, nth) when the pick has them, else by the old part index; a pick whose line / place is gone is dropped"""
+    parts, out = full["parts"], {}
+    for x in picks or []:
+        if x.get("line") is not None and x.get("nth") is not None:
+            idx = [pi for pi, q in enumerate(parts) if q.get("line") == x["line"]]
+            pi = idx[int(x["nth"])] if int(x["nth"]) < len(idx) else None
+            if pi is not None and x.get("kind") and parts[pi].get("kind") != x["kind"] and x["pick"].get("kind") != "act":
+                pi = None      # that place is another kind of shot now (a wide / an act): the pick no longer fits
+        else:
+            pi = int(x["part"]) if 0 <= int(x.get("part", -1)) < len(parts) else None
+        if pi is not None and (parts[pi].get("comp") or not x["pick"].get("comp")):
+            out[pi] = x["pick"]
+    return out
+
+
 def plan_score(v: dict) -> tuple:
     """the whole-reel rank of a plan: fewer fails, then fewer failing shots (lower = better)"""
     return (len(v["fails"]), len({x.get("shot") for x in v["fails"]}))
@@ -468,10 +493,10 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
         base = fails_of(v)
         rep: dict = {"baseline": _count(v), "accepted": [], "unresolved": [], "rounds": 0, "scale": scale}
         log(f"[shot_search] baseline: {len(v['fails'])} fails {rep['baseline']} ({stats['sec'] / max(1, slots):.0f} s, {per_frame(stats):.1f} s a still)")
-        best = (plan_score(v), copy.deepcopy(reel.props))      # Dec 15: the best plan found so far (whole-reel fails); the search ends with it
+        best_plan = (plan_score(v), copy.deepcopy(reel.props))      # Dec 15: the best plan found so far (whole-reel fails); the search ends with it
         if picks:
             try:
-                asg = {int(x["part"]): x["pick"] for x in picks if 0 <= int(x["part"]) < len(reel.full["parts"])}
+                asg = picks_to_parts(reel.full, picks)
                 pw = apply(reel.props, asg)
                 fw = sorted({f for pi_ in asg for i_ in range(len(reel.shots)) if reel.part(i_) == pi_ for f in reel.scope(i_)})
                 keep_by, keep_st, keep_props = dict(reel.by), dict(reel.stamp), reel.props
@@ -483,9 +508,9 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
                     vw0 = reel.verdict()
                     if plan_score(vw0) < plan_score(v):
                         v = vw0
-                        best = (plan_score(v), copy.deepcopy(reel.props))
-                        rep["warm"] = {"picks": len(asg), "fails": best[0][0]}
-                        log(f"[shot_search] warm start: {len(asg)} earlier picks -> {best[0][0]} fails")
+                        best_plan = (plan_score(v), copy.deepcopy(reel.props))
+                        rep["warm"] = {"picks": len(asg), "fails": best_plan[0][0]}
+                        log(f"[shot_search] warm start: {len(asg)} earlier picks -> {best_plan[0][0]} fails")
                     else:
                         reel.props = keep_props
                         reel.full, reel.shots = wp.share(keep_props), keep_props["ah"]["shots"]
@@ -596,9 +621,9 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
                         reel.put(d, probes, [f for f in reel.scope(i) if any(p.get("f") == f for p in probes)])
                         v = reel.verdict()
                         took += 1
-                        rep["accepted"].append({"shot": i, "part": reel.part(i), "pick": c, "fails": f"{cur_total}->{len(v['fails'])}", "was": by.get(i, [])})
-                        if plan_score(v) < best[0]:
-                            best = (plan_score(v), copy.deepcopy(reel.props))
+                        rep["accepted"].append({"shot": i, "part": reel.part(i), **part_key(reel.full, reel.part(i)), "pick": c, "fails": f"{cur_total}->{len(v['fails'])}", "was": by.get(i, [])})
+                        if plan_score(v) < best_plan[0]:
+                            best_plan = (plan_score(v), copy.deepcopy(reel.props))
                         log(f"[shot_search] round {rnd}: shot {i} takes {json.dumps(c)} ({cur_total} -> {len(v['fails'])} fails)")
                 if rep.get("stopped"):
                     break
@@ -606,8 +631,8 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
                 break
             if not took and rnd >= 2 and deadline is None:      # Dec 12 (w39, cloud 48981487337: redbull / hersheys / heinz ended after 630-720 s of a 3000 s job because ONE round of a similar_shot / head_edge shot took nothing; 1700 s were never used and 5 shots stayed open): under a deadline the TIME ends the search (every round draws fresh candidates until the pool is empty); without one, three empty rounds
                 break
-        if plan_score(v) > best[0]:      # never end on a plan worse than the best one seen: restore it and re-judge from the stills
-            reel.props = best[1]
+        if plan_score(v) > best_plan[0]:      # never end on a plan worse than the best one seen: restore it and re-judge from the stills
+            reel.props = best_plan[1]
             reel.full, reel.shots = wp.share(reel.props), reel.props["ah"]["shots"]
             rep["restored_best"] = True
         final = fails_of(v)

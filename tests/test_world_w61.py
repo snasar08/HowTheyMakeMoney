@@ -53,7 +53,7 @@ def test_renderer_has_gag_acts_and_taller_stack_wide():
 
 def test_job_clock_is_longer():
     src = (R / "ci/run_gate.py").read_text(encoding="utf-8")
-    assert "96 * 60.0" in src and "104 * 60.0" in src
-    assert "timeout-minutes: 115" in (R / ".github/workflows/style-gate.yml").read_text(encoding="utf-8")
+    assert "96 * 60.0" in src and "135 * 60.0" in src
+    assert "timeout-minutes: 200" in (R / ".github/workflows/style-gate.yml").read_text(encoding="utf-8")
     job = json.loads((R / "ci/gate_job.json").read_text(encoding="utf-8"))
-    assert job["budget_min"] >= 80 and job["hard_min"] <= 104 and len(job["reels"]) == 5
+    assert job["budget_min"] >= 80 and job["hard_min"] <= 135 and len(job["reels"]) >= 5

@@ -194,3 +194,35 @@ def test_warm_start_takes_earlier_picks_only_when_better(tmp_path):
     CALLS.clear()
     again = ss.run_world(_repeat_props(), picks=picks, render=fake_render, cache_dir=tmp_path / "w1", k=4, rounds=3, log=lambda *_: None)
     assert again.get("warm", {}).get("picks") == len(picks) and again["final"] == {} and not again["accepted"], again
+
+
+def test_unfixable_shot_does_not_crash_the_search(tmp_path):
+    """Dec 15 (postfix 49570042882: 'NoneType' object is not subscriptable ended EVERY search of the run, its picks were thrown away): a round whose last shot takes no candidate keeps the search result"""
+    def same_picture(props, frames, outdir, scale):
+        outdir.mkdir(parents=True, exist_ok=True)
+        probes = fake_render(props, frames, outdir, scale)
+        for f in frames:
+            Image.fromarray(np.full((96, 54, 3), 120, dtype=np.uint8)).save(outdir / f"r_{f}.jpg")      # every frame the same picture: no candidate can cure the repeats
+        return probes
+
+    p = _props()
+    rep = ss.run_world(p, render=same_picture, cache_dir=tmp_path / "u0", k=2, rounds=2, log=lambda *_: None)
+    assert "skipped" not in rep, rep
+    assert rep["baseline"] and rep["final"]
+
+
+def test_picks_are_keyed_by_line_and_place():
+    props = _repeat_props()
+    full = wp.share(props)
+    pi = next(i for i, q in enumerate(full["parts"]) if q.get("comp") and q["kind"] == "act")
+    pk = ss.part_key(full, pi)
+    pick = {"comp": dict(full["parts"][pi]["comp"]), "off": 0.3}
+    assert ss.picks_to_parts(full, [{"part": 999, **pk, "pick": pick}]) == {pi: pick}      # the old part number is ignored once line + nth are there
+    assert ss.picks_to_parts(full, [{"part": pi, "pick": pick}]) == {pi: pick}      # the old format still works
+    assert ss.picks_to_parts(full, [{**pk, "nth": 99, "pick": pick}]) == {}
+
+
+def test_spread_jumps_the_size_class():
+    ranked = [{"bg": b, "h": h, "pos": "C", "size": s} for b, h, s in (("a", "eye", "near"), ("b", "low", "near"), ("c", "high", "far"), ("d", "eye", "mid"))]
+    out = ss.spread(ranked, [{"bg": "z", "h": "eye", "pos": "L", "size": "near"}], 4)
+    assert out[0]["size"] != "near"

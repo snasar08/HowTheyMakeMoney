@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write      # ONLY to push the results branch gate-results (never main, never a style branch)
-    timeout-minutes: 115
+    timeout-minutes: 200      # Dec 15: voice step (<= 25) + setup (6) + the script's hard clock (hard_min, <= 135) + collect; was 115: bigmac + maersk were cancelled with no verdict
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

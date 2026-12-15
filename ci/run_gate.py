@@ -118,7 +118,7 @@ def main() -> int:
     slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
     tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
     hard = float(job.get("hard_min") or os.environ.get("GATE_HARD_MIN") or 0) * 60 or budget + 360.0      # the workflow gives the job 60 min, its setup (checkout, npm, apt, browser) ~5 and the collect step ~1: the script's hard end is hard_min (default budget + 6 min, never past 52 min)
-    hard = min(max(hard, budget + 360.0), 104 * 60.0)
+    hard = min(max(hard, budget + 360.0), 135 * 60.0)      # Dec 15 (postfix 49570042882: bigmac + maersk were killed by the workflow's 115 min before this clock fired, no verdict): the workflow gives the job 200 min (voice step <= 25, setup 6, collect 2)
     import threading
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)
     _t = threading.Timer(max(1.0, T0 + hard - time.time()), _hard_stop, args=(prefix, shots, f"still running at {hard:.0f} s (budget {budget:.0f} s)"))
@@ -145,8 +145,9 @@ def main() -> int:
         if job.get("quick"):
             os.environ["QG_QUICK"] = "1"
         picks = None
-        if job.get("picks") and Path(job["picks"]).exists():      # Dec 15: the accepted picks of an earlier run of this reel = the search's warm start
-            picks = json.loads(Path(job["picks"]).read_text(encoding="utf-8"))
+        pk = job.get("picks") or f"ci/search_picks/{job['name']}.json"      # Dec 15: a reel's committed picks (keyed by line + place, so a retimed voice keeps them) warm-start its search by default
+        if pk and Path(pk).exists():      # Dec 15: the accepted picks of an earlier run of this reel = the search's warm start
+            picks = json.loads(Path(pk).read_text(encoding="utf-8"))
         rep = ss.run_world(pj, picks=picks, cache_dir=Path(prefix).parent / "search_cache", deadline=T0 + budget - 60)      # 60 s left for the verdict, the sheet and the collect step
         reuse = rep.pop("_reuse", None) if job.get("confirm", "reuse") != "full" else None
         rep.pop("_reuse", None)
