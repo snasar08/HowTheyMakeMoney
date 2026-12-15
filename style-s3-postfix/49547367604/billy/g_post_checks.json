@@ -1,0 +1,31 @@
+{
+ "id": "281",
+ "fails": [
+  {
+   "rule": "plan_timeline",
+   "detail": "scene 2: 132 frames in the render, 135 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  }
+ ],
+ "scenes_real": [
+  146,
+  129,
+  132,
+  111,
+  256
+ ],
+ "total_real": 773,
+ "longest_breath": 3.14,
+ "audio_issues": [
+  "scene 3: 'Picture' at 9.4s is only 0ms \u2014 may be garbled",
+  "scene 2: voice sounds flat (pitch moves 2.5 semitones, want \u2265 2.5)"
+ ],
+ "scenes_plan": [
+  148,
+  131,
+  135,
+  113,
+  258
+ ],
+ "total_plan": 785,
+ "ok": false
+}
