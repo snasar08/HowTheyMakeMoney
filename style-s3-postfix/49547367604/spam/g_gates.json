@@ -1,0 +1,237 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "head_edge",
+   "shot": 11,
+   "frame": 546,
+   "detail": "head circle at -0.72,-0.17 radius 0.18 x / 0.10 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 15,
+   "frame": 742,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.109,
+    "dist": 17.75
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 15,
+   "frame": 742,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.109,
+    "dist": 17.75
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 15,
+   "frame": 760,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.109,
+    "dist": 17.75
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 15,
+   "frame": 760,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.109,
+    "dist": 17.75
+   }
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 6,
+   "frame": 271,
+   "detail": "looks like shot 5: same size class, camera angle 23 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 11,
+   "frame": 532,
+   "detail": "median 24.5% < 30.0%"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 230,
+   "detail": "looks like shot 2: SSIM 0.53 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 271,
+   "detail": "looks like shot 4: SSIM 0.57 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 378,
+   "detail": "looks like shot 2: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 434,
+   "detail": "looks like shot 4: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 483,
+   "detail": "looks like shot 9: SSIM 0.50 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 532,
+   "detail": "looks like shot 5: SSIM 0.59 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 742,
+   "detail": "looks like shot 12: SSIM 0.45 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 795,
+   "detail": "looks like shot 7: SSIM 0.56 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "plan_timeline",
+   "shot": null,
+   "frame": null,
+   "detail": "scene 0: 179 frames in the render, 182 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  },
+  {
+   "rule": "plan_timeline",
+   "shot": null,
+   "frame": null,
+   "detail": "scene 1: 122 frames in the render, 125 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": 24.3,
+  "hero_pct_median": 38.650000000000006,
+  "small_shots": [
+   11
+  ],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 1,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 1,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 1.146,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "post_checks": 2
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.06,
+   0
+  ],
+  "2": [
+   0.14,
+   0
+  ],
+  "3": [
+   0.22,
+   2
+  ],
+  "4": [
+   0.43,
+   0
+  ],
+  "5": [
+   0.53,
+   2
+  ],
+  "6": [
+   0.64,
+   5
+  ],
+  "7": [
+   0.24,
+   3
+  ],
+  "8": [
+   0.61,
+   5
+  ],
+  "9": [
+   0.52,
+   6
+  ],
+  "10": [
+   0.5,
+   9
+  ],
+  "11": [
+   0.62,
+   6
+  ],
+  "12": [
+   0.32,
+   1
+  ],
+  "13": [
+   0.35,
+   2
+  ],
+  "14": [
+   0.12,
+   12
+  ],
+  "15": [
+   0.45,
+   12
+  ],
+  "16": [
+   0.56,
+   7
+  ]
+ },
+ "round": 0,
+ "quick": false
+}
