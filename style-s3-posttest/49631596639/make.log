@@ -1,0 +1,40 @@
+[render] Blender frames: 750/750
+[render] 3D on: llvmpipe (LLVM 22.1.2, 256 bits)
+::notice::[render] repeat check:0 near-copies, 0 reused pictures
+[world_post] rendered 281-world-ikea-billy.mp4: 24.99s, 22885889 bytes
+::warning title=281-world-ikea-billy audio::scene 2: 'That' at 4.6s is only 20ms — may be garbled
+::warning title=281-world-ikea-billy audio::scene 3: 'Picture' at 9.0s is only 0ms — may be garbled
+[render] Blender frames: 750/750
+[toon] director: script, 5 sentences
+::notice title=281-world-ikea-billy eyes::score 9/10 (gemini-3.1-flash-lite); fix: Update the caption to '17,280' to match the narration and the previous on-screen text.
+::warning title=281-world-ikea-billy eyes::The caption '17,000' appears on screen while the narration says '17,280', creating a numerical contradiction.
+::warning title=281-world-ikea-billy eyes::The caption '17,000' is displayed for a significant duration, which may confuse viewers regarding the daily sales figure.
+::notice title=281-world-ikea-billy frames::{"frames": 750, "blank_frames": 0, "longest_frozen_s": 0.1}
+::warning::281-world-ikea-billy scene scan: shot 3 @174: jump inside shot (17) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 3 @175: jump inside shot (22) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 3 @176: jump inside shot (25) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 4 @183: only 3 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 5 @186: only 9 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 9 @314: only 8 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 10 @352: jump inside shot (25) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 11 @354: only 8 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 12 @362: only 10 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 14 @409: jump inside shot (16) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 14 @411: jump inside shot (12) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 14 @412: jump inside shot (13) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 14 @413: jump inside shot (20) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 14 @414: jump inside shot (22) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 14 @415: jump inside shot (27) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @479: jump inside shot (16) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @480: jump inside shot (26) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @481: jump inside shot (26) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @482: jump inside shot (20) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @483: jump inside shot (21) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @484: jump inside shot (28) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 17 @486: only 11 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 21 @629: jump inside shot (15) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 22 @635: only 3 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 25 @692: only 7 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 26 @740: jump inside shot (14) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 26 @741: jump inside shot (14) - something teleports?
+::error title=281-world-ikea-billy blocked::not posted - guard_frames: short shot: 9 frames at 10.4s (frame 313-321); guard_frames: short shot: 8 frames at 11.8s (frame 354-361); guard_frames: short shot: 10 frames at 12.1s (frame 362-371); guard_frames: short shot: 12 frames at 16.2s (frame 485-496); guard_frames: short shot: 7 frames at 23.1s (frame 692-698)
