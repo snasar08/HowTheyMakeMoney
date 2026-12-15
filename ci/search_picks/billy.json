@@ -1,0 +1,14 @@
+[
+ {
+  "part": 4,
+  "pick": {
+   "comp": {
+    "bg": "tower",
+    "h": "high",
+    "pos": "L",
+    "size": "near"
+   },
+   "off": 0.55
+  }
+ }
+]

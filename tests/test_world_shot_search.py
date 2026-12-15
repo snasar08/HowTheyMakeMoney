@@ -154,3 +154,43 @@ def test_line_verdict_uses_the_reel_acceptance_not_the_screening_total():
 
 def test_extra_yaws_extend_a_spent_pool():
     assert len(set(ss.EXTRA_OFFS)) == len(ss.EXTRA_OFFS) >= 9 and all(abs(o) <= 1.2 for o in ss.EXTRA_OFFS)
+
+
+def _repeat_props():
+    props = _props()
+    full = wp.share(props)
+    acts = [q for q in full["parts"] if q.get("comp") and q["kind"] == "act"]
+    acts[3]["comp"], acts[3]["off"] = dict(acts[0]["comp"]), acts[0]["off"]
+    return props
+
+
+def test_search_is_deterministic_and_keeps_best(tmp_path):
+    """Dec 15 (postfix billy: a different last fail each run): the same reel searched twice (different cache dirs, different PYTHONHASHSEED-independent state, global random disturbed) ends on the same picks, never on more whole-reel fails than the baseline"""
+    import random
+    runs = []
+    for n in range(2):
+        random.seed(1234 + n)
+        p = _repeat_props()
+        rep = ss.run_world(p, render=fake_render, cache_dir=tmp_path / f"d{n}", k=4, rounds=3, log=lambda *_: None)
+        runs.append((json.dumps(rep["accepted"], sort_keys=True), json.dumps(wp.share(p)["parts"], sort_keys=True, default=str), rep))
+    assert runs[0][0] == runs[1][0] and runs[0][1] == runs[1][1]
+    rep = runs[0][2]
+    assert sum(rep["final"].values()) <= sum(rep["baseline"].values())
+    assert ss.search_seed(_props()) == ss.search_seed(_props())
+
+
+def test_plan_score_prefers_fewer_fails_then_fewer_shots():
+    a = {"fails": [{"shot": 1, "rule": "x"}, {"shot": 1, "rule": "y"}]}
+    b = {"fails": [{"shot": 1, "rule": "x"}, {"shot": 2, "rule": "y"}]}
+    c = {"fails": [{"shot": 3, "rule": "x"}]}
+    assert ss.plan_score(c) < ss.plan_score(a) < ss.plan_score(b)
+
+
+def test_warm_start_takes_earlier_picks_only_when_better(tmp_path):
+    first = _repeat_props()
+    rep = ss.run_world(first, render=fake_render, cache_dir=tmp_path / "w0", k=4, rounds=3, log=lambda *_: None)
+    assert rep["accepted"]
+    picks = [{"part": a["part"], "pick": a["pick"]} for a in rep["accepted"]]
+    CALLS.clear()
+    again = ss.run_world(_repeat_props(), picks=picks, render=fake_render, cache_dir=tmp_path / "w1", k=4, rounds=3, log=lambda *_: None)
+    assert again.get("warm", {}).get("picks") == len(picks) and again["final"] == {} and not again["accepted"], again

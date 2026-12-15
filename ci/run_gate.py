@@ -144,7 +144,10 @@ def main() -> int:
         Path(prefix).parent.mkdir(parents=True, exist_ok=True)
         if job.get("quick"):
             os.environ["QG_QUICK"] = "1"
-        rep = ss.run_world(pj, cache_dir=Path(prefix).parent / "search_cache", deadline=T0 + budget - 60)      # 60 s left for the verdict, the sheet and the collect step
+        picks = None
+        if job.get("picks") and Path(job["picks"]).exists():      # Dec 15: the accepted picks of an earlier run of this reel = the search's warm start
+            picks = json.loads(Path(job["picks"]).read_text(encoding="utf-8"))
+        rep = ss.run_world(pj, picks=picks, cache_dir=Path(prefix).parent / "search_cache", deadline=T0 + budget - 60)      # 60 s left for the verdict, the sheet and the collect step
         reuse = rep.pop("_reuse", None) if job.get("confirm", "reuse") != "full" else None
         rep.pop("_reuse", None)
         Path(props).write_text(json.dumps(pj), encoding="utf-8")

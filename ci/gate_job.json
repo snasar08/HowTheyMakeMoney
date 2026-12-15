@@ -3,7 +3,8 @@
   {
    "name": "billy",
    "props": "ci/gate_props/billy.json",
-   "voice": "281"
+   "voice": "281",
+   "picks": "ci/search_picks/billy.json"
   }
  ],
  "prefix": "gate_out/g_",
