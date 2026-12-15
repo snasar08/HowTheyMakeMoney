@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T02:27:33.714102+00:00",
+ "at": "2026-12-15T08:34:46.242647+00:00",
  "shorts": [
   {
    "video": "PLGFv6MAndY",
@@ -41,49 +41,6 @@
    "drop_at_pct": 15,
    "drop_at_s": 5.8,
    "drop_size": 15
-  },
-  {
-   "video": "3rUxCn4xHJs",
-   "title": "Aaron Judge Turned Down $213.5 Million",
-   "views": 1192,
-   "avg_pct": 72.1,
-   "avg_seconds": 21,
-   "tags": {
-    "script": "145",
-    "slug": "famous-aaron-judge",
-    "topic": "Aaron Judge",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "dark_neon",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 29.82,
-    "length_bucket": "<30",
-    "post_at": "2026-11-29T13:15:00-05:00",
-    "post_slot": "13:15",
-    "score": 91,
-    "story_rules": "old"
-   },
-   "engagedViews": 747,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 62.7,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 3,
-    "YT_SEARCH": 28,
-    "YT_OTHER_PAGE": 6,
-    "EXT_URL": 1,
-    "SHORTS": 1154
-   },
-   "start": 124,
-   "q25": 102,
-   "q50": 69,
-   "q75": 56,
-   "end": 25,
-   "drop_at_pct": 87,
-   "drop_at_s": 25.3,
-   "drop_size": 18
   },
   {
    "video": "az04tgyHaks",
@@ -130,8 +87,8 @@
   {
    "video": "69AHj72t_q8",
    "title": "His Parents Put $245,573 Into Amazon",
-   "views": 1156,
-   "avg_pct": 89.1,
+   "views": 1159,
+   "avg_pct": 88.9,
    "avg_seconds": 24,
    "tags": {
     "script": "174",
@@ -149,24 +106,25 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 641,
+   "engagedViews": 644,
    "shares": 0,
    "subscribersGained": 1,
-   "stayed_pct": 55.4,
+   "stayed_pct": 55.6,
    "traffic": {
     "NO_LINK_OTHER": 0,
+    "SUBSCRIBER": 1,
     "YT_SEARCH": 10,
     "YT_OTHER_PAGE": 15,
-    "SHORTS": 1129,
+    "SHORTS": 1131,
     "SOUND_PAGE": 2
    },
    "start": 141,
-   "q25": 110,
+   "q25": 109,
    "q50": 90,
    "q75": 74,
    "end": 47,
    "drop_at_pct": 91,
-   "drop_at_s": 24.5,
+   "drop_at_s": 24.6,
    "drop_size": 9
   },
   {
@@ -210,49 +168,6 @@
    "drop_at_pct": 19,
    "drop_at_s": 4.6,
    "drop_size": 15
-  },
-  {
-   "video": "h-fO-Cuc0dY",
-   "title": "What If You Ate All 40 Billion Oreos?",
-   "views": 1118,
-   "avg_pct": 179.9,
-   "avg_seconds": 48,
-   "tags": {
-    "script": "144",
-    "slug": "whatif-oreo-year",
-    "topic": "Oreo",
-    "format": "whatif",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "whatif",
-    "length_s": 26.87,
-    "length_bucket": "<30",
-    "post_at": "2026-11-29T20:45:00-05:00",
-    "post_slot": "20:45",
-    "score": 90,
-    "story_rules": "old"
-   },
-   "engagedViews": 671,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 60.0,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 5,
-    "YT_SEARCH": 42,
-    "YT_OTHER_PAGE": 5,
-    "EXT_URL": 1,
-    "SHORTS": 1065
-   },
-   "start": 227,
-   "q25": 201,
-   "q50": 182,
-   "q75": 171,
-   "end": 130,
-   "drop_at_pct": 87,
-   "drop_at_s": 23.2,
-   "drop_size": 28
   },
   {
    "video": "8-TucYdBfJY",
@@ -339,6 +254,48 @@
    "drop_size": 18
   },
   {
+   "video": "EygvOOC545w",
+   "title": "You're Ronaldo. You Need 1,000 Goals.",
+   "views": 1034,
+   "avg_pct": 119.2,
+   "avg_seconds": 39,
+   "tags": {
+    "script": "134",
+    "slug": "plan-ronaldo-1000",
+    "topic": "",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "surprise",
+    "title_style": "number",
+    "length_s": 32.82,
+    "length_bucket": "30-38",
+    "post_at": "2026-12-03T19:15:00-05:00",
+    "post_slot": "19:15",
+    "score": 93,
+    "story_rules": "old"
+   },
+   "engagedViews": 609,
+   "shares": 0,
+   "subscribersGained": 4,
+   "stayed_pct": 58.9,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 39,
+    "YT_OTHER_PAGE": 2,
+    "EXT_URL": 2,
+    "SHORTS": 991
+   },
+   "start": 165,
+   "q25": 141,
+   "q50": 119,
+   "q75": 109,
+   "end": 65,
+   "drop_at_pct": 85,
+   "drop_at_s": 27.8,
+   "drop_size": 26
+  },
+  {
    "video": "rjyJU6hYO5g",
    "title": "Tiger Woods: $40 Million at 20, Then $1 Billion",
    "views": 1033,
@@ -383,7 +340,7 @@
    "video": "r8kDnRe0vSo",
    "title": "One Day of Reels Would Take 4,400 Years",
    "views": 1020,
-   "avg_pct": 74.7,
+   "avg_pct": 74.6,
    "avg_seconds": 22,
    "tags": {
     "script": "067",
@@ -408,12 +365,12 @@
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 3,
-    "YT_SEARCH": 24,
+    "YT_SEARCH": 22,
     "YT_OTHER_PAGE": 3,
     "EXT_URL": 1,
     "SHORTS": 989
    },
-   "start": 127,
+   "start": 128,
    "q25": 102,
    "q50": 76,
    "q75": 52,
@@ -636,8 +593,8 @@
   {
    "video": "KwRnTSwv74A",
    "title": "The $264 Million Pick Hidden by a Taco Bell Ad",
-   "views": 999,
-   "avg_pct": 99.8,
+   "views": 1000,
+   "avg_pct": 99.7,
    "avg_seconds": 29,
    "tags": {
     "script": "147",
@@ -655,12 +612,13 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 509,
+   "engagedViews": 510,
    "shares": 0,
    "subscribersGained": 0,
    "stayed_pct": 51.0,
    "traffic": {
     "NO_LINK_OTHER": 0,
+    "SUBSCRIBER": 1,
     "YT_SEARCH": 9,
     "YT_OTHER_PAGE": 3,
     "SHORTS": 987
@@ -668,17 +626,17 @@
    "start": 165,
    "q25": 125,
    "q50": 95,
-   "q75": 84,
+   "q75": 83,
    "end": 42,
    "drop_at_pct": 93,
-   "drop_at_s": 27.0,
+   "drop_at_s": 27.1,
    "drop_size": 27
   },
   {
    "video": "oomdTSrQNh0",
    "title": "$11 Million With Zero Prize Money",
-   "views": 994,
-   "avg_pct": 65.9,
+   "views": 995,
+   "avg_pct": 65.8,
    "avg_seconds": 15,
    "tags": {
     "script": "168",
@@ -696,14 +654,14 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 454,
+   "engagedViews": 455,
    "shares": 0,
    "subscribersGained": 0,
    "stayed_pct": 45.7,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 3,
-    "YT_SEARCH": 48,
+    "YT_SEARCH": 49,
     "RELATED_VIDEO": 1,
     "YT_OTHER_PAGE": 6,
     "SHORTS": 936
@@ -711,7 +669,7 @@
    "start": 131,
    "q25": 93,
    "q50": 56,
-   "q75": 43,
+   "q75": 42,
    "end": 33,
    "drop_at_pct": 20,
    "drop_at_s": 4.6,
@@ -801,9 +759,9 @@
   {
    "video": "_DF6F0gBoN4",
    "title": "He Lost His Rabbit. The Mouse Made $94.4 Billion.",
-   "views": 8,
-   "avg_pct": 74.1,
-   "avg_seconds": 22,
+   "views": 10,
+   "avg_pct": 80.9,
+   "avg_seconds": 24,
    "tags": {
     "script": "133",
     "slug": "story-disney-rabbit",
@@ -820,13 +778,13 @@
     "score": 90,
     "story_rules": "old"
    },
-   "engagedViews": 3,
+   "engagedViews": 4,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 37.5,
+   "stayed_pct": 40.0,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 8,
+    "YT_SEARCH": 10,
     "SHORTS": 0
    }
   },
@@ -893,6 +851,67 @@
    }
   },
   {
+   "video": "sGuYStjTfKg",
+   "title": "The Quiet Jar: Where Did Every Coin Go?",
+   "views": 1,
+   "avg_pct": 99.7,
+   "avg_seconds": 142,
+   "tags": {
+    "script": "153",
+    "slug": "plan-james-harden",
+    "topic": "James Harden",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "dark_neon",
+    "hook_style": "surprise",
+    "title_style": "statement",
+    "length_s": 29.77,
+    "length_bucket": "<30",
+    "post_at": "2026-12-12T19:00:00-05:00",
+    "post_slot": "19:00",
+    "score": 88,
+    "story_rules": "dec10"
+   },
+   "engagedViews": 1,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 100.0,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "NOTIFICATION": 1
+   }
+  },
+  {
+   "video": "Dh62cpCN5Pk",
+   "title": "17 Fastballs Earned a Cadet $9.2 Million",
+   "views": 1,
+   "avg_pct": 76.7,
+   "avg_seconds": 25,
+   "tags": {
+    "script": "149",
+    "slug": "famous-paul-skenes",
+    "topic": "Paul Skenes",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "clean_navy",
+    "hook_style": "surprise",
+    "title_style": "number",
+    "length_s": 32.48,
+    "length_bucket": "30-38",
+    "post_at": "2026-12-12T12:00:00-05:00",
+    "post_slot": "12:00",
+    "score": 90,
+    "story_rules": "dec10"
+   },
+   "engagedViews": 1,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 100.0,
+   "traffic": {
+    "YT_CHANNEL": 1
+   }
+  },
+  {
    "video": "aHXfta1O2dA",
    "title": "Harden Passed Kobe, So We Gave Him a Plan",
    "views": 0,
@@ -916,33 +935,10 @@
    },
    "engagedViews": 0,
    "shares": 0,
-   "subscribersGained": 0
-  },
-  {
-   "video": "sGuYStjTfKg",
-   "title": "The Quiet Jar: Where Did Every Coin Go?",
-   "views": 0,
-   "avg_pct": 0,
-   "avg_seconds": 0,
-   "tags": {
-    "script": "153",
-    "slug": "plan-james-harden",
-    "topic": "James Harden",
-    "format": "story",
-    "visual_style": "lowpoly",
-    "theme": "dark_neon",
-    "hook_style": "surprise",
-    "title_style": "statement",
-    "length_s": 29.77,
-    "length_bucket": "<30",
-    "post_at": "2026-12-12T19:00:00-05:00",
-    "post_slot": "19:00",
-    "score": 88,
-    "story_rules": "dec10"
-   },
-   "engagedViews": 0,
-   "shares": 0,
-   "subscribersGained": 0
+   "subscribersGained": 0,
+   "traffic": {
+    "NO_LINK_OTHER": 0
+   }
   },
   {
    "video": "11hWvYiSrcc",
@@ -991,6 +987,32 @@
     "post_slot": "12:15",
     "score": 90,
     "story_rules": "dec10"
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "qfWapCKyQRY",
+   "title": "312 Shows in a Year to $775.6 Million",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "162",
+    "slug": "famous-ed-sheeran",
+    "topic": "Ed Sheeran",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "dark_neon",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 27.47,
+    "length_bucket": "<30",
+    "post_at": "2026-12-14T12:30:00-05:00",
+    "post_slot": "12:30",
+    "score": 90,
+    "story_rules": "old"
    },
    "engagedViews": 0,
    "shares": 0,
