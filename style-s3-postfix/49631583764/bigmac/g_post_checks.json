@@ -1,0 +1,28 @@
+{
+ "id": "284",
+ "fails": [],
+ "scenes_real": [
+  119,
+  210,
+  139,
+  140,
+  150,
+  192
+ ],
+ "total_real": 948,
+ "longest_breath": 6.74,
+ "audio_issues": [
+  "one-breath run of 6.7s at 4.0s (max 6s) \u2014 add a comma/period or split the line",
+  "scene 2: 'every' at 10.3s is only 0ms \u2014 may be garbled"
+ ],
+ "scenes_plan": [
+  121,
+  212,
+  141,
+  142,
+  153,
+  194
+ ],
+ "total_plan": 963,
+ "ok": true
+}
