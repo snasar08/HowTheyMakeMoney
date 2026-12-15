@@ -1,0 +1,303 @@
+planprobe 324 measurements 12.5s
+planprobe 480 measurements 17.1s
+planprobe 160 measurements 19.1s
+planprobe 160 measurements 19.6s
+planprobe 160 measurements 19.7s
+planprobe 160 measurements 20.0s
+planprobe 400 measurements 8.4s
+planprobe 400 measurements 8.3s
+planprobe 384 measurements 14.6s
+planprobe 240 measurements 6.9s
+planprobe 352 measurements 13.5s
+planprobe 448 measurements 14.8s
+planprobe 512 measurements 18.9s
+planprobe 200 measurements 21.1s
+planprobe 200 measurements 21.7s
+planprobe 200 measurements 21.8s
+planprobe 200 measurements 22.2s
+planprobe 452 measurements 20.2s
+planprobe 224 measurements 24.0s
+planprobe 224 measurements 25.4s
+planprobe 224 measurements 25.5s
+planprobe 224 measurements 25.2s
+planprobe 256 measurements 7.4s
+planprobe 256 measurements 15.0s
+planprobe 128 measurements 5.8s
+planprobe 128 measurements 6.1s
+planprobe 128 measurements 5.8s
+planprobe 8 measurements 4.4s
+planprobe 160 measurements 8.4s
+planprobe 96 measurements 6.1s
+planprobe 288 measurements 9.9s
+planprobe 128 measurements 5.8s
+planprobe 88 measurements 5.4s
+planprobe 32 measurements 6.7s
+planprobe 64 measurements 9.9s
+planprobe 108 measurements 13.4s
+planprobe 60 measurements 7.6s
+[world_plan] run 1: measuring 81 candidate(s)
+[world_plan] act phase per line {0: 1.8, 1: 0.0, 2: 0.0, 3: 0.6, 4: 0.0} (work-rule fails {line, phase}: {(0, 1.8): 2, (1, 0.0): 0, (2, 0.0): 0, (3, 0.6): 0, (4, 0.0): 6})
+[world_plan] run 2: measuring 120 candidate(s)
+[world_plan] run 3: measuring 160 candidate(s)
+[world_plan] run 4: measuring 100 candidate(s)
+[world_plan] shot 0 (line 0, stack): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 0: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 100 candidate(s)
+[world_plan] shot 3 (line 1, thing:chart): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 1: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 4)] -> x1.0
+[world_plan] shot 9 (line 3, thing:factory): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 6: measuring 96 candidate(s)
+[world_plan] run 7: measuring 60 candidate(s)
+[world_plan] shot 6 (line 2, line): no camera frames the wide (payoff_cropped,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 2: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] run 8: measuring 88 candidate(s)
+[world_plan] run 9: measuring 112 candidate(s)
+[world_plan] run 10: measuring 128 candidate(s)
+[world_plan] run 11: measuring 200 candidate(s)
+[world_plan] run 12: measuring 113 candidate(s)
+[world_plan] run 13: measuring 224 candidate(s)
+[world_plan] run 14: measuring 64 candidate(s)
+[world_plan] run 15: measuring 64 candidate(s)
+[world_plan] run 16: measuring 32 candidate(s)
+[world_plan] run 17: measuring 32 candidate(s)
+[world_plan] run 18: measuring 32 candidate(s)
+[world_plan] run 19: measuring 2 candidate(s)
+[world_plan] line 0: no composition passes at the best act phase, trying 2.4
+[world_plan] run 20: measuring 40 candidate(s)
+[world_plan] run 21: measuring 24 candidate(s)
+[world_plan] run 22: measuring 72 candidate(s)
+[world_plan] run 23: measuring 32 candidate(s)
+[world_plan] run 24: measuring 22 candidate(s)
+[world_plan] shot 15 (line 4, pile): no camera frames the wide (back_view): it becomes an act shot
+[world_plan] run 25: measuring 8 candidate(s)
+[world_plan] run 26: measuring 16 candidate(s)
+[world_plan] run 27: measuring 27 candidate(s)
+[world_plan] run 28: measuring 15 candidate(s)
+[world_plan] {"ok": false, "runs": 28, "unsolvable": [{"part": 15, "shot": 15, "kind": "act", "line": 4, "pic": "pile", "rules": ["similar_shot"], "tried": 51}], "phase": {"0": 2.4, "1": 0.0, "2": 0.0, "3": 0.6, "4": 0.0}}
+[budget] plan done: 436 s of 6600 s
+bundle 5.7s
+bundle 6.0s
+bundle 6.1s
+bundle 6.2s
+still 13 9.7s
+still 67 11.0s
+still 32 11.0s
+still 87 12.0s
+still 175 8.7s
+still 122 9.6s
+still 141 10.0s
+still 190 10.0s
+still 219 9.5s
+still 264 9.7s
+still 235 9.3s
+still 277 10.2s
+still 347 9.8s
+still 309 10.4s
+still 322 11.7s
+still 361 10.4s
+still 434 8.9s
+still 388 10.4s
+still 401 9.3s
+still 449 9.4s
+still 520 8.7s
+still 476 9.3s
+still 491 9.9s
+still 533 9.1s
+still 627 9.7s
+still 570 9.1s
+still 590 10.2s
+still 647 10.2s
+still 742 10.9s
+still 685 10.1s
+still 762 8.7s
+still 705 9.4s
+bundle 5.7s
+bundle 6.0s
+bundle 6.1s
+bundle 6.2s
+still 309 10.5s
+still 309 10.5s
+still 309 10.5s
+still 309 10.7s
+still 322 10.3s
+still 322 10.6s
+still 322 10.9s
+still 322 10.7s
+still 476 9.8s
+still 476 9.8s
+still 476 9.1s
+still 476 9.2s
+still 491 9.0s
+still 491 9.8s
+still 491 10.2s
+still 491 10.8s
+still 742 10.6s
+still 742 11.6s
+still 742 11.1s
+still 742 11.7s
+still 762 10.4s
+still 762 10.8s
+still 762 11.3s
+still 762 10.6s
+bundle 3.9s
+still 309 4.6s
+still 322 4.7s
+still 476 4.3s
+still 491 4.6s
+still 742 4.4s
+still 762 4.4s
+bundle 2.9s
+still 309 4.6s
+still 322 4.7s
+still 347 4.2s
+still 361 4.4s
+still 388 4.4s
+still 401 4.5s
+bundle 2.9s
+still 434 3.8s
+still 449 4.1s
+still 476 4.0s
+still 491 4.3s
+still 520 4.0s
+still 533 4.2s
+bundle 2.8s
+still 570 4.1s
+still 590 4.2s
+still 627 4.3s
+still 647 4.5s
+still 685 4.4s
+still 705 4.5s
+still 742 4.4s
+still 762 4.5s
+bundle 5.9s
+bundle 6.2s
+bundle 6.1s
+bundle 6.3s
+still 388 10.1s
+still 388 10.0s
+still 388 10.4s
+still 388 10.6s
+still 401 9.7s
+still 401 10.2s
+still 401 10.3s
+still 401 9.9s
+still 520 8.9s
+still 520 9.2s
+still 520 9.0s
+still 520 10.0s
+still 533 9.5s
+still 533 8.8s
+still 533 10.1s
+still 533 9.4s
+bundle 3.3s
+still 388 4.4s
+still 401 4.4s
+still 520 4.4s
+still 533 4.7s
+bundle 2.9s
+still 434 3.8s
+still 449 4.2s
+still 476 4.1s
+still 491 4.4s
+still 520 3.8s
+still 533 4.1s
+bundle 4.3s
+bundle 5.0s
+bundle 5.1s
+still 742 8.8s
+still 742 8.2s
+still 742 8.7s
+still 762 8.2s
+still 762 8.7s
+still 762 9.1s
+bundle 4.6s
+bundle 4.8s
+bundle 4.9s
+still 742 8.9s
+still 742 8.6s
+still 742 9.1s
+still 762 8.7s
+still 762 8.6s
+still 762 9.2s
+bundle 4.5s
+bundle 4.9s
+bundle 4.9s
+still 742 8.6s
+still 742 8.3s
+still 742 8.8s
+still 762 8.5s
+still 762 8.4s
+still 762 8.3s
+bundle 4.8s
+bundle 4.9s
+bundle 4.9s
+still 742 8.3s
+still 742 9.0s
+still 742 9.0s
+still 762 8.0s
+still 762 9.0s
+still 762 8.8s
+bundle 4.7s
+bundle 4.8s
+bundle 4.8s
+still 742 8.4s
+still 742 8.8s
+still 742 8.7s
+still 762 8.7s
+still 762 8.8s
+still 762 9.1s
+bundle 4.5s
+bundle 4.7s
+bundle 5.2s
+still 742 8.8s
+still 742 9.0s
+still 742 9.3s
+still 762 8.5s
+still 762 8.7s
+still 762 8.3s
+bundle 4.6s
+bundle 4.7s
+bundle 4.7s
+still 742 8.8s
+still 742 9.0s
+still 742 9.1s
+still 762 8.8s
+still 762 9.2s
+still 762 9.0s
+bundle 4.8s
+bundle 4.9s
+bundle 4.9s
+still 742 8.4s
+still 742 9.2s
+still 742 9.2s
+still 762 8.4s
+still 762 8.6s
+still 762 8.7s
+bundle 4.5s
+bundle 4.9s
+bundle 5.1s
+still 742 9.0s
+still 742 8.3s
+still 742 9.1s
+still 762 8.6s
+still 762 8.9s
+still 762 8.7s
+bundle 4.7s
+bundle 4.8s
+bundle 4.7s
+still 742 8.5s
+still 742 8.6s
+still 742 8.9s
+still 762 8.3s
+still 762 8.9s
+still 762 8.6s
+bundle 4.4s
+bundle 4.8s
+bundle 5.0s
+still 742 8.4s
+still 742 8.6s
+still 742 8.9s
+still 762 8.6s
+still 762 8.7s
+still 76
