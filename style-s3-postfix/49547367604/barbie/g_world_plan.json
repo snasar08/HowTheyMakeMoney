@@ -1,0 +1,174 @@
+{
+ "unsolvable": [
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "body_covered"
+   ],
+   "tried": 53
+  },
+  {
+   "part": 18,
+   "shot": 18,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 55
+  }
+ ],
+ "phase": {
+  "0": 0.0,
+  "1": 1.2,
+  "2": 1.8,
+  "3": 1.2,
+  "4": 1.2,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 18,
+   "shot": 18,
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "body_covered",
+   "shot": 11,
+   "frame": 576
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 18,
+   "frame": 915
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "3": [
+   0.21,
+   1
+  ],
+  "4": [
+   0.11,
+   1
+  ],
+  "5": [
+   0.16,
+   3
+  ],
+  "6": [
+   0.2,
+   3
+  ],
+  "7": [
+   0.24,
+   6
+  ],
+  "8": [
+   0.3,
+   7
+  ],
+  "9": [
+   0.21,
+   8
+  ],
+  "10": [
+   0.2,
+   7
+  ],
+  "12": [
+   0.12,
+   7
+  ],
+  "13": [
+   0.22,
+   5
+  ],
+  "14": [
+   0.17,
+   13
+  ],
+  "15": [
+   0.16,
+   0
+  ],
+  "16": [
+   0.21,
+   1
+  ],
+  "17": [
+   0.28,
+   13
+  ]
+ },
+ "repeat_risk": {
+  "8": [
+   0.3,
+   7
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 38,
+ "ok": false
+}

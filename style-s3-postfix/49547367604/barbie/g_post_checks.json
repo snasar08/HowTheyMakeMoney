@@ -1,0 +1,38 @@
+{
+ "id": "283",
+ "fails": [
+  {
+   "rule": "plan_timeline",
+   "detail": "scene 1: 110 frames in the render, 113 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  },
+  {
+   "rule": "plan_timeline",
+   "detail": "scene 2: 160 frames in the render, 163 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  },
+  {
+   "rule": "plan_timeline",
+   "detail": "scene 5: 204 frames in the render, 207 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  }
+ ],
+ "scenes_real": [
+  193,
+  110,
+  160,
+  139,
+  133,
+  204
+ ],
+ "total_real": 941,
+ "longest_breath": 2.66,
+ "audio_issues": [],
+ "scenes_plan": [
+  195,
+  113,
+  163,
+  141,
+  135,
+  207
+ ],
+ "total_plan": 954,
+ "ok": false
+}
