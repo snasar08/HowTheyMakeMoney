@@ -1,0 +1,205 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "hero_big",
+   "shot": 18,
+   "frame": 873,
+   "detail": "64.7% of the frame"
+  },
+  {
+   "rule": "hero_big",
+   "shot": 18,
+   "frame": 891,
+   "detail": "63.8% of the frame"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 5,
+   "frame": 238,
+   "detail": "looks like shot 3: same size class, camera angle 20 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 14,
+   "frame": 665,
+   "detail": "looks like shot 12: same size class, camera angle 22 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 17,
+   "frame": 821,
+   "detail": "looks like shot 15: same size class, camera angle 19 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 18,
+   "frame": 873,
+   "detail": "looks like shot 17: same size class, camera angle 23 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 14,
+   "frame": 665,
+   "detail": "median 29.8% < 30.0%"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 238,
+   "detail": "looks like shot 2: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 284,
+   "detail": "looks like shot 2: SSIM 0.50 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 365,
+   "detail": "looks like shot 0: SSIM 0.47 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 665,
+   "detail": "looks like shot 12: SSIM 0.66 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 718,
+   "detail": "looks like shot 2: SSIM 0.62 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "plan_timeline",
+   "shot": null,
+   "frame": null,
+   "detail": "scene 3: 139 frames in the render, 142 in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 24.2,
+  "hero_pct_median": 35.0,
+  "small_shots": [
+   14
+  ],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 2,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 4,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.923,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "post_checks": 1
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.36,
+   0
+  ],
+  "2": [
+   0.23,
+   0
+  ],
+  "3": [
+   0.26,
+   2
+  ],
+  "4": [
+   0.28,
+   1
+  ],
+  "5": [
+   0.46,
+   2
+  ],
+  "6": [
+   0.5,
+   2
+  ],
+  "7": [
+   0.36,
+   4
+  ],
+  "8": [
+   0.47,
+   0
+  ],
+  "9": [
+   0.18,
+   7
+  ],
+  "10": [
+   0.29,
+   3
+  ],
+  "11": [
+   0.07,
+   0
+  ],
+  "12": [
+   0.26,
+   1
+  ],
+  "13": [
+   0.28,
+   10
+  ],
+  "14": [
+   0.66,
+   12
+  ],
+  "15": [
+   0.62,
+   2
+  ],
+  "16": [
+   0.3,
+   0
+  ],
+  "17": [
+   0.29,
+   2
+  ],
+  "18": [
+   0.39,
+   16
+  ]
+ },
+ "round": 0,
+ "quick": false
+}
