@@ -275,7 +275,7 @@ def _new_fail_keys(vj: dict, v: dict) -> set:
 
 def blocking_new(nk: set, i: int) -> set:
     """Dec 13 w55 (cloud 49094300093, skittles shot 5: 30+ candidates cured its repeat of shot 2 but each made a LATER shot (12, 13, 7, 9) repeat shot 5, 'new fail' rejected them all for 18 rounds): a new repeated_shot on a LATER shot is not blocking, that shot is searched next (it moves against the now fixed shot i, and a candidate that makes an EARLIER shot fail is still rejected, so the picks only move forward); the count never rises (the caller still needs tot <= cur and mine < cur_i)"""
-    return {k for k in nk if not (k[1] == "repeated_shot" and k[0] is not None and k[0] > i)}
+    return {k for k in nk if not (k[1] in ("repeated_shot", "similar_shot") and k[0] is not None and k[0] > i)}      # Dec 15 (postfix 49607178281 barbie 9 -> '10:similar_shot'): a LATER shot that now looks like shot i is searched next too, whichever look-alike rule names it
 
 
 def fails_of(v: dict) -> dict:
@@ -302,6 +302,8 @@ def apply(props: dict, assign: dict) -> dict:
     full = wp.share(p)
     for pi, c in assign.items():
         q = full["parts"][pi]
+        if c.get("ph") is not None and q.get("line") is not None:      # Dec 15 (maersk shot 1 hero_idle at all 96 compositions: the hero's motion is a function of the LINE's act clock, no camera changes it): the act clock of the line
+            full["lines"][q["line"]]["ph"] = float(c["ph"])
         if c.get("comp"):
             q["comp"] = dict(c["comp"])
         if c.get("kind") == "act" and q["kind"] == "wide":      # Dec 11 (w22): a wide that stays a repeat of an earlier wide / act of the same place becomes an ACT shot (the planner's demotion: the line's acts stand at +-0.55 rad, 0 is 31 degrees from both)
@@ -356,7 +358,31 @@ def partner_moves(todo: list, by: dict, like: dict, moved: set, has_own: set, n_
 EXTRA_OFFS = (0.0, 0.3, -0.3, 0.7, -0.7, 0.45, -0.45, 1.0, -1.0)
 
 
-def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, rules: set | None = None) -> list:
+PH_ALL = tuple(wp.PHASES) + tuple(wp.STRETCH_PH)      # the act clocks of a line the planner knows (plain phases, then the stretched work cycles)
+WORK_RULES = frozenset(wp.ACT_RULES) - {"back_view"}      # fails of the hero's WORK: no camera cures them, the line's act clock does (back_view: both, camera first)
+YAW0 = (0.55, -0.55, 0.9, -0.9)      # the camera yaws a look-alike / back view / too-big hero takes when its own offset is 0 (views = [off] left it at 0 for 20 rounds: postfix 49607178281 barbie shot 17)
+SIZE_PULL = {"hero_big": {"far": 0, "mid": 1, "near": 2}, "hero_small": {"near": 0, "mid": 1, "far": 2}}      # a hero too big pulls the camera back first, one too small comes in
+
+
+def size_order(sp: list, rules: set | None, shun: set | None = None) -> list:
+    """Dec 15 (postfix 49607178281 barbie shot 17 hero_big 65%: 14 candidates, 10 of them 'near'): candidates of a shot whose hero is too big take the farther size classes first (too small: the nearer), and a size class that gave hero_big at 2+ trials of this reel
+    with no clean one (`shun`) goes last. Stable: the spread's order stays inside each group"""
+    rl = rules or set()
+    for r, rank in SIZE_PULL.items():
+        if r in rl:
+            sp = sorted(sp, key=lambda c: rank.get(c.get("size"), 1))
+            break
+    if shun:
+        sp = sorted(sp, key=lambda c: c.get("size") in shun)
+    return sp
+
+
+def learn_shun(stat: dict) -> set:
+    """size classes whose candidates produced a hero_big on their own shot at least twice and never a clean one (stat: size -> [hero_big trials, clean trials])"""
+    return {sz for sz, (big, ok) in stat.items() if big >= 2 and ok == 0}
+
+
+def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, rules: set | None = None, shun: set | None = None) -> list:
     """up to k fresh candidates for part pi: the planner's composition ranking (compositions whose repeat key no other part uses, not the neighbour's background + height + place), a wide also from the other side of the pad; a part with no
     composition (an insert) steps its camera-side offset"""
     full, parts, lines = reel.full, reel.full["parts"], reel.full["lines"]
@@ -371,6 +397,11 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, 
             out.append(c)
 
     if q.get("comp"):
+        if rules and rules & WORK_RULES and q.get("line") is not None and q["kind"] != "insert":      # Dec 15 (maersk shot 1 hero_idle: 96 compositions, the planner's act clock 0.0 never changed in the search): the line's act clock first, half the candidates of a call
+            cur_ph = float(lines[q["line"]].get("ph", 0.0))
+            for p_ in PH_ALL:
+                if abs(p_ - cur_ph) > 1e-6 and len(out) < max(1, (k + 1) // 2):
+                    add({"ph": p_})
         pic = str(lines[q["line"]].get("pic", ""))
         before = [x for x in parts[:pi] if x.get("comp")]
         used = [x["comp"] for x in before]
@@ -387,11 +418,14 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, 
         # Dec 11 (w21, from LIVE's live_far_levers; w19 / w20: switch 2 vs 0 and 7 vs 6, mms 12 vs 1 stayed repeats after 3 rounds: every candidate was ONE lever, another backdrop, with the same tower, the same camera side and the same yaw): a repeated ACT shot takes FAR candidates, the composition
         # together with the other side of the ring (the side flips with the sign of off: the hero comes from the other side) or a doubled camera yaw (the camera follows his face, so +-1.1 swings it ~30 degrees off the first view): 4 views of the composition in turn
         views = [off, -off, max(-1.2, min(1.2, 2 * off)), max(-1.2, min(1.2, -2 * off))] if far and off else [0.8, -0.8, 1.1, -1.1] if far else [off]
-        sp = spread(ranked, [parts[j]["comp"] for j in (like or []) if 0 <= j < len(parts) and parts[j].get("comp")], k)
+        sp = size_order(spread(ranked, [parts[j]["comp"] for j in (like or []) if 0 <= j < len(parts) and parts[j].get("comp")], k), rules, shun)
+        yaw0 = not off and q["kind"] == "act" and bool(like or (rules and rules & {"similar_shot", "repeated_shot", "back_view", "hero_big"}))
+        if yaw0:
+            views = list(YAW0)
         if like and q["kind"] == "wide":      # Dec 11 (w22, redbull w21 shot 13: a wide of the same ring round the globe as the opener, 10 rounds of other wides stayed 0.47 > 0.45): the act shot of the line is a different picture (big hero at the work), tried first
             for c in sp[:2]:
                 add({"comp": c, "off": 0.0, "kind": "act"})
-        if like and off:      # Dec 13: a similar / repeated shot first tries the views whose camera yaw is >= the gate's similar_shot angle from every shot it looks like (same size class)
+        if like and (off or yaw0):      # Dec 13: a similar / repeated shot first tries the views whose camera yaw is >= the gate's similar_shot angle from every shot it looks like (same size class)
             nb = [(parts[j]["kind"], parts[j].get("off", 0.0)) for j in like if 0 <= j < len(parts)]
             kd = q["kind"]
             good = [o for o in dict.fromkeys(views + [0.9, -0.9, 1.2, -1.2, 0.55, -0.55]) if wf.yaw_apart_ok(kd, o, nb)]
@@ -457,8 +491,43 @@ def picks_to_parts(full: dict, picks: list) -> dict:
         else:
             pi = int(x["part"]) if 0 <= int(x.get("part", -1)) < len(parts) else None
         if pi is not None and (parts[pi].get("comp") or not x["pick"].get("comp")):
-            out[pi] = x["pick"]
+            out[pi] = {**out.get(pi, {}), **x["pick"]}      # a line's act-clock pick and a part's camera pick can share a part
     return out
+
+
+SPENT_CAP = 12      # candidates judged for one shot with none taken before the shots that still have fresh ones go first
+
+
+def order_todo(todo: list, spent: dict, cap: int = SPENT_CAP) -> list:
+    """Dec 15 (postfix 49607178281: barbie spent 44 rounds / 533 candidates on 4 shots that took none, bigmac 103 rounds, rubiks 57; each round gave the unfixable shot the same 3-5 renders as the fixable ones): the shots whose candidates are not
+    spent come first, the one with the fewest judged first; a shot that has used `cap` candidates without a taker waits until no other shot has fresh ones"""
+    fresh = [i for i in todo if spent.get(i, 0) < cap]
+    return sorted(fresh, key=lambda i: (spent.get(i, 0), i)) if fresh else list(todo)
+
+
+def picks_of(base: dict, final: dict) -> list:
+    """Dec 15: every camera / act-clock choice of `final` that differs from `base` (the props the search started from), in the picks format the warm start reads (keyed by line + place): ci/search_picks/<reel>.json"""
+    try:
+        fb, ff = wp.share(base), wp.share(final)
+        if len(fb["parts"]) != len(ff["parts"]):
+            return []
+        out = []
+        for pi, (a, b) in enumerate(zip(fb["parts"], ff["parts"])):
+            pick: dict = {}
+            if b.get("comp") and b["comp"] != a.get("comp"):
+                pick["comp"] = dict(b["comp"])
+            if b.get("off") != a.get("off"):
+                pick["off"] = b.get("off")
+            if b.get("kind") != a.get("kind") and b.get("kind") == "act":
+                pick["kind"] = "act"
+            if pick:
+                out.append({"part": pi, **part_key(ff, pi), "pick": pick})
+        for ln, (a, b) in enumerate(zip(fb["lines"], ff["lines"])):
+            if a.get("ph") != b.get("ph") and b.get("ph") is not None:
+                out.append({"line": ln, "nth": 0, "pick": {"ph": b["ph"]}})
+        return out
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def plan_score(v: dict) -> tuple:
@@ -483,6 +552,7 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
         work = Path(cache_dir) if cache_dir else Path(tempfile.gettempdir()) / "shot_search_world" / src
         cache = Cache(work / "cache")
         stats = {"renders": 0, "cached": 0, "failed": 0, "sec": 0.0, "frames": 0}
+        base_props = copy.deepcopy(props)      # the plan the search started from: rep["picks"] = what the best plan changed (the next gate's warm start)
         reel = Reel(props, work)
         d0, p0 = render_cached(props, reel.frames, cache, render, scale, src, stats, par=slots)
         got = {p.get("f") for p in p0}
@@ -521,6 +591,8 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
             except Exception as e:  # noqa: BLE001
                 log(f"[shot_search] warm start skipped: {type(e).__name__}: {e}")
         tried: dict = {}
+        spent: dict = {}      # shot -> candidates judged without a taker (order_todo)
+        size_stat: dict = {}      # size class -> [candidates whose own shot got hero_big, clean ones] (learn_shun)
         moved: set = set()      # w48: the partner shots already moved (each once)
 
         def confirm_cost(extra=()) -> float:
@@ -540,6 +612,11 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
             if not fits(reel.of[todo[0]]):
                 rep["stopped"] = f"deadline before round {rnd}"
                 break
+            todo = order_todo(todo, spent)
+            if not fits(reel.of[todo[0]]):
+                rep["stopped"] = f"deadline before round {rnd}"
+                break
+            shun = learn_shun(size_stat)
             rep["rounds"] = rnd + 1
             kr = k if rnd == 0 else min(k, k_late)      # later rounds: fewer candidates per shot (the best-ranked ones are spent)
             like = looks_like(v)
@@ -549,10 +626,10 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
             if rnd >= 2:      # Dec 12 (w40, hotwheels w39 shot 10 vs shot 0: 10 rounds / 50 candidates of the LATER shot, all still SSIM > 0.45 against the opener): when the later shot's own cameras are spent, the EARLIER shot it looks like is moved instead (a wide / act the repeat check names, never a shot that is failing itself)
                 # Dec 13 (w48, tabasco w47: shot 12 got 8 own candidates, then rounds 2-8 moved the partners 6 / 4 / 11 / 8 ALL AT ONCE, 23 of 26 trials rejected, deadline in round 8): the repeated shot keeps its OWN remaining candidates first;
                 # only a shot whose own cameras are spent moves a partner, ONE partner per shot per round (the most alike first: `like` is ordered by SSIM), each partner once
-                for j in partner_moves(todo, by, like, moved, {i for i in todo if variants(reel, reel.part(i), 1, set(tried.get(i, ())), [reel.part(q) for q in like.get(i, []) if reel.part(q) is not None], set(by.get(i, [])))}, len(reel.shots)):
+                for j in partner_moves(todo, by, like, moved, {i for i in todo if variants(reel, reel.part(i), 1, set(tried.get(i, ())), [reel.part(q) for q in like.get(i, []) if reel.part(q) is not None], set(by.get(i, [])), shun)}, len(reel.shots)):
                     if reel.part(j) is not None:
                         todo.append(j)
-            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, []))) for i in todo}
+            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, [])), shun) for i in todo}
             todo = [i for i in todo if cands[i]]
             if not todo:
                 break
@@ -579,8 +656,12 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
                         if d is None or i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.of[i]):
                             continue
                         rep["trials"] = rep.get("trials", 0) + 1
+                        spent[i] = spent.get(i, 0) + 1
                         with reel.trial(i, d, probes):
                             vj = reel.verdict()
+                        sz = (cands[i][j].get("comp") or {}).get("size")
+                        if sz:
+                            size_stat.setdefault(sz, [0, 0])[0 if "hero_big" in fails_of(vj).get(i, []) else 1] += 1
                         tot, mine = len(vj["fails"]), len(fails_of(vj).get(i, []))
                         nk = _new_fail_keys(vj, v)
                         if len(rep.setdefault("rejected", [])) < 60:      # Dec 12 (w39): WHY a candidate was not taken (the w38 logs showed only the accepted ones: 8 shots stayed open with no trace of what was tried)
@@ -621,6 +702,7 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
                         reel.put(d, probes, [f for f in reel.scope(i) if any(p.get("f") == f for p in probes)])
                         v = reel.verdict()
                         took += 1
+                        spent[i] = 0
                         rep["accepted"].append({"shot": i, "part": reel.part(i), **part_key(reel.full, reel.part(i)), "pick": c, "fails": f"{cur_total}->{len(v['fails'])}", "was": by.get(i, [])})
                         if plan_score(v) < best_plan[0]:
                             best_plan = (plan_score(v), copy.deepcopy(reel.props))
@@ -637,11 +719,14 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
             rep["restored_best"] = True
         final = fails_of(v)
         rep["unresolved"] = sorted(i for i in final if i is not None)
+        rep["spent"] = {str(i): n for i, n in sorted(spent.items())}
+        rep["size_stat"] = size_stat
         rep["final"] = _count(v)
         rep["why"] = {str(i): sorted(set(r)) for i, r in final.items()}
         if reel.props is not props:
             props.clear()
             props.update(reel.props)
+        rep["picks"] = picks_of(base_props, props)      # Dec 15: the best plan's choices = ci/search_picks/<reel>.json (the next gate's warm start)
         rep.update({kk: vv for kk, vv in stats.items() if kk in ("renders", "cached", "failed")}, seconds=round(time.time() - t0, 1), per_still=round(per_frame(stats), 1))
         rep["stills_per_candidate"] = round(stats["renders"] / max(1, rep.get("trials", 0)), 2)      # w50: rendered stills per judged candidate (w47 ~2, w49 whole-line ~4+)
         log(f"[shot_search] {rep.get('trials', 0)} candidates judged, {stats['renders']} stills rendered ({rep['stills_per_candidate']} per candidate), {rep.get('line_judged', 0)} whole-line judgements")

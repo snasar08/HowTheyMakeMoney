@@ -226,3 +226,46 @@ def test_spread_jumps_the_size_class():
     ranked = [{"bg": b, "h": h, "pos": "C", "size": s} for b, h, s in (("a", "eye", "near"), ("b", "low", "near"), ("c", "high", "far"), ("d", "eye", "mid"))]
     out = ss.spread(ranked, [{"bg": "z", "h": "eye", "pos": "L", "size": "near"}], 4)
     assert out[0]["size"] != "near"
+
+
+def test_later_similar_shot_is_not_blocking_either():
+    assert ss.blocking_new({(10, "similar_shot")}, 9) == set()
+    assert ss.blocking_new({(8, "similar_shot")}, 9) == {(8, "similar_shot")}
+
+
+def test_shots_with_fresh_candidates_go_first_and_spent_ones_wait():
+    assert ss.order_todo([17, 8, 9, 16], {17: 24, 8: 3}) == [9, 16, 8]
+    assert ss.order_todo([17, 8], {17: 30, 8: 24}) == [17, 8]      # all spent: nobody is dropped
+
+
+def test_size_order_pulls_back_for_hero_big_and_shuns_learned_sizes():
+    sp = [{"size": s_} for s_ in ("near", "mid", "far", "near")]
+    assert [c["size"] for c in ss.size_order(sp, {"hero_big"})] == ["far", "mid", "near", "near"]
+    assert [c["size"] for c in ss.size_order(sp, {"hero_small"})][0] == "near"
+    assert [c["size"] for c in ss.size_order(sp, set(), {"near"})] == ["mid", "far", "near", "near"]
+    assert ss.learn_shun({"near": [2, 0], "mid": [3, 1], "far": [0, 4]}) == {"near"}
+
+
+def test_hero_idle_tries_the_act_clock_and_hero_big_pulls_back_with_a_yaw():
+    props = _repeat_props()
+    reel = ss.Reel(props, __import__("pathlib").Path(__import__("tempfile").mkdtemp()))
+    pi = next(i for i, q in enumerate(reel.full["parts"]) if q.get("comp") and q["kind"] == "act")
+    reel.full["parts"][pi]["off"] = 0.0
+    out = ss.variants(reel, pi, 5, set(), None, {"hero_idle"})
+    assert out[0].get("ph") is not None and "comp" not in out[0] and any("comp" in c for c in out)
+    out = ss.variants(reel, pi, 5, set(), None, {"hero_big", "back_view"})
+    assert all(c["off"] != 0.0 for c in out) and out[0]["comp"]["size"] != "near"
+
+
+def test_apply_sets_the_line_act_clock_and_picks_roundtrip_with_it():
+    props = _repeat_props()
+    full = wp.share(props)
+    pi = next(i for i, q in enumerate(full["parts"]) if q.get("comp") and q["kind"] == "act")
+    ln = full["parts"][pi]["line"]
+    p2 = ss.apply(props, {pi: {"ph": 1.8}})
+    assert wp.share(p2)["lines"][ln]["ph"] == 1.8 and full["lines"][ln].get("ph") != 1.8
+    pk = ss.picks_of(props, p2)
+    assert pk == [{"line": ln, "nth": 0, "pick": {"ph": 1.8}}]
+    assert ss.picks_to_parts(wp.share(props), pk) and wp.share(ss.apply(props, ss.picks_to_parts(wp.share(props), pk)))["lines"][ln]["ph"] == 1.8
+    cam = ss.apply(props, {pi: {"comp": {"bg": "sky", "h": "low", "pos": "C", "size": "far"}, "off": 0.9}})
+    assert ss.picks_of(props, cam)[0]["pick"]["comp"]["size"] == "far"

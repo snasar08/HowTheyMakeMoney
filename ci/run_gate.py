@@ -154,6 +154,8 @@ def main() -> int:
         Path(props).write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}search.json").write_text(json.dumps(rep, indent=1, default=str), encoding="utf-8")
+        if rep.get("picks") is not None and "skipped" not in rep:      # Dec 15: the best plan's choices, collected with the results: copy <prefix>search_picks.json to ci/search_picks/<reel>.json and the next gate warm-starts from it
+            Path(f"{prefix}search_picks.json").write_text(json.dumps(rep["picks"], indent=1), encoding="utf-8")
         print("[shot_search]", json.dumps({k: v for k, v in rep.items() if k in ("baseline", "final", "accepted", "unresolved", "why", "renders", "cached", "failed", "seconds", "rounds", "skipped", "stopped", "per_still")}, default=str), flush=True)
         shots = pj["ah"]["shots"]
         tick("search done")
