@@ -1,6 +1,6 @@
 {
  "id": "102-the-blank-page",
- "status": "ready",
+ "status": "delivered",
  "title": "The Blank Page: Ten Minutes At A Time",
  "angle": "Shows a first sign that nobody buys and the maker keeps anyway: the first try is not a failure to hide but the piece that hangs on the wall, with the skill built in short sittings instead of one heroic push.",
  "reveal": "The first sign nobody stopped for stays on the wall; the buyer chooses his later work, and the old sign is the proof of where it started.",
@@ -2072,5 +2072,9 @@
    "LETTERING",
    "MASTER"
   ]
- }
+ },
+ "posted_at": "2026-12-15T22:00:00Z",
+ "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/film-102",
+ "youtube": "https://youtu.be/mR2WRMg7DS4",
+ "thumb_set": true
 }
