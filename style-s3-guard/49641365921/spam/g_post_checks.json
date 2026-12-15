@@ -1,0 +1,26 @@
+{
+ "id": "282",
+ "fails": [],
+ "scenes_real": [
+  150,
+  131,
+  118,
+  160,
+  235
+ ],
+ "total_real": 795,
+ "longest_breath": 4.84,
+ "audio_issues": [
+  "scene 3: 'Now' at 9.5s is only 40ms \u2014 may be garbled",
+  "scene 2: voice sounds flat (pitch moves 2.4 semitones, want \u2265 2.5)"
+ ],
+ "scenes_plan": [
+  153,
+  134,
+  120,
+  162,
+  238
+ ],
+ "total_plan": 807,
+ "ok": true
+}

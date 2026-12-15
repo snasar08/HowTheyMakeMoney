@@ -1,0 +1,169 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 65
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "hero_small"
+   ],
+   "tried": 59
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "wide",
+   "line": 4,
+   "pic": "pile",
+   "rules": [
+    "occlusion"
+   ],
+   "tried": 72
+  }
+ ],
+ "phase": {
+  "0": 2.4,
+  "1": 0.6,
+  "2": 0.0,
+  "3": 0.6,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 762
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 762
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 783
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 783
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 2,
+   "frame": 114
+  },
+  {
+   "rule": "hero_small",
+   "shot": 10,
+   "frame": 528
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "3": [
+   0.22,
+   1
+  ],
+  "4": [
+   0.15,
+   0
+  ],
+  "5": [
+   0.26,
+   4
+  ],
+  "6": [
+   0.21,
+   4
+  ],
+  "7": [
+   0.4,
+   0
+  ],
+  "8": [
+   0.25,
+   4
+  ],
+  "9": [
+   0.27,
+   3
+  ],
+  "11": [
+   0.24,
+   2
+  ],
+  "12": [
+   0.11,
+   7
+  ],
+  "13": [
+   0.28,
+   2
+  ]
+ },
+ "repeat_risk": {
+  "7": [
+   0.4,
+   0
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 28,
+ "ok": false
+}
