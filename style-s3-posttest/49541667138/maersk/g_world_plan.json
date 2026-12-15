@@ -1,0 +1,194 @@
+{
+ "unsolvable": [
+  {
+   "part": 9,
+   "shot": 9,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:truck",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 59
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 58
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 54
+  },
+  {
+   "part": 16,
+   "shot": 16,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "out_of_runs"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 0.0,
+  "1": 0.0,
+  "2": 0.0,
+  "3": 0.6,
+  "4": 1.8,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "thing:factory",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:yacht",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "line": 2,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 7,
+   "shot": 7,
+   "line": 3,
+   "pic": "thing:truck",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "back_view",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 16,
+   "shot": 16,
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "payoff_small"
+   ]
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.1,
+   0
+  ],
+  "2": [
+   0.21,
+   0
+  ],
+  "3": [
+   0.27,
+   2
+  ],
+  "4": [
+   0.23,
+   2
+  ],
+  "5": [
+   0.23,
+   1
+  ],
+  "6": [
+   0.22,
+   5
+  ],
+  "7": [
+   0.28,
+   3
+  ],
+  "8": [
+   0.16,
+   7
+  ],
+  "10": [
+   0.11,
+   5
+  ],
+  "11": [
+   0.52,
+   10
+  ],
+  "13": [
+   0.27,
+   2
+  ],
+  "14": [
+   0.28,
+   2
+  ]
+ },
+ "repeat_risk": {
+  "11": [
+   0.52,
+   10
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 42,
+ "ok": false
+}
