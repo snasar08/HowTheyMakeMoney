@@ -62,6 +62,7 @@ SPORT_ACTS = frozenset("dribble shoot dunk layup block pass kick punch sprint qb
                        "soccer_dribble header hockey_shot hockey_skate count_cash football_catch boxing_combo gym_flip swim".split())
 FACE_AWARE = os.environ.get("FACE_AWARE_CAPTIONS", "on") == "on"   # Dec 1: captions dodge faces / hands (pipeline/facemap.py)
 SCENE_GAP = 0.06                     # seconds of silence between scenes
+BREATH_GAP = 0.16                    # Dec 15 (practice post 49541667209: "one-breath run of 9.52s" = two lines joined with 0.06 s of silence, under audio_check.PAUSE_MIN 0.12 + the 20 ms mask): every scene join holds at least this much silence (the clip's own tail counts), so a line break is always a breath
 END_HOLD = 0.7
 BEAT_TARGET = float(os.environ.get("BEAT_TARGET", "1.4"))  # seconds per shot
 BEAT_MAX = 2.0  # Sam: something new on screen at least every 2 s
@@ -1380,7 +1381,7 @@ class Renderer:
                     sc.narration = sc.narration.rstrip() + " " + line
                     sc.words = sc.words + tails[name]
                     speech = off + c_speech
-            sc.duration = speech + SCENE_GAP
+            sc.duration = speech + (SCENE_GAP if i == last else max(SCENE_GAP, BREATH_GAP - audio_check.tail_silence(sc.audio, sr)))
             if i == last and silent:
                 # the question bubble rides the end of the last story line; it clears just before the loop line
                 end = tails["loop"][0].start - 0.1 if tails.get("loop") else sc.duration

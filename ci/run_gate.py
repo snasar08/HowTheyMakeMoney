@@ -211,6 +211,12 @@ def main() -> int:
         print(f"[look] {job['name']}: {len(lk)} like_other_short vs the ledger", flush=True)
     except Exception as e:  # noqa: BLE001
         print(f"[look] skipped: {type(e).__name__}: {e}", flush=True)
+    try:      # Dec 15 (practice post 49541667209: one-breath + guard_frames held a reel this gate passed): the post-time audio + timeline checks of the gated voice (pipeline/post_checks.py, run in the voice step), blocking
+        from pipeline import post_checks as pc
+        added = pc.merge(prefix, job, v)
+        print(f"[post_checks] {job['name']}: {len(added)} fail(s) {[x['rule'] for x in added]}", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"[post_checks] skipped: {type(e).__name__}: {e}", flush=True)
     _t.cancel()
     print(json.dumps({"ok": v["ok"], "quick": v.get("quick"), "stills": n, "fails": v["fails"][:30], "summary": v["summary"]}, indent=1, default=str))
     return 0

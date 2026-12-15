@@ -38,6 +38,17 @@ def _silence_mask(voice: np.ndarray, sr: int, frame: float = 0.02) -> tuple[np.n
     return rms < thresh, frame
 
 
+def tail_silence(a: np.ndarray, sr: int) -> float:
+    """seconds of silence at the END of a clip (the same 20 ms rms test as the one-breath check)"""
+    if len(a) < int(0.04 * sr):
+        return 0.0
+    sil, fr = _silence_mask(np.asarray(a, np.float32), sr)
+    k = 0
+    while k < len(sil) and sil[len(sil) - 1 - k]:
+        k += 1
+    return k * fr
+
+
 def _runs(mask: np.ndarray, value: bool) -> list[tuple[int, int]]:
     out, start = [], None
     for i, m in enumerate(np.append(mask, not value)):

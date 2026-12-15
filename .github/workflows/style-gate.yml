@@ -99,6 +99,8 @@ jobs:
           [ -f "plans/$slug.json" ] || { echo "::error title=gate voice::no recorded plan for $slug"; exit 1; }
           props=$(python -c "import json,os;print(json.load(open('ci/gate_job.json'))['reels'][int(os.environ['IDX'])]['props'])")
           WORLD_PLAN=0 SHOT_SEARCH=0 python -m pipeline.toon plan "$sc" "$props" "plans/$slug.json"
+          # Dec 15: the post-time audio (one-breath) + timeline checks on this very voice, blocking in ci/run_gate.py (pipeline/post_checks.py)
+          python -m pipeline.post_checks --id "$VID" --props "$props" --out "$(python ci/run_gate.py ci/gate_job.json --prefix "$IDX")post_checks.json"
       - name: Render the gate
         run: |
           set -o pipefail
@@ -133,7 +135,7 @@ jobs:
             git worktree add -q --detach /tmp/gr; (cd /tmp/gr && git checkout -q --orphan gate-results && git rm -rqf . )
           fi
           mkdir -p "/tmp/gr/$D"
-          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/*look.json gate_out/*world_plan.json gate_out/*search.json gate_out/*gate_props.json gate_out/*gate_plan_meta.json gate_out/*voice_manifest.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
+          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/*look.json gate_out/*world_plan.json gate_out/*search.json gate_out/*gate_props.json gate_out/*gate_plan_meta.json gate_out/*voice_manifest.json gate_out/*post_checks.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
           [ -d gate_out/voice ] && cp -r gate_out/voice "/tmp/gr/$D/" || true
           cd /tmp/gr
           git add -A; git commit -q -m "style-gate $GITHUB_REF_NAME run $GITHUB_RUN_ID ($GITHUB_SHA)" || exit 0
