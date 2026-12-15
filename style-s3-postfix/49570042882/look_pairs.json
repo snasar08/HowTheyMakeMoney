@@ -1,0 +1,74 @@
+[
+ {
+  "a": "barbie",
+  "b": "billy",
+  "stage": 0.429,
+  "zones": 0.292,
+  "props": 0.182,
+  "acts": 0.083,
+  "cams": 0.435,
+  "thumbs": 0.317,
+  "score": 0.279,
+  "tripped": []
+ },
+ {
+  "a": "barbie",
+  "b": "rubiks",
+  "stage": 0.357,
+  "zones": 0.292,
+  "props": 0.4,
+  "acts": 0.25,
+  "cams": 0.354,
+  "thumbs": 0.168,
+  "score": 0.282,
+  "tripped": []
+ },
+ {
+  "a": "barbie",
+  "b": "spam",
+  "stage": 0.5,
+  "zones": 0.375,
+  "props": 0.3,
+  "acts": 0.333,
+  "cams": 0.391,
+  "thumbs": 0.318,
+  "score": 0.36,
+  "tripped": []
+ },
+ {
+  "a": "billy",
+  "b": "rubiks",
+  "stage": 0.314,
+  "zones": 0.333,
+  "props": 0.444,
+  "acts": 0.5,
+  "cams": 0.312,
+  "thumbs": 0.291,
+  "score": 0.365,
+  "tripped": []
+ },
+ {
+  "a": "billy",
+  "b": "spam",
+  "stage": 0.271,
+  "zones": 0.5,
+  "props": 0.2,
+  "acts": 0.4,
+  "cams": 0.375,
+  "thumbs": 0.225,
+  "score": 0.319,
+  "tripped": []
+ },
+ {
+  "a": "rubiks",
+  "b": "spam",
+  "stage": 0.171,
+  "zones": 0.375,
+  "props": 0.444,
+  "acts": 0.5,
+  "cams": 0.292,
+  "thumbs": 0.256,
+  "score": 0.339,
+  "tripped": []
+ }
+]
