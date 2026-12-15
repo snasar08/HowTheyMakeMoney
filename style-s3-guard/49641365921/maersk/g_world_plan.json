@@ -1,0 +1,245 @@
+{
+ "unsolvable": [
+  {
+   "part": 1,
+   "shot": 1,
+   "kind": "act",
+   "line": 0,
+   "pic": "thing:factory",
+   "rules": [
+    "hero_small"
+   ],
+   "tried": 96
+  },
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "thing:factory",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 65
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:yacht",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 92
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:yacht",
+   "rules": [
+    "body_covered",
+    "similar_shot"
+   ],
+   "tried": 60
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:truck",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 56
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "act",
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 36
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 18,
+   "shot": 18,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 0.0,
+  "1": 0.0,
+  "2": 0.0,
+  "3": 0.0,
+  "4": 1.8,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "thing:factory",
+   "rules": [
+    "body_covered",
+    "face_covered",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:yacht",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "line": 3,
+   "pic": "thing:truck",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "back_view",
+    "head_edge",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "back_view",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 18,
+   "shot": 18,
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "3": [
+   0.27,
+   2
+  ],
+  "6": [
+   0.24,
+   2
+  ],
+  "7": [
+   0.2,
+   4
+  ],
+  "8": [
+   0.27,
+   5
+  ],
+  "9": [
+   0.27,
+   8
+  ],
+  "11": [
+   0.11,
+   8
+  ],
+  "12": [
+   0.26,
+   11
+  ],
+  "13": [
+   0.25,
+   11
+  ],
+  "15": [
+   0.2,
+   0
+  ],
+  "16": [
+   0.35,
+   0
+  ]
+ },
+ "repeat_risk": {
+  "16": [
+   0.35,
+   0
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 40,
+ "ok": false
+}
