@@ -1,0 +1,192 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "forearm_short",
+   "shot": 2,
+   "frame": 127,
+   "detail": "forearm shows 29% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 2,
+   "frame": 127,
+   "detail": "forearm shows 29% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 3,
+   "frame": 183,
+   "detail": "head circle at -0.74,-0.07 radius 0.23 x / 0.13 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "body_covered",
+   "shot": 6,
+   "frame": 322,
+   "detail": "17% of his body is hidden behind BoxGeometry (> 15%)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 9,
+   "frame": 477,
+   "detail": "looks like shot 7: same size class, camera angle 21 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 15,
+   "frame": 763,
+   "detail": "looks like shot 13: same size class, camera angle 16 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 7,
+   "frame": 371,
+   "detail": "median 27.7% < 30.0%"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 1,
+   "frame": 70,
+   "detail": "looks like shot 0: SSIM 0.52 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 904,
+   "detail": "looks like shot 0: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 951,
+   "detail": "looks like shot 16: SSIM 0.82 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": 25.2,
+  "hero_pct_median": 38.3,
+  "small_shots": [
+   7
+  ],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 2,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 2,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 1,
+  "body_covered": 1,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.575,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.52,
+   0
+  ],
+  "2": [
+   0.01,
+   0
+  ],
+  "3": [
+   0.3,
+   0
+  ],
+  "4": [
+   0.22,
+   1
+  ],
+  "5": [
+   0.15,
+   2
+  ],
+  "6": [
+   0.07,
+   3
+  ],
+  "7": [
+   0.2,
+   3
+  ],
+  "8": [
+   0.37,
+   7
+  ],
+  "9": [
+   0.4,
+   7
+  ],
+  "10": [
+   0.25,
+   8
+  ],
+  "11": [
+   0.08,
+   8
+  ],
+  "12": [
+   0.2,
+   0
+  ],
+  "13": [
+   0.23,
+   2
+  ],
+  "14": [
+   0.39,
+   0
+  ],
+  "15": [
+   0.38,
+   13
+  ],
+  "16": [
+   0.37,
+   8
+  ],
+  "17": [
+   0.33,
+   4
+  ],
+  "18": [
+   0.49,
+   16
+  ],
+  "19": [
+   0.82,
+   16
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 40,
+ "rendered": 0
+}
