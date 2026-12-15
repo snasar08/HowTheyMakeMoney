@@ -1,0 +1,349 @@
+planprobe 324 measurements 12.9s
+planprobe 480 measurements 16.3s
+planprobe 576 measurements 15.1s
+planprobe 560 measurements 10.5s
+planprobe 352 measurements 15.3s
+planprobe 400 measurements 8.1s
+planprobe 320 measurements 13.1s
+planprobe 576 measurements 18.5s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+    at getDesiredPort (file:///home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/@remotion/renderer/dist/esm/index.mjs:17822:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
+planprobe 272 measurements 18.8s
+planprobe 272 measurements 18.8s
+planprobe 272 measurements 18.9s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+    at getDesiredPort (file:///home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/@remotion/renderer/dist/esm/index.mjs:17822:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
+planprobe 264 measurements 18.9s
+planprobe 264 measurements 18.7s
+planprobe 264 measurements 19.3s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+    at getDesiredPort (file:///home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/@remotion/renderer/dist/esm/index.mjs:17822:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
+planprobe 296 measurements 21.5s
+planprobe 296 measurements 21.7s
+planprobe 296 measurements 22.5s
+planprobe 600 measurements 20.7s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+    at getDesiredPort (file:///home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/@remotion/renderer/dist/esm/index.mjs:17822:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
+planprobe 208 measurements 19.1s
+planprobe 208 measurements 19.2s
+planprobe 212 measurements 19.8s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+    at getDesiredPort (file:///home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/@remotion/renderer/dist/esm/index.mjs:17822:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
+planprobe 160 measurements 16.3s
+planprobe 164 measurements 17.2s
+planprobe 164 measurements 17.5s
+planprobe 388 measurements 11.7s
+planprobe 128 measurements 6.8s
+planprobe 128 measurements 6.8s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+    at getDesiredPort (file:///home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/@remotion/renderer/dist/esm/index.mjs:17822:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
+planprobe 160 measurements 13.0s
+planprobe 160 measurements 13.1s
+planprobe 160 measurements 13.3s
+planprobe 32 measurements 6.0s
+planprobe 64 measurements 6.6s
+planprobe 32 measurements 6.2s
+planprobe 260 measurements 12.7s
+planprobe 320 measurements 12.4s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+    at getDesiredPort (file:///home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/@remotion/renderer/dist/esm/index.mjs:17822:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
+planprobe 176 measurements 16.1s
+planprobe 176 measurements 16.3s
+planprobe 176 measurements 16.2s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+    at getDesiredPort (file:///home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/@remotion/renderer/dist/esm/index.mjs:17822:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
+planprobe 160 measurements 15.9s
+planprobe 160 measurements 16.0s
+planprobe 160 measurements 16.2s
+planprobe 384 measurements 14.2s
+planprobe 200 measurements 10.5s
+planprobe 144 measurements 9.1s
+planprobe 128 measurements 9.5s
+planprobe 192 measurements 10.0s
+planprobe 256 measurements 11.3s
+planprobe 192 measurements 7.4s
+planprobe 192 measurements 7.6s
+planprobe 128 measurements 7.2s
+planprobe 60 measurements 6.5s
+planprobe 32 measurements 7.6s
+planprobe 64 measurements 9.4s
+planprobe 112 measurements 11.3s
+planprobe 60 measurements 8.4s
+[world_plan] run 1: measuring 81 candidate(s)
+[world_plan] act phase per line {0: 3.6, 1: 0.0, 2: 0.0, 3: 1.8, 4: 0.0} (work-rule fails {line, phase}: {(0, 3.6): 0, (1, 0.0): 0, (2, 0.0): 0, (3, 1.8): 0, (4, 0.0): 4})
+[world_plan] run 2: measuring 120 candidate(s)
+[world_plan] run 3: measuring 144 candidate(s)
+[world_plan] run 4: measuring 140 candidate(s)
+[world_plan] shot 0 (line 0, thing:clock): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 0: camera distance ladder [(0.5, 0, 6), (0.57, 0, 6), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 6), (0.92, 0, 6), (0.95, 0, 6), (0.98, 0, 6), (1.0, 0, 6), (1.03, 0, 6), (1.06, 0, 6), (1.1, 0, 6), (1.14, 0, 6), (1.22, 0, 6), (1.32, 0, 6), (1.45, 0, 6), (1.6, 0, 4)] -> x1.0
+[world_plan] shot 3 (line 1, thing:truck): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 1: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 88 candidate(s)
+[world_plan] run 6: measuring 100 candidate(s)
+[world_plan] shot 9 (line 3, thing:factory): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 8), (0.72, 0, 6), (0.76, 0, 6), (0.8, 0, 6), (0.84, 0, 6), (0.88, 0, 6), (0.92, 0, 6), (0.95, 0, 6), (0.98, 0, 6), (1.0, 0, 6), (1.03, 0, 6), (1.06, 0, 6), (1.1, 0, 6), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 2), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] run 7: measuring 80 candidate(s)
+[world_plan] run 8: measuring 144 candidate(s)
+[world_plan] run 9: measuring 272 candidate(s)
+[world_plan] run 10: measuring 264 candidate(s)
+[world_plan] run 11: measuring 296 candidate(s)
+[world_plan] run 12: measuring 150 candidate(s)
+[world_plan] run 13: measuring 209 candidate(s)
+[world_plan] run 14: measuring 163 candidate(s)
+[world_plan] run 15: measuring 97 candidate(s)
+[world_plan] run 16: measuring 32 candidate(s)
+[world_plan] run 17: measuring 32 candidate(s)
+[world_plan] run 18: measuring 160 candidate(s)
+[world_plan] line 4: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 99), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 99), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 99), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 99), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 99), (1.6, 0, 8)] -> x1.0
+[world_plan] run 19: measuring 8 candidate(s)
+[world_plan] run 20: measuring 16 candidate(s)
+[world_plan] run 21: measuring 8 candidate(s)
+[world_plan] line 0: no composition passes at the best act phase, trying 0.0
+[world_plan] line 3: no composition passes at the best act phase, trying 3.0
+[world_plan] run 22: measuring 65 candidate(s)
+[world_plan] run 23: measuring 80 candidate(s)
+[world_plan] run 24: measuring 176 candidate(s)
+[world_plan] run 25: measuring 160 candidate(s)
+[world_plan] run 26: measuring 96 candidate(s)
+[world_plan] run 27: measuring 50 candidate(s)
+[world_plan] run 28: measuring 36 candidate(s)
+[world_plan] line 1: no composition passes at the best act phase, trying 0.6
+[world_plan] run 29: measuring 32 candidate(s)
+[world_plan] run 30: measuring 48 candidate(s)
+[world_plan] run 31: measuring 64 candidate(s)
+[world_plan] run 32: measuring 48 candidate(s)
+[world_plan] run 33: measuring 48 candidate(s)
+[world_plan] run 34: measuring 32 candidate(s)
+[world_plan] run 35: measuring 15 candidate(s)
+[world_plan] shot 14 (line 4, stack): no camera frames the wide (wide_unreadable): it becomes an act shot
+[world_plan] run 36: measuring 8 candidate(s)
+[world_plan] run 37: measuring 16 candidate(s)
+[world_plan] run 38: measuring 28 candidate(s)
+[world_plan] run 39: measuring 15 candidate(s)
+[world_plan] {"ok": false, "runs": 39, "unsolvable": [{"part": 11, "shot": 11, "kind": "wide", "line": 4, "pic": "stack", "rules": ["back_view", "wide_unreadable"], "tried": 104}, {"part": 14, "shot": 14, "kind": "act", "line": 4, "pic": "stack", "rules": ["similar_shot"], "tried": 52}], "phase": {"0": 0.0, "1": 0.6, "2": 0.0, "3": 3.0, "4": 0.0}}
+[budget] plan done: 698 s of 6600 s
+bundle 7.7s
+bundle 7.9s
+bundle 8.3s
+bundle 8.2s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+    at getDesiredPort (file:///home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/@remotion/renderer/dist/esm/index.mjs:17822:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
+still 13 7.8s
+still 67 8.2s
+still 85 8.7s
+still 174 8.2s
+still 120 9.3s
+still 192 9.2s
+still 277 9.2s
+still 225 9.4s
+still 293 10.1s
+still 378 7.8s
+still 328 8.3s
+still 396 8.8s
+still 480 7.6s
+still 428 9.2s
+still 500 8.6s
+still 596 8.5s
+still 537 8.0s
+still 618 8.6s
+still 722 8.1s
+still 659 8.4s
+still 744 7.8s
+still 785 4.8s
+[shot_search] {"skipped": "the baseline render is missing 8 of 30 frames"}
+[budget] search done: 773 s of 6600 s
+bundle 3.5s
+still 13 4.3s
+still 32 4.5s
+still 67 4.7s
+still 85 4.7s
+still 120 5.3s
+still 138 5.6s
+still 174 4.4s
+still 192 4.7s
+still 225 5.0s
+still 243 4.8s
+still 277 5.1s
+still 293 5.3s
+still 328 4.8s
+still 346 4.9s
+still 378 4.6s
+still 396 4.9s
+still 428 5.4s
+still 443 5.5s
+still 480 4.5s
+still 500 4.6s
+still 537 4.6s
+still 557 4.8s
+still 596 4.8s
+still 618 4.9s
+still 659 5.3s
+still 681 5.4s
+still 722 4.7s
+still 744 4.9s
+still 785 4.8s
+still 807 5.0s
+[budget] gate done: 925 s of 6600 s
+[gate_plan] saved {"slug": "281-world-ikea-billy", "props_sha256": "00c8edffe71822db523568c2e4ff3ebe09e24e9eb74cf4491637d2edcb3c3108", "shots": 15, "total": 833, "script_sha256": "6d74e890e955ca2c101ce9d850c58809ad6251009e4b7c0e49baddb1ead50445"}
+[look] billy: 0 like_other_short vs the ledger
+[post_checks] billy: 0 fail(s) []
+{
+ "ok": false,
+ "quick": false,
+ "stills": 30,
+ "fails": [
+  {
+   "rule": "wide_unreadable",
+   "shot": 11,
+   "frame": 596,
+   "detail": "hero 20% of the frame height (< 24.0%; the named thing fills 9% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "back_view",
+   "shot": 11,
+   "frame": 596,
+   "detail": "his head points 54 deg (3D 54) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose pickup, act stack_bricks)"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 11,
+   "frame": 618,
+   "detail": "hero 19.2% of the frame height (< 24.0%; the named thing fills 9% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "back_view",
+   "shot": 11,
+   "frame": 618,
+   "detail": "head bowed: pitch -2 deg with the lens 18 deg above him (< -8.5 / apparent < -20): hair, not a face (pose carry, act stack_bricks)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 225,
+   "detail": "looks like shot 2: SSIM 0.60 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 428,
+   "detail": "looks like shot 4: SSIM 0.53 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 537,
+   "detail": "looks like shot 2: SSIM 0.51 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 785,
+   "detail": "looks like shot 12: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": 19.2,
+  "hero_pct_median": 36.75,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 2,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 2,
+  "ending_presenting": 0,
+  "min_motion": 1.046,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}
