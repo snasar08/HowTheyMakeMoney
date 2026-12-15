@@ -43,7 +43,8 @@ class Checks(unittest.TestCase):
         self.assertEqual([x["rule"] for x in pc.audio_fails({"longest_breath": 9.52, "clipped_pct": 0.1})], ["one_breath", "audio_clipping"])
 
     def test_timeline(self):
-        self.assertEqual(pc.timeline_fails([150, 148], [150, 150]), [])
+        self.assertEqual(pc.timeline_fails([146, 129, 132], [148, 131, 135]), [])      # the by-design +2..3 pad
+        self.assertEqual(len(pc.timeline_fails([150], [140])), 1)
         f = pc.timeline_fails([135, 146, 139, 99, 269], [150, 148, 142, 103, 258])
         self.assertEqual(len(f), 4)
         self.assertEqual(pc.timeline_fails([1, 2], [1])[0]["rule"], "plan_timeline")

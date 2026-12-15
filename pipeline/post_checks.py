@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FPS = 30
 BREATH_BLOCK = 8.0          # pipeline/run.gate: longest_breath > 8 holds the post
-TIMELINE_TOL = 2            # frames: rounding of the scene starts
+PLAN_PAD = 4                # frames: toon.py pads every scene's recorded range by +-2 (plates for a frame one tick off either end), so a plan scene is 2-3 frames LONGER than the real one by design (cloud run 49547367604: 2-3 on every scene of all 6 reels)
 
 
 def audio_fails(info: dict) -> list[dict]:
@@ -37,7 +37,7 @@ def timeline_fails(real: list[int], plan: list[int]) -> list[dict]:
     if len(real) != len(plan):
         return [{"rule": "plan_timeline", "detail": f"{len(real)} scenes in the voice, {len(plan)} in the gated plan"}]
     for i, (r, p) in enumerate(zip(real, plan)):
-        if abs(r - p) > TIMELINE_TOL:
+        if not 0 <= p - r <= PLAN_PAD:      # real LONGER than the plan = plates missing (the last picture freezes); far shorter = the plan is not this voice
             out.append({"rule": "plan_timeline", "detail": f"scene {i}: {r} frames in the render, {p} in the gated plan (cuts / camera flights land at the wrong frames: guard_frames 'short shot')"})
     return out
 
