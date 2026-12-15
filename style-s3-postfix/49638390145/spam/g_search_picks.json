@@ -1,0 +1,46 @@
+[
+ {
+  "part": 10,
+  "line": 4,
+  "nth": 0,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "tower",
+    "h": "eye",
+    "pos": "C",
+    "size": "far"
+   }
+  }
+ },
+ {
+  "part": 12,
+  "line": 4,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "low",
+    "pos": "L",
+    "size": "far"
+   },
+   "off": -0.9
+  }
+ },
+ {
+  "part": 13,
+  "line": 4,
+  "nth": 3,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "high",
+    "pos": "R",
+    "size": "far"
+   },
+   "off": -0.9
+  }
+ }
+]
