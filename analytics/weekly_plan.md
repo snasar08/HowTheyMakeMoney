@@ -1,4 +1,4 @@
-# This week's mix (2026-12-15)
+# This week's mix (2026-12-16)
 
 Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.json (Shorts posted in the last 21 days, at least 48 h old). Saturday parts follow the **counts per part** below instead of a fixed mix.
 
@@ -6,9 +6,9 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 
 | lane | Shorts | median views 48 h | median watched | |
 |---|---|---|---|---|
-| famous-athlete | 7 | 999 | 74% |  |
-| famous-other | 6 | 1060.5 | 74% |  |
-| story-plan | 11 | 996 | 63% |  |
+| famous-athlete | 7 | 999 | 72% |  |
+| famous-other | 5 | 1024 | 74% |  |
+| story-plan | 12 | 744.0 | 82% |  |
 | story-history | 2 | 133.0 | 81% | EXPERIMENT |
 | whatif | 6 | 1100.5 | 75% | FOCUS |
 | pov | 5 | 1151 | 68% |  |
@@ -31,7 +31,7 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 - 1 views, famous-other: From Bagging Groceries to $232.5 Million — "A former grocery bagger's tour made 232.5 million dollars."
 - 4 views, famous-athlete: 17 Fastballs Earned a Cadet $9.2 Million — "A cadet, not a pro, got baseball's record bonus. Now, his name is Paul Skenes, and he star"
 
-Look: old 0 Shorts (median None), 3D 37 Shorts (median 1015).
+Look: old 0 Shorts (median None), 3D 37 Shorts (median 1012).
 
 Length test: short 8 Shorts (median 626.0 views, 81% watched), long 2 Shorts (median 241.5 views, 70% watched) — too few yet to call.
 

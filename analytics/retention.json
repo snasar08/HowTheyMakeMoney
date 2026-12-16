@@ -1,11 +1,11 @@
 {
- "at": "2026-12-15T08:34:46.242647+00:00",
+ "at": "2026-12-16T05:00:24.036180+00:00",
  "shorts": [
   {
    "video": "PLGFv6MAndY",
    "title": "Spotify Hands Almost 70% of Your Bill Away",
-   "views": 1224,
-   "avg_pct": 70.2,
+   "views": 1225,
+   "avg_pct": 70.1,
    "avg_seconds": 27,
    "tags": {
     "script": "181",
@@ -23,17 +23,17 @@
     "score": 87,
     "story_rules": "old"
    },
-   "engagedViews": 682,
+   "engagedViews": 683,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 55.7,
+   "stayed_pct": 55.8,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 51,
+    "YT_SEARCH": 52,
     "YT_OTHER_PAGE": 14,
     "SHORTS": 1159
    },
-   "start": 139,
+   "start": 138,
    "q25": 87,
    "q50": 68,
    "q75": 57,
@@ -170,48 +170,6 @@
    "drop_size": 15
   },
   {
-   "video": "8-TucYdBfJY",
-   "title": "Wemby's Plan: 10 Rings, Then the Moon",
-   "views": 1080,
-   "avg_pct": 59.7,
-   "avg_seconds": 26,
-   "tags": {
-    "script": "124",
-    "slug": "plan-wemby-best-ever",
-    "topic": "",
-    "format": "story",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "surprise",
-    "title_style": "statement",
-    "length_s": 43.49,
-    "length_bucket": "38+",
-    "post_at": "2026-11-30T13:30:00-05:00",
-    "post_slot": "13:30",
-    "score": 94,
-    "story_rules": "old"
-   },
-   "engagedViews": 627,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 58.1,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 2,
-    "YT_SEARCH": 24,
-    "YT_OTHER_PAGE": 7,
-    "SHORTS": 1047
-   },
-   "start": 115,
-   "q25": 75,
-   "q50": 59,
-   "q75": 46,
-   "end": 15,
-   "drop_at_pct": 90,
-   "drop_at_s": 39.2,
-   "drop_size": 19
-  },
-  {
    "video": "Q0SBy-sf7nk",
    "title": "Switch 2 Sold 26.35 Million. Can It Catch 157?",
    "views": 1035,
@@ -339,8 +297,8 @@
   {
    "video": "r8kDnRe0vSo",
    "title": "One Day of Reels Would Take 4,400 Years",
-   "views": 1020,
-   "avg_pct": 74.6,
+   "views": 1018,
+   "avg_pct": 74.7,
    "avg_seconds": 22,
    "tags": {
     "script": "067",
@@ -358,10 +316,10 @@
     "score": 88,
     "story_rules": "old"
    },
-   "engagedViews": 598,
+   "engagedViews": 596,
    "shares": 0,
    "subscribersGained": 1,
-   "stayed_pct": 58.6,
+   "stayed_pct": 58.5,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 3,
@@ -378,49 +336,6 @@
    "drop_at_pct": 23,
    "drop_at_s": 6.8,
    "drop_size": 12
-  },
-  {
-   "video": "4V-BHYEON7A",
-   "title": "You're SGA. 1 Ring Isn't Enough.",
-   "views": 1018,
-   "avg_pct": 59.9,
-   "avg_seconds": 25,
-   "tags": {
-    "script": "125",
-    "slug": "plan-sga-dynasty",
-    "topic": "",
-    "format": "story",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "surprise",
-    "title_style": "statement",
-    "length_s": 41.21,
-    "length_bucket": "38+",
-    "post_at": "2026-11-30T21:00:00-05:00",
-    "post_slot": "21:00",
-    "score": 94,
-    "story_rules": "old"
-   },
-   "engagedViews": 648,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 63.7,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 1,
-    "YT_SEARCH": 44,
-    "YT_OTHER_PAGE": 2,
-    "EXT_URL": 1,
-    "SHORTS": 970
-   },
-   "start": 114,
-   "q25": 79,
-   "q50": 60,
-   "q75": 42,
-   "end": 13,
-   "drop_at_pct": 15,
-   "drop_at_s": 6.3,
-   "drop_size": 15
   },
   {
    "video": "8ZKVOqW-UC4",
@@ -789,6 +704,69 @@
    }
   },
   {
+   "video": "11hWvYiSrcc",
+   "title": "Dallas Traded You. Now Make Them Regret It.",
+   "views": 7,
+   "avg_pct": 96.3,
+   "avg_seconds": 29,
+   "tags": {
+    "script": "127",
+    "slug": "plan-luka-revenge",
+    "topic": "",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "surprise",
+    "title_style": "statement",
+    "length_s": 30.87,
+    "length_bucket": "30-38",
+    "post_at": "2026-12-13T19:15:00-05:00",
+    "post_slot": "19:15",
+    "score": 94,
+    "story_rules": "old"
+   },
+   "engagedViews": 3,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 42.9,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 6,
+    "NOTIFICATION": 1
+   }
+  },
+  {
+   "video": "Dh62cpCN5Pk",
+   "title": "17 Fastballs Earned a Cadet $9.2 Million",
+   "views": 3,
+   "avg_pct": 76.7,
+   "avg_seconds": 25,
+   "tags": {
+    "script": "149",
+    "slug": "famous-paul-skenes",
+    "topic": "Paul Skenes",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "clean_navy",
+    "hook_style": "surprise",
+    "title_style": "number",
+    "length_s": 32.48,
+    "length_bucket": "30-38",
+    "post_at": "2026-12-12T12:00:00-05:00",
+    "post_slot": "12:00",
+    "score": 90,
+    "story_rules": "dec10"
+   },
+   "engagedViews": 1,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 33.3,
+   "traffic": {
+    "YT_CHANNEL": 1,
+    "YT_SEARCH": 2
+   }
+  },
+  {
    "video": "ZOs6IF-RDa0",
    "title": "From Bagging Groceries to $232.5 Million",
    "views": 1,
@@ -851,6 +829,37 @@
    }
   },
   {
+   "video": "aHXfta1O2dA",
+   "title": "Harden Passed Kobe, So We Gave Him a Plan",
+   "views": 1,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "153",
+    "slug": "plan-james-harden",
+    "topic": "James Harden",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "dark_neon",
+    "hook_style": "surprise",
+    "title_style": "statement",
+    "length_s": 29.77,
+    "length_bucket": "<30",
+    "post_at": "2026-12-12T19:00:00-05:00",
+    "post_slot": "19:00",
+    "score": 88,
+    "story_rules": "dec10"
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 0.0,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 1
+   }
+  },
+  {
    "video": "sGuYStjTfKg",
    "title": "The Quiet Jar: Where Did Every Coin Go?",
    "views": 1,
@@ -882,94 +891,9 @@
    }
   },
   {
-   "video": "Dh62cpCN5Pk",
-   "title": "17 Fastballs Earned a Cadet $9.2 Million",
-   "views": 1,
-   "avg_pct": 76.7,
-   "avg_seconds": 25,
-   "tags": {
-    "script": "149",
-    "slug": "famous-paul-skenes",
-    "topic": "Paul Skenes",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "clean_navy",
-    "hook_style": "surprise",
-    "title_style": "number",
-    "length_s": 32.48,
-    "length_bucket": "30-38",
-    "post_at": "2026-12-12T12:00:00-05:00",
-    "post_slot": "12:00",
-    "score": 90,
-    "story_rules": "dec10"
-   },
-   "engagedViews": 1,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 100.0,
-   "traffic": {
-    "YT_CHANNEL": 1
-   }
-  },
-  {
-   "video": "aHXfta1O2dA",
-   "title": "Harden Passed Kobe, So We Gave Him a Plan",
-   "views": 0,
-   "avg_pct": 0,
-   "avg_seconds": 0,
-   "tags": {
-    "script": "153",
-    "slug": "plan-james-harden",
-    "topic": "James Harden",
-    "format": "story",
-    "visual_style": "lowpoly",
-    "theme": "dark_neon",
-    "hook_style": "surprise",
-    "title_style": "statement",
-    "length_s": 29.77,
-    "length_bucket": "<30",
-    "post_at": "2026-12-12T19:00:00-05:00",
-    "post_slot": "19:00",
-    "score": 88,
-    "story_rules": "dec10"
-   },
-   "engagedViews": 0,
-   "shares": 0,
-   "subscribersGained": 0,
-   "traffic": {
-    "NO_LINK_OTHER": 0
-   }
-  },
-  {
-   "video": "11hWvYiSrcc",
-   "title": "Dallas Traded You. Now Make Them Regret It.",
-   "views": 0,
-   "avg_pct": 0,
-   "avg_seconds": 0,
-   "tags": {
-    "script": "127",
-    "slug": "plan-luka-revenge",
-    "topic": "",
-    "format": "story",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "surprise",
-    "title_style": "statement",
-    "length_s": 30.87,
-    "length_bucket": "30-38",
-    "post_at": "2026-12-13T19:15:00-05:00",
-    "post_slot": "19:15",
-    "score": 94,
-    "story_rules": "old"
-   },
-   "engagedViews": 0,
-   "shares": 0,
-   "subscribersGained": 0
-  },
-  {
    "video": "GkfSQmpAtu0",
    "title": "Tennis's $197M Man Learned in an Empty Pool",
-   "views": 0,
+   "views": 1,
    "avg_pct": 0,
    "avg_seconds": 0,
    "tags": {
@@ -990,7 +914,13 @@
    },
    "engagedViews": 0,
    "shares": 0,
-   "subscribersGained": 0
+   "subscribersGained": 0,
+   "stayed_pct": 0.0,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "NOTIFICATION": 1,
+    "SHORTS": 0
+   }
   },
   {
    "video": "qfWapCKyQRY",
@@ -1014,6 +944,17 @@
     "score": 90,
     "story_rules": "old"
    },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "mR2WRMg7DS4",
+   "title": "The Blank Page: Ten Minutes At A Time",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {},
    "engagedViews": 0,
    "shares": 0,
    "subscribersGained": 0
