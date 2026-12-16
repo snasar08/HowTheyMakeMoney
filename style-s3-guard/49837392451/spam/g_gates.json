@@ -1,0 +1,216 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "wide_unreadable",
+   "shot": 0,
+   "frame": 10,
+   "detail": "hero 18.7% of the frame height (< 24.0%; the named thing fills 7% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 0,
+   "frame": 24,
+   "detail": "hero 19.2% of the frame height (< 24.0%; the named thing fills 7% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "back_view",
+   "shot": 0,
+   "frame": 24,
+   "detail": "head bowed: pitch -3 deg with the lens 21 deg above him (< -8.5 / apparent < -20): hair, not a face (pose carry, act stack_bricks)"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 2,
+   "frame": 92,
+   "detail": "hero 19.9% of the frame height (< 24.0%; the named thing fills 7% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 2,
+   "frame": 106,
+   "detail": "hero 19.9% of the frame height (< 24.0%; the named thing fills 7% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "back_view",
+   "shot": 6,
+   "frame": 278,
+   "detail": "his head points 53 deg (3D 54) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose carry, act use)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 6,
+   "frame": 291,
+   "detail": "his head points 54 deg (3D 55) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose place, act use)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 756,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.111,
+    "dist": 17.67
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 756,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.111,
+    "dist": 17.67
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 778,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.111,
+    "dist": 17.67
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 778,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.111,
+    "dist": 17.67
+   }
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 496,
+   "detail": "looks like shot 10: SSIM 0.58 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 756,
+   "detail": "looks like shot 14: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 18.7,
+  "hero_pct_median": 37.349999999999994,
+  "small_shots": [],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 3,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 4,
+  "ending_presenting": 0,
+  "min_motion": 0.892,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   -0.1,
+   0
+  ],
+  "2": [
+   0.34,
+   0
+  ],
+  "3": [
+   0.1,
+   1
+  ],
+  "4": [
+   0.4,
+   2
+  ],
+  "5": [
+   0.39,
+   4
+  ],
+  "6": [
+   0.38,
+   4
+  ],
+  "7": [
+   0.21,
+   6
+  ],
+  "8": [
+   0.25,
+   1
+  ],
+  "9": [
+   0.32,
+   4
+  ],
+  "10": [
+   0.36,
+   4
+  ],
+  "11": [
+   0.58,
+   10
+  ],
+  "12": [
+   0.42,
+   10
+  ],
+  "13": [
+   0.43,
+   4
+  ],
+  "14": [
+   0.38,
+   7
+  ],
+  "15": [
+   0.29,
+   7
+  ],
+  "16": [
+   0.46,
+   14
+  ],
+  "17": [
+   0.21,
+   11
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 36,
+ "rendered": 0
+}
