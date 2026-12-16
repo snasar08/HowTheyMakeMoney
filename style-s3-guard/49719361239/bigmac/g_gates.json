@@ -1,0 +1,207 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "head_edge",
+   "shot": 7,
+   "frame": 350,
+   "detail": "head circle at -0.72,-0.15 radius 0.26 x / 0.15 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 7,
+   "frame": 350,
+   "detail": "his head points 52 deg (3D 52) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose pickup, act stack_bricks)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 17,
+   "frame": 825,
+   "detail": "looks like shot 15: same size class, camera angle 20 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 18,
+   "frame": 880,
+   "detail": "looks like shot 16: same size class, camera angle 22 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 5,
+   "frame": 266,
+   "detail": "median 24.8% < 30.0%"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 217,
+   "detail": "looks like shot 1: SSIM 0.59 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 715,
+   "detail": "looks like shot 1: SSIM 0.74 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 509,
+   "detail": "the camera cuts at frame 509 and again at 518: a 9-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 518,
+   "detail": "the camera cuts at frame 518 and again at 521: a 3-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 521,
+   "detail": "the camera cuts at frame 521 and again at 524: a 3-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 524,
+   "detail": "the camera cuts at frame 524 and again at 527: a 3-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 527,
+   "detail": "the camera cuts at frame 527 and again at 530: a 3-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 530,
+   "detail": "the camera cuts at frame 530 and again at 541: a 11-frame picture (< 20); guard_frames blocks it after the render"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 24.7,
+  "hero_pct_median": 37.8,
+  "small_shots": [
+   5
+  ],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 2,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 1,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 1,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 1.011,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "camera_path": 6
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   -0.27,
+   0
+  ],
+  "2": [
+   0.16,
+   1
+  ],
+  "3": [
+   0.38,
+   1
+  ],
+  "4": [
+   0.59,
+   1
+  ],
+  "5": [
+   0.41,
+   1
+  ],
+  "6": [
+   0.43,
+   1
+  ],
+  "7": [
+   0.37,
+   0
+  ],
+  "8": [
+   0.2,
+   7
+  ],
+  "9": [
+   0.32,
+   8
+  ],
+  "10": [
+   0.45,
+   9
+  ],
+  "11": [
+   0.25,
+   2
+  ],
+  "12": [
+   0.26,
+   0
+  ],
+  "13": [
+   0.37,
+   12
+  ],
+  "14": [
+   0.28,
+   12
+  ],
+  "15": [
+   0.74,
+   1
+  ],
+  "16": [
+   0.32,
+   8
+  ],
+  "17": [
+   0.35,
+   16
+  ],
+  "18": [
+   0.4,
+   17
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 38,
+ "rendered": 0
+}

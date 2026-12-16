@@ -1,0 +1,39 @@
+{
+ "slug": "284-world-big-mac-burgers",
+ "props_sha256": "acdf52557fa18f8aa7ce82c0ac7ba9acfeef0a7fd673a7038f0a86fa23707a92",
+ "shots": 19,
+ "total": 922,
+ "timing": [
+  [
+   0,
+   0,
+   108
+  ],
+  [
+   1,
+   108,
+   195
+  ],
+  [
+   2,
+   303,
+   123
+  ],
+  [
+   3,
+   426,
+   130
+  ],
+  [
+   4,
+   556,
+   146
+  ],
+  [
+   5,
+   702,
+   220
+  ]
+ ],
+ "script_sha256": "c338d4989b06394062d7dc0ab7140e57da69ecab44f83846733ca1c42cd1bea3"
+}
