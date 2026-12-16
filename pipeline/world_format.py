@@ -772,54 +772,6 @@ def yaw_apart_ok(kind: str, off: float, others: list, margin: float = 1.3) -> bo
     return all(cls(k2) != cls(kind) or k2 == "insert" or abs(YAW_PER_OFF[kind] * off - YAW_PER_OFF[k2] * o2) >= YAW_APART * margin for k2, o2 in others)
 
 
-YAW_SAFE = 1.15      # Dec 15: x the gate's similar_shot angle a PLANNED act pair must stand apart (the measured camera drifts ~10 deg from the plan with the hero's turn: maersk 285 planned 16 deg, measured 8)
-DEMOTE_OFFS = [0.0, -0.55, 0.55, -0.9, 0.9, -1.1, 1.1]      # act offsets a demoted wide may take (camera yaw = his facing + off * 0.5, so +-1.1 = +-31 deg; the planner's search already tries up to +-1.2)
-
-
-def _yaw_gap(o1: float, o2: float) -> float:
-    return abs(YAW_PER_OFF["act"] * (o1 - o2))
-
-
-def demote_offs(line_parts: list, idx: int, seed: int = 0) -> list:
-    """Dec 15 (postfix run 49671651276: maersk / barbie / rubiks, every wide demoted to an act at off 0.0 between acts at -0.55 / +0.9: camera yaw 0 / -0.275 / +0.45 rad, 16 deg apart = similar_shot at once; the old comment 'a 0 offset is 31 degrees from both' confused the offset with the yaw, which is half of it).
-    `line_parts` = [(kind, off), ...] of ONE line in shot order, entry `idx` just became an act. Returns the new offset of every entry (an insert and an untouched wide keep theirs).
-    The gate compares a shot with the previous 2 of its line (same size class, neither an insert): within 2 positions every ACT pair must have a planned yaw gap >= YAW_SAFE x YAW_APART. First the demoted shot alone picks (the current 0.0 first), then, when no offset
-    fits next to the fixed neighbours, the acts of the line are spread again in order. Deterministic (the sign preference of a tie is seeded by `seed` = the reel's cseed)."""
-    from .quality_gates import YAW_APART
-    need = YAW_APART * YAW_SAFE
-    offs = [o for _, o in line_parts]
-    flip = -1.0 if seed % 2 else 1.0
-    cands = [c * flip if c else 0.0 for c in DEMOTE_OFFS]
-
-    def near_acts(i: int, cur: list, assigned) -> list:
-        return [cur[j] for j in range(max(0, i - 2), min(len(cur), i + 3)) if j != i and line_parts[j][0] == "act" and assigned(j)]
-
-    def gap_of(c: float, others: list) -> float:
-        return min([_yaw_gap(c, o) for o in others] or [9.0])
-
-    c0 = [c for c in cands if gap_of(c, near_acts(idx, offs, lambda j: True)) >= need]
-    if c0:
-        offs[idx] = c0[0]
-        if all(gap_of(offs[i], [offs[j] for j in range(max(0, i - 2), i) if line_parts[j][0] == "act"]) >= need for i in range(len(offs)) if line_parts[i][0] == "act"):
-            return offs
-        offs = [o for _, o in line_parts]
-    done: set = set()      # no offset fits next to the fixed neighbours: spread every act of the line again, in order, each next to those already placed
-    out = list(offs)
-    for i, (k, o) in enumerate(line_parts):
-        if k != "act":
-            continue
-        order = [o] + [c for c in cands if c != o]
-        ok = [c for c in order if gap_of(c, near_acts(i, out, lambda j: j in done)) >= need]
-        out[i] = ok[0] if ok else max(order, key=lambda c: gap_of(c, near_acts(i, out, lambda j: j in done)))
-        done.add(i)
-    if any(gap_of(out[i], [out[j] for j in range(max(0, i - 2), i) if line_parts[j][0] == "act"]) < need for i in range(len(out)) if line_parts[i][0] == "act"):
-        cyc = [-1.1 * flip, 0.0, 1.1 * flip]      # three acts in a window can only stand apart at yaw -0.55 / 0 / +0.55: the fixed cycle
-        out = list(offs)
-        for n, i in enumerate(i for i, (k, _) in enumerate(line_parts) if k == "act"):
-            out[i] = cyc[(n + seed) % 3]
-    return out
-
-
 # round 8 composition variety (Sam: different lines must LOOK different, not just differ in angle): every ACT and WIDE shot gets a composition = (background behind the hero, camera height, the hero's place in the frame,
 # size class); the planner tracks the combinations already used over the whole reel and picks the least similar unused one (worldpic.ts shotAt realises it: the camera azimuth is solved inside the hero's front half)
 COMP_BG = ["factory", "field", "tower", "mountain", "sky"]
@@ -843,7 +795,7 @@ def el_apart(a: dict, b: dict) -> bool:
     return abs(el_deg(a) - el_deg(b)) >= EL_APART
 
 
-def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act", seed: int = 0, layout: bool = False) -> list:
+def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act", seed: int = 0) -> list:
     """the unused composition least like the ones used so far (the previous 3 weigh most; the previous one differs in background, height AND position).
     round 11 (repeated_shot): `meta` = (pic, kind) of every used composition. The SAME kind of picture (a tower line after a tower line) must not repeat the background + height + size of an earlier shot of that picture however far back
     (the hero stands in front of the same tower: the frames match), and a WIDE shot (the fit pins its position and size, only the camera height is free) takes a height different from the last two wide shots."""
@@ -865,9 +817,6 @@ def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind:
                 sc += 100.0
         cell = sum(1 for u in used if u["h"] == c["h"] and u["pos"] == c["pos"])      # Dec 11 (cloud 48721335520: repeated_shot 3-4 a reel with different background labels): the frame layout the SSIM repeat gate sees is the camera height + the hero's place; spread the 9 cells over the reel
         sc += 6.0 * cell
-        for j, u in enumerate(reversed(used[-4:]) if layout else ()):      # Dec 15 (layout=True: the planner's first pick only; the plan-time walk and the shot search keep the legacy order, whose run counts the planner tests pin) (postfix 49671651276: bigmac / spam / rubiks repeated_shot SSIM 0.46-0.65): the hero in the same place of the frame at the same pad size from a camera < EL_APART deg apart in height is the same layout to the pixel gate
-            if c["pos"] == u["pos"] and c["size"] == u["size"] and not el_apart(c, u):
-                sc += 60.0 / (1 + j)
         for u, m in zip(used, meta):
             if pic and m[0] == pic and m[1] == kind:      # the same picture seen the same way
                 same = (c["bg"] == u["bg"]) + (c["h"] == u["h"]) + (c["size"] == u["size"])
@@ -883,7 +832,7 @@ def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind:
 
 def comp_pick(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act", seed: int = 0) -> dict:
     """the best-ranked unused composition (comp_rank()[0]); world_plan.py walks the ranking further down when the measured camera fails a gate"""
-    return comp_rank(used, k, meta, pic, kind, seed, layout=True)[0]
+    return comp_rank(used, k, meta, pic, kind, seed)[0]
 
 
 def world_parts(sc: list, lines: list | None = None, prop: str = "brick", seed: int = 0) -> list:

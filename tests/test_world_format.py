@@ -259,36 +259,3 @@ def test_world_camera_keeps_hero_below_caption_and_clear_of_rig_boxes():
     assert len(re.findall(r"cost\(", src)) >= 2
     # the gate rule the camera mirrors
     assert "OCCLUDER_AREA = 0.08" in (pathlib.Path(__file__).resolve().parent.parent / "pipeline/quality_gates.py").read_text(encoding="utf-8")
-
-
-def test_demote_offs_keep_acts_apart_in_camera_yaw():
-    """Dec 15 (postfix 49671651276 maersk): a wide demoted to an act at off 0.0 between acts at -0.55 / +0.9 stood 16 deg from one of them (yaw = off * 0.5): similar_shot"""
-    from pipeline import world_format as wf
-    from pipeline.quality_gates import YAW_APART
-    for line in ([("act", 0.0), ("act", -0.55), ("act", 0.9)], [("act", 0.0), ("act", -0.55)], [("act", 0.12), ("act", -0.55), ("insert", 0.8), ("act", 0.55)], [("act", -0.55), ("act", 0.55), ("act", 0.0)]):
-        for idx in range(len(line)):
-            if line[idx][0] != "act":
-                continue
-            offs = wf.demote_offs(line, idx)
-            acts = [(i, o) for i, ((k, _), o) in enumerate(zip(line, offs)) if k == "act"]
-            for i, o in acts:
-                for j, o2 in acts:
-                    if 0 < j - i <= 2:
-                        assert wf._yaw_gap(o, o2) >= YAW_APART, (line, idx, offs)
-            assert all(abs(o) <= 1.1 for o in offs)
-            assert [o for (k, _), o in zip(line, offs) if k != "act"] == [o for k, o in line if k != "act"]
-
-
-def test_demote_offs_is_deterministic_and_leaves_a_fitting_off_alone():
-    from pipeline import world_format as wf
-    line = [("act", 0.0), ("act", 1.1)]
-    assert wf.demote_offs(line, 0) == [0.0, 1.1]      # 0.0 is already 0.55 rad of yaw... 0.55 apart: unchanged
-    line = [("act", 0.0), ("act", -0.55), ("act", 0.9)]
-    assert wf.demote_offs(line, 0, 4) == wf.demote_offs(line, 0, 4)
-
-
-def test_comp_rank_avoids_the_same_layout_at_the_same_height_as_the_last_shots():
-    from pipeline import world_format as wf
-    used = [{"bg": "field", "h": "eye", "pos": "L", "size": "mid"}]
-    top = wf.comp_rank(used, 1, layout=True)[0]
-    assert not (top["pos"] == "L" and top["size"] == "mid" and not wf.el_apart(top, used[0]))
