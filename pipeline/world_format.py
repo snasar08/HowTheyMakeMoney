@@ -753,7 +753,7 @@ def world_warnings(script: dict) -> list:
 
 
 KIND_CYCLE = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "act"], 5: ["wide", "act", "insert", "act", "wide"]}      # a line whose object is small (insert_ok)
-KIND_CYCLE_BIG = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "wide"], 4: ["wide", "act", "wide", "act"], 5: ["wide", "act", "wide", "act", "wide"]}      # round 7: a big payoff object: no forearm insert. Dec 16 (billy gates 49704484132 / 49719361239 / 49737611721: line 4 was four acts in a row, 12 vs 10 / 14 vs 12 / 13 vs 12 similar_shot, the search only moved the look-alike): an editor alternates the size class (wide / medium), so no two shots within 2 of each other share a class where the line allows it
+KIND_CYCLE_BIG = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "act"], 4: ["wide", "act", "act", "wide"], 5: ["wide", "act", "act", "wide", "act"]}      # round 7: a big payoff object: no forearm insert, the hero acts beside it from two sides
 TAIL = 23      # frames: the camera flight to the next pad (quality_gates.TRANSIT 22 + 1) at the end of every line but the last
 MAX_CUT = 66      # frames: the longest a cut may be while the line still has a cut to spare (toon.AH_TAKE_MAX: ~2.2 s)
 MIN_PART = 24      # frames: the shortest cut that has a judged gate frame (quality_gates.gate_fracs: 0.73 s)
@@ -876,8 +876,6 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick", seed: 
                 acts += 1
             else:
                 off = OFF["insert" if (kind == "wide" and wides) else kind] * (-1 if (i + j) % 2 else 1)      # a second wide of a line is seen from the other side
-                if kind == "wide" and wides == 2:
-                    off = -OFF["insert"] * (-1 if (i + j - 2) % 2 else 1)      # a third wide (wide, act, wide, act, wide) is seen from the side the second one was not on: the two are within 2 shots of each other
                 wides += kind == "wide"
             q = {"a": a0, "n": a1 - a0, "line": i, "kind": kind, "off": off, "side": side}
             if kind in ("act", "wide"):      # the wide payoffs differ too (camera height, the thing's place in the frame, the background behind it)

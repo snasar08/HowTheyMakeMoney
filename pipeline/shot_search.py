@@ -535,72 +535,7 @@ def plan_score(v: dict) -> tuple:
     return (len(v["fails"]), len({x.get("shot") for x in v["fails"]}))
 
 
-def screen_enabled() -> bool:
-    return os.environ.get("SHOT_SEARCH_CAMSCREEN", "1") != "0"
-
-
-def cam_keys(fails: list) -> set:
-    return {(f["rule"], f.get("shot")) if f["rule"] == "similar_shot" else (f["rule"], f.get("frame")) for f in fails}
-
-
-def cam_screen(cand: dict, cur: dict, owners: list, base: dict, stats: dict, lock, screen=None) -> str | None:
-    """Dec 16 (billy 49719361239 / 49758021620 / 49783300134: each round of camera changes moved the similar_shot to another pair; every candidate cost ~4 stills to be judged and the search ran out of time): the camera-path rules on the CANDIDATE plan
-    before any still is rendered (camera_path.screen: only the frames the move can change). Returns why the candidate is dropped (a camera-path fail the plan did not have, or a look-alike of the owner shot itself), None = render it. A screen that cannot run drops nothing.
-    The gate's verdict still decides; this only filters. `base` caches the screen of the unmoved plan per owner set"""
-    from . import camera_path as cp
-    screen = screen or cp.screen
-    t = time.time()
-    try:
-        key = (hashlib.sha1(json.dumps([[q.get("comp"), q.get("off"), q.get("side"), q.get("kind")] for q in wp.share(cur)["parts"]], sort_keys=True, default=str).encode()).hexdigest(), tuple(owners))
-        with lock:
-            have = base.get(key)
-        if have is None:
-            have = screen(cur, owners)
-            with lock:
-                base[key] = have
-        got = screen(cand, owners)
-    except Exception:  # noqa: BLE001
-        got, have = None, None
-    with lock:
-        stats["screen_sec"] = stats.get("screen_sec", 0.0) + time.time() - t
-        stats["screened"] = stats.get("screened", 0) + 1
-    if got is None:
-        with lock:
-            stats["screen_failed"] = stats.get("screen_failed", 0) + 1
-        return None
-    seen = cam_keys(have or [])
-    # Dec 16 (postfix 49847807345: rubiks 904 / 904, bigmac 274 / 274, maersk 473 / 474 dropped): every similar_shot of the owners was a drop, also the ones the UNMOVED plan already had. A wide shot's camera ignores comp / off, a joint candidate of 3-6 owner shots always
-    # kept the unfixable one (wide 2 vs wide 0, 0 deg apart in the baseline too) and every candidate died. Now: a drop is a fail the plan did not have, or a candidate that fixes NONE of the look-alikes the plan had (the render then judges the rest)
-    # Dec 16 (postfix 49878147886: billy 20 / 20, maersk 20 / 20 dropped, the screen turned itself off and the gate got worse): "fixes none of the plan's look-alikes" also dropped every candidate
-    # whose owners hold one unfixable look-alike (a wide whose camera ignores comp / off) and candidates aimed at other fails. Only a fail the plan did not have is a drop now
-    bad = [f for f in got if cam_keys([f]) - seen]
-    return f"{bad[0]['rule']} {bad[0]['detail'][:90]}" if bad else None
-
-
-SCREEN_PROBE = 20          # the first candidates the screen is judged on
-SCREEN_MAX_DROP = 0.8      # a screen that drops more than this share of them is turned off for the reel (the render + gate decide)
-
-
-def screen_verdict(stats: dict, lock, dropped: bool, log=print) -> bool:
-    """count one screened candidate; True = the screen must be turned off for this reel (logged): it dropped > SCREEN_MAX_DROP of the first SCREEN_PROBE candidates, or it could not give a verdict for any of the first ones (yaw data missing / degenerate)"""
-    with lock:
-        stats["screen_seen"] = n = stats.get("screen_seen", 0) + 1
-        stats["screen_probe_dropped"] = d = stats.get("screen_probe_dropped", 0) + (1 if dropped and n <= SCREEN_PROBE else 0)
-        if stats.get("screen_off"):
-            return True
-        why = None
-        if n >= SCREEN_PROBE and d > SCREEN_MAX_DROP * SCREEN_PROBE:
-            why = f"it dropped {d} of the first {SCREEN_PROBE} candidates"
-        elif stats.get("screen_failed", 0) >= 5 and stats.get("screen_failed", 0) >= n:
-            why = f"it gave no verdict for the first {n} candidates"
-        if why:
-            stats["screen_off"] = why
-            log(f"[shot_search] camera-path screen OFF for this reel: {why} (not a believable screen); candidates are rendered, the gate decides")
-            return True
-    return False
-
-
-def run_world(props: dict, *, picks: list | None = None, k: int | None = None, rounds: int | None = None, render=None, cache_dir=None, scale: str | None = None, slots: int | None = None, deadline: float | None = None, log=print, screen=None) -> dict:
+def run_world(props: dict, *, picks: list | None = None, k: int | None = None, rounds: int | None = None, render=None, cache_dir=None, scale: str | None = None, slots: int | None = None, deadline: float | None = None, log=print) -> dict:
     """search the WORLD props in place; never raises (a failure leaves the plan as it was). Returns the report.
     deadline = time.time() by which the search AND the confirm render of the stale frames must be done (SHOT_SEARCH_BUDGET seconds from now when not given); None = no limit. rep["_reuse"] (not JSON: the caller pops it) feeds confirm_reuse."""
     t0 = time.time()
@@ -655,8 +590,6 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
                         log(f"[shot_search] warm start rejected: {plan_score(vw0)[0]} fails vs {plan_score(v)[0]}")
             except Exception as e:  # noqa: BLE001
                 log(f"[shot_search] warm start skipped: {type(e).__name__}: {e}")
-        import threading
-        cam_lock, cam_base = threading.Lock(), {}
         tried: dict = {}
         spent: dict = {}      # shot -> candidates judged without a taker (order_todo)
         size_stat: dict = {}      # size class -> [candidates whose own shot got hero_big, clean ones] (learn_shun)
@@ -712,16 +645,7 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
                     if not fits(fr):      # not enough time left for this candidate AND the confirm render: skip it, the best plan so far stays
                         rep["stopped"] = f"deadline in round {rnd}"
                         return None, []
-                    cand = apply(cur, batches[j])
-                    if screen_enabled() and not stats.get("screen_off"):      # Dec 16: the camera-path rules before any still is rendered
-                        why = cam_screen(cand, cur, owners[j], cam_base, stats, cam_lock, screen)
-                        screen_verdict(stats, cam_lock, bool(why), log)
-                        if why:
-                            stats["screen_dropped"] = stats.get("screen_dropped", 0) + 1
-                            if len(rep.setdefault("screen_log", [])) < 40:
-                                rep["screen_log"].append({"shot": owners[j], "round": rnd, "cand": batches[j], "why": why})
-                            return None, []
-                    return render_cached(cand, fr, cache, render, scale, src, stats)
+                    return render_cached(apply(cur, batches[j]), fr, cache, render, scale, src, stats)
 
                 with ThreadPoolExecutor(max_workers=max(1, slots)) as ex:
                     res = list(ex.map(one, range(nb)))
@@ -804,13 +728,10 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
             props.update(reel.props)
         rep["picks"] = picks_of(base_props, props)      # Dec 15: the best plan's choices = ci/search_picks/<reel>.json (the next gate's warm start)
         rep.update({kk: vv for kk, vv in stats.items() if kk in ("renders", "cached", "failed")}, seconds=round(time.time() - t0, 1), per_still=round(per_frame(stats), 1))
-        rep.update({kk: round(vv, 1) if isinstance(vv, float) else vv for kk, vv in stats.items() if kk in ("screened", "screen_dropped", "screen_sec", "screen_off", "screen_failed")})
-        if stats.get("screened"):
-            log(f"[shot_search] camera-path screen: {stats['screened']} candidates screened in {stats.get('screen_sec', 0):.0f} s ({stats.get('screen_sec', 0) / stats['screened']:.1f} s each), {stats.get('screen_dropped', 0)} dropped before any render")
         rep["stills_per_candidate"] = round(stats["renders"] / max(1, rep.get("trials", 0)), 2)      # w50: rendered stills per judged candidate (w47 ~2, w49 whole-line ~4+)
         log(f"[shot_search] {rep.get('trials', 0)} candidates judged, {stats['renders']} stills rendered ({rep['stills_per_candidate']} per candidate), {rep.get('line_judged', 0)} whole-line judgements")
         log(f"[shot_search] done: {rep['baseline']} -> {rep['final']}; accepted {[a['shot'] for a in rep['accepted']]}; unresolved {rep['unresolved']} ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed, {rep['seconds']} s{', ' + rep['stopped'] if rep.get('stopped') else ''})")
-        props["shot_search"] = {k2: v2 for k2, v2 in rep.items() if k2 not in ("why", "_reuse", "rejected", "screen_log")}
+        props["shot_search"] = {k2: v2 for k2, v2 in rep.items() if k2 not in ("why", "_reuse", "rejected")}
         stale = reel.stale_frames()
         rep["_reuse"] = {"dir": str(reel.view), "frames": list(reel.frames), "stale": stale, "probes": reel.probes(), "scale": scale}
         log(f"[shot_search] confirm: {len(stale)} of {len(reel.frames)} gate frames changed since they were rendered")
