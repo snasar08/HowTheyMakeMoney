@@ -700,13 +700,26 @@ const makeCore = (w: WorldFull): Core => {
   const swungLens = (fr: V3, lk: V3, sw: { sc: number; dl: number }): V3 => { const ca = Math.cos(sw.dl), sa = Math.sin(sw.dl), vx = (fr[0] - lk[0]) * sw.sc, vz = (fr[2] - lk[2]) * sw.sc; return [lk[0] + vx * ca + vz * sa, fr[1], lk[2] - vx * sa + vz * ca]; };
   const LENS_SW = new Map<string, number | null>();
   const clearSw = () => { START_SW.clear(); LENS_SW.clear(); };
+  // Dec 16 (billy gate 49758021620 shots 6 / 8: PLANNED 53 degrees apart (off +0.12 / -0.8), MEASURED 14): a wide's azimuth is the line's own side + the plan's `off`, but the camera must stay inside the front window of his facing (frontPh 0.9, then the +-0.78 one-azimuth window below). When the hero stands turned to one side
+  // the planned swing runs into that wall on ITS side and collapses onto the edge (phiL 0.62, off -0.8 -> -0.19, clamped to 0.50 while the first wide stood at 0.74), and the edge view is the one that shows his head 52 degrees off the lens (back_view). The wide takes the mirrored side of the line (phiL - off) when that keeps
+  // more of the planned angle to the previous 2 wides of the line (as REALISED inside the window): the planned gap survives to the render, and the camera is turned to his front instead of hugging the edge. Only a real swing (|off| >= 0.3) is mirrored; never the orbit view.
+  const WIDE_WIN = 0.78;
+  const wideWant = (pt: WPart, best: number, depth = 0): number => {
+    const lq = L[best], sq = stations[best], tq = Math.max(0, (pt.a + pt.n / 2 - lq.a) / 30), fq = sq.piece.heroAt(tq + 0.8 + best * 0.3 + (lq.ph ?? 0), tq, lq.phiL ?? 0.8, lq.ho ?? 6).face;
+    const base = lq.phiL ?? 0.8, a = frontPh(base + pt.off, fq), real = (w: number) => fq + clamp(wrapA(w - fq), -WIDE_WIN, WIDE_WIN);
+    if (Math.abs(pt.off) < 0.3 || depth > 2) return a;
+    const prev = PARTS.filter((q) => q.line === best && q.a < pt.a).slice(-2).filter((q) => q.kind === "wide");
+    if (!prev.length) return a;
+    const pr = prev.map((q) => real(wideWant(q, best, depth + 1))), gap = (w: number) => Math.min(...pr.map((q) => Math.abs(wrapA(real(w) - q)))), b = frontPh(base - pt.off, fq);
+    return gap(b) > gap(a) + 0.05 ? b : a;
+  };
   const shotAt = (f: number, best: number, noRef = false, startCalc = false, lensPass = false): { from: V3; look: V3; part: WPart; ph: number; sw?: { sc: number; dl: number }; cok?: boolean[] } => {
     const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30), moonLn = !!ln.tilt && ln.pic === "thing:moon";      // Dec 12 w38: the Moon line's own cameras (the Moon big and clear in the upper frame, the tower beam climbing to it, the hero low in the frame)
     const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3 + (ln.ph ?? 0), tm, ln.phiL ?? 0.8, ln.ho ?? 6);
     // Dec 7 round 5 (face_cut / back_only): an ACT shot's camera sits on the FRONT side of the hero (his facing at the middle of the shot, +/- the part's offset): his face is always seen, never his back
     let ph = (ln.phiL ?? 0.8) + part.off;
     if (part.kind === "act") ph = hm.face + part.off * 0.5;
-    else if (part.kind === "wide" && !(ln as any).orbit) ph = frontPh(ph, hm.face);      // round 8: a wide shot never shows his back either (the orbit view keeps its side-on azimuth: the line must stand side-on)
+    else if (part.kind === "wide" && !(ln as any).orbit) ph = wideWant(part, best);      // round 8: a wide shot never shows his back either (the orbit view keeps its side-on azimuth: the line must stand side-on)
     else if (part.kind === "wide") ph = (ln.phiL ?? 0.8) + clamp(part.off, -0.3, 0.3);      // round 9: the orbit view's tower line stands side-on to the phiL camera; the gate autofix may swing a repeated shot by 30 degrees a time, which turned the line END-ON: the swing is capped at 17 degrees
     const h = stn.piece.heroAt(tl + 0.8 + best * 0.3 + (ln.ph ?? 0), tl, ln.phiL ?? 0.8, ln.ho ?? 6);
     let from: V3, look: V3, swStart: { sc: number; dl: number } | null = null, fitW: (fr: V3, lk: V3) => number = () => 0;      // fitW = the act fit's own margin check, for lensSwOf's samples
@@ -724,7 +737,8 @@ const makeCore = (w: WorldFull): Core => {
       if (T) ph = frontPh(Math.atan2(Hw[0] - T[0], Hw[1] - T[1]), hm.face);
       cdy = { low: -0.05, eye: 0.08, high: 0.34 }[cp.h] ?? 0.08; if (cp.bg === "sky") { cdy = -0.12; clookUp = 0.27; } else if (cp.h === "low") clookUp = 0.06;
       csd = { L: 0.07, C: 0, R: -0.07 }[cp.pos] ?? 0; ck = { near: 0.92, mid: 1, far: 1.25 }[cp.size] ?? 1;
-      if (!noRef) {      // similar_shot: the gate compares a shot with the previous 2 of its line: the camera azimuth round the pad (judged at the shot's two gate frames, as the gate does) differs >= 35 degrees from the previous 2 acts of the line (the gate wants 25), inside his front half
+      if (!noRef) {      // Dec 16 (billy 49758021620 shot 15: the composition's azimuth sat at his facing + 0.9 and the sweep below stopped at -1.0 = 1.44, 0.4 rad short of the only free slot (the window is facing +- 0.6, the other two acts held 0.89 / 1.37 of it): the sweep covers the whole window now (+-2.0))
+        // similar_shot: the gate compares a shot with the previous 2 of its line: the camera azimuth round the pad (judged at the shot's two gate frames, as the gate does) differs >= 35 degrees from the previous 2 acts of the line (the gate wants 25), inside his front half
         // Dec 12 w38 (redbull / switch / mms w37: similar_shot 2 / 1 / 2, 94 compositions tried and none >= 25 deg: the old step judged the azimuth at the middle of the shot against ONE earlier act, with the hero where he stands mid-shot; the gate samples 25% / 60% of the shot and 2 earlier shots): the same two frames, the same two neighbours, and the follow clamp (followFace) the camera is really under
         const pvs = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).slice(-2);
         if (pvs.length) {
@@ -736,7 +750,7 @@ const makeCore = (w: WorldFull): Core => {
           const yawOf = (pp: number) => cmean(own.map((fx) => { const tk = Math.max(0, (fx - ln.a) / 30), hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), pe = followFace(pp, hq.face, part.off, 0.6); return Math.atan2(c.x + hq.pos[0] + Math.sin(pe) * d0 * cs0 - c.x, c.z + hq.pos[2] + Math.cos(pe) * d0 * cs0 - c.z); }));
           const gap = (pp: number) => { const y = yawOf(pp); return Math.min(...pyaw.map((q) => Math.abs(wrapA(y - q)))); };
           const THR = 0.62;
-          if (gap(ph) < THR) { let bp = ph, bg = gap(ph), ok = false; for (const dd of [0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0]) { const q = frontPh(ph + dd, hm.face), g2 = gap(q); if (g2 >= THR) { bp = q; ok = true; break; } if (g2 > bg) { bg = g2; bp = q; } } ph = bp; void ok; }
+          if (gap(ph) < THR) { let bp = ph, bg = gap(ph), ok = false; for (const dd of [0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0, 1.2, -1.2, 1.4, -1.4, 1.6, -1.6, 1.8, -1.8, 2.0, -2.0]) { const q = frontPh(ph + dd, hm.face), g2 = gap(q); if (g2 >= THR) { bp = q; ok = true; break; } if (g2 > bg) { bg = g2; bp = q; } } ph = bp; void ok; }
         }
       }
     }
