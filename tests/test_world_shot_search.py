@@ -226,3 +226,14 @@ def test_spread_jumps_the_size_class():
     ranked = [{"bg": b, "h": h, "pos": "C", "size": s} for b, h, s in (("a", "eye", "near"), ("b", "low", "near"), ("c", "high", "far"), ("d", "eye", "mid"))]
     out = ss.spread(ranked, [{"bg": "z", "h": "eye", "pos": "L", "size": "near"}], 4)
     assert out[0]["size"] != "near"
+
+
+def test_candidates_clear_the_neighbours_on_both_sides():
+    """Dec 16 (billy 49719361239): a camera is only tried when its predicted yaw clears the same-line shots before AND after it (the gate compares each shot with the previous 2)"""
+    ctx = (14, 1.0, "act", [("act", 1.1), ("act", 1.5)])
+    assert ss.yaw_margin(ctx, 0.0, 0.0) < ss.qg.YAW_APART          # as it stands: 0.1 from one neighbour
+    assert ss.yaw_margin(ctx, 0.0, -1.2) > ss.qg.YAW_APART > ss.yaw_margin(ctx, 0.0, 0.6)      # a 0.5 * -1.2 rad swing clears both
+    assert ss.yaw_margin(None, 0.0, 1.0) == 9.0
+    good = [o for o in ss.OFF_GRID if ss.yaw_margin(ctx, 0.0, o) >= ss.qg.YAW_APART * 1.15]
+    assert good and all(o < 0 for o in good)
+    assert ss._yaw_gap(3.1, -3.1) < 0.1                            # wraps round
