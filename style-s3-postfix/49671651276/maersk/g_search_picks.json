@@ -1,0 +1,46 @@
+[
+ {
+  "part": 15,
+  "line": 5,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "mountain",
+    "h": "eye",
+    "pos": "L",
+    "size": "far"
+   }
+  }
+ },
+ {
+  "part": 16,
+  "line": 5,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "mountain",
+    "h": "eye",
+    "pos": "R",
+    "size": "mid"
+   },
+   "off": -1.2
+  }
+ },
+ {
+  "part": 17,
+  "line": 5,
+  "nth": 3,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "low",
+    "pos": "L",
+    "size": "mid"
+   },
+   "off": -0.55
+  }
+ }
+]
