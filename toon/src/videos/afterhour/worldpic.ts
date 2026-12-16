@@ -11,7 +11,6 @@ import type { Char, Look } from "./char";
 import type { Pov3, CamOut } from "./pov3d";
 import { capLayout } from "./worldcap";
 import { makeBackdrop } from "./worldbd";
-import { allocateAngles, type AllocPart } from "./angleAlloc";
 
 type V3 = [number, number, number];
 export type WLine = { /** Dec 12 w36: the story prop the picture word names (python world_lines); the orbit view's line is a row of it */ named?: string; tilt?: boolean; /** plan-time act phase (s): added to the hero's act clock so the shots of the line cut onto his WORK, not onto the walk back (pipeline/world_plan.py) */ ph?: number; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string; /** Dec 13 w61 (Sam: Shorts must be FUN): the line's GAG act: topple (bricks tumble off the tower toward him) / buried (copies rain into a heap behind him) / overflow (the vehicle is too small, copies spill over its sides); python world_lines passes the script's "gag" */ gag?: string; /** round 9 scale ladder: this line's backdrop (python assign_backdrops: room / street / skyline / coast / fields / orbit, "" = the global sky) */ bd?: string };
@@ -690,6 +689,7 @@ const makeCore = (w: WorldFull): Core => {
   /** Dec 11 back_view (Sam: nobody shown from behind): the camera azimuth `want` is kept within `lim` radians of his facing AT THIS FRAME (the old clamp used his facing at the middle of the shot, so a hero who turns during the act showed his back at the sampled frames).
    *  The wrap is centred on the side of the part's offset, so the camera never flips sides across the back of him: it follows his turn from the side it is on. */
   const followFace = (want: number, face: number, side: number, lim = 0.95) => { const c0 = 0.4 * (side >= 0 ? 1 : -1); let d = want - face; d -= 2 * PI * Math.round((d - c0) / (2 * PI)); return face + clamp(d, -lim, lim); };
+  const pyawCache = new Map<string, number>();
   // Dec 15 (billy 281 post 49671457290): the swing that clears a lens standing against a rig box at the FIRST frame of a part (see shotAt), memoised per part + composition (cleared by every setComp / setOff / setPhase / setWk): a pure function of the plan, so every render shard finds the same one
   const START_SW = new Map<string, { sc: number; dl: number } | null>();
   // Dec 15 (billy 281 gate 49704484132: lens_blocked, shot 9 frames 486-488: the lens walked INTO the 12.5 x 5.1 x 11.5 m yellow box of the neighbour pad, 1.4 -> 0.2 m from its wall, then stood inside it): the first-frame rule above cannot see a lens that only reaches a box mid-part. LENS_SW = the ONE swing of a part
@@ -699,52 +699,27 @@ const makeCore = (w: WorldFull): Core => {
   for (const sc of [1, 0.75, 0.55]) for (const dl of [0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.5, -1.5, 2.0, -2.0]) LENS_SWINGS.push({ sc, dl });
   const swungLens = (fr: V3, lk: V3, sw: { sc: number; dl: number }): V3 => { const ca = Math.cos(sw.dl), sa = Math.sin(sw.dl), vx = (fr[0] - lk[0]) * sw.sc, vz = (fr[2] - lk[2]) * sw.sc; return [lk[0] + vx * ca + vz * sa, fr[1], lk[2] - vx * sa + vz * ca]; };
   const LENS_SW = new Map<string, number | null>();
-  const clearSw = () => { START_SW.clear(); LENS_SW.clear(); DD.clear(); ALLOC.clear(); };
-  // Dec 16 JOINT ANGLE ALLOCATION (billy gates 49719361239 / 49758021620 / 49783300134: five greedy per-shot fixes each just MOVED the similar_shot look-alike; the old wide mirror and act sweep are replaced by this one step).
-  // Once per line (lazily, before its first frame is framed), after the FINAL kinds are known: every wide / act shot gets a swing `dd` of its azimuth (DD), chosen TOGETHER by angleAlloc so every same-class pair within 2 shots stands >= 28 deg apart
-  // (the gate wants 25, quality_gates.YAW_APART) at the camera yaw round the pad the gate measures (its two gate frames), as close to the requested view (dd = 0) as it can be. The swing is applied where the azimuth is decided (act: after the composition's
-  // azimuth, wide: before the one-azimuth window), and BOTH still end inside his front window (act: facing +-0.6 at THIS frame, wide: +-0.78 / 0.8), so every candidate keeps his face on the lens (back_view). Candidates are measured with the real
-  // framing (TRIAL: the same shotAt without the lens-swing / occlusion passes: a swing for a box in front of the lens is rare and stays a plain follow-up). The orbit / Moon / tilt lines keep their own side-on cameras.
-  const DD = new Map<WPart, number>(), ALLOC = new Map<number, number>();      // ALLOC: line -> 1 (done) / 2 (running)
-  let TRIAL: [WPart, number] | null = null, READY = false;      // READY: the world can be posed (tickRef is set at the end of the build)
-  const ddOf = (pt: WPart): number => (TRIAL && TRIAL[0] === pt ? TRIAL[1] : DD.get(pt) ?? 0);
-  const AIM = 28 * PI / 180, DD_GRID = [0, 0.12, -0.12, 0.24, -0.24, 0.36, -0.36, 0.48, -0.48, 0.6, -0.6, 0.75, -0.75, 0.9, -0.9, 1.05, -1.05, 1.2, -1.2, 1.4, -1.4, 1.6, -1.6, 1.8, -1.8];
-  const gateFrames = (q: WPart, tail: boolean): number[] => {      // quality_gates.gate_fracs / auto_frames: 25% and 60% of the shot, the later one past the 0.73 s the probe needs, in front of the camera flight (TRANSIT 22 + 1) when the shot ends a line that has a successor
-    const n = Math.max(1, q.n); let f2 = Math.max(Math.floor(n * 0.6 + 1e-9), Math.ceil(0.73 * 30 - 1e-9)); if (f2 > n - 1) f2 = Math.floor(n * 0.6 + 1e-9); if (tail && f2 > n - 23) f2 = Math.max(1, n - 23);
-    const f1 = Math.min(Math.floor(n * 0.25 + 1e-9), Math.max(0, f2 - 1)); return [q.a + f1, q.a + f2];
-  };
-  const ensureAlloc = (best: number, f: number) => {
-    if (TRIAL || !READY || ALLOC.has(best)) return;
-    ALLOC.set(best, 2);
-    const ln = L[best], c = stations[best].grp.position, ps = PARTS.filter((q) => q.line === best);
-    const hasNext = best + 1 < L.length;
-    if (!(ln as any).orbit && !ln.tilt && ln.pic !== "thing:moon" && ps.filter((q) => q.kind !== "insert").length >= 2) {
-      const cmean = (ys: number[]) => Math.atan2(ys.reduce((a, y) => a + Math.sin(y), 0), ys.reduce((a, y) => a + Math.cos(y), 0));
-      const parts: AllocPart[] = ps.map((q) => {
-        if (q.kind === "insert") return { cls: 0, cands: [{ dd: 0, yaw: 0 }] };
-        const fs = gateFrames(q, hasNext && q.a + q.n >= L[best + 1].a), cands: { dd: number; yaw: number }[] = [];
-        for (const dd of DD_GRID) {
-          TRIAL = [q, dd];
-          const yaw = cmean(fs.map((fx) => { tickRef(fx, lastCam); const s = shotAt(fx, best, true); return Math.atan2(s.from[0] - c.x, s.from[2] - c.z); }));
-          TRIAL = null;
-          if (!cands.some((o) => Math.abs(wrapA(o.yaw - yaw)) < 0.01)) cands.push({ dd, yaw });      // (cands[0] = dd 0 = the requested view; swings that land on the same yaw are one candidate)
-        }
-        return { cls: q.kind === "wide" ? 2 : 1, cands };
-      });
-      const pick = allocateAngles(parts, AIM);
-      ps.forEach((q, i) => { if (parts[i].cls) DD.set(q, parts[i].cands[pick[i]].dd); });
-    }
-    ALLOC.set(best, 1);
-    tickRef(f, lastCam);      // the world is posed AT f again (the trial frames posed it elsewhere)
+  const clearSw = () => { START_SW.clear(); LENS_SW.clear(); };
+  // Dec 16 (billy gate 49758021620 shots 6 / 8: PLANNED 53 degrees apart (off +0.12 / -0.8), MEASURED 14): a wide's azimuth is the line's own side + the plan's `off`, but the camera must stay inside the front window of his facing (frontPh 0.9, then the +-0.78 one-azimuth window below). When the hero stands turned to one side
+  // the planned swing runs into that wall on ITS side and collapses onto the edge (phiL 0.62, off -0.8 -> -0.19, clamped to 0.50 while the first wide stood at 0.74), and the edge view is the one that shows his head 52 degrees off the lens (back_view). The wide takes the mirrored side of the line (phiL - off) when that keeps
+  // more of the planned angle to the previous 2 wides of the line (as REALISED inside the window): the planned gap survives to the render, and the camera is turned to his front instead of hugging the edge. Only a real swing (|off| >= 0.3) is mirrored; never the orbit view.
+  const WIDE_WIN = 0.78;
+  const wideWant = (pt: WPart, best: number, depth = 0): number => {
+    const lq = L[best], sq = stations[best], tq = Math.max(0, (pt.a + pt.n / 2 - lq.a) / 30), fq = sq.piece.heroAt(tq + 0.8 + best * 0.3 + (lq.ph ?? 0), tq, lq.phiL ?? 0.8, lq.ho ?? 6).face;
+    const base = lq.phiL ?? 0.8, a = frontPh(base + pt.off, fq), real = (w: number) => fq + clamp(wrapA(w - fq), -WIDE_WIN, WIDE_WIN);
+    if (Math.abs(pt.off) < 0.3 || depth > 2) return a;
+    const prev = PARTS.filter((q) => q.line === best && q.a < pt.a).slice(-2).filter((q) => q.kind === "wide");
+    if (!prev.length) return a;
+    const pr = prev.map((q) => real(wideWant(q, best, depth + 1))), gap = (w: number) => Math.min(...pr.map((q) => Math.abs(wrapA(real(w) - q)))), b = frontPh(base - pt.off, fq);
+    return gap(b) > gap(a) + 0.05 ? b : a;
   };
   const shotAt = (f: number, best: number, noRef = false, startCalc = false, lensPass = false): { from: V3; look: V3; part: WPart; ph: number; sw?: { sc: number; dl: number }; cok?: boolean[] } => {
-    ensureAlloc(best, f);
-    const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), ddv = ddOf(part), tl = Math.max(0, (f - ln.a) / 30), moonLn = !!ln.tilt && ln.pic === "thing:moon";      // Dec 12 w38: the Moon line's own cameras (the Moon big and clear in the upper frame, the tower beam climbing to it, the hero low in the frame)
+    const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30), moonLn = !!ln.tilt && ln.pic === "thing:moon";      // Dec 12 w38: the Moon line's own cameras (the Moon big and clear in the upper frame, the tower beam climbing to it, the hero low in the frame)
     const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3 + (ln.ph ?? 0), tm, ln.phiL ?? 0.8, ln.ho ?? 6);
     // Dec 7 round 5 (face_cut / back_only): an ACT shot's camera sits on the FRONT side of the hero (his facing at the middle of the shot, +/- the part's offset): his face is always seen, never his back
     let ph = (ln.phiL ?? 0.8) + part.off;
     if (part.kind === "act") ph = hm.face + part.off * 0.5;
-    else if (part.kind === "wide" && !(ln as any).orbit) ph = frontPh((ln.phiL ?? 0.8) + part.off, hm.face);      // round 8: a wide shot never shows his back either (the orbit view keeps its side-on azimuth: the line must stand side-on)
+    else if (part.kind === "wide" && !(ln as any).orbit) ph = wideWant(part, best);      // round 8: a wide shot never shows his back either (the orbit view keeps its side-on azimuth: the line must stand side-on)
     else if (part.kind === "wide") ph = (ln.phiL ?? 0.8) + clamp(part.off, -0.3, 0.3);      // round 9: the orbit view's tower line stands side-on to the phiL camera; the gate autofix may swing a repeated shot by 30 degrees a time, which turned the line END-ON: the swing is capped at 17 degrees
     const h = stn.piece.heroAt(tl + 0.8 + best * 0.3 + (ln.ph ?? 0), tl, ln.phiL ?? 0.8, ln.ho ?? 6);
     let from: V3, look: V3, swStart: { sc: number; dl: number } | null = null, fitW: (fr: V3, lk: V3) => number = () => 0;      // fitW = the act fit's own margin check, for lensSwOf's samples
@@ -762,8 +737,23 @@ const makeCore = (w: WorldFull): Core => {
       if (T) ph = frontPh(Math.atan2(Hw[0] - T[0], Hw[1] - T[1]), hm.face);
       cdy = { low: -0.05, eye: 0.08, high: 0.34 }[cp.h] ?? 0.08; if (cp.bg === "sky") { cdy = -0.12; clookUp = 0.27; } else if (cp.h === "low") clookUp = 0.06;
       csd = { L: 0.07, C: 0, R: -0.07 }[cp.pos] ?? 0; ck = { near: 0.92, mid: 1, far: 1.25 }[cp.size] ?? 1;
+      if (!noRef) {      // Dec 16 (billy 49758021620 shot 15: the composition's azimuth sat at his facing + 0.9 and the sweep below stopped at -1.0 = 1.44, 0.4 rad short of the only free slot (the window is facing +- 0.6, the other two acts held 0.89 / 1.37 of it): the sweep covers the whole window now (+-2.0))
+        // similar_shot: the gate compares a shot with the previous 2 of its line: the camera azimuth round the pad (judged at the shot's two gate frames, as the gate does) differs >= 35 degrees from the previous 2 acts of the line (the gate wants 25), inside his front half
+        // Dec 12 w38 (redbull / switch / mms w37: similar_shot 2 / 1 / 2, 94 compositions tried and none >= 25 deg: the old step judged the azimuth at the middle of the shot against ONE earlier act, with the hero where he stands mid-shot; the gate samples 25% / 60% of the shot and 2 earlier shots): the same two frames, the same two neighbours, and the follow clamp (followFace) the camera is really under
+        const pvs = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).slice(-2);
+        if (pvs.length) {
+          const gfr = (q: WPart): number[] => { const n = q.n, f2a = Math.max(Math.floor(n * 0.6), Math.ceil(0.73 * 30)), f2 = f2a > n - 1 ? Math.floor(n * 0.6) : f2a, f1 = Math.min(Math.floor(n * 0.25), Math.max(0, f2 - 1)); return [q.a + f1, q.a + f2]; };
+          const cmean = (ys: number[]) => Math.atan2(ys.reduce((a, y) => a + Math.sin(y), 0), ys.reduce((a, y) => a + Math.cos(y), 0));
+          const key = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).map((q) => q.a + JSON.stringify(q.comp)).join("|") + "|" + (ln.ph ?? 0) + "|" + (ln.wk ?? 1);
+          const pyaw = pvs.map((pv) => { const kk = key + "#" + pv.a; let v = pyawCache.get(kk); if (v === undefined) { v = cmean(gfr(pv).map((fx) => { const ps = shotAt(fx, best); return Math.atan2(ps.from[0] - c.x, ps.from[2] - c.z); })); pyawCache.set(kk, v); } return v; });
+          const d0 = DCAM * ck, cs0 = Math.sqrt(1 - cdy * cdy), own = gfr(part);
+          const yawOf = (pp: number) => cmean(own.map((fx) => { const tk = Math.max(0, (fx - ln.a) / 30), hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), pe = followFace(pp, hq.face, part.off, 0.6); return Math.atan2(c.x + hq.pos[0] + Math.sin(pe) * d0 * cs0 - c.x, c.z + hq.pos[2] + Math.cos(pe) * d0 * cs0 - c.z); }));
+          const gap = (pp: number) => { const y = yawOf(pp); return Math.min(...pyaw.map((q) => Math.abs(wrapA(y - q)))); };
+          const THR = 0.62;
+          if (gap(ph) < THR) { let bp = ph, bg = gap(ph), ok = false; for (const dd of [0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0, 1.2, -1.2, 1.4, -1.4, 1.6, -1.6, 1.8, -1.8, 2.0, -2.0]) { const q = frontPh(ph + dd, hm.face), g2 = gap(q); if (g2 >= THR) { bp = q; ok = true; break; } if (g2 > bg) { bg = g2; bp = q; } } ph = bp; void ok; }
+        }
+      }
     }
-    if (part.kind === "act" && ddv) ph = frontPh(ph + ddv, hm.face);      // Dec 16: the line's joint angle allocation (ensureAlloc) swings the composition's azimuth; the follow below keeps it inside his front window
     if (part.kind === "act") ph = followFace(ph, h.face, part.off, 0.6);      // Dec 11 back_view: the act camera follows his turn within +-46 degrees of his facing at THIS frame (the head turns ~10 more: < 63 at the lens)
     if (part.kind === "wide" && moonLn) {
       // Dec 12 w38 (crayola w37: the Moon wide never passed, every Moon line became two near-identical acts, the Moon a smudge): the establishing view of the Moon line is the same look pulled back (1.35 x the act distance, so he stays >= 24% of the frame) from the Moon's other side (+8 degrees): the whole beam climbing to the Moon above him
@@ -787,7 +777,6 @@ const makeCore = (w: WorldFull): Core => {
         const ax = pb.x - pa.x, az = pb.z - pa.z;
         if (Math.hypot(ax, az) > 0.5) { const n0 = Math.atan2(-az, ax), cands = [n0, n0 + PI].map(wrapA).filter((q) => Math.abs(wrapA(q - hm.face)) <= 1.2); if (cands.length) ph = cands.reduce((u, v) => (Math.abs(wrapA(u - ph)) <= Math.abs(wrapA(v - ph)) ? u : v)); }
       }
-      if (ddv && !(hasRef && qq?.ref && qq.obj) && !(ln as any).orbit) ph = frontPh(ph + ddv, hm.face);      // Dec 16: the joint angle allocation (a wide that stands square to its reference object keeps that azimuth)
       if (!hasRef && !(ln as any).orbit) {      // Dec 11 back_view: the same for a wide that has no reference object to stand square to (the hero is the scale there)
         // Dec 11 (w7, cloud 48752237604: mms clock wide 15% at the 25% frame / 21% at the 60% frame, factory 15% / 18%: the follow moved the camera 9-16 m during the shot): ONE azimuth for the whole shot when one exists that keeps his face
         // inside the same +-1.0 rad window at EVERY sampled frame of the part (so every frame shows the thing as big as the fit made it); only a hero who turns further than that makes the camera follow his turn frame by frame, as before
@@ -861,7 +850,7 @@ const makeCore = (w: WorldFull): Core => {
       // The occluders are everything on the pad (the truck, the stacks, the walls); the hero himself, the brick in his hands and labels never count.
       // Dec 11 (w10, cloud 48762743109: redbull ringearth shots 13 / 15 face_covered 40-60% behind a CylinderGeometry (the heap's cans) at BOTH gate frames of a shot whose swing had passed at its middle): the rays are judged over the shot, not at one instant. His head at three
       // moments of the shot (the two gate frames sit at ~25% and ~60%), upright AND (picking up / placing) bowed 1.8 toward his facing and lower, each seen from the camera as it follows him: the swing keeps every one of them clear (the worst moment counts)
-      if (!TRIAL) { const occ: THREE.Object3D[] = [stn.grp], smp = [0.25, 0.6, 0.8].map((fq) => { const tk = Math.max(0, (part.a + part.n * fq - ln.a) / 30), hk = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), bent = hk.pose === "pickup" || hk.pose === "place";
+      { const occ: THREE.Object3D[] = [stn.grp], smp = [0.25, 0.6, 0.8].map((fq) => { const tk = Math.max(0, (part.a + part.n * fq - ln.a) / 30), hk = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), bent = hk.pose === "pickup" || hk.pose === "place";
           return { sh: (fitted ? [0, 0, 0] : [hk.pos[0] - h.pos[0], hk.pos[1] - h.pos[1], hk.pos[2] - h.pos[2]]) as V3, heads: [new THREE.Vector3(c.x + hk.pos[0], c.y + hk.pos[1] + 4.3, c.z + hk.pos[2]), ...(bent ? [new THREE.Vector3(c.x + hk.pos[0] + Math.sin(hk.face) * 1.8, c.y + hk.pos[1] + 3.6, c.z + hk.pos[2] + Math.cos(hk.face) * 1.8)] : [])] }; }),
           rc = new THREE.Raycaster(),
           isIn = (o: THREE.Object3D, r: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === r) return true; return false; },
@@ -899,7 +888,7 @@ const makeCore = (w: WorldFull): Core => {
         // The lens-against-a-box rule is judged at the FIRST frame of the part only (startCalc): the swing it needs is then held for the whole part (a camera that swings away from a box at 2.9 m and back at 3.1 m flickers); the rays / screen rule above stay per frame as they were
         const cost = (fr: V3): number => hitsOf(fr) + 3 * boxOcc(fr, look);
         if (!startCalc && occ.length) {
-          const key = `${best}|${part.a}|${JSON.stringify(part.comp ?? null)}|${part.off}|${ddv}|${ln.ph ?? 0}|${ln.wk ?? 0}|${ln.phiL ?? 0}`;
+          const key = `${best}|${part.a}|${JSON.stringify(part.comp ?? null)}|${part.off}|${ln.ph ?? 0}|${ln.wk ?? 0}|${ln.phiL ?? 0}`;
           let sw0 = START_SW.get(key);
           if (sw0 === undefined) { tickRef(part.a, lastCam); sw0 = shotAt(part.a, best, noRef, true).sw ?? null; tickRef(f, lastCam); START_SW.set(key, sw0); }      // the world is posed AT the part's first frame for the judgement, then at f again
           if (sw0) { const ca = Math.cos(sw0.dl), sa = Math.sin(sw0.dl), vx = (from[0] - look[0]) * sw0.sc, vz = (from[2] - look[2]) * sw0.sc, cand: V3 = [look[0] + vx * ca + vz * sa, from[1], look[2] - vx * sa + vz * ca];
@@ -930,11 +919,11 @@ const makeCore = (w: WorldFull): Core => {
       const cok = LENS_SWINGS.map((sw, i) => { if (!i) return true; const cand = swungLens(from, look, sw); return (part.kind !== "act" || Math.abs(wrapA(Math.atan2(cand[0] - look[0], cand[2] - look[2]) - h.face)) <= 1.25) && fitW(cand, look) <= 1; });
       return { from, look, part, ph, sw: swStart ?? undefined, cok };
     }
-    if (!startCalc && !TRIAL) { const li = lensSwOf(f, best, part, noRef); if (li) from = swungLens(from, look, LENS_SWINGS[li]); }
+    if (!startCalc) { const li = lensSwOf(f, best, part, noRef); if (li) from = swungLens(from, look, LENS_SWINGS[li]); }
     return { from, look, part, ph, sw: swStart ?? undefined };
   };
   const lensSwOf = (f: number, best: number, part: WPart, noRef: boolean): number | null => {
-    const key = `${best}|${part.a}|${JSON.stringify(part.comp ?? null)}|${part.off}|${ddOf(part)}|${L[best].ph ?? 0}|${L[best].wk ?? 0}|${L[best].phiL ?? 0}`;
+    const key = `${best}|${part.a}|${JSON.stringify(part.comp ?? null)}|${part.off}|${L[best].ph ?? 0}|${L[best].wk ?? 0}|${L[best].phiL ?? 0}`;
     let r = LENS_SW.get(key); if (r !== undefined) return r;
     const fs: number[] = []; for (let x = part.a; x < part.a + part.n - 1; x += LENS_STEP) fs.push(x); fs.push(part.a + part.n - 1);
     LENS_SW.set(key, null);      // (a sample's own shotAt must not ask again)
@@ -1130,7 +1119,7 @@ const makeCore = (w: WorldFull): Core => {
     return { line: cur, hero: s.hero.root.scale.x > HERO_K * 0.3 ? s.hero : undefined, pose: s.pose ?? "stand", kind: part.kind, act: stations[cur].piece.act, yaw: Math.atan2(cam.x - c.x, cam.z - c.z), label: L[cur].label, held: stations[cur].carry.visible, tools: [s.carry, ...(s.piece.tools ?? []), ...s.piece.main, ...(s.piece.dmain ?? [])], ground: s.grp.position.y, q: stations[cur].piece.q ? { obj: stations[cur].piece.q!.obj, ref: stations[cur].piece.q!.ref, ratio: L[cur].qratio, label: stations[cur].piece.q!.lab } : undefined, payoff: part.kind === "insert" ? (stations[cur].piece.dmain ?? stations[cur].piece.main) : stations[cur].piece.main, signs,
       poseAt: (fr2) => tickAt(fr2, lastCam) };   // takes an ABSOLUTE frame (Ah.tsx maps the probe's shot-time to it)
   };
-  tickRef = tickAt; READY = true;
+  tickRef = tickAt;
   return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, setComp: (i, comp) => { clearSw(); if (PARTS[i]) PARTS[i].comp = comp; }, setPhase: (line, ph) => { clearSw(); if (L[line]) L[line].ph = ph; }, setWk: (line, wk) => { clearSw(); if (L[line]) L[line].wk = wk; }, setOff: (i, off) => { clearSw(); if (PARTS[i]) PARTS[i].off = off; }, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };
 };
 

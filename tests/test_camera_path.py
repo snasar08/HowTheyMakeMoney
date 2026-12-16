@@ -122,7 +122,7 @@ class RendererFix(unittest.TestCase):
 
     def test_part_lens_swing_is_held_for_the_whole_part(self):
         """a lens that reaches a rig box (or its inside) only mid-part gets ONE swing for every frame of the part (LENS_SW), judged at samples 4 frames apart"""
-        for t in ("const LENS_NEAR = 3.0, LENS_STEP = 4", "const LENS_SW = new Map", "const lensSwOf = (", "bb.containsPoint(o)", "if (!startCalc && !TRIAL) { const li = lensSwOf(", "const clearSw = () => { START_SW.clear(); LENS_SW.clear(); DD.clear(); ALLOC.clear(); };"):
+        for t in ("const LENS_NEAR = 3.0, LENS_STEP = 4", "const LENS_SW = new Map", "const lensSwOf = (", "bb.containsPoint(o)", "if (!startCalc) { const li = lensSwOf(", "const clearSw = () => { START_SW.clear(); LENS_SW.clear(); };"):
             self.assertIn(t, WP)
         self.assertNotIn("START_SW.clear(); if", WP)      # every composition change clears both memos through clearSw
 
