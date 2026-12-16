@@ -312,7 +312,16 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         side = [qj.get("side", 1) for qj in parts if qj["line"] == q["line"] and qj["kind"] == "act"]
         q["kind"], q["off"], q["side"] = "act", 0.0, (-side[0] if side else 1) or 1
         shots[si]["world"]["kind"] = "act"
-        off0[pi] = 0.0
+        lp = [(pj, qj) for pj, qj in enumerate(parts) if qj["line"] == q["line"]]
+        new_offs = wf.demote_offs([(qj["kind"], qj.get("off", 0.0)) for _, qj in lp], [pj for pj, _ in lp].index(pi), int((full.get("theme") or {}).get("cseed", 0)))      # Dec 15: the act offsets of the line keep every act pair >= 25 deg x 1.15 apart in camera yaw (similar_shot by construction)
+        for (pj, qj), o in zip(lp, new_offs):
+            if qj["kind"] == "act" and o != qj.get("off", 0.0):
+                qj["off"] = o
+                if pj in off0:
+                    off0[pj] = o
+                for k in [k for k in M if k[0] == pj]:
+                    del M[k]
+        off0[pi] = q["off"]
         for k in [k for k in M if k[0] == pi]:
             del M[k]
         bad.difference_update({b for b in bad if b[0] == pi})
