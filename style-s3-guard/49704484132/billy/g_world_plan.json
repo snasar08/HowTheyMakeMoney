@@ -1,0 +1,150 @@
+{
+ "unsolvable": [
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 59
+  }
+ ],
+ "phase": {
+  "0": 1.2,
+  "1": 0.0,
+  "2": 0.0,
+  "3": 3.0,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "thing:clock",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 12,
+   "frame": 650
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.28,
+   0
+  ],
+  "2": [
+   0.28,
+   0
+  ],
+  "3": [
+   0.24,
+   0
+  ],
+  "4": [
+   0.28,
+   1
+  ],
+  "5": [
+   0.35,
+   1
+  ],
+  "6": [
+   0.24,
+   4
+  ],
+  "7": [
+   0.31,
+   6
+  ],
+  "8": [
+   0.11,
+   1
+  ],
+  "9": [
+   0.15,
+   0
+  ],
+  "10": [
+   0.08,
+   7
+  ],
+  "11": [
+   0.26,
+   5
+  ],
+  "13": [
+   0.42,
+   5
+  ]
+ },
+ "repeat_risk": {
+  "2": [
+   0.28,
+   0
+  ],
+  "4": [
+   0.28,
+   1
+  ],
+  "5": [
+   0.35,
+   1
+  ],
+  "7": [
+   0.31,
+   6
+  ],
+  "13": [
+   0.42,
+   5
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 20,
+ "ok": false
+}
