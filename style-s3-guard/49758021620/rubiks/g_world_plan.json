@@ -1,0 +1,169 @@
+{
+ "unsolvable": [
+  {
+   "part": 7,
+   "shot": 7,
+   "kind": "wide",
+   "line": 2,
+   "pic": "pile",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 78
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 16,
+   "shot": 16,
+   "kind": "wide",
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "kind": "act",
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 0.0,
+  "2": 1.8,
+  "3": 3.0,
+  "4": 0.0,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 2,
+   "shot": 2,
+   "line": 0,
+   "pic": "thing:clock",
+   "rules": [
+    "payoff_small"
+   ]
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.13,
+   0
+  ],
+  "2": [
+   0.0,
+   null
+  ],
+  "3": [
+   0.24,
+   0
+  ],
+  "4": [
+   0.2,
+   2
+  ],
+  "5": [
+   0.25,
+   3
+  ],
+  "6": [
+   0.2,
+   5
+  ],
+  "8": [
+   0.27,
+   0
+  ],
+  "9": [
+   0.12,
+   2
+  ],
+  "10": [
+   0.21,
+   1
+  ],
+  "11": [
+   0.21,
+   9
+  ],
+  "14": [
+   0.13,
+   8
+  ],
+  "15": [
+   0.19,
+   10
+  ]
+ },
+ "repeat_risk": {},
+ "inserts": "left to the render gate",
+ "runs": 17,
+ "ok": false
+}
