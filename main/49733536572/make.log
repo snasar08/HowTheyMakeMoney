@@ -1,0 +1,26 @@
+[render] Blender frames: 745/745
+[render] 3D on: llvmpipe (LLVM 22.1.2, 256 bits)
+::notice::[render] repeat check:0 near-copies, 0 reused pictures
+[world_post] rendered 281-world-ikea-billy.mp4: 24.83s, 21168062 bytes
+[render] Blender frames: 745/745
+[toon] director: script, 5 sentences
+::notice title=281-world-ikea-billy eyes::score 10/10 (gemini-3.1-flash-lite); fix: None needed, the video is high quality and follows all guidelines.
+::notice title=281-world-ikea-billy frames::{"frames": 745, "blank_frames": 0, "longest_frozen_s": 0.2}
+::warning::281-world-ikea-billy scene scan: shot 1 @42: only 9 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 6 @211: only 10 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 10 @344: only 9 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 11 @353: only 9 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 14 @488: jump inside shot (13) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 14 @489: jump inside shot (16) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 15 @504: jump inside shot (20) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 15 @519: jump inside shot (22) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 16 @525: jump inside shot (26) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 17 @623: jump inside shot (17) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 17 @624: jump inside shot (26) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 18 @626: only 3 frames (flash cut?)
+::warning::281-world-ikea-billy scene scan: shot 19 @664: jump inside shot (28) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 21 @735: jump inside shot (15) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 21 @736: jump inside shot (18) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 21 @737: jump inside shot (16) - something teleports?
+::warning::281-world-ikea-billy scene scan: shot 21 @738: jump inside shot (11) - something teleports?
+::error title=281-world-ikea-billy blocked::not posted - guard_frames: short shot: 10 frames at 11.4s (frame 343-352); guard_frames: short shot: 9 frames at 11.8s (frame 353-361); stills gate repeated_shot: 2 fail(s)

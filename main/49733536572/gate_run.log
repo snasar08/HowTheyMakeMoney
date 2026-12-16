@@ -1,0 +1,126 @@
+bundle 14.5s
+still 10 6.5s
+still 25 7.2s
+still 52 6.2s
+still 67 6.2s
+still 94 6.7s
+still 109 6.7s
+still 137 8.0s
+still 152 8.7s
+still 181 6.5s
+still 196 6.5s
+still 225 7.6s
+still 240 7.7s
+still 270 6.4s
+still 288 6.3s
+still 320 7.8s
+still 338 7.9s
+still 370 7.3s
+still 388 7.3s
+still 421 6.0s
+still 439 6.2s
+still 474 6.3s
+still 492 6.4s
+still 529 6.5s
+still 550 6.4s
+still 590 8.1s
+still 611 8.4s
+still 651 6.5s
+still 672 6.7s
+still 712 8.0s
+still 733 8.0s
+[gates] round 0: fails [('repeated_shot', 11), ('repeated_shot', 14)] -> autofix ['line 4: move -> orbit (repeated shot)', 'line 4: move -> pullout (repeated shot)', 'shot 11: camera swung (off 0.5) - similar shot', 'shot 14: camera swung (off 0.5) - similar shot']
+bundle 3.4s
+still 10 6.4s
+still 25 6.3s
+still 52 6.2s
+still 67 6.2s
+still 94 6.9s
+still 109 6.8s
+still 137 7.9s
+still 152 8.2s
+still 181 6.5s
+still 196 6.6s
+still 225 7.9s
+still 240 7.8s
+still 270 6.3s
+still 288 6.2s
+still 320 7.7s
+still 338 7.8s
+still 370 7.4s
+still 388 7.4s
+still 421 6.1s
+still 439 6.2s
+still 474 6.5s
+still 492 6.3s
+still 529 6.4s
+still 550 6.5s
+still 590 8.6s
+still 611 8.7s
+still 651 6.8s
+still 672 6.7s
+still 712 8.3s
+still 733 8.2s
+[budget] gate done: 444 s of 2079 s
+[look] 281-world-ikea-billy: 0 like_other_short vs the ledger
+{
+ "ok": false,
+ "quick": false,
+ "stills": 30,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 529,
+   "detail": "looks like shot 8: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 712,
+   "detail": "looks like shot 3: SSIM 0.54 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": 25.3,
+  "hero_pct_median": 36.599999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.917,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}
