@@ -1,0 +1,167 @@
+{
+ "unsolvable": [
+  {
+   "part": 8,
+   "shot": 8,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "hero_small"
+   ],
+   "tried": 102
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "back_view",
+    "similar_shot"
+   ],
+   "tried": 52
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 1.2,
+  "2": 0.0,
+  "3": 1.8,
+  "4": 1.2,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 800
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 800
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 15,
+   "frame": 783
+  },
+  {
+   "rule": "hero_small",
+   "shot": 8,
+   "frame": 415
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.15,
+   0
+  ],
+  "3": [
+   0.22,
+   1
+  ],
+  "4": [
+   0.11,
+   1
+  ],
+  "5": [
+   0.03,
+   0
+  ],
+  "6": [
+   0.02,
+   5
+  ],
+  "7": [
+   0.19,
+   6
+  ],
+  "9": [
+   0.26,
+   8
+  ],
+  "10": [
+   0.26,
+   6
+  ],
+  "11": [
+   0.22,
+   4
+  ],
+  "12": [
+   0.1,
+   0
+  ],
+  "13": [
+   0.25,
+   12
+  ],
+  "14": [
+   0.19,
+   11
+  ]
+ },
+ "repeat_risk": {},
+ "inserts": "left to the render gate",
+ "runs": 30,
+ "ok": false
+}
