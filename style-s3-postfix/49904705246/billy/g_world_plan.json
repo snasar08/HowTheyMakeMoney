@@ -1,0 +1,225 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "wide",
+   "line": 0,
+   "pic": "thing:clock",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 115
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "kind": "wide",
+   "line": 2,
+   "pic": "thing:house",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "wide",
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 16,
+   "shot": 16,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 3.6,
+  "1": 0.0,
+  "2": 0.0,
+  "3": 3.6,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "thing:clock",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.36,
+   0
+  ],
+  "3": [
+   0.25,
+   0
+  ],
+  "7": [
+   0.26,
+   3
+  ],
+  "8": [
+   0.39,
+   7
+  ],
+  "10": [
+   0.13,
+   2
+  ],
+  "11": [
+   0.13,
+   10
+  ],
+  "13": [
+   0.24,
+   7
+  ],
+  "14": [
+   0.28,
+   8
+  ]
+ },
+ "repeat_risk": {
+  "1": [
+   0.36,
+   0
+  ],
+  "8": [
+   0.39,
+   7
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 17,
+ "ok": false
+}
