@@ -1,0 +1,131 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 15,
+   "frame": 729,
+   "detail": "looks like shot 13: same size class, camera angle 21 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "camera_path_missing",
+   "shot": null,
+   "frame": null,
+   "detail": "campath.mjs failed (1): :///tmp/campath-PXBE5Q/campath.mjs:30010:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.23.5\n"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": 26.9,
+  "hero_pct_median": 37.05,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 1,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.637,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "camera_path": 1
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.13,
+   0
+  ],
+  "2": [
+   0.32,
+   1
+  ],
+  "3": [
+   0.27,
+   2
+  ],
+  "4": [
+   0.1,
+   1
+  ],
+  "5": [
+   0.12,
+   0
+  ],
+  "6": [
+   0.15,
+   4
+  ],
+  "7": [
+   0.29,
+   0
+  ],
+  "8": [
+   0.05,
+   7
+  ],
+  "9": [
+   0.28,
+   6
+  ],
+  "10": [
+   0.16,
+   3
+  ],
+  "11": [
+   0.14,
+   8
+  ],
+  "12": [
+   0.38,
+   7
+  ],
+  "13": [
+   0.29,
+   1
+  ],
+  "14": [
+   0.42,
+   0
+  ],
+  "15": [
+   0.35,
+   13
+  ],
+  "16": [
+   0.44,
+   15
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 34,
+ "rendered": 0
+}
