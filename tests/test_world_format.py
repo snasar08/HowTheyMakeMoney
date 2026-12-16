@@ -251,6 +251,7 @@ def test_round9_scale_order_reference_is_on_the_same_depth_and_orbit_wide_is_nev
 def test_world_camera_keeps_hero_below_caption_and_clear_of_rig_boxes():
     """Dec 15 (barbie 49201764460 caption_over_hero shot 7; barbie 49190809011 / spam occlusion): the act camera of worldpic.ts knows the caption pill and the gate's screen-box occluder rule (the TS has no unit runner: pin the contract)"""
     import pathlib, re
+    import pathlib
     src = (pathlib.Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
     # the fit window: top = the caption's lower edge, the lens looks above the union so the hero stands below the pill; no caption = the old +-0.92
     assert "capLayout(ln.label).rect[1]" in src and "pt.y > 0 ? pt.y / capTop : -pt.y / 0.92" in src and "uc.y + capLift * dd" in src
@@ -281,6 +282,7 @@ def test_dec16_no_two_shots_within_two_share_a_size_class_where_the_line_allows_
 def test_dec16_camera_realises_the_planned_yaw_gap_inside_the_front_window():
     """billy gate 49758021620: planned wides 53 deg apart were measured 14 (the swing hit the front-window wall and collapsed onto the edge), planned acts 31 deg apart 13 (the composition azimuth sat at the window edge, the similar_shot sweep
     stopped 0.4 rad short of the only free slot). worldpic.ts: a wide takes the mirrored side of the line when that keeps more of the planned angle to the previous wides, and the act sweep covers the whole window."""
+    import pathlib
     src = (pathlib.Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
     assert "ph = wideWant(part, best)" in src and "const wideWant = (pt: WPart" in src and "base - pt.off" in src
     assert "1.8, -1.8, 2.0, -2.0]) {" in src
