@@ -1,0 +1,237 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "head_edge",
+   "shot": 6,
+   "frame": 316,
+   "detail": "head circle at -0.68,-0.18 radius 0.23 x / 0.13 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 9,
+   "frame": 460,
+   "detail": "face circle at -0.81,-0.09 radius 0.17 x / 0.10 y reaches the frame edge"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 9,
+   "frame": 460,
+   "detail": "head circle at -0.81,-0.13 radius 0.24 x / 0.14 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 2,
+   "frame": 95,
+   "detail": "looks like shot 0: same size class, camera angle 12 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 5,
+   "frame": 259,
+   "detail": "looks like shot 3: same size class, camera angle 14 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 9,
+   "frame": 460,
+   "detail": "looks like shot 7: same size class, camera angle 16 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 12,
+   "frame": 609,
+   "detail": "looks like shot 10: same size class, camera angle 0 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 19,
+   "frame": 919,
+   "detail": "looks like shot 18: same size class, camera angle 14 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 95,
+   "detail": "looks like shot 0: SSIM 0.66 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 558,
+   "detail": "looks like shot 1: SSIM 0.67 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 781,
+   "detail": "looks like shot 1: SSIM 0.63 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 874,
+   "detail": "looks like shot 1: SSIM 0.61 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 2,
+   "frame": 84,
+   "detail": "camera path: looks like shot 0: same size class, camera angle 13 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 5,
+   "frame": 245,
+   "detail": "camera path: looks like shot 3: same size class, camera angle 14 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 9,
+   "frame": 449,
+   "detail": "camera path: looks like shot 7: same size class, camera angle 16 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 12,
+   "frame": 597,
+   "detail": "camera path: looks like shot 10: same size class, camera angle 0 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 19,
+   "frame": 908,
+   "detail": "camera path: looks like shot 18: same size class, camera angle 14 deg apart (< 25) and neither is an insert"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 24.4,
+  "hero_pct_median": 37.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 5,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 1,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 2,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.881,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "camera_path": 5
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   -0.23,
+   0
+  ],
+  "2": [
+   0.66,
+   0
+  ],
+  "3": [
+   0.4,
+   1
+  ],
+  "4": [
+   0.39,
+   3
+  ],
+  "5": [
+   0.33,
+   3
+  ],
+  "6": [
+   0.42,
+   1
+  ],
+  "7": [
+   0.16,
+   5
+  ],
+  "8": [
+   0.3,
+   1
+  ],
+  "9": [
+   0.16,
+   2
+  ],
+  "10": [
+   0.19,
+   0
+  ],
+  "11": [
+   0.67,
+   1
+  ],
+  "12": [
+   0.31,
+   2
+  ],
+  "13": [
+   0.29,
+   7
+  ],
+  "14": [
+   0.31,
+   2
+  ],
+  "15": [
+   0.35,
+   14
+  ],
+  "16": [
+   0.63,
+   1
+  ],
+  "17": [
+   0.36,
+   1
+  ],
+  "18": [
+   0.65,
+   11
+  ],
+  "19": [
+   0.43,
+   13
+  ],
+  "20": [
+   0.33,
+   0
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 42,
+ "rendered": 0
+}
