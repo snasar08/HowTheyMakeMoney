@@ -207,7 +207,7 @@ def test_round7_inserts_only_for_small_objects_and_scale_classes():
     assert wf.insert_ok({"pic": "line"}, "brick") and not any(wf.insert_ok({"pic": k}, "brick") for k in ("stack", "pile", "earth", "thing:rocket", "thing:mountain", "thing:truck"))
     sc = [{"a": 0, "n": 150}, {"a": 150, "n": 150}]
     parts = wf.world_parts(sc, [{"pic": "stack"}, {"pic": "line"}], "brick")
-    assert [x["kind"] for x in parts if x["line"] == 0] == ["wide", "act", "act"] and [x["kind"] for x in parts if x["line"] == 1] == ["wide", "act", "insert"]
+    assert [x["kind"] for x in parts if x["line"] == 0] == ["wide", "act", "wide"] and [x["kind"] for x in parts if x["line"] == 1] == ["wide", "act", "insert"]
     lines = wf.world_lines(toon.make_plan(_s3("233-world-lego-bricks")))
     assert [l.get("cls") for l in lines if l.get("cls")] == ["hand", "far", "far", "orbit"] and lines[3]["far"] and lines[5]["pic"] == "earth"
 
@@ -259,3 +259,20 @@ def test_world_camera_keeps_hero_below_caption_and_clear_of_rig_boxes():
     assert len(re.findall(r"cost\(", src)) >= 2
     # the gate rule the camera mirrors
     assert "OCCLUDER_AREA = 0.08" in (pathlib.Path(__file__).resolve().parent.parent / "pipeline/quality_gates.py").read_text(encoding="utf-8")
+
+
+def test_dec16_no_two_shots_within_two_share_a_size_class_where_the_line_allows_it():
+    """billy (gates 49704484132 / 49719361239 / 49737611721): a big-object line was wide, act, act, wide and its demoted wides made four acts in a row = similar_shot. The planner alternates the size class (wide / medium / insert) and the
+    shots of one line that stay in one class within 2 of each other are always >= the gate's 25 deg apart in planned yaw."""
+    from pipeline.quality_gates import YAW_APART
+    for pics, n in ((["stack"] * 4, 240), (["stack"] * 4, 150), (["stack"] * 4, 330), (["line"] * 4, 240)):
+        sc = [{"a": i * n, "n": n} for i in range(4)]
+        parts = wf.world_parts(sc, [{"pic": p} for p in pics], "brick")
+        for ln in range(4):
+            ps = [q for q in parts if q["line"] == ln]
+            ks = [q["kind"] for q in ps]
+            assert not any(a == b == "act" for a, b in zip(ks, ks[1:])) and not any(a == b == "wide" for a, b in zip(ks, ks[1:])), ks
+            for x, q in enumerate(ps):
+                for r in ps[max(0, x - 2):x]:
+                    if q["kind"] != "insert" and r["kind"] == q["kind"]:
+                        assert abs(wf.YAW_PER_OFF[q["kind"]] * q["off"] - wf.YAW_PER_OFF[r["kind"]] * r["off"]) >= YAW_APART, (ks, q["off"], r["off"])
