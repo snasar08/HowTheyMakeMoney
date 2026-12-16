@@ -21,7 +21,6 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import math
 import os
 import random
 import shutil
@@ -354,54 +353,10 @@ def partner_moves(todo: list, by: dict, like: dict, moved: set, has_own: set, n_
     return out
 
 
-def _yaw_gap(a: float, b: float) -> float:
-    return abs((a - b + math.pi) % (2 * math.pi) - math.pi)
-
-
-def yaw_context(reel: Reel, pi: int):
-    """Dec 16 (billy 49719361239 / 49704484132: the search moved a similar_shot from shot 12 vs 10 to 14 vs 12 to 15 vs 14, one shot at a time; shot 15 only ever tried off 0.0 because 'off' was 0): what a candidate camera of part `pi` must keep clear of.
-    -> (shot i, its measured median yaw, kind, [(kind, measured yaw) of the shots of the SAME line within 2 before AND 2 after it that are not inserts]) or None. The gate's similar_shot judges a shot against the previous 2, so a camera is fine only if it clears BOTH sides (the next 2 shots compare against it too)"""
-    import statistics
-    sh = [i for i in range(len(reel.shots)) if reel.part(i) == pi]
-    if not sh:
-        return None
-    i = sh[0]
-
-    def med(j: int):
-        ys = [p.get("yaw") for p in reel.by.values() if reel.shot_of.get(p.get("f")) == j and p.get("world") and p.get("yaw") is not None]
-        return statistics.median(ys) if ys else None
-    w = reel.shots[i].get("world") or {}
-    me = med(i)
-    if me is None or w.get("kind") == "insert":
-        return None
-    nb = []
-    for j in range(max(0, i - 2), min(len(reel.shots), i + 3)):
-        wj = reel.shots[j].get("world") or {}
-        if j == i or wj.get("line") != w.get("line") or wj.get("kind") == "insert":
-            continue
-        yj = med(j)
-        if yj is not None:
-            nb.append((wj.get("kind"), yj))
-    return i, me, w.get("kind"), nb
-
-
-def yaw_margin(ctx, cur_off: float, off: float) -> float:
-    """predicted smallest camera-angle gap (rad) between shot i at camera offset `off` and its same-size-class neighbours (an act's camera = his facing + 0.5 * off, a wide's 1.0 * off: world_format.YAW_PER_OFF); 9.0 when nothing to clear"""
-    if not ctx:
-        return 9.0
-    _, me, kind, nb = ctx
-    k = wf.YAW_PER_OFF.get(kind, 0.5)
-    y = me + k * (off - cur_off)
-    cls = lambda kd: 2 if kd == "wide" else 1
-    gaps = [_yaw_gap(y, yj) for kd, yj in nb if cls(kd) == cls(kind)]
-    return min(gaps) if gaps else 9.0
-
-
-OFF_GRID = (0.0, 0.3, -0.3, 0.55, -0.55, 0.8, -0.8, 1.0, -1.0, 1.2, -1.2)
 EXTRA_OFFS = (0.0, 0.3, -0.3, 0.7, -0.7, 0.45, -0.45, 1.0, -1.0)
 
 
-def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, rules: set | None = None, ctx=None) -> list:
+def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, rules: set | None = None) -> list:
     """up to k fresh candidates for part pi: the planner's composition ranking (compositions whose repeat key no other part uses, not the neighbour's background + height + place), a wide also from the other side of the pad; a part with no
     composition (an insert) steps its camera-side offset"""
     full, parts, lines = reel.full, reel.full["parts"], reel.full["lines"]
@@ -409,15 +364,8 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, 
     off = q.get("off", 0.0)
     out: list = []
 
-    lenient = [False]
-    need = 0.0
-    if ctx and q.get("comp") and q["kind"] in ("act", "wide"):      # Dec 16: predicted camera-angle gap to the same-line neighbours on BOTH sides (yaw_context); a candidate predicted similar_shot is not tried while a clear one exists
-        need = qg.YAW_APART * (1.15 if yaw_margin(ctx, off, off) < qg.YAW_APART else 1.05)
-
     def add(c: dict) -> None:
         key = json.dumps(c, sort_keys=True)
-        if need and not lenient[0] and not c.get("kind") and yaw_margin(ctx, off, c.get("off", off)) < need:
-            return
         if key not in tried and len(out) < k:
             tried.add(key)
             out.append(c)
@@ -448,21 +396,12 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, 
             kd = q["kind"]
             good = [o for o in dict.fromkeys(views + [0.9, -0.9, 1.2, -1.2, 0.55, -0.55]) if wf.yaw_apart_ok(kd, o, nb)]
             views = good + [o for o in views if o not in good] if good else views
-        if need and q["kind"] == "act":      # Dec 16 (billy: shot 15 sat at off 0.0 and only that view was tried): the whole +-1.2 grid, the offs predicted to clear every neighbour first, the smallest swing first (a big swing turns his back to the lens)
-            grid = sorted((o for o in OFF_GRID if yaw_margin(ctx, off, o) >= need), key=lambda o: (abs(o - off) > 0.6, abs(o)))
-            if grid and ("similar_shot" in (rules or set()) or yaw_margin(ctx, off, off) < need):
-                views = list(dict.fromkeys(grid[:4] + views))
-        def gen() -> None:
-            for r in range(len(views)):
-                for n, c in enumerate(sp[:60]):
-                    add({"comp": c, "off": views[(n + r) % len(views)]})
-            for o in (list(OFF_GRID) if need else []) + list(EXTRA_OFFS):
-                for c in sp[:60]:
-                    add({"comp": c, "off": o})
-        gen()
-        if not out and need:      # every candidate is predicted similar (the prediction is an estimate): take the unfiltered ones rather than none
-            lenient[0] = True
-            gen()
+        for r in range(len(views)):
+            for n, c in enumerate(sp[:60]):
+                add({"comp": c, "off": views[(n + r) % len(views)]})
+        for o in EXTRA_OFFS:      # Dec 14 (postfix billy 49415971020: the search ended at 1822 s of 5000 s with shots 3 / 5 open, their own pool spent: every candidate left was head_edge / face_cut at the 4 stock yaws): when the stock views are spent the same compositions are tried at finer camera yaws
+            for c in sp[:60]:
+                add({"comp": c, "off": o})
         if q["kind"] == "wide" and off:
             for c in [q["comp"]] + ranked[:24]:
                 add({"comp": c, "off": -off})
@@ -610,10 +549,10 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
             if rnd >= 2:      # Dec 12 (w40, hotwheels w39 shot 10 vs shot 0: 10 rounds / 50 candidates of the LATER shot, all still SSIM > 0.45 against the opener): when the later shot's own cameras are spent, the EARLIER shot it looks like is moved instead (a wide / act the repeat check names, never a shot that is failing itself)
                 # Dec 13 (w48, tabasco w47: shot 12 got 8 own candidates, then rounds 2-8 moved the partners 6 / 4 / 11 / 8 ALL AT ONCE, 23 of 26 trials rejected, deadline in round 8): the repeated shot keeps its OWN remaining candidates first;
                 # only a shot whose own cameras are spent moves a partner, ONE partner per shot per round (the most alike first: `like` is ordered by SSIM), each partner once
-                for j in partner_moves(todo, by, like, moved, {i for i in todo if variants(reel, reel.part(i), 1, set(tried.get(i, ())), [reel.part(q) for q in like.get(i, []) if reel.part(q) is not None], set(by.get(i, [])), yaw_context(reel, reel.part(i)))}, len(reel.shots)):
+                for j in partner_moves(todo, by, like, moved, {i for i in todo if variants(reel, reel.part(i), 1, set(tried.get(i, ())), [reel.part(q) for q in like.get(i, []) if reel.part(q) is not None], set(by.get(i, [])))}, len(reel.shots)):
                     if reel.part(j) is not None:
                         todo.append(j)
-            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, [])), yaw_context(reel, reel.part(i))) for i in todo}
+            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, []))) for i in todo}
             todo = [i for i in todo if cands[i]]
             if not todo:
                 break
