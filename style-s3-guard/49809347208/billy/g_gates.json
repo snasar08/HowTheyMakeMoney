@@ -1,0 +1,251 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "hero_off_frame",
+   "shot": 4,
+   "frame": 188,
+   "detail": "face at 0.91,0.00"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 4,
+   "frame": 188,
+   "detail": "face circle at 0.91,0.00 radius 0.16 x / 0.09 y reaches the frame edge"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 4,
+   "frame": 188,
+   "detail": "head circle at 0.91,-0.04 radius 0.23 x / 0.13 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 5,
+   "frame": 230,
+   "detail": "head circle at -0.76,-0.08 radius 0.22 x / 0.12 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "body_covered",
+   "shot": 10,
+   "frame": 495,
+   "detail": "39% of his body is hidden behind BoxGeometry (> 15%)"
+  },
+  {
+   "rule": "body_covered",
+   "shot": 11,
+   "frame": 535,
+   "detail": "44% of his body is hidden behind BoxGeometry (> 15%)"
+  },
+  {
+   "rule": "hero_big",
+   "shot": 12,
+   "frame": 600,
+   "detail": "64.4% of the frame"
+  },
+  {
+   "rule": "hero_big",
+   "shot": 12,
+   "frame": 623,
+   "detail": "64.2% of the frame"
+  },
+  {
+   "rule": "back_view",
+   "shot": 13,
+   "frame": 689,
+   "detail": "head down: the top of his head is 72 deg from the lens (< 73): we see his crown, not his face (pose place, act stack_bricks)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 666,
+   "detail": "same framing as shot 12 (line 4)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 10,
+   "frame": 475,
+   "detail": "looks like shot 9: same size class, camera angle 25 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 13,
+   "frame": 666,
+   "detail": "looks like shot 11: same size class, camera angle 23 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 5,
+   "frame": 230,
+   "detail": "median 29.6% < 30.0%"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 475,
+   "detail": "looks like shot 9: SSIM 0.53 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 10,
+   "frame": 461,
+   "detail": "camera path: looks like shot 9: same size class, camera angle 25 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 461,
+   "detail": "the camera cuts at frame 461 and again at 477: a 16-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 477,
+   "detail": "the camera cuts at frame 477 and again at 478: a 1-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 478,
+   "detail": "the camera cuts at frame 478 and again at 481: a 3-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 481,
+   "detail": "the camera cuts at frame 481 and again at 484: a 3-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 484,
+   "detail": "the camera cuts at frame 484 and again at 487: a 3-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 487,
+   "detail": "the camera cuts at frame 487 and again at 489: a 2-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 489,
+   "detail": "the camera cuts at frame 489 and again at 490: a 1-frame picture (< 20); guard_frames blocks it after the render"
+  },
+  {
+   "rule": "camera_short_shot",
+   "shot": null,
+   "frame": 490,
+   "detail": "the camera cuts at frame 490 and again at 504: a 14-frame picture (< 20); guard_frames blocks it after the render"
+  }
+ ],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": 25.4,
+  "hero_pct_median": 39.4,
+  "small_shots": [
+   5
+  ],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 2,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 2,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 1,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 1,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 2,
+  "body_covered": 2,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 1.138,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "camera_path": 9
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.17,
+   0
+  ],
+  "2": [
+   0.11,
+   0
+  ],
+  "3": [
+   0.29,
+   1
+  ],
+  "4": [
+   0.27,
+   2
+  ],
+  "5": [
+   0.28,
+   1
+  ],
+  "6": [
+   0.19,
+   5
+  ],
+  "7": [
+   0.35,
+   5
+  ],
+  "8": [
+   0.12,
+   6
+  ],
+  "9": [
+   0.23,
+   2
+  ],
+  "10": [
+   0.53,
+   9
+  ],
+  "11": [
+   0.3,
+   10
+  ],
+  "12": [
+   0.4,
+   11
+  ],
+  "13": [
+   0.39,
+   12
+  ],
+  "14": [
+   0.41,
+   0
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 30,
+ "rendered": 0
+}
