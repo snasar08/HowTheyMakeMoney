@@ -123,3 +123,10 @@ class RendererFix(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_campath_stub_has_window_listeners_for_real_node():
+    """cloud 49683654037: real node has no globalThis.addEventListener (deno does); remotion calls window.addEventListener at import, so the stub must define it"""
+    from pathlib import Path
+    s = (Path(__file__).resolve().parents[1] / "toon" / "scripts" / "campath_stub.ts").read_text(encoding="utf8")
+    assert '"addEventListener"' in s and '"dispatchEvent"' in s

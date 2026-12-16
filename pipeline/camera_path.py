@@ -78,7 +78,7 @@ def run(props_path: str, out_json: str, timeout: int = 1500) -> list[dict]:
     from .quality_gates import node_cmd
     r = subprocess.run([*node_cmd(), "scripts/campath.mjs", str(Path(props_path).resolve()), str(Path(out_json).resolve())], cwd=ROOT / "toon", capture_output=True, text=True, timeout=timeout, env=os.environ.copy())
     if r.returncode != 0 or not Path(out_json).exists():
-        return [{"rule": "camera_path_missing", "shot": None, "frame": None, "detail": f"campath.mjs failed ({r.returncode}): {(r.stderr or r.stdout)[-300:]}"}]
+        return [{"rule": "camera_path_missing", "shot": None, "frame": None, "detail": f"campath.mjs failed ({r.returncode}): {(r.stderr or r.stdout)[:500]} ... {(r.stderr or r.stdout)[-200:]}"}]
     return analyse(json.loads(Path(out_json).read_text(encoding="utf-8")))
 
 
