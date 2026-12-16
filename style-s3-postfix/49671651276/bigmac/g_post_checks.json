@@ -1,0 +1,25 @@
+{
+ "id": "284",
+ "fails": [],
+ "scenes_real": [
+  121,
+  186,
+  109,
+  146,
+  136,
+  225
+ ],
+ "total_real": 923,
+ "longest_breath": 5.88,
+ "audio_issues": [],
+ "scenes_plan": [
+  123,
+  188,
+  111,
+  149,
+  138,
+  227
+ ],
+ "total_plan": 936,
+ "ok": true
+}
