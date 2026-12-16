@@ -220,6 +220,12 @@ def main() -> int:
         print(f"[post_checks] {job['name']}: {len(added)} fail(s) {[x['rule'] for x in added]}", flush=True)
     except Exception as e:  # noqa: BLE001
         print(f"[post_checks] skipped: {type(e).__name__}: {e}", flush=True)
+    try:      # Dec 15 (post 49671457290, billy 281: guard_frames 'short shot 13 frames' that no gated still shows): the camera of EVERY frame of a WORLD reel (no pixels), blocking
+        from pipeline import camera_path as cp
+        added = cp.merge(prefix, props, v)
+        print(f"[camera_path] {job['name']}: {len(added)} fail(s) {[x['rule'] for x in added]}", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"[camera_path] skipped: {type(e).__name__}: {e}", flush=True)
     _t.cancel()
     print(json.dumps({"ok": v["ok"], "quick": v.get("quick"), "stills": n, "fails": v["fails"][:30], "summary": v["summary"]}, indent=1, default=str))
     return 0

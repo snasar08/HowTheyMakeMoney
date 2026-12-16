@@ -4,6 +4,7 @@ import json
 import os
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from pipeline import quality_gates as qg
@@ -11,6 +12,12 @@ from pipeline import shot_search as ss
 from pipeline import toon, world_plan as wp
 
 CALLS = []
+
+
+@pytest.fixture(autouse=True)
+def _no_camera_screen(monkeypatch):
+    """the camera-path screen runs node over the real renderer: off in the fake-render tests (the screen has its own tests below, with an injected screen)"""
+    monkeypatch.setenv("SHOT_SEARCH_CAMSCREEN", "0")
 
 
 def _props():
@@ -269,3 +276,39 @@ def test_apply_sets_the_line_act_clock_and_picks_roundtrip_with_it():
     assert ss.picks_to_parts(wp.share(props), pk) and wp.share(ss.apply(props, ss.picks_to_parts(wp.share(props), pk)))["lines"][ln]["ph"] == 1.8
     cam = ss.apply(props, {pi: {"comp": {"bg": "sky", "h": "low", "pos": "C", "size": "far"}, "off": 0.9}})
     assert ss.picks_of(props, cam)[0]["pick"]["comp"]["size"] == "far"
+
+
+def _forced_repeat(tmp_path, name, screen):
+    CALLS.clear()
+    monkeypatch_env = os.environ.pop("SHOT_SEARCH_CAMSCREEN", None)
+    try:
+        os.environ["SHOT_SEARCH_CAMSCREEN"] = "1"
+        p = _repeat_props()
+        return ss.run_world(p, render=fake_render, cache_dir=tmp_path / name, k=4, rounds=2, log=lambda *_: None, screen=screen), p
+    finally:
+        os.environ["SHOT_SEARCH_CAMSCREEN"] = monkeypatch_env or "0"
+
+
+def test_camera_screen_drops_candidates_before_any_still_is_rendered(tmp_path):
+    """Dec 16 (billy: every round moved the look-alike to another pair): a candidate the camera path calls a look-alike of its shot is never rendered; only the baseline render is"""
+    seen = []
+
+    def always_similar(props, owners):
+        seen.append(list(owners))
+        return [{"rule": "similar_shot", "shot": owners[0], "frame": 0, "detail": "camera path: looks like shot 0: same size class"}]
+
+    rep, _ = _forced_repeat(tmp_path, "s0", always_similar)
+    assert len(CALLS) == 1 and not rep["accepted"]      # the baseline only
+    assert rep["screen_dropped"] >= 1 and rep["screened"] >= rep["screen_dropped"] and seen
+
+
+def test_camera_screen_that_cannot_run_or_is_clean_renders_as_before(tmp_path):
+    for n, scr in enumerate((lambda props, owners: None, lambda props, owners: [])):
+        rep, _ = _forced_repeat(tmp_path, f"s{n + 1}", scr)
+        assert rep.get("screen_dropped", 0) == 0 and len(CALLS) > 1 and rep["accepted"]
+
+
+def test_camera_screen_ignores_a_fail_the_plan_already_had(tmp_path):
+    old = [{"rule": "camera_short_shot", "shot": None, "frame": 481, "detail": "x"}]
+    rep, _ = _forced_repeat(tmp_path, "s3", lambda props, owners: old)
+    assert rep.get("screen_dropped", 0) == 0 and rep["accepted"]

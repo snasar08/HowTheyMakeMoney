@@ -207,7 +207,7 @@ def test_round7_inserts_only_for_small_objects_and_scale_classes():
     assert wf.insert_ok({"pic": "line"}, "brick") and not any(wf.insert_ok({"pic": k}, "brick") for k in ("stack", "pile", "earth", "thing:rocket", "thing:mountain", "thing:truck"))
     sc = [{"a": 0, "n": 150}, {"a": 150, "n": 150}]
     parts = wf.world_parts(sc, [{"pic": "stack"}, {"pic": "line"}], "brick")
-    assert [x["kind"] for x in parts if x["line"] == 0] == ["wide", "act", "act"] and [x["kind"] for x in parts if x["line"] == 1] == ["wide", "act", "insert"]
+    assert [x["kind"] for x in parts if x["line"] == 0] == ["wide", "act", "wide"] and [x["kind"] for x in parts if x["line"] == 1] == ["wide", "act", "insert"]
     lines = wf.world_lines(toon.make_plan(_s3("233-world-lego-bricks")))
     assert [l.get("cls") for l in lines if l.get("cls")] == ["hand", "far", "far", "orbit"] and lines[3]["far"] and lines[5]["pic"] == "earth"
 
@@ -251,6 +251,7 @@ def test_round9_scale_order_reference_is_on_the_same_depth_and_orbit_wide_is_nev
 def test_world_camera_keeps_hero_below_caption_and_clear_of_rig_boxes():
     """Dec 15 (barbie 49201764460 caption_over_hero shot 7; barbie 49190809011 / spam occlusion): the act camera of worldpic.ts knows the caption pill and the gate's screen-box occluder rule (the TS has no unit runner: pin the contract)"""
     import pathlib, re
+    import pathlib
     src = (pathlib.Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
     # the fit window: top = the caption's lower edge, the lens looks above the union so the hero stands below the pill; no caption = the old +-0.92
     assert "capLayout(ln.label).rect[1]" in src and "pt.y > 0 ? pt.y / capTop : -pt.y / 0.92" in src and "uc.y + capLift * dd" in src
@@ -259,3 +260,29 @@ def test_world_camera_keeps_hero_below_caption_and_clear_of_rig_boxes():
     assert len(re.findall(r"cost\(", src)) >= 2
     # the gate rule the camera mirrors
     assert "OCCLUDER_AREA = 0.08" in (pathlib.Path(__file__).resolve().parent.parent / "pipeline/quality_gates.py").read_text(encoding="utf-8")
+
+
+def test_dec16_no_two_shots_within_two_share_a_size_class_where_the_line_allows_it():
+    """billy (gates 49704484132 / 49719361239 / 49737611721): a big-object line was wide, act, act, wide and its demoted wides made four acts in a row = similar_shot. The planner alternates the size class (wide / medium / insert) and the
+    shots of one line that stay in one class within 2 of each other are always >= the gate's 25 deg apart in planned yaw."""
+    from pipeline.quality_gates import YAW_APART
+    for pics, n in ((["stack"] * 4, 240), (["stack"] * 4, 150), (["stack"] * 4, 330), (["line"] * 4, 240)):
+        sc = [{"a": i * n, "n": n} for i in range(4)]
+        parts = wf.world_parts(sc, [{"pic": p} for p in pics], "brick")
+        for ln in range(4):
+            ps = [q for q in parts if q["line"] == ln]
+            ks = [q["kind"] for q in ps]
+            assert not any(a == b == "act" for a, b in zip(ks, ks[1:])) and not any(a == b == "wide" for a, b in zip(ks, ks[1:])), ks
+            for x, q in enumerate(ps):
+                for r in ps[max(0, x - 2):x]:
+                    if q["kind"] != "insert" and r["kind"] == q["kind"]:
+                        assert abs(wf.YAW_PER_OFF[q["kind"]] * q["off"] - wf.YAW_PER_OFF[r["kind"]] * r["off"]) >= YAW_APART, (ks, q["off"], r["off"])
+
+
+def test_dec16_camera_realises_the_planned_yaw_gap_inside_the_front_window():
+    """billy gate 49758021620: planned wides 53 deg apart were measured 14 (the swing hit the front-window wall and collapsed onto the edge), planned acts 31 deg apart 13 (the composition azimuth sat at the window edge, the similar_shot sweep
+    stopped 0.4 rad short of the only free slot). worldpic.ts: a wide takes the mirrored side of the line when that keeps more of the planned angle to the previous wides, and the act sweep covers the whole window."""
+    import pathlib
+    src = (pathlib.Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
+    assert "ph = wideWant(part, best)" in src and "const wideWant = (pt: WPart" in src and "base - pt.off" in src
+    assert "1.8, -1.8, 2.0, -2.0]) {" in src
