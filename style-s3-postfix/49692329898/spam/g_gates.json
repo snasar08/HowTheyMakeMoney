@@ -1,0 +1,158 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "back_view",
+   "shot": 2,
+   "frame": 118,
+   "detail": "his head points 52 deg (3D 52) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose pickup, act stack_bricks)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 711,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.113,
+    "dist": 17.59
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 711,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.113,
+    "dist": 17.59
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 730,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.113,
+    "dist": 17.59
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 730,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.113,
+    "dist": 17.59
+   }
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 2,
+   "frame": 118,
+   "detail": "looks like shot 1: same size class, camera angle 12 deg apart (< 25) and neither is an insert"
+  }
+ ],
+ "summary": {
+  "frames": 28,
+  "shots": 14,
+  "hero_pct_min": 24.2,
+  "hero_pct_median": 38.35,
+  "small_shots": [],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 1,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 1,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 1.152,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.23,
+   0
+  ],
+  "2": [
+   0.14,
+   0
+  ],
+  "3": [
+   0.23,
+   0
+  ],
+  "4": [
+   0.43,
+   3
+  ],
+  "5": [
+   0.26,
+   0
+  ],
+  "6": [
+   0.4,
+   5
+  ],
+  "7": [
+   0.41,
+   3
+  ],
+  "8": [
+   0.36,
+   3
+  ],
+  "9": [
+   0.4,
+   3
+  ],
+  "10": [
+   0.15,
+   2
+  ],
+  "11": [
+   0.32,
+   8
+  ],
+  "12": [
+   0.29,
+   1
+  ],
+  "13": [
+   0.45,
+   10
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 28,
+ "rendered": 0
+}
