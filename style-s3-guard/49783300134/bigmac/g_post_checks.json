@@ -1,0 +1,28 @@
+{
+ "id": "284",
+ "fails": [],
+ "scenes_real": [
+  106,
+  174,
+  121,
+  126,
+  154,
+  187
+ ],
+ "total_real": 868,
+ "longest_breath": 3.58,
+ "audio_issues": [
+  "scene 2: 'the' at 8.3s is only 40ms \u2014 may be garbled",
+  "scene 4: 'you' at 14.6s is only 20ms \u2014 may be garbled"
+ ],
+ "scenes_plan": [
+  109,
+  177,
+  123,
+  129,
+  157,
+  189
+ ],
+ "total_plan": 884,
+ "ok": true
+}
