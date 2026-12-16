@@ -1,0 +1,27 @@
+{
+ "id": "283",
+ "fails": [],
+ "scenes_real": [
+  170,
+  91,
+  123,
+  111,
+  118,
+  182
+ ],
+ "total_real": 796,
+ "longest_breath": 2.78,
+ "audio_issues": [
+  "scene 1: 'each' at 2.4s is only 0ms \u2014 may be garbled"
+ ],
+ "scenes_plan": [
+  173,
+  93,
+  125,
+  114,
+  120,
+  185
+ ],
+ "total_plan": 810,
+ "ok": true
+}
