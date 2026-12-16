@@ -192,3 +192,34 @@ class SimilarShotOnThePath(unittest.TestCase):
         ts = (ROOT / "toon" / "scripts" / "campath.ts").read_text(encoding="utf-8")
         self.assertIn("kind: pr.kind", ts)
         self.assertIn("yaw: +pr.yaw", ts)
+
+
+class PreRenderScreen(unittest.TestCase):
+    """Dec 16: camera_path.screen_frames / screen_fails judge ONE candidate on the frames it can change (campath.mjs `a-b,c-d`)"""
+
+    def test_frames_are_the_owners_windows_and_the_gate_frames_of_their_lines(self):
+        shots, _ = SimilarShotOnThePath.build([(0, "act", 0), (0, "act", 40), (1, "act", 0), (1, "act", 90)])
+        wins, gates = cp.screen_frames(shots, [3])
+        self.assertEqual(wins, [(150 - cp.MIN_SHOT, 200 + cp.MIN_SHOT)])
+        self.assertEqual(len(gates), 4)      # the 2 gate frames of shots 2 and 3 (line 1) only
+        self.assertTrue(all(100 <= a < 200 for a, _ in gates))
+        spec = cp.screen_spec(wins, gates)
+        self.assertRegex(spec, r"^(\d+-\d+,)*\d+-\d+$")
+
+    def test_a_look_alike_of_the_owner_is_a_fail_and_other_pairs_are_not(self):
+        shots, p = SimilarShotOnThePath.build([(0, "act", 0), (0, "act", 10), (0, "act", 90), (0, "act", 200)])
+        wins, gates = cp.screen_frames(shots, [1])
+        rows = [r for r in p if any(a <= r["f"] <= b for a, b in wins + gates)]
+        f = cp.screen_fails(rows, shots, [1], wins)
+        self.assertEqual([(x["rule"], x["shot"]) for x in f], [("similar_shot", 1)])      
+        self.assertEqual(cp.screen_fails(rows, shots, [3], cp.screen_frames(shots, [3])[0]), [])      # shot 3 is no look-alike: the 0 / 1 pair is not its
+
+    def test_a_cut_inside_the_owner_window_is_a_short_shot_and_the_edges_are_exempt(self):
+        rows = path(120, jumps=(40, 53))
+        f = cp.screen_fails(rows, [], [0], [(0, 119)])
+        self.assertEqual([x["rule"] for x in f], ["camera_short_shot"])
+        self.assertEqual(cp.screen_fails(rows[:50], [], [0], [(0, 49)]), [])      # the window ends 9 frames after the second cut's partner: the last picture is exempt, like the clip edge
+
+    def test_the_search_screens_every_candidate_before_it_renders(self):
+        src = (ROOT / "pipeline" / "shot_search.py").read_text(encoding="utf-8")
+        self.assertLess(src.index("cam_screen(cand, cur"), src.index("return render_cached(cand, fr"))

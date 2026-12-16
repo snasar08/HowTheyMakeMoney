@@ -73,6 +73,14 @@ def similar_shots(path: list[dict], shots: list[dict]) -> list[dict]:
 def analyse(path: list[dict], min_shot: int = MIN_SHOT, cut_m: float = CUT_M, gap_m: float = GAP_M, gap_run: int = GAP_RUN, shots: list[dict] | None = None) -> list[dict]:
     """fails of one camera path ([{f, shot, from, look, gap, line, kind, yaw}], one entry a frame, frames without a world have no `from`); `shots` (props ah.shots) also judges the look-alike rule"""
     fails: list[dict] = similar_shots(path, shots) if shots else []
+    return fails + _motion_fails(path, min_shot, cut_m, gap_m, gap_run)
+
+
+def _motion_fails(path: list[dict], min_shot: int, cut_m: float, gap_m: float, gap_run: int) -> list[dict]:
+    """camera_short_shot + lens_blocked of ONE run of consecutive frames (the whole reel, or a window of the pre-render screen: the run's first / last picture is exempt like the clip edges)"""
+    fails: list[dict] = []
+    if not path:
+        return fails
     cuts: list[int] = []
     prev = None
     for r in path:
@@ -82,8 +90,7 @@ def analyse(path: list[dict], min_shot: int = MIN_SHOT, cut_m: float = CUT_M, ga
         if prev is not None and (_dist(r["from"], prev["from"]) >= cut_m or _dist(r["look"], prev["look"]) >= cut_m):
             cuts.append(int(r["f"]))
         prev = r
-    n = len(path)
-    edges = [0] + cuts + [n]
+    edges = [int(path[0]["f"])] + cuts + [int(path[-1]["f"]) + 1]
     for i in range(1, len(edges) - 1):      # the first / last picture may be cut by the clip edge (guard_frames does the same): only the pictures BETWEEN two camera cuts count
         a, b = edges[i], edges[i + 1]
         if i + 1 < len(edges) - 1 and b - a < min_shot:
@@ -102,6 +109,87 @@ def analyse(path: list[dict], min_shot: int = MIN_SHOT, cut_m: float = CUT_M, ga
     if run >= gap_run:
         fails.append({"rule": "lens_blocked", "shot": path[-1].get("shot"), "frame": start, "detail": f"frames {start}-{start + run - 1}: a rig mesh stands < {gap_m} m in front of the lens (a wall over the picture)"})
     return fails
+
+
+# ---------------------------------------------------------------- the pre-render screen (Dec 16, billy 49719361239 / 49758021620 / 49783300134)
+# Every shot-search candidate cost a still render (~25 s a still) before the gate could see its look-alike; the camera path sees it without a pixel. screen() judges ONE candidate plan on the stretch it can change:
+# the two gate frames of every shot of the owners' lines (similar_shot) and the owners' own frames +- MIN_SHOT (camera_short_shot, lens_blocked), one campath.mjs run over just those frames.
+SCREEN_RULES = ("similar_shot", "camera_short_shot", "lens_blocked")
+
+
+def screen_frames(shots: list[dict], owners: list[int]) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
+    """([(a, b)] windows of consecutive frames for cuts / lens, [(f, f)] the gate frames of the lines of `owners`)"""
+    from .quality_gates import gate_fracs, shot_tail
+    lines = {(shots[i].get("world") or {}).get("line") for i in owners if 0 <= i < len(shots) and shots[i].get("world")}
+    wins = []
+    for i in owners:
+        if 0 <= i < len(shots) and shots[i].get("world"):
+            a, n = int(shots[i]["a"]), int(shots[i]["n"])
+            wins.append((max(0, a - MIN_SHOT), a + n + MIN_SHOT))
+    gates = []
+    for s in shots:
+        if s.get("world") and s["world"].get("line") in lines:
+            a, n = int(s["a"]), int(s["n"])
+            k1, k2 = gate_fracs(n, shot_tail(s))
+            gates += [(a + int(n * k1),) * 2, (a + int(n * k2),) * 2]
+    return wins, gates
+
+
+def screen_spec(wins: list[tuple[int, int]], gates: list[tuple[int, int]]) -> str:
+    return ",".join(f"{a}-{b}" for a, b in sorted(set(wins) | set(gates)))
+
+
+def screen_fails(path: list[dict], shots: list[dict], owners: list[int], wins: list[tuple[int, int]]) -> list[dict]:
+    """the camera-path fails of a screened path (rows of the frames campath.mjs was asked for) that are about the owners' shots: look-alikes they are part of, a short picture / blocked lens in their windows"""
+    own = set(owners)
+    out = []
+    for f in similar_shots(path, shots):
+        m = f["detail"].split("looks like shot ")
+        pj = int(m[1].split(":")[0]) if len(m) > 1 else -1
+        if f["shot"] in own or pj in own:
+            out.append(f)
+    by = {int(r["f"]): r for r in path}
+    for a, b in wins:
+        run = [by[f] for f in range(a, b + 1) if f in by]
+        out += _motion_fails(run, MIN_SHOT, CUT_M, GAP_M, GAP_RUN)
+    seen, res = set(), []
+    for f in out:
+        k = (f["rule"], f.get("shot"), f.get("frame"))
+        if k not in seen:
+            seen.add(k)
+            res.append(f)
+    return res
+
+
+def screen(props: dict, owners: list[int], timeout: int = 600) -> list[dict] | None:
+    """judge a candidate plan on the camera path BEFORE any still is rendered: the fails (rule, shot, frame, detail) about the shots in `owners`, [] = nothing seen, None = the screen could not run (the caller renders the candidate as before).
+    One node run over only the frames that matter (campath.mjs `a-b,c-d`), the gate's verdict still decides"""
+    import tempfile
+    shots = (props.get("ah") or {}).get("shots") or []
+    wins, gates = screen_frames(shots, owners)
+    if not wins:
+        return []
+    with tempfile.TemporaryDirectory(prefix="campath_screen_") as d:
+        pj = Path(d) / "props.json"
+        pj.write_text(json.dumps(props), encoding="utf-8")
+
+        def rows(spec: str, tag: str):
+            oj = Path(d) / f"out_{tag}.json"
+            try:
+                from .quality_gates import node_cmd
+                r = subprocess.run([*node_cmd(), "scripts/campath.mjs", str(pj), str(oj), spec], cwd=ROOT / "toon", capture_output=True, text=True, timeout=timeout, env=os.environ.copy())
+                return json.loads(oj.read_text(encoding="utf-8")) if r.returncode == 0 and oj.exists() else None
+            except Exception:  # noqa: BLE001
+                return None
+
+        g = rows(screen_spec([], gates), "g")      # stage 1: the gate frames alone (~2 s): the look-alike is what the search chases, most candidates end here
+        if g is None:
+            return None
+        fails = screen_fails(g, shots, owners, [])
+        if fails:
+            return fails
+        full = rows(screen_spec(wins, gates), "w")      # stage 2: + the owners' windows for a camera cut / a lens against a wall
+        return None if full is None else screen_fails(full, shots, owners, wins)
 
 
 def has_world(props: dict) -> bool:
