@@ -1,0 +1,125 @@
+"""Dec 15 (post 49671457290, billy 281: guard_frames 'short shot 13 frames at 453-465', every gated still clean): the dense camera-path gate (pipeline/camera_path.py + toon/scripts/campath.ts)
+and the renderer fix it pins (worldpic.ts: a lens against a rig box of ANY pad is covered; when no swing in the front half clears it, a second pass to 72 degrees may)."""
+import json
+import unittest
+from pathlib import Path
+
+from pipeline import camera_path as cp
+from pipeline import guard_frames as G
+
+ROOT = Path(__file__).resolve().parent.parent
+WP = (ROOT / "toon" / "src" / "videos" / "afterhour" / "worldpic.ts").read_text(encoding="utf-8")
+
+
+def path(n, jumps=(), gaps=None):
+    """n frames of a camera standing still, a 40 m jump at every frame of `jumps`; gaps {frame: metres to the first mesh on the view}"""
+    out, x = [], 0.0
+    for f in range(n):
+        if f in jumps:
+            x += 40.0
+        out.append({"f": f, "shot": 0, "from": [x, 5.0, 0.0], "look": [x + 5, 4.0, -20.0], "gap": (gaps or {}).get(f, 30.0)})
+    return out
+
+
+class CutsCloserThanMinShot(unittest.TestCase):
+    def test_the_billy_case_two_cuts_13_frames_apart(self):
+        f = cp.analyse(path(120, jumps=(40, 53)))
+        self.assertEqual([x["rule"] for x in f], ["camera_short_shot"])
+        self.assertEqual(f[0]["frame"], 40)
+
+    def test_cuts_far_apart_are_clean(self):
+        self.assertEqual(cp.analyse(path(200, jumps=(60, 120))), [])
+
+    def test_exactly_min_shot_is_clean_one_less_is_not(self):
+        self.assertEqual(cp.analyse(path(120, jumps=(40, 40 + G.MIN_SHOT))), [])
+        self.assertEqual(len(cp.analyse(path(120, jumps=(40, 39 + G.MIN_SHOT)))), 1)
+
+    def test_clip_edges_do_not_count(self):
+        self.assertEqual(cp.analyse(path(60, jumps=(10,))), [])      # a 10-frame first picture and a 50-frame second one
+        self.assertEqual(cp.analyse(path(60, jumps=(50,))), [])
+
+    def test_threshold_is_the_guards(self):
+        self.assertEqual(cp.MIN_SHOT, G.MIN_SHOT)
+        self.assertEqual(G.MIN_SHOT, 20)
+
+    def test_a_walking_camera_is_not_a_cut(self):
+        p = path(100)
+        for r in p:
+            r["from"][0] = r["f"] * 0.4
+        self.assertEqual(cp.analyse(p), [])
+
+
+class LensAgainstAWall(unittest.TestCase):
+    def test_ten_frames_against_a_box_fail(self):
+        f = cp.analyse(path(100, gaps={k: 0.6 for k in range(30, 40)}))
+        self.assertEqual([x["rule"] for x in f], ["lens_blocked"])
+        self.assertEqual(f[0]["frame"], 30)
+
+    def test_a_two_frame_brush_is_not_a_wall(self):
+        self.assertEqual(cp.analyse(path(100, gaps={30: 0.4, 31: 0.4})), [])
+
+    def test_a_run_at_the_end_counts(self):
+        self.assertEqual(len(cp.analyse(path(100, gaps={k: 1.0 for k in range(95, 100)}))), 1)
+
+    def test_clear_view_is_clean(self):
+        self.assertEqual(cp.analyse(path(100, gaps={k: 2.0 for k in range(30, 60)})), [])
+
+
+class Wiring(unittest.TestCase):
+    def test_non_world_reels_are_skipped(self):
+        self.assertFalse(cp.has_world({"ah": {"shots": [{"a": 0, "n": 10}]}}))
+        self.assertTrue(cp.has_world({"ah": {"shots": [{"a": 0, "n": 10, "world": {"x": 1}}]}}))
+
+    def test_merge_marks_the_verdict_and_gates_json(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            pre = f"{d}/g_"
+            Path(f"{pre}gates.json").write_text(json.dumps({"ok": True, "fails": [], "summary": {}}))
+            old = cp.run
+            cp.run = lambda props, out, timeout=0: cp.analyse(path(120, jumps=(40, 53)))
+            try:
+                v = {"ok": True, "fails": [], "summary": {}}
+                add = cp.merge(pre, "x.json", v)
+            finally:
+                cp.run = old
+            self.assertEqual(len(add), 1)
+            self.assertFalse(v["ok"])
+            g = json.loads(Path(f"{pre}gates.json").read_text())
+            self.assertFalse(g["ok"])
+            self.assertEqual(g["fails"][0]["rule"], "camera_short_shot")
+
+    def test_run_gate_calls_it_after_the_other_checks(self):
+        s = (ROOT / "ci" / "run_gate.py").read_text(encoding="utf-8")
+        self.assertIn("camera_path as cp", s)
+        self.assertLess(s.index("post_checks as pc"), s.index("camera_path as cp"))
+        self.assertLess(s.index("camera_path as cp"), s.index("_t.cancel()"))
+
+    def test_script_files_exist(self):
+        for n in ("campath.mjs", "campath.ts", "campath_stub.ts"):
+            self.assertTrue((ROOT / "toon" / "scripts" / n).is_file(), n)
+
+
+class RendererFix(unittest.TestCase):
+    def test_the_head_moments_are_untouched(self):
+        self.assertIn("smp = [0.25, 0.6, 0.8].map(", WP)
+
+    def test_lens_against_any_pad_rig_counts_as_covered(self):
+        self.assertIn("const NEAR_LENS = 3.0", WP)
+        self.assertIn("lensCovered", WP)
+        self.assertIn("if (startCalc && lensCovered(fr)) return 1;", WP)
+        self.assertIn("padGrps = stations.filter(", WP)      # the neighbour pads' rig, not only this pad's
+        self.assertIn("START_SW", WP)      # judged at the part's first frame, the swing held for the whole part (no flicker)
+
+    def test_second_swing_pass_only_when_the_lens_is_covered(self):
+        self.assertIn("for (const faceLim of [0.85, 1.25])", WP)
+        self.assertIn("if (faceLim > 0.85 && (!startCalc || best2 || !lensCovered(from))) break;", WP)
+        self.assertIn("> faceLim) continue;", WP)
+        self.assertNotIn("> 0.85) continue;", WP)
+
+    def test_gate_thresholds_untouched(self):
+        self.assertEqual(G.MIN_SHOT, 20)
+        self.assertEqual(G.CUT_DIFF, 0.12)
+
+
+if __name__ == "__main__":
+    unittest.main()

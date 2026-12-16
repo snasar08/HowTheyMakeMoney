@@ -689,7 +689,9 @@ const makeCore = (w: WorldFull): Core => {
    *  The wrap is centred on the side of the part's offset, so the camera never flips sides across the back of him: it follows his turn from the side it is on. */
   const followFace = (want: number, face: number, side: number, lim = 0.95) => { const c0 = 0.4 * (side >= 0 ? 1 : -1); let d = want - face; d -= 2 * PI * Math.round((d - c0) / (2 * PI)); return face + clamp(d, -lim, lim); };
   const pyawCache = new Map<string, number>();
-  const shotAt = (f: number, best: number, noRef = false): { from: V3; look: V3; part: WPart; ph: number } => {
+  // Dec 15 (billy 281 post 49671457290): the swing that clears a lens standing against a rig box at the FIRST frame of a part (see shotAt), memoised per part + composition (cleared by every setComp / setOff / setPhase / setWk): a pure function of the plan, so every render shard finds the same one
+  const START_SW = new Map<string, { sc: number; dl: number } | null>();
+  const shotAt = (f: number, best: number, noRef = false, startCalc = false): { from: V3; look: V3; part: WPart; ph: number; sw?: { sc: number; dl: number } } => {
     const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30), moonLn = !!ln.tilt && ln.pic === "thing:moon";      // Dec 12 w38: the Moon line's own cameras (the Moon big and clear in the upper frame, the tower beam climbing to it, the hero low in the frame)
     const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3 + (ln.ph ?? 0), tm, ln.phiL ?? 0.8, ln.ho ?? 6);
     // Dec 7 round 5 (face_cut / back_only): an ACT shot's camera sits on the FRONT side of the hero (his facing at the middle of the shot, +/- the part's offset): his face is always seen, never his back
@@ -698,7 +700,7 @@ const makeCore = (w: WorldFull): Core => {
     else if (part.kind === "wide" && !(ln as any).orbit) ph = frontPh(ph, hm.face);      // round 8: a wide shot never shows his back either (the orbit view keeps its side-on azimuth: the line must stand side-on)
     else if (part.kind === "wide") ph = (ln.phiL ?? 0.8) + clamp(part.off, -0.3, 0.3);      // round 9: the orbit view's tower line stands side-on to the phiL camera; the gate autofix may swing a repeated shot by 30 degrees a time, which turned the line END-ON: the swing is capped at 17 degrees
     const h = stn.piece.heroAt(tl + 0.8 + best * 0.3 + (ln.ph ?? 0), tl, ln.phiL ?? 0.8, ln.ho ?? 6);
-    let from: V3, look: V3;
+    let from: V3, look: V3, swStart: { sc: number; dl: number } | null = null;
     // round 8 composition (python world_parts comp): the background the camera looks onto behind the hero, the camera height, the hero's place in the frame, the size class
     const cp = part.kind === "act" && !ln.tilt ? part.comp : undefined;
     let cdy = NaN, clookUp = 0, csd = 0, ck = 1;
@@ -844,6 +846,7 @@ const makeCore = (w: WorldFull): Core => {
         const boxes = cands.map((m) => new THREE.Box3().setFromObject(m)).map((bb) => ({ bb, sz: bb.getSize(new THREE.Vector3()), ctr: bb.getCenter(new THREE.Vector3()) })).filter((x) => !x.bb.isEmpty() && Math.max(x.sz.x, x.sz.y, x.sz.z) <= 6.0 && x.bb.max.y >= heroBox.min.y + 0.35);
         const ndc = (bb: THREE.Box3) => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = true; for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) { bv.set(X, Y, Z); const cz = bv.clone().applyMatrix4(bcam.matrixWorldInverse).z; if (cz > -0.1) front = false; bv.project(bcam); x0 = Math.min(x0, bv.x); x1 = Math.max(x1, bv.x); y0 = Math.min(y0, bv.y); y1 = Math.max(y1, bv.y); } return { x0, x1, y0, y1, front }; };
         const boxOcc = (fr: V3, lk: V3): number => {
+          if (startCalc && lensCovered(fr)) return 1;      // Dec 15: the lens against a rig mesh at the part's first frame (lensCovered, below) counts like a screen occluder
           bcam.position.set(...fr); bcam.lookAt(...lk); bcam.updateMatrixWorld(true); bcam.updateProjectionMatrix();
           const hb = ndc(heroBox), hd = bcam.position.distanceTo(heroBox.getCenter(bv.clone()));
           for (const x of boxes) { if (bcam.position.distanceTo(x.ctr) >= hd - 0.2) continue;
@@ -852,16 +855,33 @@ const makeCore = (w: WorldFull): Core => {
             const w = Math.max(0, Math.min(1, n.x1) - Math.max(-1, n.x0)), hh2 = Math.max(0, Math.min(1, n.y1) - Math.max(-1, n.y0));
             if ((w * hh2) / 4 >= 0.08 && n.x0 < hb.x1 && n.x1 > hb.x0 && n.y0 < hb.y1 && n.y1 > hb.y0) return 1; }
           return 0; };
+        // Dec 15 (post 49671457290, billy 281 frames 453-465): a rig box of ANOTHER pad (12.5 x 5.1 x 11.5 m, yellow) stood 2 cm from the lens of the factory line's first frames: a yellow wall over the whole frame with the hero behind it for 10+ frames, then the sweep past it
+        // read as a second cut 13 frames after the first. The rays above only see this pad's rig and the screen rule's 'wholly in front' corner test cannot hold for a box the lens stands against, so the view's own ray to his centre must not meet any visible rig mesh
+        // (this pad's or a neighbour's: the pads stand 44 m apart, the boxes between them are nobody's occluder) within NEAR_LENS (3 m) of the lens: boxOcc 1 (the same 3 x cost), so the swing above moves the lens off it
+        const NEAR_LENS = 3.0, padGrps = stations.filter((sj) => Math.hypot(sj.grp.position.x - from[0], sj.grp.position.z - from[2]) < 60), rcL = new THREE.Raycaster();
+        padGrps.forEach((sj) => sj.grp.updateMatrixWorld(true));
+        const lensCovered = (fr: V3): number => { const o = new THREE.Vector3(...fr), dv = heroBox.getCenter(new THREE.Vector3()).sub(o), hd2 = dv.length(); rcL.set(o, dv.normalize()); rcL.far = Math.min(NEAR_LENS, hd2 - 0.3);
+          return rcL.intersectObjects(padGrps.map((sj) => sj.grp), true).some((x) => { const m = x.object as THREE.Mesh; return m.isMesh && m.visible && !m.userData.noOcc && !m.userData.label && !m.userData.bill && !padGrps.some((sj) => isIn(m, sj.hero.root) || isIn(m, sj.carry)); }) ? 1 : 0; };
+        // The lens-against-a-box rule is judged at the FIRST frame of the part only (startCalc): the swing it needs is then held for the whole part (a camera that swings away from a box at 2.9 m and back at 3.1 m flickers); the rays / screen rule above stay per frame as they were
         const cost = (fr: V3): number => hitsOf(fr) + 3 * boxOcc(fr, look);
+        if (!startCalc && occ.length) {
+          const key = `${best}|${part.a}|${JSON.stringify(part.comp ?? null)}|${part.off}|${ln.ph ?? 0}|${ln.wk ?? 0}|${ln.phiL ?? 0}`;
+          let sw0 = START_SW.get(key);
+          if (sw0 === undefined) { tickRef(part.a, lastCam); sw0 = shotAt(part.a, best, noRef, true).sw ?? null; tickRef(f, lastCam); START_SW.set(key, sw0); }      // the world is posed AT the part's first frame for the judgement, then at f again
+          if (sw0) { const ca = Math.cos(sw0.dl), sa = Math.sin(sw0.dl), vx = (from[0] - look[0]) * sw0.sc, vz = (from[2] - look[2]) * sw0.sc, cand: V3 = [look[0] + vx * ca + vz * sa, from[1], look[2] - vx * sa + vz * ca];
+            if (Math.abs(wrapA(Math.atan2(cand[0] - look[0], cand[2] - look[2]) - h.face)) <= 1.25 && fitWorst(cand, look) <= 1) { from = cand; swStart = sw0; } }
+        }
         const hit0 = occ.length ? cost(from) : 0;
         if (hit0 >= 2) {
-          const px = look[0], pz = look[2]; let best2: V3 | null = null, bestH = hit0;
-          swing: for (const sc of [1, 0.75, 0.55]) for (const dl of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.5, -1.5, 2.0, -2.0]) {
+          const px = look[0], pz = look[2]; let best2: V3 | null = null, bestH = hit0, bestSw: { sc: number; dl: number } | null = null;
+          // Dec 15 (billy 281 post 49671457290): when the lens stands against a rig box (lensCovered) and no swing inside the front half (<= 49 degrees of his facing) clears it, a SECOND pass may go to 72 degrees (the head turns ~10 more: his face is still
+          // seen, < 90 at the lens) with the same fit / cost rules: a 3/4 view with the box behind the lens beats a yellow wall for the first frames of the shot. Never used while the first pass finds anything or the lens is free.
+          swing: for (const faceLim of [0.85, 1.25]) { if (faceLim > 0.85 && (!startCalc || best2 || !lensCovered(from))) break; for (const sc of [1, 0.75, 0.55]) for (const dl of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.5, -1.5, 2.0, -2.0]) {
             const ca = Math.cos(dl), sa = Math.sin(dl), vx = (from[0] - px) * sc, vz = (from[2] - pz) * sc, cand: V3 = [px + vx * ca + vz * sa, from[1], pz - vx * sa + vz * ca];
-            if (Math.abs(wrapA(Math.atan2(cand[0] - px, cand[2] - pz) - h.face)) > 0.85) continue;
+            if (Math.abs(wrapA(Math.atan2(cand[0] - px, cand[2] - pz) - h.face)) > faceLim) continue;
             if (fitWorst(cand, look) > 1) continue;      // Dec 11 (w10, redbull ringearth shot 2: face_cut + head_edge at all 95 compositions): the swing (and its nearer lens, scale 0.75 / 0.55) is never judged by the fit, so a lens swung round the look point lost the margin the fit had made: a swing must still hold the head, his path and his lean inside the frame      // Dec 11 (w8, redbull ringearth shot 15: the swing round the look point went up to 115 degrees and put the lens BEHIND him, back_view 168 deg): a swing never leaves the front half (within 49 degrees of his facing at THIS frame, the head turns ~10 more)
-            const hc = cost(cand); if (hc < bestH) { best2 = cand; bestH = hc; } if (hc === 0) break swing; }      // no swing clears every moment: the one with the fewest blocked rays (never worse than the camera as it was)
-          if (best2) from = best2; }
+            const hc = cost(cand); if (hc < bestH) { best2 = cand; bestH = hc; bestSw = faceLim > 0.85 ? { sc, dl } : null; } if (hc === 0) break swing; } }      // no swing clears every moment: the one with the fewest blocked rays (never worse than the camera as it was)
+          if (best2) from = best2; if (startCalc && bestSw) swStart = bestSw; }
       }
     }
     if (moonLn && part.kind === "act") {      // Dec 12 w38: the Moon act is composed directly (the fit / swing above only protect a camera that follows him): the lens 2.4 m up, 15 degrees up, the Moon heading (+ 3 degrees) so the Moon stands upper right of the centre, he stands left of it (lateral 1.5 m) and the beam he builds climbs from beside him to the Moon
@@ -869,7 +889,7 @@ const makeCore = (w: WorldFull): Core => {
       from = [Hx + sn * dm + cs * 1.3, c.y + h.pos[1] + 2.4, Hz + cs * dm - sn * 1.3]; look = [from[0] - sn * dm, from[1] + dm * Math.tan(MOON_ELEV - 0.19), from[2] - cs * dm];
       dome.position.set(from[0], from[1], from[2]); dome.rotation.y = bm - MOON_BEARING; stn.piece.aimTo?.(bm);
     }
-    return { from, look, part, ph };
+    return { from, look, part, ph, sw: swStart ?? undefined };
   };
   let tickRef: (f: number, cam: THREE.Vector3) => void = () => {};
   // Dec 15 (practice post 49631596639, billy 281: guard_frames 5 'short shot' of 7-12 frames INSIDE plan cuts): the raw camera is continuous only while the fit / swing / follow clamp stay in one branch; at a few frames of a cut the fit switches on
@@ -1049,7 +1069,7 @@ const makeCore = (w: WorldFull): Core => {
       poseAt: (fr2) => tickAt(fr2, lastCam) };   // takes an ABSOLUTE frame (Ah.tsx maps the probe's shot-time to it)
   };
   tickRef = tickAt;
-  return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, setComp: (i, comp) => { if (PARTS[i]) PARTS[i].comp = comp; }, setPhase: (line, ph) => { if (L[line]) L[line].ph = ph; }, setWk: (line, wk) => { if (L[line]) L[line].wk = wk; }, setOff: (i, off) => { if (PARTS[i]) PARTS[i].off = off; }, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };
+  return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, setComp: (i, comp) => { START_SW.clear(); if (PARTS[i]) PARTS[i].comp = comp; }, setPhase: (line, ph) => { START_SW.clear(); if (L[line]) L[line].ph = ph; }, setWk: (line, wk) => { START_SW.clear(); if (L[line]) L[line].wk = wk; }, setOff: (i, off) => { START_SW.clear(); if (PARTS[i]) PARTS[i].off = off; }, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };
 };
 
 export const buildWorld = (w: WorldFull, a: number, n: number): Pov3 => {

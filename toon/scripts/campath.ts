@@ -1,0 +1,23 @@
+// usage: node <bundle of this file> <props.json> <out.json>
+// Dec 15 (post 49671457290, billy 281: guard_frames 'short shot 13 frames' at 453-465 while the style gate, which renders 2 stills a shot, was clean): the camera path of EVERY frame of a WORLD reel, no pixels.
+// Per frame: the lens, the look point and `gap` = how far the first visible rig mesh stands on the view's centre ray (a lens against a wall = 0.6). pipeline/camera_path.py judges it (cuts closer than MIN_SHOT, a lens against geometry).
+import "./campath_stub";
+import fs from "node:fs";
+import * as THREE from "three";
+import { buildWorld } from "../src/videos/afterhour/worldpic";
+const props = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const shots: any[] = props.ah?.shots ?? [];
+const total = Number(props.plan?.total ?? shots.reduce((m: number, s: any) => Math.max(m, s.a + s.n), 0));
+const out: any[] = [], built = new Map<number, any>(), rc = new THREE.Raycaster();
+for (let f = 0; f < total; f++) {
+  const k = shots.findIndex((s) => s.world && f >= s.a && f < s.a + s.n);
+  if (k < 0) { out.push({ f, shot: -1 }); continue; }
+  const s = shots[k]; let p = built.get(k); if (!p) { p = buildWorld(s.world.full, s.a, s.n); built.set(k, p); }
+  const u = (f - s.a) / Math.max(1, s.n - 1), c = p.cam(u), from = new THREE.Vector3(...c.from), look = new THREE.Vector3(...c.look);
+  p.tick(u, from); p.root.updateMatrixWorld(true);
+  rc.set(from, look.clone().sub(from).normalize()); rc.far = 40;
+  const hit = rc.intersectObject(p.root, true).find((h) => { const o: any = h.object; for (let q: any = o; q; q = q.parent) if (q.userData && (q.userData.noOcc || q.userData.bill || q.userData.label)) return false; return !!o.isMesh && o.visible !== false; });
+  out.push({ f, shot: k, from: c.from.map((v: number) => +v.toFixed(2)), look: c.look.map((v: number) => +v.toFixed(2)), gap: hit ? +hit.distance.toFixed(2) : 99 });
+}
+fs.writeFileSync(process.argv[3], JSON.stringify(out));
+console.log("campath", out.length, "frames");
