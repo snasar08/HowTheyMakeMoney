@@ -1,0 +1,167 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "wide_unreadable",
+   "shot": 2,
+   "frame": 101,
+   "detail": "hero 19.3% of the frame height (< 24.0%; the named thing fills 6% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 2,
+   "frame": 117,
+   "detail": "hero 20.2% of the frame height (< 24.0%; the named thing fills 6% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 6,
+   "frame": 289,
+   "detail": "head circle at -0.71,0.01 radius 0.22 x / 0.12 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 738,
+   "detail": "head bowed: pitch -6 deg with the lens 20 deg above him (< -8.5 / apparent < -20): hair, not a face (pose place, act load_truck)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 759,
+   "detail": "head bowed: pitch -2 deg with the lens 20 deg above him (< -8.5 / apparent < -20): hair, not a face (pose place, act load_truck)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 567,
+   "detail": "same framing as shot 11 (line 3)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 6,
+   "frame": 276,
+   "detail": "looks like shot 4: same size class, camera angle 19 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 6,
+   "frame": 265,
+   "detail": "camera path: looks like shot 4: same size class, camera angle 18 deg apart (< 25) and neither is an insert"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": 19.3,
+  "hero_pct_median": 39.75,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 1,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 2,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 1,
+  "body_covered": 0,
+  "wide_unreadable": 2,
+  "ending_presenting": 0,
+  "min_motion": 1.116,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "camera_path": 1
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.27,
+   0
+  ],
+  "2": [
+   -0.05,
+   0
+  ],
+  "3": [
+   0.31,
+   1
+  ],
+  "4": [
+   0.44,
+   1
+  ],
+  "5": [
+   0.32,
+   4
+  ],
+  "6": [
+   0.39,
+   5
+  ],
+  "7": [
+   0.43,
+   5
+  ],
+  "8": [
+   0.43,
+   7
+  ],
+  "9": [
+   0.44,
+   6
+  ],
+  "10": [
+   0.32,
+   9
+  ],
+  "11": [
+   0.38,
+   9
+  ],
+  "12": [
+   0.41,
+   5
+  ],
+  "13": [
+   0.35,
+   2
+  ],
+  "14": [
+   0.42,
+   3
+  ],
+  "15": [
+   0.4,
+   13
+  ],
+  "16": [
+   0.24,
+   1
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 34,
+ "rendered": 0
+}
