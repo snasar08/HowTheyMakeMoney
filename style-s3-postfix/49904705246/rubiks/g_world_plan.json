@@ -1,0 +1,173 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "wide",
+   "line": 0,
+   "pic": "thing:clock",
+   "rules": [
+    "payoff_small",
+    "similar_shot",
+    "wide_unreadable"
+   ],
+   "tried": 87
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "kind": "wide",
+   "line": 2,
+   "pic": "pile",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 76
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 0.6,
+  "2": 1.8,
+  "3": 1.2,
+  "4": 0.6,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 4,
+   "shot": 4,
+   "line": 1,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "3": [
+   0.2,
+   1
+  ],
+  "4": [
+   0.24,
+   0
+  ],
+  "5": [
+   0.07,
+   2
+  ],
+  "6": [
+   0.31,
+   4
+  ],
+  "7": [
+   0.18,
+   4
+  ],
+  "9": [
+   0.18,
+   3
+  ],
+  "10": [
+   0.17,
+   3
+  ],
+  "11": [
+   0.21,
+   10
+  ],
+  "12": [
+   0.11,
+   1
+  ],
+  "15": [
+   0.13,
+   3
+  ],
+  "16": [
+   0.25,
+   7
+  ],
+  "17": [
+   0.27,
+   3
+  ],
+  "18": [
+   0.25,
+   10
+  ]
+ },
+ "repeat_risk": {
+  "6": [
+   0.31,
+   4
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 20,
+ "ok": false
+}
