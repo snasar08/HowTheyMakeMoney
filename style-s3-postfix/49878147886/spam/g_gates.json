@@ -1,0 +1,171 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "back_view",
+   "shot": 16,
+   "frame": 746,
+   "detail": "head bowed: pitch -4 deg with the lens 20 deg above him (< -8.5 / apparent < -20): hair, not a face (pose place, act load_truck)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 16,
+   "frame": 767,
+   "detail": "head bowed: pitch -5 deg with the lens 20 deg above him (< -8.5 / apparent < -20): hair, not a face (pose place, act load_truck)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 6,
+   "frame": 276,
+   "detail": "looks like shot 5: same size class, camera angle 20 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "vignette",
+   "shot": 3,
+   "frame": 140,
+   "detail": "corners 84 vs centre 122"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 276,
+   "detail": "looks like shot 3: SSIM 0.52 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 322,
+   "detail": "looks like shot 1: SSIM 0.50 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 491,
+   "detail": "looks like shot 6: SSIM 0.47 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 6,
+   "frame": 265,
+   "detail": "camera path: looks like shot 5: same size class, camera angle 20 deg apart (< 25) and neither is an insert"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 24.6,
+  "hero_pct_median": 38.8,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 1,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 2,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.598,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "camera_path": 1
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.17,
+   0
+  ],
+  "2": [
+   0.12,
+   0
+  ],
+  "3": [
+   0.4,
+   1
+  ],
+  "4": [
+   0.23,
+   1
+  ],
+  "5": [
+   0.33,
+   0
+  ],
+  "6": [
+   0.52,
+   3
+  ],
+  "7": [
+   0.66,
+   6
+  ],
+  "8": [
+   0.3,
+   1
+  ],
+  "9": [
+   0.28,
+   6
+  ],
+  "10": [
+   0.39,
+   5
+  ],
+  "11": [
+   0.47,
+   6
+  ],
+  "12": [
+   0.42,
+   11
+  ],
+  "13": [
+   0.43,
+   10
+  ],
+  "14": [
+   0.44,
+   2
+  ],
+  "15": [
+   0.33,
+   2
+  ],
+  "16": [
+   0.38,
+   14
+  ],
+  "17": [
+   0.35,
+   7
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 36,
+ "rendered": 0
+}
