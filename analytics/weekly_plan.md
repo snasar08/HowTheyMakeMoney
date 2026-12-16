@@ -7,10 +7,10 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 | lane | Shorts | median views 48 h | median watched | |
 |---|---|---|---|---|
 | famous-athlete | 7 | 999 | 72% |  |
-| famous-other | 5 | 1024 | 74% |  |
-| story-plan | 12 | 744.0 | 82% |  |
+| famous-other | 6 | 1018.0 | 68% |  |
+| story-plan | 12 | 744.0 | 66% |  |
 | story-history | 2 | 133.0 | 81% | EXPERIMENT |
-| whatif | 6 | 1100.5 | 75% | FOCUS |
+| whatif | 6 | 1100.5 | 74% | FOCUS |
 | pov | 5 | 1151 | 68% |  |
 | how | 0 | – | – | paused |
 | careers | 0 | – | – | paused |
@@ -25,13 +25,13 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 
 ## Not working (bottom 5)
 
+- 0 views, famous-other: 312 Shows in a Year to $775.6 Million — "Ed Sheeran once played a show for five people. So how did his tour make 775.6 million doll"
 - 1 views, story-plan: The Quiet Jar: Where Did Every Coin Go? — "You passed Kobe, yet something is still missing."
 - 1 views, story-plan: Harden Passed Kobe, So We Gave Him a Plan — "You passed Kobe, yet something is still missing."
 - 1 views, pov: Your 1 Coin Joins 1.5 Million Euros a Year — "Tourists toss 1.5 million euros into one fountain. But you only throw one coin."
 - 1 views, famous-other: From Bagging Groceries to $232.5 Million — "A former grocery bagger's tour made 232.5 million dollars."
-- 4 views, famous-athlete: 17 Fastballs Earned a Cadet $9.2 Million — "A cadet, not a pro, got baseball's record bonus. Now, his name is Paul Skenes, and he star"
 
-Look: old 0 Shorts (median None), 3D 37 Shorts (median 1012).
+Look: old 0 Shorts (median None), 3D 38 Shorts (median 1011.0).
 
 Length test: short 8 Shorts (median 626.0 views, 81% watched), long 2 Shorts (median 241.5 views, 70% watched) — too few yet to call.
 
