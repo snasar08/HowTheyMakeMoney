@@ -1,0 +1,29 @@
+{
+ "id": "285",
+ "fails": [],
+ "scenes_real": [
+  155,
+  114,
+  131,
+  140,
+  162,
+  180
+ ],
+ "total_real": 881,
+ "longest_breath": 3.16,
+ "audio_issues": [
+  "scene 3: 3.0 syllables/s (too slow)",
+  "scene 5: 'About' at 18.1s is only 0ms \u2014 may be garbled",
+  "scene 6: 'just' at 24.3s is only 20ms \u2014 may be garbled"
+ ],
+ "scenes_plan": [
+  157,
+  116,
+  133,
+  143,
+  164,
+  182
+ ],
+ "total_plan": 895,
+ "ok": true
+}
