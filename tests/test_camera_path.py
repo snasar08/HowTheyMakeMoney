@@ -116,6 +116,21 @@ class RendererFix(unittest.TestCase):
         self.assertIn("> faceLim) continue;", WP)
         self.assertNotIn("> 0.85) continue;", WP)
 
+    def test_marginal_swing_is_not_taken(self):
+        """billy 281 gate 49704484132: a swing that lessens the blocked count 5 -> 4 flipped on at frame 34 and whipped the lens 17 m (camera_short_shot with the plan cut at 40)"""
+        self.assertIn("if (best2 && !(bestH < 2 || hit0 - bestH >= 3)) { best2 = null; bestSw = null; }", WP)
+
+    def test_part_lens_swing_is_held_for_the_whole_part(self):
+        """a lens that reaches a rig box (or its inside) only mid-part gets ONE swing for every frame of the part (LENS_SW), judged at samples 4 frames apart"""
+        for t in ("const LENS_NEAR = 3.0, LENS_STEP = 4", "const LENS_SW = new Map", "const lensSwOf = (", "bb.containsPoint(o)", "if (!startCalc) { const li = lensSwOf(", "const clearSw = () => { START_SW.clear(); LENS_SW.clear(); };"):
+            self.assertIn(t, WP)
+        self.assertNotIn("START_SW.clear(); if", WP)      # every composition change clears both memos through clearSw
+
+    def test_hidden_pad_is_no_wall(self):
+        """billy 281 shot 9 'lens_blocked' was the box of a pad the camera had left (tick() hides it, the Raycaster ignores `visible`): campath.ts skips meshes under a hidden group"""
+        s = (ROOT / "toon" / "scripts" / "campath.ts").read_text(encoding="utf-8")
+        self.assertIn("if (q.visible === false) return false", s)
+
     def test_gate_thresholds_untouched(self):
         self.assertEqual(G.MIN_SHOT, 20)
         self.assertEqual(G.CUT_DIFF, 0.12)
