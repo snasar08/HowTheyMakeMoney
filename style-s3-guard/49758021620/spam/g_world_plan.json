@@ -1,0 +1,172 @@
+{
+ "unsolvable": [
+  {
+   "part": 5,
+   "shot": 5,
+   "kind": "wide",
+   "line": 1,
+   "pic": "thing:chart",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "similar_shot"
+   ],
+   "tried": 85
+  },
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "wide",
+   "line": 4,
+   "pic": "pile",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 2.4,
+  "1": 0.6,
+  "2": 0.0,
+  "3": 0.0,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 2,
+   "shot": 2,
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.15,
+   0
+  ],
+  "3": [
+   0.14,
+   1
+  ],
+  "4": [
+   0.02,
+   0
+  ],
+  "6": [
+   0.22,
+   4
+  ],
+  "7": [
+   0.24,
+   0
+  ],
+  "9": [
+   0.29,
+   5
+  ],
+  "10": [
+   0.25,
+   5
+  ],
+  "12": [
+   0.37,
+   1
+  ],
+  "13": [
+   0.16,
+   12
+  ],
+  "15": [
+   0.21,
+   0
+  ]
+ },
+ "repeat_risk": {
+  "9": [
+   0.29,
+   5
+  ],
+  "12": [
+   0.37,
+   1
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 21,
+ "ok": false
+}
