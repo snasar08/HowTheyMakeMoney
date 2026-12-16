@@ -1,0 +1,1232 @@
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bun
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.j
+FAILED ReferenceError: Cannot access 'lastCam' before initialization
+[world_plan] run 1: measuring 95 candidate(s)
+[world_plan] act phase per line {0: 0.0, 1: 0.0, 2: 0.0, 3: 0.0, 4: 0.0, 5: 0.0} (work-rule fails {line, phase}: {(0, 0.0): 297, (1, 0.0): 297, (2, 0.0): 198, (3, 0.0): 297, (4, 0.0): 198, (5, 0.0): 396})
+[world_plan] run 2: measuring 136 candidate(s)
+[world_plan] run 3: measuring 272 candidate(s)
+[world_plan] run 4: measuring 544 candidate(s)
+[world_plan] run 5: measuring 544 candidate(s)
+[world_plan] run 6: measuring 544 candidate(s)
+[world_plan] run 7: measuring 452 candidate(s)
+[world_plan] run 8: measuring 351 candidate(s)
+[world_plan] run 9: measuring 322 candidate(s)
+[world_plan] run 10: measuring 281 candidate(s)
+[world_plan] run 11: measuring 248 candidate(s)
+[world_plan] run 12: measuring 186 candidate(s)
+[world_plan] run 13: measuring 172 candidate(s)
+[world_plan] run 14: measuring 150 candidate(s)
+[world_plan] run 15: measuring 140 candidate(s)
+[world_plan] run 16: measuring 145 candidate(s)
+[world_plan] run 17: measuring 119 candidate(s)
+[world_plan] run 18: measuring 118 candidate(s)
+[world_plan] run 19: measuring 96 candidate(s)
+[world_plan] run 20: measuring 99 candidate(s)
+[world_plan] run 21: measuring 98 candidate(s)
+[world_plan] run 22: measuring 67 candidate(s)
+[world_plan] run 23: measuring 65 candidate(s)
+[world_plan] run 24: measuring 64 candidate(s)
+[world_plan] run 25: measuring 63 candidate(s)
+[world_plan] run 26: measuring 32 candidate(s)
+[world_plan] run 27: measuring 32 candidate(s)
+[world_plan] run 28: measuring 18 candidate(s)
+[world_plan] line 0: no composition passes at the best act phase, trying 0.6
+[world_plan] line 1: no composition passes at the best act phase, trying 0.6
+[world_plan] line 2: no composition passes at the best act phase, trying 0.6
+[world_plan] line 3: no composition passes at the best act phase, trying 0.6
+[world_plan] line 4: no composition passes at the best act phase, trying 0.6
+[world_plan] run 29: measuring 104 candidate(s)
+[world_plan] run 30: measuring 226 candidate(s)
+[world_plan] run 31: measuring 451 candidate(s)
+[world_plan] run 32: measuring 480 candidate(s)
+[world_plan] run 33: measuring 482 candidate(s)
+[world_plan] run 34: measuring 406 candidate(s)
+[world_plan] run 35: measuring 317 candidate(s)
+[world_plan] run 36: measuring 287 candidate(s)
+[world_plan] run 37: measuring 259 candidate(s)
+[world_plan] run 38: measuring 228 candidate(s)
+[world_plan] run 39: measuring 158 candidate(s)
+[world_plan] run 40: measuring 165 candidate(s)
+[world_plan] run 41: measuring 146 candidate(s)
+[world_plan] run 42: measuring 137 candidate(s)
+[world_plan] run 43: measuring 141 candidate(s)
+[world_plan] run 44: measuring 118 candidate(s)
+[world_plan] {"ok": false, "runs": 44, "unsolvable": [{"part": 0, "shot": 0, "kind": "wide", "line": 0, "pic": "line", "rules": ["no_probe"], "tried": 117}, {"part": 1, "shot": 1, "kind": "act", "line": 0, "pic": "line", "rules": ["no_probe"], "tried": 116}, {"part": 3, "shot": 3, "kind": "act", "line": 0, "pic": "line", "rules": ["no_probe"], "tried": 95}, {"part": 4, "shot": 4, "kind": "wide", "line": 1, "pic": "stack", "rules": ["no_probe"], "tried": 112}, {"part": 5, "shot": 5, "kind": "act", "line": 1, "pic": "stack", "rules": ["no_probe"], "tried": 111}, {"part": 6, "shot": 6, "kind": "act", "line": 1, "pic": "stack", "rules": ["no_probe"], "tried": 89}, {"part": 7, "shot": 7, "kind": "wide", "line": 2, "pic": "earth", "rules": ["no_probe"], "tried": 107}, {"part": 8, "shot": 8, "kind": "act", "line": 2, "pic": "earth", "rules": ["no_probe"], "tried": 106}, {"part": 9, "shot": 9, "kind": "wide", "line": 3, "pic": "thing:mountain", "rules": ["no_probe"], "tried": 103}, {"part": 14, "shot": 14, "kind": "wide", "line": 5, "pic": "thing:crown", "rules": ["no_probe"], "tried": 95}, {"part": 15, "shot": 15, "kind": "act", "line": 5, "pic": "thing:crown", "rules": ["no_probe"], "tried": 94}, {"part": 10, "shot": 10, "kind": "act", "line": 3, "pic": "thing:mountain", "rules": ["out_of_runs"], "tried": 0}, {"part": 11, "shot": 11, "kind": "act", "line": 3, "pic": "thing:mountain", "rules": ["out_of_runs"], "tried": 0}, {"part": 12, "shot": 12, "kind": "wide", "line": 4, "pic": "pile", "rules": ["out_of_runs"], "tried": 0}, {"part": 13, "shot": 13, "kind": "act", "line": 4, "pic": "pile", "rules": ["out_of_runs"], "tried": 0}, {"part": 16, "shot": 16, "kind": "act", "line": 5, "pic": "thing:crown", "rules": ["out_of_runs"], "tried": 0}, {"part": 17, "shot": 17, "kind": "wide", "line": 5, "pic": "thing:crown", "rules": ["out_of_runs"], "tried": 0}], "phase": {"0": 0.6, "1": 0.6, "2": 0.6, "3": 0.6, "4": 0.6, "5": 0.0}}
+[budget] plan done: 539 s of 6600 s
+bundle 9.5s
+bundle 9.5s
+bundle 9.5s
+bundle 9.8s
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41030/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41030/bundle.js:160349:18)
+    at shotAt (http://localhost:41030/bundle.js:160332:18)
+    at http://localhost:41030/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41030/bundle.js:160465:5)
+    at buildWorld (http://localhost:41030/bundle.js:160859:12)
+    at build (http:/
+FAILED 68 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 152 Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 235 Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41020/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41020/bundle.js:160349:18)
+    at shotAt (http://localhost:41020/bundle.js:160332:18)
+    at http://localhost:41020/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bundle.js:160465:5)
+    at buildWorld (http://localhost:41020/bundle.js:160859:12)
+    at build (http:/
+FAILED 10 ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:160465:5)
+    at buildWorld (http://localhost:3000/bundle.js:160859:12)
+    at build (http://local
+FAILED 53 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 331 Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 436 Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:41010/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:41010/bundle.js:160349:18)
+    at shotAt (http://localhost:41010/bundle.js:160332:18)
+    at http://localhost:41010/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bundle.js:160465:5)
+    at buildWorld (http://localhost:41010/bundle.js:160859:12)
+    at build (http:/
+FAILED 25 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 95 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 515 Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 110 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 184 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 623 Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 197 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 261 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 368 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 717 Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 274 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 461 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 807 Error: You specified port 41030 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 551 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 388 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 657 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 475 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 746 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 570 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 673 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 762 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3001/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3001/bundle.js:160349:18)
+    at shotAt (http://localhost:3001/bundle.js:160332:18)
+    at http://localhost:3001/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3001/bundle.js:160465:5)
+    at buildWorld (http://localhost:3001/bundle.js:160859:12)
+    at build (http://local
+FAILED 139 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 222 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 311 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 422 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 502 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 605 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 702 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 791 ReferenceError: Cannot access 'lastCam' before initialization
+[shot_search] {"skipped": "the baseline render is missing 36 of 36 frames"}
+[budget] search done: 568 s of 6600 s
+bundle 4.4s
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3000/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3000/bundle.js:160349:18)
+    at shotAt (http://localhost:3000/bundle.js:160332:18)
+    at http://localhost:3000/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:160465:5)
+    at buildWorld (http://localhost:3000/bundle.js:160859:12)
+    at build (http://local
+FAILED 10 ReferenceError: Cannot access 'lastCam' before initialization
+[error] Uncaught ReferenceError: Cannot access 'lastCam' before initialization
+    at http://localhost:3001/bundle.js:160350:19
+    at Array.map (<anonymous>)
+    at lensSwOf (http://localhost:3001/bundle.js:160349:18)
+    at shotAt (http://localhost:3001/bundle.js:160332:18)
+    at http://localhost:3001/bundle.js:160469:18
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3001/bundle.js:160465:5)
+    at buildWorld (http://localhost:3001/bundle.js:160859:12)
+    at build (http://local
+FAILED 25 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 53 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 68 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 95 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 110 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 139 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 152 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 184 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 197 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 222 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 235 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 261 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 274 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 311 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 331 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 368 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 388 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 422 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 436 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 461 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 475 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 502 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 515 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 551 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 570 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 605 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 623 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 657 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 673 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 702 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 717 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 746 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 762 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 791 ReferenceError: Cannot access 'lastCam' before initialization
+FAILED 807 ReferenceError: Cannot access 'lastCam' before initialization
+[budget] gate done: 623 s of 6600 s
+[gate_plan] saved {"slug": "283-world-barbie-dolls", "props_sha256": "1eb8b16b9e5fa1dd34f35df5513f0fe276af261686582a38db1395f8c01088a7", "shots": 18, "total": 825, "script_sha256": "cb92762ea70b2df56d932157855a310b5578d2db659a17677493a5970582e139"}
+[gate] render_failed: 0/36 stills, probe 0
+[look] barbie: 0 like_other_short vs the ledger
+[post_checks] barbie: 0 fail(s) []
+[camera_path] barbie: 1 fail(s) ['camera_path_missing']
+{
+ "ok": false,
+ "quick": false,
+ "stills": 0,
+ "fails": [
+  {
+   "rule": "render_failed",
+   "stills": 0,
+   "expected": 36,
+   "probe": 0
+  },
+  {
+   "rule": "camera_path_missing",
+   "shot": null,
+   "frame": null,
+   "detail": "campath.mjs failed (1): file:///tmp/campath-8lRZaH/campath.mjs:56702\n      tickRef(fx, lastCam);\n                  ^\n\nReferenceError: Cannot access 'lastCam' before initialization\n    at file:///tmp/campath-8lRZaH/campath.mjs:56702:19\n    at Array.map (<anonymous>)\n    at lensSwOf (file:///tmp/campath-8lRZaH/campath.mjs:56701:19)\n    at shotAt (file:///tmp/campath-8lRZaH/campath.mjs:56684:18)\n    at file:///tmp/campath-8lRZaH/campath.mjs:56820:18\n    at Array.forEach (<anonymous>)\n    at makeCore (file:///tmp/campath-8 ... buildWorld (file:///tmp/campath-8lRZaH/campath.mjs:57207:12)\n    at file:///tmp/campath-8lRZaH/campath.mjs:57233:9\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n\nNode.js v22.23.5\n"
+  }
+ ],
+ "summary": {
+  "frames": 0,
+  "shots": 0,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": null,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "camera_path": 1
+ }
+}
