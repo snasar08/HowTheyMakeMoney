@@ -293,8 +293,10 @@ def test_camera_screen_drops_candidates_before_any_still_is_rendered(tmp_path):
     """Dec 16 (billy: every round moved the look-alike to another pair): a candidate the camera path calls a look-alike of its shot is never rendered; only the baseline render is"""
     seen = []
 
-    def always_similar(props, owners):
+    def always_similar(props, owners):      # the unmoved plan (first call per owner set) is clean, every candidate adds a look-alike
         seen.append(list(owners))
+        if seen.count(list(owners)) == 1:
+            return []
         return [{"rule": "similar_shot", "shot": owners[0], "frame": 0, "detail": "camera path: looks like shot 0: same size class"}]
 
     rep, _ = _forced_repeat(tmp_path, "s0", always_similar)
@@ -330,7 +332,7 @@ def test_camera_screen_keeps_a_candidate_that_fixes_some_look_alikes_the_plan_ha
     got["v"] = [_f(13, 11, 24)]
     assert ss.cam_screen(object(), cur, owners, base, stats, lock, scr) is None      # 2 of 3 fixed: render it
     got["v"] = list(had)
-    assert ss.cam_screen(object(), cur, owners, {}, stats, lock, scr)      # nothing fixed: dropped
+    assert ss.cam_screen(object(), cur, owners, {}, stats, lock, scr) is None      # nothing fixed but nothing new (postfix 49878147886): render it, the gate judges
     got["v"] = [*had[:2], _f(5, 3)]
     assert ss.cam_screen(object(), cur, owners, {}, stats, lock, scr)      # a look-alike the plan did not have: dropped
     assert ss.cam_screen(object(), cur, owners, {}, stats, lock, lambda p, o: None) is None      # no verdict: nothing dropped

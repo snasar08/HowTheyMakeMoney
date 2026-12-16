@@ -571,12 +571,9 @@ def cam_screen(cand: dict, cur: dict, owners: list, base: dict, stats: dict, loc
     seen = cam_keys(have or [])
     # Dec 16 (postfix 49847807345: rubiks 904 / 904, bigmac 274 / 274, maersk 473 / 474 dropped): every similar_shot of the owners was a drop, also the ones the UNMOVED plan already had. A wide shot's camera ignores comp / off, a joint candidate of 3-6 owner shots always
     # kept the unfixable one (wide 2 vs wide 0, 0 deg apart in the baseline too) and every candidate died. Now: a drop is a fail the plan did not have, or a candidate that fixes NONE of the look-alikes the plan had (the render then judges the rest)
-    new = [f for f in got if cam_keys([f]) - seen]
-    if new:
-        bad = new
-    else:
-        sim0 = {k for k in seen if k[0] == "similar_shot"}
-        bad = [f for f in got if f["rule"] == "similar_shot"] if sim0 and sim0 <= cam_keys(got) else []
+    # Dec 16 (postfix 49878147886: billy 20 / 20, maersk 20 / 20 dropped, the screen turned itself off and the gate got worse): "fixes none of the plan's look-alikes" also dropped every candidate
+    # whose owners hold one unfixable look-alike (a wide whose camera ignores comp / off) and candidates aimed at other fails. Only a fail the plan did not have is a drop now
+    bad = [f for f in got if cam_keys([f]) - seen]
     return f"{bad[0]['rule']} {bad[0]['detail'][:90]}" if bad else None
 
 
