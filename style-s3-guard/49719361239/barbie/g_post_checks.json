@@ -1,0 +1,27 @@
+{
+ "id": "283",
+ "fails": [],
+ "scenes_real": [
+  172,
+  115,
+  111,
+  107,
+  109,
+  164
+ ],
+ "total_real": 777,
+ "longest_breath": 3.44,
+ "audio_issues": [
+  "scene 3: voice sounds flat (pitch moves 2.3 semitones, want \u2265 2.5)"
+ ],
+ "scenes_plan": [
+  174,
+  117,
+  114,
+  109,
+  111,
+  167
+ ],
+ "total_plan": 792,
+ "ok": true
+}
