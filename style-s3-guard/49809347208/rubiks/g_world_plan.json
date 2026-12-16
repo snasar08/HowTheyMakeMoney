@@ -1,0 +1,151 @@
+{
+ "unsolvable": [
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "wide",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "tried": 101
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 0.6,
+  "2": 2.4,
+  "3": 3.0,
+  "4": 1.2,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "line": 2,
+   "pic": "pile",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 2,
+   "shot": 2,
+   "line": 0,
+   "pic": "thing:clock",
+   "rules": [
+    "payoff_small"
+   ]
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.13,
+   0
+  ],
+  "2": [
+   0.0,
+   null
+  ],
+  "3": [
+   0.24,
+   1
+  ],
+  "4": [
+   0.23,
+   3
+  ],
+  "5": [
+   0.18,
+   4
+  ],
+  "6": [
+   0.25,
+   3
+  ],
+  "7": [
+   0.31,
+   6
+  ],
+  "8": [
+   0.22,
+   0
+  ],
+  "9": [
+   0.08,
+   8
+  ],
+  "10": [
+   0.27,
+   4
+  ],
+  "11": [
+   0.2,
+   10
+  ],
+  "13": [
+   0.31,
+   1
+  ],
+  "14": [
+   0.22,
+   8
+  ],
+  "15": [
+   0.21,
+   5
+  ],
+  "16": [
+   0.21,
+   14
+  ],
+  "17": [
+   0.28,
+   3
+  ]
+ },
+ "repeat_risk": {
+  "7": [
+   0.31,
+   6
+  ],
+  "13": [
+   0.31,
+   1
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 25,
+ "ok": false
+}
