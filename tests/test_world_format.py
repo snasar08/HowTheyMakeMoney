@@ -279,10 +279,9 @@ def test_dec16_no_two_shots_within_two_share_a_size_class_where_the_line_allows_
                         assert abs(wf.YAW_PER_OFF[q["kind"]] * q["off"] - wf.YAW_PER_OFF[r["kind"]] * r["off"]) >= YAW_APART, (ks, q["off"], r["off"])
 
 
-def test_dec16_camera_realises_the_planned_yaw_gap_inside_the_front_window():
-    """billy gate 49758021620: planned wides 53 deg apart were measured 14 (the swing hit the front-window wall and collapsed onto the edge), planned acts 31 deg apart 13 (the composition azimuth sat at the window edge, the similar_shot sweep
-    stopped 0.4 rad short of the only free slot). worldpic.ts: a wide takes the mirrored side of the line when that keeps more of the planned angle to the previous wides, and the act sweep covers the whole window."""
+def test_dec16_camera_angles_are_allocated_jointly_per_line():
+    """billy gates 49719361239 / 49758021620 / 49783300134: greedy per-shot angle fixes (a wide's mirror, the act sweep) each only moved the similar_shot look-alike. worldpic.ts allocates the azimuths of a line TOGETHER (angleAlloc.ts)."""
     import pathlib
     src = (pathlib.Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
-    assert "ph = wideWant(part, best)" in src and "const wideWant = (pt: WPart" in src and "base - pt.off" in src
-    assert "1.8, -1.8, 2.0, -2.0]) {" in src
+    assert "allocateAngles(parts, AIM)" in src and "ensureAlloc(best, f)" in src and "ddOf(part)" in src
+    assert "wideWant" not in src and "pyawCache" not in src      # subsumed: the mirror and the sweep are gone

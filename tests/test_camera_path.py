@@ -122,7 +122,7 @@ class RendererFix(unittest.TestCase):
 
     def test_part_lens_swing_is_held_for_the_whole_part(self):
         """a lens that reaches a rig box (or its inside) only mid-part gets ONE swing for every frame of the part (LENS_SW), judged at samples 4 frames apart"""
-        for t in ("const LENS_NEAR = 3.0, LENS_STEP = 4", "const LENS_SW = new Map", "const lensSwOf = (", "bb.containsPoint(o)", "if (!startCalc) { const li = lensSwOf(", "const clearSw = () => { START_SW.clear(); LENS_SW.clear(); };"):
+        for t in ("const LENS_NEAR = 3.0, LENS_STEP = 4", "const LENS_SW = new Map", "const lensSwOf = (", "bb.containsPoint(o)", "if (!startCalc && !TRIAL) { const li = lensSwOf(", "const clearSw = () => { START_SW.clear(); LENS_SW.clear(); DD.clear(); ALLOC.clear(); };"):
             self.assertIn(t, WP)
         self.assertNotIn("START_SW.clear(); if", WP)      # every composition change clears both memos through clearSw
 
@@ -145,3 +145,50 @@ def test_campath_stub_has_window_listeners_for_real_node():
     from pathlib import Path
     s = (Path(__file__).resolve().parents[1] / "toon" / "scripts" / "campath_stub.ts").read_text(encoding="utf8")
     assert '"addEventListener"' in s and '"dispatchEvent"' in s
+
+
+class SimilarShotOnThePath(unittest.TestCase):
+    """Dec 16: quality_gates' similar_shot rule on the camera path (before any render): same line, same size class, camera yaw < YAW_APART at the two gate frames, an insert exempt"""
+
+    @staticmethod
+    def build(specs):
+        """specs [(line, kind, yaw_deg)] -> (shots, path): 50-frame shots, one camera path entry a frame carrying the shot's kind / line / yaw"""
+        import math
+        shots, p = [], []
+        for i, (ln, kind, yd) in enumerate(specs):
+            shots.append({"a": i * 50, "n": 50, "world": {"line": ln, "full": {"lines": [{"a": 0}, {"a": 10 ** 6}]}}})
+            for f in range(i * 50, i * 50 + 50):
+                p.append({"f": f, "shot": i, "line": ln, "kind": kind, "yaw": math.radians(yd), "from": [0.0, 5, 0], "look": [0.0, 4, -20], "gap": 30.0})
+        return shots, p
+
+    def test_same_class_24_degrees_apart_fails_25_passes(self):
+        from pipeline.quality_gates import YAW_APART
+        self.assertAlmostEqual(YAW_APART * 57.2958, 25, delta=0.1)
+        shots, p = self.build([(0, "act", 0), (0, "act", 24)])
+        f = cp.analyse(p, shots=shots)
+        self.assertEqual([x["rule"] for x in f], ["similar_shot"])
+        self.assertEqual(f[0]["shot"], 1)
+        shots, p = self.build([(0, "act", 0), (0, "act", 26)])
+        self.assertEqual(cp.analyse(p, shots=shots), [])
+
+    def test_the_previous_two_count_the_third_back_does_not(self):
+        shots, p = self.build([(0, "act", 0), (0, "wide", 100), (0, "wide", 200), (0, "act", 10)])
+        self.assertEqual(cp.analyse(p, shots=shots), [])      # the act 3 shots back is out of the window
+        shots, p = self.build([(0, "act", 0), (0, "insert", 100), (0, "act", 10)])
+        self.assertEqual([x["shot"] for x in cp.analyse(p, shots=shots)], [2])      # an insert between does not hide it
+
+    def test_other_class_other_line_and_inserts_are_exempt(self):
+        shots, p = self.build([(0, "act", 0), (0, "wide", 3), (1, "wide", 5), (1, "insert", 6), (1, "act", 6)])
+        self.assertEqual(cp.analyse(p, shots=shots), [])
+
+    def test_yaw_wraps(self):
+        shots, p = self.build([(0, "wide", 175), (0, "wide", -170)])
+        self.assertEqual(len(cp.analyse(p, shots=shots)), 1)      # 15 degrees through 180
+
+    def test_run_passes_the_shots_and_campath_exports_the_gate_numbers(self):
+        src = (ROOT / "pipeline" / "camera_path.py").read_text(encoding="utf-8")
+        self.assertIn("shots=(props.get(\"ah\") or {}).get(\"shots\")", src)
+        self.assertIn("from .quality_gates import YAW_APART", src)
+        ts = (ROOT / "toon" / "scripts" / "campath.ts").read_text(encoding="utf-8")
+        self.assertIn("kind: pr.kind", ts)
+        self.assertIn("yaw: +pr.yaw", ts)

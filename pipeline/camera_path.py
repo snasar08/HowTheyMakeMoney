@@ -7,6 +7,8 @@ neighbour pad: a yellow wall over the whole frame for 10 frames, then the sweep 
 toon/scripts/campath.mjs evaluates the REAL camera (worldpic.ts, no pixels, ~0.2 s a frame) for every frame: lens, look point and `gap` (how far the first rig mesh stands on the view's centre ray).
 This module judges that path with the same numbers the post-time guard uses (guard_frames.MIN_SHOT), BLOCKING, thresholds never loosened:
   camera_short_shot  two camera cuts (a lens / look jump of >= CUT_M metres in one frame) closer than MIN_SHOT frames
+  similar_shot       (Dec 16) quality_gates' look-alike rule on the camera path: within one line a shot whose size class (wide / act; an insert is exempt) equals one of the previous 2 shots' and whose median camera yaw
+                     (the shot's two gate frames, quality_gates.gate_fracs) is < YAW_APART away. Before the render: the gate and the shot search see it without a pixel
   lens_blocked       the lens stands within GAP_M of a rig mesh on the view's centre ray for >= GAP_RUN frames in a row (a wall over the picture)
 """
 from __future__ import annotations
@@ -32,9 +34,45 @@ def _dist(a: list[float], b: list[float]) -> float:
     return max(abs(x - y) for x, y in zip(a, b))
 
 
-def analyse(path: list[dict], min_shot: int = MIN_SHOT, cut_m: float = CUT_M, gap_m: float = GAP_M, gap_run: int = GAP_RUN) -> list[dict]:
-    """fails of one camera path ([{f, shot, from, look, gap}], one entry a frame, frames without a world have no `from`)"""
-    fails: list[dict] = []
+def shot_yaws(path: list[dict], shots: list[dict]) -> dict:
+    """{shot index: (line, kind, class, median yaw)} of the WORLD shots: the yaw / kind / line of the camera path at the shot's two gate frames (the frames the style gate probes; quality_gates.auto_frames)"""
+    from .quality_gates import gate_fracs, shot_tail
+    by = {int(r["f"]): r for r in path if "yaw" in r}
+    out: dict = {}
+    for i, s in enumerate(shots):
+        if not s.get("world"):
+            continue
+        a, n = int(s["a"]), int(s["n"])
+        k1, k2 = gate_fracs(n, shot_tail(s))
+        rs = [by[f] for f in (a + int(n * k1), a + int(n * k2)) if f in by]
+        if not rs:
+            continue
+        kind = rs[0].get("kind")
+        ys = sorted(float(r["yaw"]) for r in rs)
+        med = ys[len(ys) // 2] if len(ys) % 2 else (ys[len(ys) // 2 - 1] + ys[len(ys) // 2]) / 2      # statistics.median of the gate's own probes
+        out[i] = (rs[0].get("line"), kind == "insert", 0 if kind == "insert" else (2 if kind == "wide" else 1), med)
+    return out
+
+
+def similar_shots(path: list[dict], shots: list[dict]) -> list[dict]:
+    """quality_gates.check's similar_shot rule on the camera path (same constant YAW_APART, same previous-2 window, same class / insert exemptions)"""
+    from .quality_gates import YAW_APART
+    look = shot_yaws(path, shots)
+    ks = sorted(look)
+    fails = []
+    for n, sh in enumerate(ks):
+        for pj in ks[max(0, n - 2):n]:
+            (l1, i1, c1, y1), (l2, i2, c2, y2) = look[pj], look[sh]
+            dy = abs((y1 - y2 + 3.14159265) % 6.2831853 - 3.14159265)
+            if l1 == l2 and not i1 and not i2 and c1 == c2 and dy < YAW_APART:
+                fails.append({"rule": "similar_shot", "shot": sh, "frame": int(shots[sh]["a"]), "detail": f"camera path: looks like shot {pj}: same size class, camera angle {dy * 57.3:.0f} deg apart (< {YAW_APART * 57.3:.0f}) and neither is an insert"})
+                break
+    return fails
+
+
+def analyse(path: list[dict], min_shot: int = MIN_SHOT, cut_m: float = CUT_M, gap_m: float = GAP_M, gap_run: int = GAP_RUN, shots: list[dict] | None = None) -> list[dict]:
+    """fails of one camera path ([{f, shot, from, look, gap, line, kind, yaw}], one entry a frame, frames without a world have no `from`); `shots` (props ah.shots) also judges the look-alike rule"""
+    fails: list[dict] = similar_shots(path, shots) if shots else []
     cuts: list[int] = []
     prev = None
     for r in path:
@@ -79,7 +117,7 @@ def run(props_path: str, out_json: str, timeout: int = 1500) -> list[dict]:
     r = subprocess.run([*node_cmd(), "scripts/campath.mjs", str(Path(props_path).resolve()), str(Path(out_json).resolve())], cwd=ROOT / "toon", capture_output=True, text=True, timeout=timeout, env=os.environ.copy())
     if r.returncode != 0 or not Path(out_json).exists():
         return [{"rule": "camera_path_missing", "shot": None, "frame": None, "detail": f"campath.mjs failed ({r.returncode}): {(r.stderr or r.stdout)[:500]} ... {(r.stderr or r.stdout)[-200:]}"}]
-    return analyse(json.loads(Path(out_json).read_text(encoding="utf-8")))
+    return analyse(json.loads(Path(out_json).read_text(encoding="utf-8")), shots=(props.get("ah") or {}).get("shots") or [])
 
 
 def merge(prefix: str, props_path: str, v: dict) -> list[dict]:

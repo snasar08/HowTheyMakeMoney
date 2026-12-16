@@ -20,7 +20,7 @@ def test_moon_line_has_at_most_one_act_so_no_two_moon_cameras_can_look_alike():
 
 
 def test_similar_shot_is_judged_like_the_gate_and_the_fit_may_back_off_further():
-    assert "gfr(pv)" in SRC and ".slice(-2)" in SRC and "THR = 0.62" in SRC      # the gate's two frames, the previous two acts, a margin over 25 degrees
+    assert "gateFrames(q, hasNext" in SRC and "allocateAngles(parts, AIM)" in SRC and "AIM = 28 * PI / 180" in SRC      # Dec 16: the gate's two frames, every same-class pair within 2 shots (angleAlloc.gatePairs), a 28 degree aim over the gate's 25 (replaces the greedy per-act sweep)
     assert "d0 * 1.4" in SRC and "d0 * 1.1" not in SRC
 
 
