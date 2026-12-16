@@ -1,0 +1,17 @@
+[
+ {
+  "part": 15,
+  "line": 5,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "tower",
+    "h": "eye",
+    "pos": "C",
+    "size": "far"
+   },
+   "off": -1.1
+  }
+ }
+]

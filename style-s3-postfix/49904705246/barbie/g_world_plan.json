@@ -1,0 +1,164 @@
+{
+ "unsolvable": [
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "wide",
+   "line": 4,
+   "pic": "pile",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 81
+  }
+ ],
+ "phase": {
+  "0": 1.2,
+  "1": 1.2,
+  "2": 0.6,
+  "3": 0.0,
+  "4": 0.6,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "line": 2,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 13,
+   "frame": 618
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "3": [
+   0.18,
+   0
+  ],
+  "4": [
+   0.22,
+   3
+  ],
+  "5": [
+   0.26,
+   3
+  ],
+  "6": [
+   0.06,
+   1
+  ],
+  "7": [
+   0.17,
+   1
+  ],
+  "8": [
+   0.41,
+   6
+  ],
+  "9": [
+   0.12,
+   8
+  ],
+  "10": [
+   0.06,
+   1
+  ],
+  "11": [
+   0.2,
+   8
+  ],
+  "12": [
+   0.25,
+   4
+  ],
+  "14": [
+   0.04,
+   10
+  ],
+  "15": [
+   0.23,
+   3
+  ],
+  "16": [
+   0.24,
+   14
+  ]
+ },
+ "repeat_risk": {
+  "8": [
+   0.41,
+   6
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 34,
+ "ok": false
+}
