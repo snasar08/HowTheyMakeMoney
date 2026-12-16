@@ -1,0 +1,170 @@
+{
+ "unsolvable": [
+  {
+   "part": 4,
+   "shot": 4,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 0.6,
+  "2": 3.6,
+  "3": 0.6,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "2": [
+   0.01,
+   0
+  ],
+  "3": [
+   0.14,
+   1
+  ],
+  "6": [
+   0.28,
+   2
+  ],
+  "7": [
+   0.29,
+   6
+  ],
+  "8": [
+   0.15,
+   2
+  ],
+  "9": [
+   0.16,
+   2
+  ],
+  "10": [
+   0.25,
+   1
+  ],
+  "12": [
+   0.15,
+   0
+  ],
+  "13": [
+   0.22,
+   0
+  ]
+ },
+ "repeat_risk": {
+  "6": [
+   0.28,
+   2
+  ],
+  "7": [
+   0.29,
+   6
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 26,
+ "ok": false
+}
