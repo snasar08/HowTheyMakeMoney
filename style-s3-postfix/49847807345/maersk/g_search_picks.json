@@ -1,0 +1,17 @@
+[
+ {
+  "part": 18,
+  "line": 5,
+  "nth": 3,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "eye",
+    "pos": "L",
+    "size": "far"
+   },
+   "off": 1.1
+  }
+ }
+]

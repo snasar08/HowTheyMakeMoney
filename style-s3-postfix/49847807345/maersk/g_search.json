@@ -1,0 +1,1796 @@
+{
+ "baseline": {
+  "repeated_shot": 6,
+  "back_view": 4,
+  "wide_unreadable": 4,
+  "similar_shot": 4,
+  "head_edge": 3,
+  "hero_small": 2,
+  "body_covered": 1
+ },
+ "accepted": [
+  {
+   "shot": 18,
+   "part": 18,
+   "line": 5,
+   "nth": 3,
+   "kind": "act",
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 1.1
+   },
+   "fails": "24->22",
+   "was": [
+    "similar_shot",
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  1,
+  2,
+  5,
+  8,
+  11,
+  12,
+  14,
+  15,
+  17
+ ],
+ "rounds": 77,
+ "scale": "0.4",
+ "screen_log": [
+  {
+   "shot": [
+    1,
+    5,
+    8,
+    11,
+    12,
+    15
+   ],
+   "round": 0,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "mountain",
+      "h": "high",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "mountain",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.0
+    },
+    "8": {
+     "off": 1.2
+    },
+    "11": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "L",
+      "size": "mid"
+     },
+     "off": -0.55
+    },
+    "12": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.9
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 9: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    8,
+    11,
+    12,
+    15
+   ],
+   "round": 0,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "mountain",
+      "h": "eye",
+      "pos": "L",
+      "size": "far"
+     },
+     "off": 0.0
+    },
+    "8": {
+     "off": -0.8
+    },
+    "11": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 1.2
+    },
+    "12": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "C",
+      "size": "mid"
+     },
+     "off": 1.2
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 9: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    8,
+    11,
+    12,
+    15
+   ],
+   "round": 0,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "mountain",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "C",
+      "size": "far"
+     },
+     "off": 0.0
+    },
+    "8": {
+     "off": 0.4
+    },
+    "11": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "L",
+      "size": "mid"
+     },
+     "off": -1.2
+    },
+    "12": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "field",
+      "h": "high",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": 0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 9: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    8,
+    11,
+    12,
+    15
+   ],
+   "round": 0,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "L",
+      "size": "far"
+     },
+     "off": 0.0
+    },
+    "8": {
+     "off": -0.4
+    },
+    "11": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 0.55
+    },
+    "12": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 9: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    8,
+    11,
+    12,
+    15
+   ],
+   "round": 0,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "tower",
+      "h": "high",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": 0.0
+    },
+    "8": {
+     "off": -1.2
+    },
+    "11": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "C",
+      "size": "mid"
+     },
+     "off": 0.9
+    },
+    "12": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "C",
+      "size": "mid"
+     },
+     "off": -0.9
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 9: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 0,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "tower",
+      "h": "high",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": 0.55
+    },
+    "14": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.8
+    },
+    "17": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 0,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "tower",
+      "h": "high",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -1.2
+    },
+    "14": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.0,
+     "kind": "act"
+    },
+    "17": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 0,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "tower",
+      "h": "high",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 1.2
+    },
+    "14": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.0,
+     "kind": "act"
+    },
+    "17": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 1.2
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 0,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "14": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.9
+    },
+    "17": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.9
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 0,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.9
+    },
+    "14": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.9
+    },
+    "17": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.9
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    18
+   ],
+   "round": 0,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 17: same size class, camera angle 25 deg apart (< 25) and nei"
+  },
+  {
+   "shot": [
+    18
+   ],
+   "round": 0,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 17: same size class, camera angle 22 deg apart (< 25) and nei"
+  },
+  {
+   "shot": [
+    18
+   ],
+   "round": 0,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 1.1
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 17: same size class, camera angle 22 deg apart (< 25) and nei"
+  },
+  {
+   "shot": [
+    18
+   ],
+   "round": 0,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 1.2
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 17: same size class, camera angle 22 deg apart (< 25) and nei"
+  },
+  {
+   "shot": [
+    18
+   ],
+   "round": 0,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": -1.1
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 17: same size class, camera angle 22 deg apart (< 25) and nei"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    11,
+    12,
+    15
+   ],
+   "round": 1,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "mountain",
+      "h": "high",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "C",
+      "size": "far"
+     },
+     "off": 0.0
+    },
+    "11": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -1.2
+    },
+    "12": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 3: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    11,
+    12,
+    15
+   ],
+   "round": 1,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "L",
+      "size": "mid"
+     },
+     "off": 0.0
+    },
+    "11": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "L",
+      "size": "mid"
+     },
+     "off": -0.9
+    },
+    "12": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "field",
+      "h": "high",
+      "pos": "L",
+      "size": "mid"
+     },
+     "off": 1.2
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 3: same size class, camera angle 25 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    11,
+    12,
+    15
+   ],
+   "round": 1,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "L",
+      "size": "far"
+     },
+     "off": 0.0
+    },
+    "11": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "C",
+      "size": "mid"
+     },
+     "off": 1.2
+    },
+    "12": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 9: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 1,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "tower",
+      "h": "eye",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": 1.2
+    },
+    "14": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": -1.2
+    },
+    "17": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": 0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 1,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": -1.2
+    },
+    "14": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "17": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 1,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.9
+    },
+    "14": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 1.2
+    },
+    "17": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 1.2
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    18
+   ],
+   "round": 1,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": 0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 17: same size class, camera angle 23 deg apart (< 25) and nei"
+  },
+  {
+   "shot": [
+    18
+   ],
+   "round": 1,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 17: same size class, camera angle 22 deg apart (< 25) and nei"
+  },
+  {
+   "shot": [
+    18
+   ],
+   "round": 1,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": 1.2
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 17: same size class, camera angle 24 deg apart (< 25) and nei"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    11,
+    12,
+    15
+   ],
+   "round": 2,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.0
+    },
+    "11": {
+     "comp": {
+      "bg": "field",
+      "h": "eye",
+      "pos": "L",
+      "size": "mid"
+     },
+     "off": 0.9
+    },
+    "12": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 1.2
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 9: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    11,
+    12,
+    15
+   ],
+   "round": 2,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "mountain",
+      "h": "low",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "mountain",
+      "h": "low",
+      "pos": "L",
+      "size": "mid"
+     },
+     "off": 0.0
+    },
+    "11": {
+     "comp": {
+      "bg": "tower",
+      "h": "eye",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "12": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.9
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 9: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    11,
+    12,
+    15
+   ],
+   "round": 2,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "tower",
+      "h": "high",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "C",
+      "size": "far"
+     },
+     "off": 0.0
+    },
+    "11": {
+     "comp": {
+      "bg": "field",
+      "h": "eye",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.55
+    },
+    "12": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 0.9
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 3: same size class, camera angle 25 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 2,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "14": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "C",
+      "size": "mid"
+     },
+     "off": 0.9
+    },
+    "17": {
+     "comp": {
+      "bg": "field",
+      "h": "eye",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.9
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 2,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.55
+    },
+    "14": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 0.8
+    },
+    "17": {
+     "comp": {
+      "bg": "field",
+      "h": "eye",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.9
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 2,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "mountain",
+      "h": "high",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.9
+    },
+    "14": {
+     "comp": {
+      "bg": "mountain",
+      "h": "high",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.9
+    },
+    "17": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 1.2
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    18,
+    0
+   ],
+   "round": 2,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "field",
+      "h": "eye",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 1.2
+    },
+    "0": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "L",
+      "size": "far"
+     },
+     "off": 0.0
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    18,
+    0
+   ],
+   "round": 2,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": 1.1
+    },
+    "0": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.0
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 15 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    18,
+    0
+   ],
+   "round": 2,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": -1.1
+    },
+    "0": {
+     "comp": {
+      "bg": "tower",
+      "h": "eye",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": 0.0
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 16 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    11,
+    12,
+    15,
+    6
+   ],
+   "round": 3,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "mountain",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.0
+    },
+    "11": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -0.9
+    },
+    "12": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.55
+    },
+    "6": {
+     "comp": {
+      "bg": "sky",
+      "h": "low",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 0.0
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 9: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    11,
+    12,
+    15,
+    6
+   ],
+   "round": 3,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "L",
+      "size": "far"
+     },
+     "off": 0.0
+    },
+    "11": {
+     "comp": {
+      "bg": "tower",
+      "h": "eye",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": -1.2
+    },
+    "12": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "C",
+      "size": "far"
+     },
+     "off": 0.9
+    },
+    "6": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": 0.0
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 3: same size class, camera angle 24 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    1,
+    5,
+    11,
+    12,
+    15,
+    6
+   ],
+   "round": 3,
+   "cand": {
+    "1": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.55
+    },
+    "5": {
+     "comp": {
+      "bg": "mountain",
+      "h": "low",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": 0.0
+    },
+    "11": {
+     "comp": {
+      "bg": "field",
+      "h": "eye",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": 1.2
+    },
+    "12": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": 0.12
+    },
+    "15": {
+     "comp": {
+      "bg": "tower",
+      "h": "low",
+      "pos": "C",
+      "size": "mid"
+     },
+     "off": -0.55
+    },
+    "6": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "C",
+      "size": "far"
+     },
+     "off": 0.0
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 9: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 3,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": -1.2
+    },
+    "14": {
+     "comp": {
+      "bg": "field",
+      "h": "high",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": -0.55
+    },
+    "17": {
+     "comp": {
+      "bg": "field",
+      "h": "low",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": 0.9
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 22 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 3,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "mountain",
+      "h": "high",
+      "pos": "L",
+      "size": "near"
+     },
+     "off": 1.2
+    },
+    "14": {
+     "comp": {
+      "bg": "factory",
+      "h": "high",
+      "pos": "L",
+      "size": "mid"
+     },
+     "off": -1.2
+    },
+    "17": {
+     "comp": {
+      "bg": "factory",
+      "h": "low",
+      "pos": "R",
+      "size": "far"
+     },
+     "off": -0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    2,
+    14,
+    17
+   ],
+   "round": 3,
+   "cand": {
+    "2": {
+     "comp": {
+      "bg": "mountain",
+      "h": "high",
+      "pos": "R",
+      "size": "near"
+     },
+     "off": -0.9
+    },
+    "14": {
+     "comp": {
+      "bg": "mountain",
+      "h": "high",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": 1.2
+    },
+    "17": {
+     "comp": {
+      "bg": "field",
+      "h": "eye",
+      "pos": "C",
+      "size": "near"
+     },
+     "off": 0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 0: same size class, camera angle 23 deg apart (< 25) and neit"
+  },
+  {
+   "shot": [
+    18
+   ],
+   "round": 3,
+   "cand": {
+    "18": {
+     "comp": {
+      "bg": "factory",
+      "h": "eye",
+      "pos": "R",
+      "size": "mid"
+     },
+     "off": -0.55
+    }
+   },
+   "why": "similar_shot camera path: looks like shot 17: same size class, camera angle 22 deg apart (< 25) and nei"
+  }
+ ],
+ "trials": 1,
+ "rejected": [
+  {
+   "shot": 18,
+   "round": 3,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 1.1
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 22
+  }
+ ],
+ "line_judged": 1,
+ "stopped": "deadline in round 76",
+ "spent": {
+  "18": 0
+ },
+ "size_stat": {
+  "far": [
+   0,
+   1
+  ]
+ },
+ "final": {
+  "repeated_shot": 5,
+  "back_view": 4,
+  "wide_unreadable": 4,
+  "head_edge": 3,
+  "similar_shot": 3,
+  "hero_small": 2,
+  "body_covered": 1
+ },
+ "why": {
+  "2": [
+   "back_view",
+   "head_edge",
+   "hero_small",
+   "repeated_shot"
+  ],
+  "5": [
+   "body_covered"
+  ],
+  "12": [
+   "back_view",
+   "head_edge",
+   "wide_unreadable"
+  ],
+  "14": [
+   "back_view",
+   "head_edge",
+   "repeated_shot",
+   "similar_shot",
+   "wide_unreadable"
+  ],
+  "17": [
+   "back_view",
+   "repeated_shot",
+   "similar_shot"
+  ],
+  "11": [
+   "similar_shot"
+  ],
+  "1": [
+   "hero_small"
+  ],
+  "8": [
+   "repeated_shot"
+  ],
+  "15": [
+   "repeated_shot"
+  ]
+ },
+ "picks": [
+  {
+   "part": 18,
+   "line": 5,
+   "nth": 3,
+   "kind": "act",
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 1.1
+   }
+  }
+ ],
+ "renders": 3,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 4820.7,
+ "per_still": 12.2,
+ "screen_sec": 12304.9,
+ "screened": 474,
+ "screen_dropped": 473,
+ "stills_per_candidate": 3.0
+}

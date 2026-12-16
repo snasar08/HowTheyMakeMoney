@@ -1,0 +1,280 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "head_edge",
+   "shot": 2,
+   "frame": 103,
+   "detail": "head circle at -0.77,0.11 radius 0.20 x / 0.11 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 2,
+   "frame": 103,
+   "detail": "his head points 54 deg (3D 54) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose pickup, act tour)"
+  },
+  {
+   "rule": "body_covered",
+   "shot": 5,
+   "frame": 253,
+   "detail": "44% of his body is hidden behind BoxGeometry (> 15%)"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 12,
+   "frame": 544,
+   "detail": "head circle at -0.90,-0.49 radius 0.10 x / 0.05 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 12,
+   "frame": 544,
+   "detail": "hero 15.2% of the frame height (< 24.0%; the named thing fills 33% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "back_view",
+   "shot": 12,
+   "frame": 544,
+   "detail": "his head points 126 deg (3D 120) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose pickup, act lay_row)"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 12,
+   "frame": 563,
+   "detail": "hero 16.7% of the frame height (< 24.0%; the named thing fills 33% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 14,
+   "frame": 653,
+   "detail": "head circle at -0.86,-0.50 radius 0.10 x / 0.06 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 14,
+   "frame": 653,
+   "detail": "hero 16.8% of the frame height (< 24.0%; the named thing fills 33% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "back_view",
+   "shot": 14,
+   "frame": 653,
+   "detail": "his head points 80 deg (3D 80) off the lens (> 50): filmed from behind / bowed away, no face in the picture (pose pickup, act lay_row)"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 14,
+   "frame": 672,
+   "detail": "hero 16.7% of the frame height (< 24.0%; the named thing fills 33% of the frame): a wide that shows him as a speck"
+  },
+  {
+   "rule": "back_view",
+   "shot": 17,
+   "frame": 826,
+   "detail": "head bowed: pitch -5 deg with the lens 15 deg above him (< -8.5 / apparent < -20): hair, not a face (pose place, act use)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 11,
+   "frame": 495,
+   "detail": "looks like shot 9: same size class, camera angle 21 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 14,
+   "frame": 653,
+   "detail": "looks like shot 12: same size class, camera angle 0 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 17,
+   "frame": 808,
+   "detail": "looks like shot 15: same size class, camera angle 19 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 1,
+   "frame": 57,
+   "detail": "median 25.4% < 30.0%"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 2,
+   "frame": 103,
+   "detail": "median 29.0% < 30.0%"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 103,
+   "detail": "looks like shot 0: SSIM 0.74 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 367,
+   "detail": "looks like shot 0: SSIM 0.50 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 653,
+   "detail": "looks like shot 12: SSIM 0.99 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 707,
+   "detail": "looks like shot 1: SSIM 0.59 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 808,
+   "detail": "looks like shot 16: SSIM 0.55 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 11,
+   "frame": 484,
+   "detail": "camera path: looks like shot 9: same size class, camera angle 21 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 14,
+   "frame": 640,
+   "detail": "camera path: looks like shot 12: same size class, camera angle 0 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 17,
+   "frame": 796,
+   "detail": "camera path: looks like shot 15: same size class, camera angle 19 deg apart (< 25) and neither is an insert"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 15.2,
+  "hero_pct_median": 33.25,
+  "small_shots": [
+   1,
+   2
+  ],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 3,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 4,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 3,
+  "body_covered": 1,
+  "wide_unreadable": 4,
+  "ending_presenting": 0,
+  "min_motion": 1.109,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "camera_path": 3
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.29,
+   0
+  ],
+  "2": [
+   0.74,
+   0
+  ],
+  "3": [
+   0.29,
+   1
+  ],
+  "4": [
+   0.28,
+   1
+  ],
+  "5": [
+   0.44,
+   0
+  ],
+  "6": [
+   0.42,
+   5
+  ],
+  "7": [
+   0.43,
+   2
+  ],
+  "8": [
+   0.5,
+   0
+  ],
+  "9": [
+   0.28,
+   7
+  ],
+  "10": [
+   0.38,
+   1
+  ],
+  "11": [
+   0.21,
+   9
+  ],
+  "12": [
+   0.29,
+   9
+  ],
+  "13": [
+   0.22,
+   11
+  ],
+  "14": [
+   0.99,
+   12
+  ],
+  "15": [
+   0.59,
+   1
+  ],
+  "16": [
+   0.1,
+   2
+  ],
+  "17": [
+   0.55,
+   16
+  ],
+  "18": [
+   0.36,
+   2
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 38,
+ "rendered": 0
+}
