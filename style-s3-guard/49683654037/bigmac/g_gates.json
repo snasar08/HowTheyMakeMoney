@@ -1,0 +1,206 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 5,
+   "frame": 265,
+   "detail": "looks like shot 3: same size class, camera angle 25 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 6,
+   "frame": 320,
+   "detail": "looks like shot 5: same size class, camera angle 21 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 11,
+   "frame": 568,
+   "detail": "looks like shot 10: same size class, camera angle 12 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 12,
+   "frame": 617,
+   "detail": "looks like shot 11: same size class, camera angle 16 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 18,
+   "frame": 912,
+   "detail": "looks like shot 16: same size class, camera angle 23 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 19,
+   "frame": 959,
+   "detail": "looks like shot 18: same size class, camera angle 12 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 5,
+   "frame": 265,
+   "detail": "median 24.7% < 30.0%"
+  },
+  {
+   "rule": "hero_small",
+   "shot": 6,
+   "frame": 320,
+   "detail": "median 29.4% < 30.0%"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 265,
+   "detail": "looks like shot 3: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 320,
+   "detail": "looks like shot 1: SSIM 0.58 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 717,
+   "detail": "looks like shot 3: SSIM 0.57 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "camera_path_missing",
+   "shot": null,
+   "frame": null,
+   "detail": "campath.mjs failed (1): :///tmp/campath-oQHpgg/campath.mjs:30010:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.23.5\n"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": 23.6,
+  "hero_pct_median": 37.55,
+  "small_shots": [
+   5,
+   6
+  ],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 6,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 1.143,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "camera_path": 1
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   -0.19,
+   0
+  ],
+  "2": [
+   0.33,
+   0
+  ],
+  "3": [
+   0.25,
+   1
+  ],
+  "4": [
+   0.42,
+   3
+  ],
+  "5": [
+   0.46,
+   3
+  ],
+  "6": [
+   0.58,
+   1
+  ],
+  "7": [
+   0.25,
+   2
+  ],
+  "8": [
+   0.33,
+   2
+  ],
+  "9": [
+   0.21,
+   7
+  ],
+  "10": [
+   0.4,
+   2
+  ],
+  "11": [
+   0.31,
+   1
+  ],
+  "12": [
+   0.44,
+   0
+  ],
+  "13": [
+   0.43,
+   4
+  ],
+  "14": [
+   0.57,
+   3
+  ],
+  "15": [
+   0.29,
+   4
+  ],
+  "16": [
+   0.43,
+   11
+  ],
+  "17": [
+   0.39,
+   12
+  ],
+  "18": [
+   0.41,
+   16
+  ],
+  "19": [
+   0.39,
+   1
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 40,
+ "rendered": 0
+}

@@ -1,0 +1,216 @@
+{
+ "unsolvable": [
+  {
+   "part": 5,
+   "shot": 5,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:factory",
+   "rules": [
+    "hero_small",
+    "similar_shot"
+   ],
+   "tried": 60
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:factory",
+   "rules": [
+    "hero_small",
+    "similar_shot"
+   ],
+   "tried": 50
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "act",
+   "line": 3,
+   "pic": "pile",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 3,
+   "pic": "pile",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 18,
+   "shot": 18,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 19,
+   "shot": 19,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 3.6,
+  "1": 2.4,
+  "2": 0.6,
+  "3": 0.6,
+  "4": 0.0,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:factory",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "line": 4,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 16,
+   "shot": 16,
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 7,
+   "shot": 7,
+   "line": 2,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 1,
+   "pic": "thing:factory",
+   "rules": [
+    "payoff_small"
+   ]
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "line": 3,
+   "pic": "pile",
+   "rules": [
+    "back_view"
+   ]
+  },
+  {
+   "part": 19,
+   "shot": 19,
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "2": [
+   0.28,
+   0
+  ],
+  "3": [
+   0.26,
+   1
+  ],
+  "4": [
+   0.31,
+   3
+  ],
+  "7": [
+   0.27,
+   0
+  ],
+  "8": [
+   0.27,
+   0
+  ],
+  "9": [
+   0.23,
+   8
+  ],
+  "10": [
+   0.26,
+   2
+  ],
+  "13": [
+   0.15,
+   10
+  ],
+  "14": [
+   0.27,
+   13
+  ],
+  "16": [
+   0.23,
+   4
+  ],
+  "17": [
+   0.24,
+   5
+  ]
+ },
+ "repeat_risk": {
+  "4": [
+   0.31,
+   3
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 22,
+ "ok": false
+}
