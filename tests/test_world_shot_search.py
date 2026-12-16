@@ -312,3 +312,51 @@ def test_camera_screen_ignores_a_fail_the_plan_already_had(tmp_path):
     old = [{"rule": "camera_short_shot", "shot": None, "frame": 481, "detail": "x"}]
     rep, _ = _forced_repeat(tmp_path, "s3", lambda props, owners: old)
     assert rep.get("screen_dropped", 0) == 0 and rep["accepted"]
+
+
+def _f(shot, pj, deg=0):
+    return {"rule": "similar_shot", "shot": shot, "frame": 0, "detail": f"camera path: looks like shot {pj}: same size class, camera angle {deg} deg apart (< 25) and neither is an insert"}
+
+
+def test_camera_screen_keeps_a_candidate_that_fixes_some_look_alikes_the_plan_had(tmp_path):
+    """postfix 49847807345 rubiks: the unmoved plan had 3 look-alikes (one a wide the levers cannot move); every candidate that fixed the others was dropped for that one"""
+    import threading
+    base, stats, lock = {}, {}, threading.Lock()
+    had = [_f(2, 0), _f(8, 6), _f(13, 11, 24)]
+    cur = _repeat_props()
+    got = {"v": had}
+    scr = lambda p, o: had if p is cur else got["v"]      # noqa: E731
+    owners = [2, 6, 11]
+    got["v"] = [_f(13, 11, 24)]
+    assert ss.cam_screen(object(), cur, owners, base, stats, lock, scr) is None      # 2 of 3 fixed: render it
+    got["v"] = list(had)
+    assert ss.cam_screen(object(), cur, owners, {}, stats, lock, scr)      # nothing fixed: dropped
+    got["v"] = [*had[:2], _f(5, 3)]
+    assert ss.cam_screen(object(), cur, owners, {}, stats, lock, scr)      # a look-alike the plan did not have: dropped
+    assert ss.cam_screen(object(), cur, owners, {}, stats, lock, lambda p, o: None) is None      # no verdict: nothing dropped
+
+
+def test_camera_screen_turns_itself_off_when_it_drops_nearly_everything():
+    import threading
+    stats, lock, logs = {}, threading.Lock(), []
+    off = [ss.screen_verdict(stats, lock, True, logs.append) for _ in range(ss.SCREEN_PROBE)]
+    assert off[-1] and not off[0] and stats["screen_off"] and logs and "OFF" in logs[0]
+    assert ss.screen_verdict(stats, lock, False, logs.append)      # stays off for the reel
+    stats2 = {}      # a healthy screen (3 of 20 dropped) stays on
+    assert not any(ss.screen_verdict(stats2, lock, i < 3, logs.append) for i in range(40)) and not stats2.get("screen_off")
+    stats3 = {"screen_failed": 0}      # a screen that never gives a verdict (yaw missing) is turned off too
+    res = []
+    for _ in range(6):
+        stats3["screen_failed"] += 1
+        res.append(ss.screen_verdict(stats3, lock, False, logs.append))
+    assert res[-1] and stats3["screen_off"]
+
+
+def test_run_world_stops_screening_after_a_screen_that_drops_everything(tmp_path):
+    n = []
+
+    def drop_all(props, owners):
+        n.append(1)
+        return [_f(owners[0], 0)] if len(n) % 2 == 0 else []      # base clean, candidate always a new look-alike
+    rep, _ = _forced_repeat(tmp_path, "s9", drop_all)
+    assert rep.get("screen_dropped", 0) <= ss.SCREEN_PROBE + 4 or rep.get("screen_off")

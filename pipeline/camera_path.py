@@ -161,6 +161,15 @@ def screen_fails(path: list[dict], shots: list[dict], owners: list[int], wins: l
     return res
 
 
+def yaws_usable(rows: list[dict], shots: list[dict]) -> bool:
+    """Dec 16: the screen's own sanity check. The yaw of the gate frames must be THERE for the world shots and must not be one constant (a campath without yaw / a frozen camera would call every pair a look-alike at 0 deg): False = the screen has no believable data"""
+    ys = [float(r["yaw"]) for r in rows if r.get("yaw") is not None]
+    n_world = sum(1 for s in shots if s.get("world"))
+    if n_world and not ys:
+        return False
+    return not (len(ys) >= 4 and max(ys) - min(ys) < 1e-4)
+
+
 def screen(props: dict, owners: list[int], timeout: int = 600) -> list[dict] | None:
     """judge a candidate plan on the camera path BEFORE any still is rendered: the fails (rule, shot, frame, detail) about the shots in `owners`, [] = nothing seen, None = the screen could not run (the caller renders the candidate as before).
     One node run over only the frames that matter (campath.mjs `a-b,c-d`), the gate's verdict still decides"""
@@ -183,7 +192,7 @@ def screen(props: dict, owners: list[int], timeout: int = 600) -> list[dict] | N
                 return None
 
         g = rows(screen_spec([], gates), "g")      # stage 1: the gate frames alone (~2 s): the look-alike is what the search chases, most candidates end here
-        if g is None:
+        if g is None or not yaws_usable(g, shots):
             return None
         fails = screen_fails(g, shots, owners, [])
         if fails:

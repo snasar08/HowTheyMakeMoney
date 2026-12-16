@@ -922,6 +922,7 @@ const makeCore = (w: WorldFull): Core => {
     if (!startCalc) { const li = lensSwOf(f, best, part, noRef); if (li) from = swungLens(from, look, LENS_SWINGS[li]); }
     return { from, look, part, ph, sw: swStart ?? undefined };
   };
+  const lastCam = new THREE.Vector3();      // Dec 16 (postfix 49847807345 barbie: 'Cannot access lastCam before initialization'): declared BEFORE anything that can call shotAt -> lensSwOf (the scale_order trim below runs shotAt at build time), never after it
   const lensSwOf = (f: number, best: number, part: WPart, noRef: boolean): number | null => {
     const key = `${best}|${part.a}|${JSON.stringify(part.comp ?? null)}|${part.off}|${L[best].ph ?? 0}|${L[best].wk ?? 0}|${L[best].phiL ?? 0}`;
     let r = LENS_SW.get(key); if (r !== undefined) return r;
@@ -988,7 +989,7 @@ const makeCore = (w: WorldFull): Core => {
       if (Math.abs(k - 1) < 0.01) break; q.ref.scale.y *= k;
     }
   });
-  const pos = new THREE.Vector3(), lastCam = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+  const pos = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
   let fitF = 0;
   const tickAt = (f: number, cam: THREE.Vector3) => {
     fitF = f;

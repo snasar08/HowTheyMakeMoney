@@ -223,3 +223,23 @@ class PreRenderScreen(unittest.TestCase):
     def test_the_search_screens_every_candidate_before_it_renders(self):
         src = (ROOT / "pipeline" / "shot_search.py").read_text(encoding="utf-8")
         self.assertLess(src.index("cam_screen(cand, cur"), src.index("return render_cached(cand, fr"))
+
+
+class ScreenRegressionsDec16(unittest.TestCase):
+    """postfix 49847807345: barbie crashed on a temporal-dead-zone (lastCam used by lensSwOf before its const); rubiks / bigmac / maersk: the pre-render screen dropped every candidate"""
+
+    def test_lastcam_is_declared_before_anything_can_call_shotat(self):
+        decl = WP.index("const lastCam = new THREE.Vector3()")
+        self.assertEqual(WP.count("lastCam = new THREE.Vector3()"), 1)
+        for t in ("const lensSwOf = (", "const camAtRaw = ("):
+            if t in WP:
+                self.assertLess(decl, WP.index(t), t)
+        i = WP.index("L.forEach((ln, i) => {\n    const q = stations[i].piece.q")      # the scale_order trim runs shotAt at build time
+        self.assertLess(decl, i)
+
+    def test_yaws_must_exist_and_vary_for_the_screen_to_count(self):
+        shots = [{"world": {"line": 0}}]
+        rows = [{"f": f, "yaw": 0.5 + 0.1 * f} for f in range(6)]
+        self.assertTrue(cp.yaws_usable(rows, shots))
+        self.assertFalse(cp.yaws_usable([{"f": f} for f in range(6)], shots))      # no yaw at all
+        self.assertFalse(cp.yaws_usable([{"f": f, "yaw": 0.0} for f in range(6)], shots))      # one constant
