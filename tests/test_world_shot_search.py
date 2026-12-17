@@ -269,3 +269,15 @@ def test_apply_sets_the_line_act_clock_and_picks_roundtrip_with_it():
     assert ss.picks_to_parts(wp.share(props), pk) and wp.share(ss.apply(props, ss.picks_to_parts(wp.share(props), pk)))["lines"][ln]["ph"] == 1.8
     cam = ss.apply(props, {pi: {"comp": {"bg": "sky", "h": "low", "pos": "C", "size": "far"}, "off": 0.9}})
     assert ss.picks_of(props, cam)[0]["pick"]["comp"]["size"] == "far"
+
+
+def test_acts_of_a_line_stand_a_similar_shot_angle_from_the_two_before():
+    """Dec 16 (postfix 49930781951): demoted wides became acts at off 0.0, 16 deg from the line's +-0.55 acts = similar_shot N vs N-2 in rubiks / bigmac / maersk. act_offs lays any number of acts >= the gate angle from each of the 2 before"""
+    from pipeline import world_format as wf
+    from pipeline.quality_gates import YAW_APART
+    for n in range(1, 8):
+        offs = wf.act_offs(n)
+        assert len(offs) == n
+        for k, o in enumerate(offs):
+            for p in offs[max(0, k - 2):k]:
+                assert abs(o - p) * wf.YAW_PER_OFF["act"] >= YAW_APART * 1.1, (n, offs)

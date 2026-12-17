@@ -760,6 +760,19 @@ MIN_PART = 24      # frames: the shortest cut that has a judged gate frame (qual
 ACT_OFF = [-0.55, 0.55]      # radians (31 deg) either side of the line's own camera azimuth: two act shots of a line are always >= 25 deg apart
 OFF = {"wide": 0.12, "insert": 0.8}
 ACT_OFF_NEXT = 0.9      # Dec 13: an act straight after another act of its line (KIND_CYCLE_BIG) swings 0.9 rad (the act camera = his facing + off * 0.5 and the facing differs: +-0.55 measured 22-23 deg apart, the gate's limit is 25)
+ACT_CYCLE = [1.0, 0.0, -1.0]      # Dec 16: the offsets of the acts of ONE line once a wide was demoted to an act: any 3 acts in a row stand >= 1.0 rad of off = 0.5 rad (29 deg) of camera yaw apart (the gate compares a shot with the previous 2)
+
+
+def act_offs(n: int) -> list:
+    """Dec 16 (postfix 49930781951: rubiks 14/12 + 15/13, bigmac 17/15 + 18/16, maersk 2/0 + 15/13 similar_shot = shot N like N-2 in a line of 3-4 ACTS; demote_part gave the demoted wide off 0.0, which is only 16 deg (0.5 x 0.55) from the line's +-0.55 acts and 0 never got the wider-swing candidates):
+    the camera offsets of the n acts of a line, in order: 1 act the usual first side, 2 acts +-0.55 (31 deg), 3 or more cycle ACT_CYCLE so every act is >= 29 deg from the 2 before it"""
+    if n <= 1:
+        return [ACT_OFF[0]][:n]
+    if n == 2:
+        return list(ACT_OFF)
+    return [ACT_CYCLE[k % 3] for k in range(n)]
+
+
 YAW_PER_OFF = {"act": 0.5, "wide": 1.0, "insert": 1.0}      # camera yaw (rad) per rad of `off`, by kind
 
 

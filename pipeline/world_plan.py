@@ -312,10 +312,13 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         side = [qj.get("side", 1) for qj in parts if qj["line"] == q["line"] and qj["kind"] == "act"]
         q["kind"], q["off"], q["side"] = "act", 0.0, (-side[0] if side else 1) or 1
         shots[si]["world"]["kind"] = "act"
-        off0[pi] = 0.0
-        for k in [k for k in M if k[0] == pi]:
-            del M[k]
-        bad.difference_update({b for b in bad if b[0] == pi})
+        acts = [pj for pj, qj in enumerate(parts) if qj["line"] == q["line"] and qj["kind"] == "act"]      # Dec 16: re-lay ALL the line's acts (the demoted one included) so no act stands within 29 deg of the 2 before it; off 0.0 was 16 deg from the +-0.55 acts
+        for pj, o in zip(acts, wf.act_offs(len(acts))):
+            if pj == pi or parts[pj].get("off") != o:
+                parts[pj]["off"], off0[pj] = o, o
+                for k in [k for k in M if k[0] == pj]:
+                    del M[k]
+                bad.difference_update({b for b in bad if b[0] == pj})
         report.setdefault("demoted", []).append({"part": pi, "shot": si, "line": q["line"], "pic": pic, "rules": rules, **({"late": True} if late else {})})
         log(f"[world_plan] shot {si} (line {q['line']}, {pic}): " + ("the plan ran out before a camera framed the wide" if late else "no camera frames the wide") + f" ({','.join(rules)}): it becomes an act shot")
 
