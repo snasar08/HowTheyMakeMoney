@@ -1,0 +1,100 @@
+[
+ {
+  "part": 4,
+  "line": 1,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "high",
+    "pos": "L",
+    "size": "near"
+   },
+   "off": 0.9
+  }
+ },
+ {
+  "part": 10,
+  "line": 3,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "high",
+    "pos": "C",
+    "size": "far"
+   },
+   "off": -1.1
+  }
+ },
+ {
+  "part": 11,
+  "line": 3,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "mountain",
+    "h": "low",
+    "pos": "R",
+    "size": "near"
+   },
+   "off": 1.2
+  }
+ },
+ {
+  "part": 14,
+  "line": 4,
+  "nth": 2,
+  "kind": "insert",
+  "pick": {
+   "off": 0.4
+  }
+ },
+ {
+  "part": 16,
+  "line": 5,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "high",
+    "pos": "R",
+    "size": "far"
+   },
+   "off": -0.55
+  }
+ },
+ {
+  "part": 17,
+  "line": 5,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "high",
+    "pos": "L",
+    "size": "near"
+   }
+  }
+ },
+ {
+  "part": 18,
+  "line": 5,
+  "nth": 3,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "mountain",
+    "h": "high",
+    "pos": "C",
+    "size": "mid"
+   },
+   "off": 1.2
+  }
+ }
+]
