@@ -28,7 +28,7 @@ def test_rotation_turns_position_and_facing_together():
 
 def test_only_work_scenes_with_three_acts_rotate_and_the_named_thing_stays():
     assert "acts.length < 3 || !objs.length) continue;" in SRC
-    assert "(pc.tools ?? []).filter((o) => o.parent === pc.g)" in SRC
+    assert "pc.g.children.filter((o) => !pc.main.includes(o))" in SRC and "(pc.tools ?? [])" in SRC
     assert "pc.heroAt = (t, tl, phi, ho, tr) =>" in SRC and "face: h.face + R" in SRC
 
 
@@ -39,3 +39,18 @@ def test_camera_planning_sees_the_side_of_the_part_it_shoots():
     assert "ln.ho ?? 6, tl); lat +=" in SRC
     # the render loop turns the tools before it poses the hero
     assert "(setRig(i, rotAt[i](tl)), s.piece.heroAt)(" in SRC
+
+
+def test_scenery_turns_with_him_and_the_fit_samples_keep_one_side():
+    """Dec 17 pf6 round 2: spam 14 (the parked truck stayed while he and the lens turned: 100% covered by a BoxGeometry) and billy 13 (the fit's last sample sat on the NEXT act's frame, whose side is 200 deg away:
+    the union of his path was twice as wide, hero_off_frame / face_cut / head_edge)."""
+    # scenery (not the named thing) is part of the rig
+    assert "...pc.g.children.filter((o) => !pc.main.includes(o))" in SRC
+    # the HQ building and the pad's decor turn too (spam 14: the lens, turned -100 deg, stood inside the HQ building left at its place)
+    assert "deco: [hq]" in SRC and ".concat(stations[li].deco ?? [])" in SRC
+    # every hero sample over a part's window (its end is the next part's first frame, another side) passes tm, the middle of the shot, as the side-selecting time
+    lo, hi = SRC.index("const shotAt0 = "), SRC.index("const shotAt = (f: number")
+    body = SRC[lo:hi]
+    plain = "stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6)"
+    assert body.count(plain) <= 3      # only the samples of OTHER parts (their own frames) and the lean smoothing (which passes tl) may stay plain
+    assert body.count(plain[:-1] + ", tm)") >= 6
