@@ -1,0 +1,39 @@
+{
+ "slug": "280-world-rubiks-cubes",
+ "props_sha256": "0f9f779fe6bba0c8dd3a52de4daa84a30c2b3841fdc1468b930ad23cabbf8282",
+ "shots": 18,
+ "total": 877,
+ "timing": [
+  [
+   0,
+   0,
+   179
+  ],
+  [
+   1,
+   179,
+   83
+  ],
+  [
+   2,
+   262,
+   162
+  ],
+  [
+   3,
+   424,
+   104
+  ],
+  [
+   4,
+   528,
+   183
+  ],
+  [
+   5,
+   711,
+   166
+  ]
+ ],
+ "script_sha256": "df44b10cae597e491b949ace160afa1e889e8331e5b1c3bb06212ca0ec688170"
+}
