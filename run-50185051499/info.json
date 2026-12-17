@@ -1,0 +1,41 @@
+{
+ "seconds": 46.6,
+ "timed_words": true,
+ "images_ok": [],
+ "blank_frames": [],
+ "longest_breath": 5.04,
+ "clipped_pct": 0.0,
+ "syllables_per_s": [
+  4.15,
+  4.46,
+  5.09,
+  3.93,
+  4.54,
+  4.46,
+  3.96,
+  4.56,
+  6.03
+ ],
+ "pitch_spread_st": [
+  4.11,
+  4.87,
+  3.9,
+  5.13,
+  4.37,
+  5.27,
+  5.86,
+  4.38,
+  3.85
+ ],
+ "clarity": 1.0,
+ "unclear_words": [
+  "Santa"
+ ],
+ "heard": "Every hour, one building in Kentucky can sort 416 ,000 packages. It's UPS, and it started in a Seattle basement in 1907 with a $100 loan. 19 -year -old Jim Casey sent messengers across town on bicycles. Today, UPS charges every box by its size, its weight, and its speed. The fastest boxes fly to Louisville, ride about 155 miles of belts, and take off again before sunrise. unrise. And in December, home deliveries get a holiday fee of up to $2 .05 a box. Santa works for free. UPS does not. With over 23 million packages a day, UPS made $88 .7 billion in 2025. So every knock on your door is a tiny piece of that pile.",
+ "audio_issues": [
+  "scene 4: 'its' at 19.5s is only 40ms \u2014 may be garbled",
+  "scene 7: 'UPS' at 34.9s is only 0ms \u2014 may be garbled",
+  "scene 8: 'With' at 36.2s is only 0ms \u2014 may be garbled",
+  "'Santa' at 33.7s heard but unclear (low confidence)"
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "id": "300-coded-ups",
+ "frames": 1398,
+ "seconds": 46.6,
+ "clarity": 1.0,
+ "audio_issues": [
+  "scene 4: 'its' at 19.5s is only 40ms \u2014 may be garbled",
+  "scene 7: 'UPS' at 34.9s is only 0ms \u2014 may be garbled",
+  "scene 8: 'With' at 36.2s is only 0ms \u2014 may be garbled",
+  "'Santa' at 33.7s heard but unclear (low confidence)"
+ ],
+ "eyes": {
+  "score": 9,
+  "problems": [
+   "The caption 'SANTA WORKS FOR FREE' is partially obscured by the character's head in some frames.",
+   "The caption 'FREE UPS DOES' is grammatically confusing and does not match the narration flow perfectly."
+  ],
+  "best_fix": "Adjust the caption placement or timing during the 'Santa works for free' segment to ensure it is fully readable and clearly separated from the character's head.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [
+  "shot 12 @1002: jump inside shot (11) - something teleports?"
+ ],
+ "blockers": [
+  "stills gate hero_idle: 1 fail(s)",
+  "stills gate repeated_shot: 1 fail(s)"
+ ],
+ "posted": false,
+ "at": "2026-12-17T23:49:18.797250+00:00"
+}
