@@ -1,0 +1,61 @@
+[
+ {
+  "part": 9,
+  "line": 3,
+  "nth": 0,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "mountain",
+    "h": "high",
+    "pos": "C",
+    "size": "far"
+   },
+   "off": -1.2
+  }
+ },
+ {
+  "part": 10,
+  "line": 3,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "high",
+    "pos": "L",
+    "size": "far"
+   },
+   "off": 0.55
+  }
+ },
+ {
+  "part": 12,
+  "line": 4,
+  "nth": 0,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "eye",
+    "pos": "L",
+    "size": "mid"
+   }
+  }
+ },
+ {
+  "part": 15,
+  "line": 4,
+  "nth": 3,
+  "kind": "wide",
+  "pick": {
+   "comp": {
+    "bg": "sky",
+    "h": "low",
+    "pos": "R",
+    "size": "near"
+   },
+   "off": 0.0
+  }
+ }
+]
