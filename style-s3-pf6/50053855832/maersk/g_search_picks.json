@@ -1,0 +1,26 @@
+[
+ {
+  "part": 2,
+  "line": 0,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "tower",
+    "h": "high",
+    "pos": "C",
+    "size": "near"
+   },
+   "off": -1.2
+  }
+ },
+ {
+  "part": 7,
+  "line": 2,
+  "nth": 2,
+  "kind": "insert",
+  "pick": {
+   "off": -1.2
+  }
+ }
+]
