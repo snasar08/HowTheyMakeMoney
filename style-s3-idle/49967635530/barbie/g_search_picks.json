@@ -1,0 +1,16 @@
+[
+ {
+  "part": 15,
+  "line": 5,
+  "nth": 0,
+  "kind": "wide",
+  "pick": {
+   "comp": {
+    "bg": "mountain",
+    "h": "high",
+    "pos": "C",
+    "size": "near"
+   }
+  }
+ }
+]
