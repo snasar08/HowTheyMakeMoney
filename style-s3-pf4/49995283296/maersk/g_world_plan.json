@@ -1,0 +1,245 @@
+{
+ "unsolvable": [
+  {
+   "part": 16,
+   "shot": 16,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "back_view",
+    "similar_shot"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 3,
+   "shot": 3,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:yacht",
+   "rules": [
+    "occlusion"
+   ],
+   "tried": "all"
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": "all"
+  }
+ ],
+ "phase": {
+  "0": 0.0,
+  "1": 0.0,
+  "2": 0.0,
+  "3": 0.0,
+  "4": 0.0,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "thing:factory",
+   "rules": [
+    "body_covered",
+    "face_covered",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:yacht",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "line": 3,
+   "pic": "thing:truck",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "back_view",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 16,
+   "shot": 16,
+   "line": 5,
+   "pic": "thing:phone",
+   "rules": [
+    "payoff_small"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 141
+  },
+  {
+   "rule": "back_view",
+   "shot": 16,
+   "frame": 789
+  },
+  {
+   "rule": "back_view",
+   "shot": 16,
+   "frame": 789
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 15,
+   "frame": 742
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 16,
+   "frame": 789
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.27,
+   0
+  ],
+  "2": [
+   0.31,
+   1
+  ],
+  "3": [
+   0.36,
+   0
+  ],
+  "4": [
+   0.24,
+   2
+  ],
+  "5": [
+   0.35,
+   4
+  ],
+  "6": [
+   0.28,
+   2
+  ],
+  "7": [
+   0.26,
+   2
+  ],
+  "8": [
+   0.26,
+   5
+  ],
+  "9": [
+   0.28,
+   8
+  ],
+  "10": [
+   0.01,
+   7
+  ],
+  "11": [
+   0.32,
+   10
+  ],
+  "12": [
+   0.32,
+   10
+  ],
+  "13": [
+   0.2,
+   0
+  ],
+  "14": [
+   0.26,
+   0
+  ],
+  "15": [
+   0.32,
+   2
+  ]
+ },
+ "repeat_risk": {
+  "2": [
+   0.31,
+   1
+  ],
+  "3": [
+   0.36,
+   0
+  ],
+  "5": [
+   0.35,
+   4
+  ],
+  "11": [
+   0.32,
+   10
+  ],
+  "12": [
+   0.32,
+   10
+  ],
+  "15": [
+   0.32,
+   2
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 37,
+ "ok": false
+}
