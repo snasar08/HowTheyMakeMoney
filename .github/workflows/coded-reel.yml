@@ -1,0 +1,204 @@
+name: "Coded reel pilot (one hand-coded Short, rendered, gated, posted only when every gate passes)"
+
+# Dec 17 pilot. Runs ONLY on a push to a claude/coded-reel-* branch (no schedule, never on main). ci/coded_reel.json picks the script id,
+# the Remotion composition and whether a clean reel is posted ("post": true). Voice = the channel voice path (pipeline/voice_prepass.py:
+# Gemini Puck, its usual fallbacks); captions are drawn by the composition from the voice's word timings; music = pipeline/music.py bed.
+# Gates (all blocking): ci/coded_gate.py (the shared render probe + quality_gates.full_verdict + like_other_short vs the look ledger),
+# run.gate (clarity / breath / clipping / timed captions), run.guards (guard_frames on the mp4), eyes.py. A post is PUBLIC at once (no publishAt).
+on:
+  push:
+    branches: ["claude/coded-reel-*"]
+    paths: ["ci/coded_reel.json", "toon/src/videos/coded/**", "pipeline/coded_reel.py", "ci/coded_gate.py", ".github/workflows/coded-reel.yml", "content/scripts/300-*.json"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coded-reel-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  SHARDS: "8"
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      id: ${{ steps.cfg.outputs.id }}
+      comp: ${{ steps.cfg.outputs.comp }}
+    env:
+      HTMM_CACHE: ${{ github.workspace }}/.cache
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          echo "id=$(python3 -c "import json;print(json.load(open('ci/coded_reel.json'))['id'])")" >> "$GITHUB_OUTPUT"
+          echo "comp=$(python3 -c "import json;print(json.load(open('ci/coded_reel.json'))['comp'])")" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # the same read is reused by every later run of this script (no second Gemini request for the same text)
+      - uses: actions/cache@v4
+        with:
+          path: .cache/voice
+          key: coded-voice-${{ steps.cfg.outputs.id }}-${{ hashFiles('pipeline/voice_prepass.py', 'pipeline/voice_check.py', 'pipeline/tts.py', 'pipeline/gemini_tts.py', format('content/scripts/{0}-*.json', steps.cfg.outputs.id)) }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/whisper
+          key: whisper-models-v1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: |
+          pip install -q -r requirements.txt
+          pip install -q -U edge-tts
+      - name: Voice (channel voice, Gemini Puck; the pipeline's own fallbacks)
+        run: python -m pipeline.voice_prepass ${{ steps.cfg.outputs.id }}
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVEN_VOICE_ID: ${{ vars.ELEVEN_VOICE_ID || 'pNInz6obpgDQGcFmaJgB' }}
+      - name: Timing props + music mix + audio / clarity checks
+        run: |
+          mkdir -p reel
+          python -m pipeline.coded_reel props --id ${{ steps.cfg.outputs.id }} --out reel/props.json
+          python -m pipeline.coded_reel audio --id ${{ steps.cfg.outputs.id }} --props reel/props.json --out reel/mix.wav --info reel/info.json
+          cp .cache/voice/report-*.md reel/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-audio
+          path: reel/
+          retention-days: 5
+
+  render:
+    needs: voice
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: |
+            toon/node_modules
+            ~/.npm
+          key: toon-npm-${{ hashFiles('toon/package.json', 'toon/package-lock.json') }}
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 libglx-mesa0 mesa-vulkan-drivers xvfb fonts-liberation || true
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+      - working-directory: toon
+        run: |
+          [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
+          npx remotion browser ensure 2>&1 | tail -1
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel-audio
+          path: reel
+      - working-directory: toon
+        run: |
+          xvfb-run -a -s "-screen 0 1280x1024x24" node scripts/coded_render.mjs ${{ needs.voice.outputs.comp }} ../reel/props.json ../parts/part_${{ matrix.shard }}.mp4 ${{ matrix.shard }} $SHARDS 2>&1 | grep -v "THREE.Clock\|GL Driver"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.shard }}
+          path: parts/
+          retention-days: 3
+
+  stills-gate:
+    needs: voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: |
+            toon/node_modules
+            ~/.npm
+          key: toon-npm-${{ hashFiles('toon/package.json', 'toon/package-lock.json') }}
+      - run: pip install -q pillow numpy
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 libglx-mesa0 mesa-vulkan-drivers xvfb fonts-liberation || true
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+      - working-directory: toon
+        run: |
+          [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
+          npx remotion browser ensure 2>&1 | tail -1
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel-audio
+          path: reel
+      - name: Stills gate (render probe + pixel gates + like_other_short)
+        run: |
+          python3 - <<'PY'
+          import json
+          p = json.load(open("reel/props.json"))
+          p["plan"] = {"scenes": [{"set": s} for s in ["worldport", "basement1907", "seattle1907", "upsstore", "apron", "december", "northpole", "rooftop", "frontdoor"]]}
+          json.dump(p, open("reel/props_gate.json", "w"))
+          PY
+          xvfb-run -a -s "-screen 0 1280x1024x24" python ci/coded_gate.py ${{ needs.voice.outputs.comp }} reel/props_gate.json gate_out/g_ ${{ needs.voice.outputs.id }}-coded 2>&1 | grep -v "THREE.Clock\|GL Driver\|emory\|docker" | tail -80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stills-gate
+          path: gate_out/
+          retention-days: 5
+
+  make:
+    needs: [voice, render, stills-gate]
+    if: ${{ always() && needs.voice.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HTMM_CACHE: ${{ github.workspace }}/.cache
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # eyes.py
+      YTC_CLIENT_ID: ${{ secrets.YTC_CLIENT_ID }}
+      YTC_CLIENT_SECRET: ${{ secrets.YTC_CLIENT_SECRET }}
+      YTC_REFRESH_TOKEN: ${{ secrets.YTC_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel-audio
+          path: reel
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: stills-gate
+          path: gate_out
+      - name: Make, gate, post (only when every gate passes and ci/coded_reel.json says post)
+        run: |
+          POST=$(python3 -c "import json;print('--post' if json.load(open('ci/coded_reel.json')).get('post') else '')")
+          python -m pipeline.coded_reel make --id ${{ needs.voice.outputs.id }} --parts parts --audio reel/mix.wav --info reel/info.json --props reel/props.json --gates gate_out/g_gates.json --out-dir out $POST
+          cp gate_out/g_sheet.jpg gate_out/g_gates.json out/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reel-final
+          path: out/
+          retention-days: 7

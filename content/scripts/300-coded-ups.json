@@ -1,0 +1,85 @@
+{
+  "format": "story",
+  "visual_style": "coded",
+  "look": "coded",
+  "status": "draft",
+  "id": "300",
+  "slug": "coded-ups",
+  "company": "UPS",
+  "title": "How UPS Makes Money (416,000 Packages an Hour)",
+  "description": "How UPS makes money: it charges for every box by size, weight and speed, adds a holiday fee in December, and moves over 23 million packages a day.\n\nFacts: UPS Worldport in Louisville, Kentucky is rated to sort 416,000 packages and documents per hour (UPS air operations fact sheet). UPS was founded in Seattle on August 28, 1907 by 19-year-old Jim Casey and Claude Ryan with a $100 loan, as a bicycle messenger service. Worldport has about 155 miles of conveyor belts; its last planes leave around 5 a.m. UPS's 2025 holiday demand surcharge on residential ground and air packages was $0.40 to $2.05 per package. In 2025 UPS reported $88.7 billion in revenue and an average of 23.5 million pieces a day.\n\n#shorts #ups #howtheymakemoney",
+  "tags": [
+    "ups",
+    "shipping",
+    "packages",
+    "how they make money",
+    "business",
+    "shorts"
+  ],
+  "loop": "",
+  "cta": "",
+  "sources": [
+    {
+      "title": "UPS Air Operations Facts (Worldport 416,000 packages per hour)",
+      "url": "https://about.ups.com/content/dam/upsstories/assets/fact-sheets/airlines-fact-sheets/Air-Operations-Facts-03312026.pdf"
+    },
+    {
+      "title": "UPS Releases 4Q 2025 Earnings ($88.7 billion revenue)",
+      "url": "https://about.ups.com/ae/en/newsroom/press-releases/financials/ups-releases-4q-2025-earnings-and-provides-2026-guidance.html"
+    },
+    {
+      "title": "UPS 2025 financial statements exhibit (23,522 thousand average daily pieces)",
+      "url": "https://investors.ups.com/sec-filings/all-sec-filings/content/0001628280-26-003510/exhibit992-financialstatem.htm"
+    },
+    {
+      "title": "HistoryLink: United Parcel Service founded in Seattle, 1907 (19-year-old Jim Casey, $100)",
+      "url": "https://www.historylink.org/file/1679"
+    },
+    {
+      "title": "Marketplace: Inside Worldport, UPS overnight hub (belts, planes before dawn)",
+      "url": "https://www.marketplace.org/story/2024/07/16/inside-worldport-ups-overnight-shipping-hub-air-freight-logistics"
+    },
+    {
+      "title": "Supply Chain Dive: UPS 2025 peak season demand surcharge ($0.40 to $2.05)",
+      "url": "https://www.supplychaindive.com/news/ups-2025-peak-season-fee-cost-amount/758955/"
+    }
+  ],
+  "scenes": [
+    {
+      "narration": "Every hour, one building in Kentucky can sort 416,000 packages.",
+      "label": "416,000"
+    },
+    {
+      "narration": "It's UPS, and it started in a Seattle basement in 1907 with a 100 dollar loan.",
+      "label": "1907"
+    },
+    {
+      "narration": "Nineteen-year-old Jim Casey sent messengers across town on bicycles.",
+      "label": "AGE 19"
+    },
+    {
+      "narration": "Today UPS charges every box by its size, its weight and its speed.",
+      "label": "PER BOX"
+    },
+    {
+      "narration": "The fastest boxes fly to Louisville, ride about 155 miles of belts, and take off again before sunrise.",
+      "label": "155 MI"
+    },
+    {
+      "narration": "And in December, home deliveries get a holiday fee of up to two dollars and five cents a box.",
+      "label": "+$2.05"
+    },
+    {
+      "narration": "Santa works for free. UPS does not.",
+      "label": "$0"
+    },
+    {
+      "narration": "With over 23 million packages a day, UPS made 88.7 billion dollars in 2025.",
+      "label": "$88.7B"
+    },
+    {
+      "narration": "So every knock on your door is a tiny piece of that pile.",
+      "label": "KNOCK!"
+    }
+  ]
+}
