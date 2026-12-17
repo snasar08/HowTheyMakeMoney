@@ -1,6 +1,6 @@
-# Retention, 2026-12-16 20:15 UTC
+# Retention, 2026-12-17 17:12 UTC
 
-**Stayed (did not swipe away): median 47.2% over 23 Shorts, goal 70%+** (best 100.0%, worst 0.0%). Biggest drop in the last 20% of the Short: 6 of 15. Shares: 0 in total.
+**Stayed (did not swipe away): median 47.2% over 22 Shorts, goal 70%+** (best 100.0%, worst 0.0%). Biggest drop in the last 20% of the Short: 5 of 14. Shares: 0 in total.
 
 **Story-first (`story_rules: dec10`) stayed: median 12.5% over 4 Shorts vs the 58% baseline (-45.5 pts), goal 70%+.**
 
@@ -9,7 +9,6 @@ Shorts from the last 14 days, most viewed first. 'Still watching' is the share o
 | Title | Views | Stayed | Shares | Avg watched | Start | 25% | 50% | 75% | End | Biggest drop |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Spotify Hands Almost 70% of Your Bill Away | 1227 | 55.8% | 0 | 69.9% (27 s) | 138% | 87% | 67% | 57% | 43% | -15 pts at 5.8 s (15%) |
-| A $70 Game Hands $21 to the Store | 1167 | 58.4% | 0 | 68.0% (27 s) | 122% | 82% | 68% | 58% | 26% | -22 pts at 36.1 s (91%) |
 | His Parents Put $245,573 Into Amazon | 1159 | 55.6% | 0 | 88.9% (24 s) | 141% | 109% | 90% | 74% | 47% | -9 pts at 24.6 s (91%) |
 | LEGO Makes 36 Billion Bricks. You Get 4.5 | 1120 | 49.0% | 0 | 83.5% (20 s) | 150% | 107% | 80% | 67% | 49% | -15 pts at 4.6 s (19%) |
 | Switch 2 Sold 26.35 Million. Can It Catch 157? | 1035 | 47.2% | 0 | 68.6% (25 s) | 134% | 94% | 69% | 50% | 22% | -18 pts at 34.3 s (94%) |

@@ -1,4 +1,4 @@
-# Insights (2026-12-16)
+# Insights (2026-12-17)
 
 Shorts with stats: **124**. A comparison needs at least 10 Shorts per group before it counts as a finding; anything smaller is an early signal only.
 
@@ -16,7 +16,7 @@ Shorts with stats: **124**. A comparison needs at least 10 Shorts per group befo
 | group | Shorts | median views 48 h | median 7 d | like rate | comment rate | |
 |---|---|---|---|---|---|---|
 | pov | 5 | 1151 | 1162.0 | 2.0% | 0.26% | early signal |
-| whatif | 11 | 1026 | 1057.5 | 0.9% | 0.09% | finding |
+| whatif | 11 | 1026 | 1019 | 0.9% | 0.09% | finding |
 | famous | 46 | 1021.0 | 1031.5 | 0.8% | 0.09% | finding |
 | story | 14 | 485.5 | 1008.0 | 0.8% | 0.25% | finding |
 | careers | 16 | 28.5 | 33.0 | 0.0% | 0.00% | finding |
@@ -26,7 +26,7 @@ Shorts with stats: **124**. A comparison needs at least 10 Shorts per group befo
 
 | group | Shorts | median views 48 h | median 7 d | like rate | comment rate | |
 |---|---|---|---|---|---|---|
-| lowpoly | 76 | 1015.0 | 1031.5 | 0.8% | 0.09% | finding |
+| lowpoly | 76 | 1015.0 | 1030 | 0.8% | 0.09% | finding |
 | editorial | 5 | 110 | 109 | 0.8% | 0.00% | early signal |
 | charts3d | 43 | 26 | 26 | 0.0% | 0.00% | finding |
 
@@ -34,7 +34,7 @@ Shorts with stats: **124**. A comparison needs at least 10 Shorts per group befo
 
 | group | Shorts | median views 48 h | median 7 d | like rate | comment rate | |
 |---|---|---|---|---|---|---|
-| number | 52 | 1004.5 | 1012 | 0.8% | 0.09% | finding |
+| number | 52 | 1004.5 | 1012.0 | 0.8% | 0.09% | finding |
 | surprise | 37 | 999 | 1018 | 0.8% | 0.00% | finding |
 | question | 24 | 13.0 | 15 | 0.0% | 0.00% | finding |
 | challenge | 5 | 13 | 14 | 0.0% | 0.00% | early signal |
@@ -46,14 +46,14 @@ Shorts with stats: **124**. A comparison needs at least 10 Shorts per group befo
 |---|---|---|---|---|---|---|
 | number | 65 | 1009 | 1017 | 0.8% | 0.09% | finding |
 | whatif | 10 | 1005.5 | 1008.5 | 0.7% | 0.00% | finding |
-| statement | 24 | 57.5 | 212.5 | 0.0% | 0.04% | finding |
+| statement | 24 | 57.5 | 210 | 0.0% | 0.04% | finding |
 | question | 25 | 18 | 18 | 0.0% | 0.00% | finding |
 
 ## Length
 
 | group | Shorts | median views 48 h | median 7 d | like rate | comment rate | |
 |---|---|---|---|---|---|---|
-| <30 | 80 | 991.5 | 1004 | 0.7% | 0.00% | finding |
+| <30 | 80 | 991.5 | 1002.0 | 0.7% | 0.00% | finding |
 | 38+ | 15 | 479 | 690.0 | 0.9% | 0.09% | finding |
 | 30-38 | 28 | 36.5 | 65.5 | 0.0% | 0.00% | finding |
 | ? | 1 | 6 | 8 | 11.1% | 11.11% | early signal |
@@ -63,7 +63,7 @@ Shorts with stats: **124**. A comparison needs at least 10 Shorts per group befo
 | group | Shorts | median views 48 h | median 7 d | like rate | comment rate | |
 |---|---|---|---|---|---|---|
 | bold_bright | 70 | 991.5 | 1001.5 | 0.8% | 0.00% | finding |
-| dark_neon | 32 | 62.5 | 168.5 | 0.1% | 0.00% | finding |
+| dark_neon | 32 | 62.5 | 77 | 0.1% | 0.00% | finding |
 | clean_navy | 22 | 50.0 | 125.5 | 0.0% | 0.00% | finding |
 
 ## Post time
@@ -84,7 +84,7 @@ Shorts with stats: **124**. A comparison needs at least 10 Shorts per group befo
 | 20:00 | 11 | 941 | 943 | 0.8% | 0.00% | finding |
 | 20:30 | 2 | 773.0 | 774.0 | 2.1% | 0.15% | early signal |
 | 12:30 | 4 | 623.0 | 994 | 0.8% | 0.62% | early signal |
-| 20:45 | 2 | 593.5 | 1118 | 0.4% | 0.76% | early signal |
+| 20:45 | 2 | 593.5 | 594.0 | 0.4% | 0.76% | early signal |
 | 12:45 | 3 | 492 | 751.0 | 0.8% | 0.20% | early signal |
 | 18:00 | 23 | 72 | 77 | 0.2% | 0.00% | finding |
 | 12:00 | 26 | 26.5 | 38 | 0.0% | 0.00% | finding |
@@ -98,7 +98,7 @@ Shorts with stats: **124**. A comparison needs at least 10 Shorts per group befo
 
 | group | Shorts | median views 48 h | median 7 d | like rate | comment rate | |
 |---|---|---|---|---|---|---|
-| old | 120 | 595.5 | 799.0 | 0.7% | 0.00% | finding |
+| old | 120 | 595.5 | 780 | 0.7% | 0.00% | finding |
 | dec10 | 4 | 2.5 | – | 0.0% | 57.14% | early signal |
 
 ## What the writer should do

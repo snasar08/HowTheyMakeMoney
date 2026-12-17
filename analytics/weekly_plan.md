@@ -1,4 +1,4 @@
-# This week's mix (2026-12-16)
+# This week's mix (2026-12-17)
 
 Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.json (Shorts posted in the last 21 days, at least 48 h old). Saturday parts follow the **counts per part** below instead of a fixed mix.
 
@@ -8,10 +8,10 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 |---|---|---|---|---|
 | famous-athlete | 7 | 999 | 72% |  |
 | famous-other | 6 | 1018.0 | 68% |  |
-| story-plan | 12 | 744.0 | 66% |  |
+| story-plan | 11 | 996 | 66% |  |
 | story-history | 2 | 133.0 | 81% | EXPERIMENT |
 | whatif | 6 | 1100.5 | 74% | FOCUS |
-| pov | 5 | 1151 | 68% |  |
+| pov | 5 | 1151 | 35% |  |
 | how | 0 | – | – | paused |
 | careers | 0 | – | – | paused |
 
@@ -19,7 +19,7 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 
 - 1216 views, pov, 3d look, 70% watched: **Spotify Hands Almost 70% of Your Bill Away** — "Spotify hands almost 70 cents of every dollar away. Who gets it?"
 - 1191 views, famous-athlete, 3d look: **Aaron Judge Turned Down $213.5 Million** — "Aaron Judge turned down 213.5 million dollars. Then he bet on one season."
-- 1165 views, pov, 3d look, 68% watched: **A $70 Game Hands $21 to the Store** — "A 70 dollar game gives the store 21 dollars. But the studio that built it never sees those"
+- 1165 views, pov, 3d look: **A $70 Game Hands $21 to the Store** — "A 70 dollar game gives the store 21 dollars. But the studio that built it never sees those"
 - 1164 views, famous-athlete, 3d look: **From Zero Scholarship Offers to $330 Million** — "Josh Allen got zero college scholarship offers. Now the Bills pay him 330 million dollars."
 - 1152 views, famous-other, 3d look, 89% watched: **His Parents Put $245,573 Into Amazon** — "Jeff Bezos's parents put 245,573 dollars into Amazon."
 
@@ -31,7 +31,7 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 - 1 views, pov: Your 1 Coin Joins 1.5 Million Euros a Year — "Tourists toss 1.5 million euros into one fountain. But you only throw one coin."
 - 1 views, famous-other: From Bagging Groceries to $232.5 Million — "A former grocery bagger's tour made 232.5 million dollars."
 
-Look: old 0 Shorts (median None), 3D 38 Shorts (median 1011.0).
+Look: old 0 Shorts (median None), 3D 37 Shorts (median 1012).
 
 Length test: short 8 Shorts (median 626.0 views, 81% watched), long 2 Shorts (median 241.5 views, 70% watched) — too few yet to call.
 
