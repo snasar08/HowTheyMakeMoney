@@ -259,3 +259,13 @@ def test_world_camera_keeps_hero_below_caption_and_clear_of_rig_boxes():
     assert len(re.findall(r"cost\(", src)) >= 2
     # the gate rule the camera mirrors
     assert "OCCLUDER_AREA = 0.08" in (pathlib.Path(__file__).resolve().parent.parent / "pipeline/quality_gates.py").read_text(encoding="utf-8")
+
+
+def test_dec17_an_act_is_placed_where_the_next_two_acts_of_its_line_can_still_clear_it():
+    """gates 49950618768 / 49968058012: 13 of the 17 similar_shot fails were the 3rd / 4th act of a line whose wides were demoted to acts (N vs N-2): act B took the cheapest spot 35 deg from A and the third act's +-34 deg front window then held no angle >= 25 deg from both.
+    worldpic.ts: an act (the first one too) looks ahead at the next 2 acts of its line (their own front windows) and moves only when its spot dooms a later act, to the nearest azimuth that keeps the chain of acts >= 28.6 deg (or within 0.9 deg of the widest it can)."""
+    src = (_ROOT / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
+    assert "const nxs = PARTS.filter((q) => q.line === best && q.kind === \"act\" && q.a > part.a).slice(0, 2)" in src
+    assert "const chainVal = (prev: number[], k: number): number" in src and "const score = (q: number) => Math.min(gap(q), chainVal([...pyaw, yawOf(q)], 0))" in src and "nxs.length && score(ph) < SAFE" in src
+    assert "target = Math.min(SAFE, Math.max(...sc) - 0.015)" in src
+    assert "nxCache" in src and ".map((q) => q.a + JSON.stringify(q.comp) + q.off)" in src      # the earlier acts' cached yaw now depends on the later acts too

@@ -688,7 +688,7 @@ const makeCore = (w: WorldFull): Core => {
   /** Dec 11 back_view (Sam: nobody shown from behind): the camera azimuth `want` is kept within `lim` radians of his facing AT THIS FRAME (the old clamp used his facing at the middle of the shot, so a hero who turns during the act showed his back at the sampled frames).
    *  The wrap is centred on the side of the part's offset, so the camera never flips sides across the back of him: it follows his turn from the side it is on. */
   const followFace = (want: number, face: number, side: number, lim = 0.95) => { const c0 = 0.4 * (side >= 0 ? 1 : -1); let d = want - face; d -= 2 * PI * Math.round((d - c0) / (2 * PI)); return face + clamp(d, -lim, lim); };
-  const pyawCache = new Map<string, number>();
+  const pyawCache = new Map<string, number>(), nxCache = new Map<string, number>();
   const shotAt = (f: number, best: number, noRef = false): { from: V3; look: V3; part: WPart; ph: number } => {
     const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30), moonLn = !!ln.tilt && ln.pic === "thing:moon";      // Dec 12 w38: the Moon line's own cameras (the Moon big and clear in the upper frame, the tower beam climbing to it, the hero low in the frame)
     const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3 + (ln.ph ?? 0), tm, ln.phiL ?? 0.8, ln.ho ?? 6);
@@ -716,16 +716,39 @@ const makeCore = (w: WorldFull): Core => {
       if (!noRef) {      // similar_shot: the gate compares a shot with the previous 2 of its line: the camera azimuth round the pad (judged at the shot's two gate frames, as the gate does) differs >= 35 degrees from the previous 2 acts of the line (the gate wants 25), inside his front half
         // Dec 12 w38 (redbull / switch / mms w37: similar_shot 2 / 1 / 2, 94 compositions tried and none >= 25 deg: the old step judged the azimuth at the middle of the shot against ONE earlier act, with the hero where he stands mid-shot; the gate samples 25% / 60% of the shot and 2 earlier shots): the same two frames, the same two neighbours, and the follow clamp (followFace) the camera is really under
         const pvs = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).slice(-2);
-        if (pvs.length) {
+        if (pvs.length || PARTS.some((q) => q.line === best && q.kind === "act" && q.a > part.a)) {
           const gfr = (q: WPart): number[] => { const n = q.n, f2a = Math.max(Math.floor(n * 0.6), Math.ceil(0.73 * 30)), f2 = f2a > n - 1 ? Math.floor(n * 0.6) : f2a, f1 = Math.min(Math.floor(n * 0.25), Math.max(0, f2 - 1)); return [q.a + f1, q.a + f2]; };
           const cmean = (ys: number[]) => Math.atan2(ys.reduce((a, y) => a + Math.sin(y), 0), ys.reduce((a, y) => a + Math.cos(y), 0));
-          const key = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).map((q) => q.a + JSON.stringify(q.comp)).join("|") + "|" + (ln.ph ?? 0) + "|" + (ln.wk ?? 1);
+          const key = PARTS.filter((q) => q.line === best && q.kind === "act").map((q) => q.a + JSON.stringify(q.comp) + q.off).join("|") + "|" + (ln.ph ?? 0) + "|" + (ln.wk ?? 1);
           const pyaw = pvs.map((pv) => { const kk = key + "#" + pv.a; let v = pyawCache.get(kk); if (v === undefined) { v = cmean(gfr(pv).map((fx) => { const ps = shotAt(fx, best); return Math.atan2(ps.from[0] - c.x, ps.from[2] - c.z); })); pyawCache.set(kk, v); } return v; });
           const d0 = DCAM * ck, cs0 = Math.sqrt(1 - cdy * cdy), own = gfr(part);
           const yawOf = (pp: number) => cmean(own.map((fx) => { const tk = Math.max(0, (fx - ln.a) / 30), hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), pe = followFace(pp, hq.face, part.off, 0.6); return Math.atan2(c.x + hq.pos[0] + Math.sin(pe) * d0 * cs0 - c.x, c.z + hq.pos[2] + Math.cos(pe) * d0 * cs0 - c.z); }));
-          const gap = (pp: number) => { const y = yawOf(pp); return Math.min(...pyaw.map((q) => Math.abs(wrapA(y - q)))); };
+          const gap = (pp: number) => { if (!pyaw.length) return 9; const y = yawOf(pp); return Math.min(...pyaw.map((q) => Math.abs(wrapA(y - q)))); };
           const THR = 0.62;
-          if (gap(ph) < THR) { let bp = ph, bg = gap(ph), ok = false; for (const dd of [0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0]) { const q = frontPh(ph + dd, hm.face), g2 = gap(q); if (g2 >= THR) { bp = q; ok = true; break; } if (g2 > bg) { bg = g2; bp = q; } } ph = bp; void ok; }
+          const nxs = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a > part.a).slice(0, 2);      // Dec 17 (every similar_shot of gates 49950618768 / 49968058012 = the 3rd / 4th act of a line whose wides were demoted to acts, 13 of 17, N vs N-2: act B stood 35 deg from act A, the cheapest spot, and the third act's +-34 degree front window then held no angle >= 25 deg from both): an act is placed where the next 2 acts of its line (their own front windows, the gate's 25 deg + margin) can still clear it and the one before it
+          const yawNx = (pt: WPart, pp: number): number => {
+            const kk = pt.a + JSON.stringify(pt.comp) + pt.off + "|" + pp.toFixed(3) + "|" + (ln.ph ?? 0); let v = nxCache.get(kk);
+            if (v === undefined) { const dN = DCAM * ({ near: 0.92, mid: 1, far: 1.25 } as any)[pt.comp?.size ?? "mid"], cdN = pt.comp?.bg === "sky" ? -0.12 : ({ low: -0.05, eye: 0.08, high: 0.34 } as any)[pt.comp?.h ?? "eye"], cN = dN * Math.sqrt(1 - cdN * cdN); v = cmean(gfr(pt).map((fx) => { const tk = Math.max(0, (fx - ln.a) / 30), hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), pe = followFace(pp, hq.face, pt.off, 0.6); return Math.atan2(hq.pos[0] + Math.sin(pe) * cN, hq.pos[2] + Math.cos(pe) * cN); })); nxCache.set(kk, v); }
+            return v;
+          };
+          const chainVal = (prev: number[], k: number): number => {      // the widest angle (rad) the next acts can all keep from the 2 acts before each (their own front windows, 41 azimuths each): max over their azimuths of min(gap, the rest of the chain)
+            if (k >= nxs.length) return 9;
+            const pt = nxs[k], tmN = Math.max(0, (pt.a + pt.n / 2 - ln.a) / 30), fN = stn.piece.heroAt(tmN + 0.8 + best * 0.3 + (ln.ph ?? 0), tmN, ln.phiL ?? 0.8, ln.ho ?? 6).face; let bv = -1;
+            for (let i = -20; i <= 20; i++) { const y = yawNx(pt, fN + i * 0.03), g = Math.min(...prev.slice(-2).map((q) => Math.abs(wrapA(y - q)))); if (g <= bv) continue; const v = Math.min(g, chainVal([...prev, y], k + 1)); if (v > bv) bv = v; if (bv >= THR) break; }
+            return bv;
+          };
+          const score = (q: number) => Math.min(gap(q), chainVal([...pyaw, yawOf(q)], 0));
+          const SAFE = 0.5;      // 28.6 deg: the gate's 25 + the few degrees the final camera (truck, distance fit) can differ from this model
+          const pk = "av|" + part.a + "|" + key + "|" + ph.toFixed(4); const hit = pyawCache.get(pk);
+          if (hit !== undefined) ph = hit;
+          else {
+            if (gap(ph) < THR) { let bp = ph, bg = gap(ph); for (const dd of [0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0]) { const q = frontPh(ph + dd, hm.face), g2 = gap(q); if (g2 >= THR) { bp = q; break; } if (g2 > bg) { bg = g2; bp = q; } } ph = bp; }      // the step as it was: >= 35 deg from the 2 acts before (or the widest the window has)
+            if (nxs.length && score(ph) < SAFE) {      // only when that spot dooms a later act of the line: the nearest azimuth (EVERY azimuth of the window, not only +-1 rad of the composition's) that keeps the next acts >= SAFE, or within 0.015 rad of the widest chain the window offers
+              const cands = [ph, ...Array.from({ length: 160 }, (_, k) => frontPh(ph + (k % 2 ? -1 : 1) * 0.02 * (1 + (k >> 1)), hm.face))], sc = cands.map(score), target = Math.min(SAFE, Math.max(...sc) - 0.015);
+              ph = cands[sc.findIndex((v) => v >= target)];
+            }
+            pyawCache.set(pk, ph);
+          }
         }
       }
     }
