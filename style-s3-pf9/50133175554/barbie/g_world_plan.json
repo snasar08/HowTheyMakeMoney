@@ -1,0 +1,174 @@
+{
+ "unsolvable": [
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "body_covered",
+    "face_covered"
+   ],
+   "tried": 54
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 1.2,
+  "2": 0.0,
+  "3": 11.5,
+  "4": 0.6,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "body_covered",
+   "shot": 11,
+   "frame": 540
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 540
+  },
+  {
+   "rule": "body_covered",
+   "shot": 11,
+   "frame": 553
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 553
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.12,
+   0
+  ],
+  "3": [
+   0.2,
+   0
+  ],
+  "4": [
+   0.25,
+   1
+  ],
+  "5": [
+   0.05,
+   3
+  ],
+  "6": [
+   0.0,
+   null
+  ],
+  "7": [
+   0.11,
+   5
+  ],
+  "8": [
+   0.22,
+   0
+  ],
+  "9": [
+   0.17,
+   6
+  ],
+  "10": [
+   0.09,
+   0
+  ],
+  "12": [
+   0.14,
+   7
+  ],
+  "13": [
+   0.2,
+   12
+  ],
+  "14": [
+   0.16,
+   0
+  ],
+  "15": [
+   0.15,
+   4
+  ],
+  "16": [
+   0.27,
+   14
+  ],
+  "17": [
+   0.35,
+   16
+  ]
+ },
+ "repeat_risk": {
+  "17": [
+   0.35,
+   16
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 32,
+ "ok": false
+}

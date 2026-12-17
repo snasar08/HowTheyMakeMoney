@@ -1,0 +1,27 @@
+[
+ {
+  "part": 2,
+  "line": 0,
+  "nth": 2,
+  "kind": "insert",
+  "pick": {
+   "ik": 1.0,
+   "ie": 0.4
+  }
+ },
+ {
+  "part": 16,
+  "line": 5,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "sky",
+    "h": "low",
+    "pos": "R",
+    "size": "mid"
+   },
+   "off": -0.9
+  }
+ }
+]
