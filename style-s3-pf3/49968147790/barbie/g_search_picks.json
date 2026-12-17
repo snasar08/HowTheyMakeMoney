@@ -1,0 +1,16 @@
+[
+ {
+  "part": 16,
+  "line": 5,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "eye",
+    "pos": "L",
+    "size": "near"
+   }
+  }
+ }
+]
