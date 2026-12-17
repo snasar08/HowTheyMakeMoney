@@ -404,7 +404,7 @@ export function northPole(): World {
   lights(R, [10, 16, 14], "#fffaf2", 1.9, "#e6f2ff", "#ffffff", 1.4, 22);
   w.shots = [
     { hero: "santa", act: "pickup", rel: { az: [62, 72], d: [7.6, 7.0], h: [2.5, 2.3], ly: 1.6, sx: 0.15 } },
-    { hero: "joe", act: "carry", rel: { az: [-16, -6], d: [8.2, 7.6], h: [0.7, 0.75], ly: 2.4, sx: 0.25 } },
+    { hero: "joe", act: "carry", rel: { az: [-16, -6], d: [6.0, 5.6], h: [0.9, 0.9], ly: 2.0, sx: 0.2 } },
   ];
   const tNo = (c: Ctx) => c.at("UPS");
   w.tick = (c) => {
@@ -448,7 +448,7 @@ export function rooftop(): World {
   w.tick = (c) => {
     const t = c.t, half = c.dur / 2;
     chute.tick(t); flow.forEach((f) => f(t));
-    if (t < half) { const p = path([4.4, 0, -2.3], [1.0, 0, -0.6], t, 1.25); exec.root.position.set(...p.p); exec.root.rotation.y = -1.1; act(w, "ruth", t * 1.5, "carry", "grin"); hold(R, exec, brick, 0.16, 0.5); }
+    if (t < half) { const p = path([7.6, 0, -3.9], [1.0, 0, -0.6], t, 2.05); exec.root.position.set(...p.p); exec.root.rotation.y = -1.1; act(w, "ruth", t * 2.0, "carry", "grin"); hold(R, exec, brick, 0.16, 0.5); }
     else { exec.root.position.set(-0.6, 0, -1.4); exec.root.rotation.y = -0.2; act(w, "ruth", t * 1.3, "pickup", "grin"); hold(R, exec, brick, 0.16, 0.5); }
     const kp = c.pop("88"); pile.g.scale.setScalar(1.25 * (0.55 + 0.45 * Math.min(1.1, kp))); pile.items.forEach((o, i) => { o.visible = i < 30 + Math.floor(Math.min(1, kp) * (pile.items.length - 30)); });
     popTo(big, kp); popTo(day, c.pop("23"));

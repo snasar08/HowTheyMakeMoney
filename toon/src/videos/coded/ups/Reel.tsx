@@ -112,15 +112,19 @@ const Inner: React.FC = () => {
 const Words: React.FC = () => {
   const f = useCurrentFrame(), t = f / FPS, lines = P().lines;
   if ((P() as { noWords?: boolean }).noWords) return null;      // the stills gate judges the picture (the WORLD stills carry no burned-in word captions either)
-  const all = lines.flatMap((ln) => (ln.words.length ? ln.words.map((w) => ({ w: w.w, t: ln.a / FPS + w.t })) : ln.text.split(/\s+/).map((w, i, arr) => ({ w, t: (ln.a + (i / arr.length) * ln.n) / FPS }))));
-  let cur = -1; all.forEach((w, i) => { if (t >= w.t - 0.04) cur = i; });
-  if (cur < 0) return null;
-  const li = lines.findIndex((ln, i) => t >= ln.a / FPS - 0.04 && (i + 1 >= lines.length || t < lines[i + 1].a / FPS - 0.04));
-  const ln = lines[Math.max(0, li)], endT = (ln.a + ln.n) / FPS + 0.25; if (t > endT && li === lines.length - 1) return null;
-  const c0 = cur - (cur % 3), chunk = all.slice(c0, c0 + 3);
+  // chunks of up to 3 words that never cross a line (a chunk shows from its first word until the next chunk starts)
+  type W = { w: string; t: number; e?: number }; const chunks: W[][] = [];
+  lines.forEach((ln) => { const ws: W[] = ln.words.length ? ln.words.map((w) => ({ w: w.w, t: ln.a / FPS + w.t })) : ln.text.split(/\s+/).map((w, i, arr) => ({ w, t: (ln.a + (i / arr.length) * ln.n) / FPS }));
+    const mw: W[] = []; for (const w of ws) { if (mw.length && /^[.\-,'%]/.test(w.w)) mw[mw.length - 1] = { ...mw[mw.length - 1], w: mw[mw.length - 1].w + w.w }; else mw.push({ ...w }); }      // the voice splits "$2.05" / "19-year-old" into pieces: one caption word
+    const end = (ln.a + ln.n) / FPS + 0.3;
+    for (let i = 0; i < mw.length; i += 3) chunks.push(mw.slice(i, i + 3).map((w) => ({ ...w, e: end }))); });
+  let ci = -1; chunks.forEach((c, i) => { if (t >= c[0].t - 0.04) ci = i; });
+  if (ci < 0) return null;
+  const lastLn = lines[lines.length - 1]; if (t > (lastLn.a + lastLn.n) / FPS + 0.25) return null;
+  const chunk = chunks[ci]; if (t > (chunk[0].e ?? 1e9)) return null; let cw = 0; chunk.forEach((w, i) => { if (t >= w.t - 0.04) cw = i; });
   return (
     <div style={{ position: "absolute", left: 40, right: 40, top: 1450, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 18, pointerEvents: "none" }}>
-      {chunk.map((w, i) => <span key={i} style={{ fontFamily: '"Arial Black", Arial, sans-serif', fontWeight: 900, fontSize: 82, color: c0 + i === cur ? "#ffd23f" : "#ffffff", WebkitTextStroke: "10px #0b0b10", paintOrder: "stroke fill", textTransform: "uppercase", letterSpacing: 1 }}>{w.w.replace(/[.,!?]$/, "")}</span>)}
+      {chunk.map((w, i) => <span key={i} style={{ fontFamily: '"Arial Black", Arial, sans-serif', fontWeight: 900, fontSize: 82, color: i === cw ? "#ffd23f" : "#ffffff", WebkitTextStroke: "10px #0b0b10", paintOrder: "stroke fill", textTransform: "uppercase", letterSpacing: 1 }}>{w.w.replace(/[.,!?]$/, "")}</span>)}
     </div>
   );
 };

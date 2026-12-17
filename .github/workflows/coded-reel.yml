@@ -206,7 +206,7 @@ jobs:
           git config user.name "coded-reel"; git config user.email "coded-reel@users.noreply.github.com"
           RB="${GITHUB_REF_NAME}-results"; D="run-${GITHUB_RUN_ID}"
           if git ls-remote --exit-code --heads origin "$RB" >/dev/null 2>&1; then git fetch -q origin "$RB"; git worktree add -q /tmp/rb -B "$RB" "origin/$RB"; else git worktree add -q --detach /tmp/rb; (cd /tmp/rb && git checkout -q --orphan "$RB" && git rm -rqf . ); fi
-          mkdir -p "/tmp/rb/$D"; cp out/* "/tmp/rb/$D/" 2>/dev/null || true
+          rm -f out/silent.mp4 out/parts.txt; mkdir -p "/tmp/rb/$D"; cp out/* "/tmp/rb/$D/" 2>/dev/null || true
           cd /tmp/rb && git add "$D" && git commit -q -m "coded reel results $GITHUB_RUN_ID" && git push -q origin "HEAD:refs/heads/$RB"
       - uses: actions/upload-artifact@v4
         if: always()
