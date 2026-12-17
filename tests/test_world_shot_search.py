@@ -304,3 +304,30 @@ def test_insert_and_wide_have_their_own_framing_levers():
     assert wp.share(p3)["parts"][wi]["wk"] == wk[0]["wk"]
     p4 = ss.apply(p3, {wi: {"comp": dict(wk[0]["comp"]), "off": wk[0]["off"]}})      # a later candidate without wk takes the stock distance again
     assert "wk" not in wp.share(p4)["parts"][wi]
+
+
+def test_partner_is_moved_every_round_and_the_look_alikes_rotate():
+    """Dec 17 (pf9, cloud 50097601186: spam 4 vs 3 never moved shot 3 (452 own candidates, round cap), billy 6 vs 2 gave each partner ONE round of 3): with the spent counts a partner is moved again, the one judged least first, a dry one never"""
+    moved: set = set()
+    like, by = {12: [6, 4]}, {12: ["repeated_shot"]}
+    spent: dict = {}
+    seq = []
+    for _ in range(4):
+        j = ss.partner_moves([12], by, like, moved, set(), 15, spent)[0]
+        spent[j] = spent.get(j, 0) + 3
+        seq.append(j)
+    assert seq == [6, 4, 6, 4]
+    assert ss.partner_moves([12], by, like, moved, set(), 15, spent, {6}) == [4]
+    assert ss.partner_moves([12], by, like, moved, set(), 15, spent, {6, 4}) == []
+    assert ss.partner_moves([12], by, like, moved, {12}, 15, spent) == []      # a shot with fresh own candidates still goes first
+
+
+def test_a_partner_move_that_only_lowers_the_twins_ssim_is_a_step():
+    """Dec 17 (pf9, billy 6 of cloud 50097601186: it looks like shots 2 (0.64) AND 5 (0.50); moving 2 alone leaves 1 fail, so 'fewer fails' rejected every candidate of 2 and 5 never got its turn)"""
+    v = {"fails": [{"shot": 6, "rule": "repeated_shot"}], "ssim_best": {"6": [0.64, 2]}}
+    vj = {"fails": [{"shot": 6, "rule": "repeated_shot"}], "ssim_best": {"6": [0.50, 5]}}
+    flat = {"fails": [{"shot": 6, "rule": "repeated_shot"}], "ssim_best": {"6": [0.62, 2]}}
+    assert ss.ssim_progress(v, vj) and not ss.ssim_progress(v, flat)
+    assert not ss.ssim_progress({"fails": [], "ssim_best": {}}, vj)
+    assert not ss.line_ok(vj, set(), 2, 1, 0) and ss.line_ok(vj, set(), 2, 1, 0, step=True)
+    assert not ss.line_ok(vj, {(7, "repeated_shot"), (3, "back_view")}, 2, 1, 0, step=True)      # a new fail on an earlier shot still blocks it

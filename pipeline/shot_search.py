@@ -287,13 +287,26 @@ def fails_of(v: dict) -> dict:
 
 # ---------------------------------------------------------------- levers
 
-def line_ok(vw: dict, nkw: set, i: int, cur_total: int, cur_i: int) -> bool:
+PROGRESS_MIN = 0.05      # Dec 17 (pf9): how much a partner move must lower the failing repeats' SSIM to count as a step
+
+
+def ssim_progress(v: dict, vj: dict, margin: float = PROGRESS_MIN) -> bool:
+    """Dec 17 (pf9, billy 6 of cloud 50097601186 looks like shots 2 (0.64) AND 5 (0.50): moving 2 alone leaves the total at 1, the greedy 'fewer fails' test rejected all 3 of its candidates, and 5 got one round too): a move that fixes no fail yet still pulls every
+    repeated shot of the reel `v` away from its twin (the sum of their best SSIM, gate's own scores, falls by `margin`) is a step: the second look-alike is then moved against the new picture"""
+    base = [x["shot"] for x in v["fails"] if x["rule"] == "repeated_shot" and x.get("shot") is not None]
+    if not base:
+        return False
+    sc = lambda d, k: float(((d.get("ssim_best") or {}).get(str(k)) or [0.0])[0])      # noqa: E731
+    return sum(sc(vj, k) for k in base) <= sum(sc(v, k) for k in base) - margin
+
+
+def line_ok(vw: dict, nkw: set, i: int, cur_total: int, cur_i: int, step: bool = False) -> bool:
     """Dec 14 (postfix billy 49219268952, shots 4 / 5: the screening judged shot 4's candidates on its own 2 frames with the line-mates' OLD stills, total 1; the whole-line judgement, the only one that sees the mates under the new camera track, said 2 and 'total > screening' rejected all 7 of them although 2 < the 3 fails the reel had).
     The screening total is optimistic by construction, so the whole-line verdict is held to the SAME acceptance test as the screening (fewer fails than the reel has now, or as many with fewer on shot i), not to the screening's number."""
     if blocking_new(nkw, i):
         return False
     tot, mine = len(vw["fails"]), len(fails_of(vw).get(i, []))
-    return tot < cur_total or (tot == cur_total and mine < cur_i)
+    return tot < cur_total or (tot == cur_total and (mine < cur_i or step))
 
 
 def apply(props: dict, assign: dict) -> dict:
@@ -350,17 +363,23 @@ def spread(ranked: list, avoid: list, k: int) -> list:
     return (out + rest) if avoid else list(ranked)
 
 
-def partner_moves(todo: list, by: dict, like: dict, moved: set, has_own: set, n_shots: int) -> list:
-    """Dec 13 (w48): the partner shots to move this round: only for a shot whose OWN candidates are spent (not in has_own), ONE partner per such shot (the first of `like[i]`, the most alike), never a failing shot, a shot already in the round or one moved before; `moved` is updated"""
+PARTNER_AFTER = 24      # Dec 17 (pf9): candidates judged for one repeated shot, none taken, before its look-alikes are moved too
+
+
+def partner_moves(todo: list, by: dict, like: dict, moved: set, has_own: set, n_shots: int, spent: dict | None = None, dry: set | None = None) -> list:
+    """Dec 13 (w48): the partner shots to move this round: only for a shot whose OWN candidates are spent (not in has_own), ONE partner per such shot (the first of `like[i]`, the most alike), never a failing shot, a shot already in the round or one moved before; `moved` is updated.
+    Dec 17 (pf9, cloud 50097601186 spam shot 4 vs 3: 452 own candidates, the 150-round cap ended the search and shot 3 was never moved; billy shot 6 vs 2: the own pool ran dry at 179 and each partner got ONE round of 3 candidates): with `spent` (shot -> candidates judged) a partner is not a one-off:
+    it is moved again every round (the partner with the FEWEST candidates judged first, so the look-alikes rotate), until it has none left (`dry`)"""
     out: list = []
     for i in list(todo):
         if i in has_own:
             continue
-        for j in like.get(i, []):
-            if j not in todo and j not in out and j not in by and j not in moved and 0 <= j < n_shots:
-                out.append(j)
-                moved.add(j)
-                break
+        pool = [j for j in like.get(i, []) if j not in todo and j not in out and j not in by and 0 <= j < n_shots and (spent is not None or j not in moved) and not (dry and j in dry)]
+        if spent is not None:
+            pool = sorted(pool, key=lambda j: spent.get(j, 0))      # stable: the most alike first among equals
+        if pool:
+            out.append(pool[0])
+            moved.add(pool[0])
     return out
 
 
@@ -650,7 +669,9 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
             if rnd >= 2:      # Dec 12 (w40, hotwheels w39 shot 10 vs shot 0: 10 rounds / 50 candidates of the LATER shot, all still SSIM > 0.45 against the opener): when the later shot's own cameras are spent, the EARLIER shot it looks like is moved instead (a wide / act the repeat check names, never a shot that is failing itself)
                 # Dec 13 (w48, tabasco w47: shot 12 got 8 own candidates, then rounds 2-8 moved the partners 6 / 4 / 11 / 8 ALL AT ONCE, 23 of 26 trials rejected, deadline in round 8): the repeated shot keeps its OWN remaining candidates first;
                 # only a shot whose own cameras are spent moves a partner, ONE partner per shot per round (the most alike first: `like` is ordered by SSIM), each partner once
-                for j in partner_moves(todo, by, like, moved, {i for i in todo if variants(reel, reel.part(i), 1, set(tried.get(i, ())), [reel.part(q) for q in like.get(i, []) if reel.part(q) is not None], set(by.get(i, [])), shun)}, len(reel.shots)):
+                own = {i for i in todo if spent.get(i, 0) < PARTNER_AFTER and variants(reel, reel.part(i), 1, set(tried.get(i, ())), [reel.part(q) for q in like.get(i, []) if reel.part(q) is not None], set(by.get(i, [])), shun)}      # Dec 17 (pf9): a shot with PARTNER_AFTER candidates judged and none taken no longer waits for its pool to run dry
+                dry = {j for i in todo for j in like.get(i, []) if 0 <= j < len(reel.shots) and reel.part(j) is not None and not variants(reel, reel.part(j), 1, set(tried.get(j, ())), None, set(by.get(j, [])), shun)}
+                for j in partner_moves(todo, by, like, moved, own, len(reel.shots), spent, dry):
                     if reel.part(j) is not None:
                         todo.append(j)
             cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, [])), shun) for i in todo}
@@ -693,11 +714,13 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
                         if blocking_new(nk, i):      # Dec 11 (w20, from BUILD B9): a candidate that adds ANY fail (a rule or a shot that passed before) is rejected, whatever its total (w19 redbull shot 13 took '5 -> 5': one repeat traded for another)
                             continue
                         if tot < cur_total or (tot == cur_total and mine < cur_i):
-                            ranked_ok.append(((tot, mine), j, cands[i][j]))
+                            ranked_ok.append(((tot, mine), j, cands[i][j], False))
+                        elif tot == cur_total and not cur_i and ssim_progress(v, vj):      # Dec 17 (pf9): a partner (a shot that passes itself) that only lowers its twin's SSIM is a step, taken after every real fix
+                            ranked_ok.append(((tot, 1, mine), j, cands[i][j], True))
                     # Dec 13 (w50; w48 tabasco shot 12 shipped unjudged after shot 10's move, w49 judged every candidate on its whole line: 4x the renders, the search ended in round 1): the screening above costs shot i's own 2 frames, as before;
                     # only the BEST candidate is then judged on its whole line (shot i + the line-mates, one render of the line's frames): a line-mate that gains a fail rejects it and the next best is tried
                     best = None
-                    for score, j, c in sorted(ranked_ok, key=lambda x: x[0]):
+                    for score, j, c, stp in sorted(ranked_ok, key=lambda x: x[0]):
                         mates = [f for f in reel.scope(i) if f not in reel.of[i]]
                         if mates:
                             if not fits(reel.scope(i)):
@@ -710,7 +733,7 @@ def run_world(props: dict, *, picks: list | None = None, k: int | None = None, r
                                 vw = reel.verdict()
                             nkw = _new_fail_keys(vw, v)
                             rep["line_judged"] = rep.get("line_judged", 0) + 1
-                            if not line_ok(vw, nkw, i, cur_total, cur_i):
+                            if not line_ok(vw, nkw, i, cur_total, cur_i, stp and ssim_progress(v, vw)):
                                 if len(rep.setdefault("rejected", [])) < 60:
                                     rep["rejected"].append({"shot": i, "round": rnd, "cand": c, "line_mates": True, "new": sorted(f"{a}:{b}" for a, b in nkw), "total": len(vw["fails"])})
                                 continue
