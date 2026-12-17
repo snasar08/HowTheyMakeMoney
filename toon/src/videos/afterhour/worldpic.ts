@@ -711,6 +711,9 @@ const makeCore = (w: WorldFull): Core => {
       if (cp.bg === "factory") T = fac; else if (cp.bg === "tower") T = tow; else if (cp.bg === "mountain") T = mt ? [mt.x, mt.z] : [c.x + 20, c.z - 400];
       else if (cp.bg === "field") { const a = u(fac), b = u(tow); let dx = -(a[0] + b[0]), dz = -(a[1] + b[1]); if (Math.hypot(dx, dz) < 0.3) { dx = 1; dz = 0; } T = [Hw[0] + dx * 100, Hw[1] + dz * 100]; }
       if (T) ph = frontPh(Math.atan2(Hw[0] - T[0], Hw[1] - T[1]), hm.face);
+      // Dec 16 (pf2 49950618768: maersk 5/3 13/11 16/14, bigmac 5/3 17/15, barbie 15/13, spam 11/9 = similar_shot N vs N-2 in lines of 3-4 ACTS once the wides were demoted): the background target fixed every act's azimuth whatever its `off`, so the line's acts piled into one corner of the +-0.6 front window and the greedy gap step below had no room left.
+      // A line of >= 3 acts takes the azimuth its planned offset stands for (act_offs: 1.0 / 0 / -1.0 = +-29 deg apart), exactly as an act without a composition does; the gap step below still nudges it.
+      if (PARTS.filter((q) => q.line === best && q.kind === "act").length >= 3) ph = frontPh(hm.face + part.off * 0.5, hm.face);
       cdy = { low: -0.05, eye: 0.08, high: 0.34 }[cp.h] ?? 0.08; if (cp.bg === "sky") { cdy = -0.12; clookUp = 0.27; } else if (cp.h === "low") clookUp = 0.06;
       csd = { L: 0.07, C: 0, R: -0.07 }[cp.pos] ?? 0; ck = { near: 0.92, mid: 1, far: 1.25 }[cp.size] ?? 1;
       if (!noRef) {      // similar_shot: the gate compares a shot with the previous 2 of its line: the camera azimuth round the pad (judged at the shot's two gate frames, as the gate does) differs >= 35 degrees from the previous 2 acts of the line (the gate wants 25), inside his front half

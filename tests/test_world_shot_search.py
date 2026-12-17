@@ -281,3 +281,12 @@ def test_acts_of_a_line_stand_a_similar_shot_angle_from_the_two_before():
         for k, o in enumerate(offs):
             for p in offs[max(0, k - 2):k]:
                 assert abs(o - p) * wf.YAW_PER_OFF["act"] >= YAW_APART * 1.1, (n, offs)
+
+
+def test_composition_azimuth_does_not_override_a_lines_planned_act_offsets():
+    """Dec 16 (pf2 49950618768: similar_shot N vs N-2 in maersk / bigmac / barbie / spam): the composition background fixed every act's camera azimuth whatever its `off`, so a line of >= 3 acts piled into one corner of the +-0.6 front window. worldpic.ts shotAt must give a line of >= 3 acts the azimuth of its act_offs slot"""
+    import pathlib, re
+    src = (pathlib.Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
+    m = re.search(r'if \(T\) ph = frontPh\(Math\.atan2\(Hw\[0\] - T\[0\], Hw\[1\] - T\[1\]\), hm\.face\);\n(.*?)\n', src + "\n", re.S)
+    assert m and "filter((q) => q.line === best && q.kind === \"act\").length >= 3" in src[m.end(0) - 600 - len(m.group(0)): m.end(0) + 900]
+    assert "ph = frontPh(hm.face + part.off * 0.5, hm.face)" in src
