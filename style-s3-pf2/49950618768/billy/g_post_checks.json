@@ -1,0 +1,26 @@
+{
+ "id": "281",
+ "fails": [],
+ "scenes_real": [
+  151,
+  149,
+  129,
+  104,
+  249
+ ],
+ "total_real": 781,
+ "longest_breath": 4.86,
+ "audio_issues": [
+  "scene 3: 'Picture' at 10.2s is only 0ms \u2014 may be garbled",
+  "scene 2: voice sounds flat (pitch moves 2.3 semitones, want \u2265 2.5)"
+ ],
+ "scenes_plan": [
+  153,
+  151,
+  132,
+  106,
+  251
+ ],
+ "total_plan": 793,
+ "ok": true
+}
