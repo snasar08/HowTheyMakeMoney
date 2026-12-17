@@ -1,0 +1,34 @@
+{
+ "slug": "282-world-spam-cans",
+ "props_sha256": "7cc70be1030770bbda1ac0aab44e4636d70c228e30512baca0dd42d69fee3bac",
+ "shots": 16,
+ "total": 822,
+ "timing": [
+  [
+   0,
+   0,
+   160
+  ],
+  [
+   1,
+   160,
+   138
+  ],
+  [
+   2,
+   298,
+   138
+  ],
+  [
+   3,
+   436,
+   154
+  ],
+  [
+   4,
+   590,
+   232
+  ]
+ ],
+ "script_sha256": "556b31707a34997c4443ea782882edf33f2617bcfcf2cbc64522e1189e32a4ae"
+}
