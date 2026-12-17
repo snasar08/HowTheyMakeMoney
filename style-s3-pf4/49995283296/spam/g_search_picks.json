@@ -1,0 +1,32 @@
+[
+ {
+  "part": 6,
+  "line": 2,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "sky",
+    "h": "low",
+    "pos": "L",
+    "size": "far"
+   },
+   "off": 1.1
+  }
+ },
+ {
+  "part": 9,
+  "line": 3,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "eye",
+    "pos": "R",
+    "size": "far"
+   },
+   "off": 1.1
+  }
+ }
+]
