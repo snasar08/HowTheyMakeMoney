@@ -672,8 +672,32 @@ const makeCore = (w: WorldFull): Core => {
     const objs = pc ? [...new Set([...(pc.tools ?? []), ...pc.g.children.filter((o) => !pc.main.includes(o))])].filter((o) => o.parent === pc.g).concat(stations[li].deco ?? []) : [];
     if (!pc || acts.length < 3 || !objs.length) continue;
     rigs[li] = objs.map((o) => ({ o, p: o.position.clone(), q: o.quaternion.clone() }));
-    rotAt[li] = (tl: number) => { const f = L[li].a + tl * 30 + 1e-6; let p = lp[0]; for (const q of lp) if (f >= q.a) p = q; const k = p.kind === "act" ? acts.indexOf(p) : -1; return k < 0 ? 0 : ACT_ROT[k % ACT_ROT.length]; };
     const h0 = pc.heroAt;
+    // Dec 17 (pf6 round 3: barbie 11 / billy 5, 83% / 72% behind a BoxGeometry at every composition): the named thing stays while he turns round the pad centre, so a fixed +-100 degrees can put his work spot INSIDE the thing's footprint (billy: the truck's cab, his spot at its end)
+    // or the thing between him and every lens of his front window (barbie: the reference tower stood in front of him, the lens behind it). The 3rd / 4th act turn by the first of these angles whose rotated spots (3 moments of each act) stand clear of the named thing and whose
+    // front window (the lens 4.9 m / DCAM out, +-0.5 rad round his facing) is not blocked by it; the stock +-1.75 is tried first and kept whenever it is clear
+    const actRot = ACT_ROT.slice();
+    const mains = pc.main.length ? (stations[li].grp.updateMatrixWorld(true), pc.main.map((o) => new THREE.Box3().setFromObject(o)).filter((b) => !b.isEmpty() && b.max.y > 3)) : [];
+    if (mains.length && acts.length >= 3) {
+      const ln = L[li], cc = stations[li].grp.position, DC = 4.9 / (2 * 0.333 * Math.tan((22 * PI) / 180));
+      const blockedBy = (x: number, z: number, dx: number, dz: number, len: number, pad: number) => mains.some((b) => { let t0 = 0, t1 = len; for (const [o, d, lo, hi] of [[x, dx, b.min.x - pad, b.max.x + pad], [z, dz, b.min.z - pad, b.max.z + pad]]) { if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return false; } else { const a = (lo - o) / d, c2 = (hi - o) / d; t0 = Math.max(t0, Math.min(a, c2)); t1 = Math.min(t1, Math.max(a, c2)); if (t0 > t1) return false; } } return true; });
+      const score = (k: number, R: number, soft = true): number => { const q = acts[k]; let sc = 0; const sn = Math.sin(R), cs = Math.cos(R);
+        for (const fq of [0.25, 0.6, 0.8]) { const tk = Math.max(0, (q.a + q.n * fq - ln.a) / 30), h = h0(tk + 0.8 + li * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), X = cc.x + h.pos[0] * cs + h.pos[2] * sn, Z = cc.z - h.pos[0] * sn + h.pos[2] * cs, F = h.face + R;
+          if (blockedBy(X, Z, 1, 0, 0, 1.2)) sc += 10;      // his work spot stands inside the named thing
+          for (const d of [-0.5, -0.25, 0, 0.25, 0.5]) if (blockedBy(X, Z, Math.sin(F + d), Math.cos(F + d), DC * 0.8, 0.3)) sc++; }
+        // his path over the act, across the lens axis: the fit has to hold all of it inside the frame (barbie 11 at -1.3: a 9 m wide union across the lens, head_edge); the lens yaw stands 0.4 rad off his facing on the side of the part's own offset (the fit's start, +-0.2 for its window), the best of those counts
+        const ps: { x: number; z: number; f: number }[] = [];
+        for (let j = 0; j <= 8; j++) { const tk = Math.max(0, (q.a + q.n * j / 8 - ln.a) / 30), h = h0(tk + 0.8 + li * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); ps.push({ x: h.pos[0] * cs + h.pos[2] * sn, z: -h.pos[0] * sn + h.pos[2] * cs, f: h.face + R }); }
+        let best = 9e9; for (const d of [-0.2, 0, 0.2].map((e) => e + 0.4 * (q.off >= 0 ? 1 : -1))) { let lo = 9e9, hi = -9e9; for (const p of ps) { const Y = ps[0].f + d, v = p.x * Math.cos(Y) - p.z * Math.sin(Y); lo = Math.min(lo, v); hi = Math.max(hi, v); } best = Math.min(best, hi - lo); }
+        if (soft) sc += 1.0 * best;
+        return sc; };
+      const CAND = [1.75, -1.75, ...[1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8].flatMap((r) => [r, -r])];
+      const pick = (k: number, bad: number[]): number => { let bR = ACT_ROT[k], bS = 1e9; const ok = (R: number) => bad.every((q) => Math.abs(Math.atan2(Math.sin(R - q), Math.cos(R - q))) > 1.2);
+        for (const R of [ACT_ROT[k], ...CAND]) { if (!ok(R)) continue; const sc = score(k, R); if (sc < bS - 1e-9) { bS = sc; bR = R; } } return bR; };
+      const base3 = score(2, ACT_ROT[2], false) + (acts.length > 3 ? score(3, ACT_ROT[3], false) : 0);
+      if (base3 > 0) { actRot[2] = pick(2, [0]); if (acts.length > 3) actRot[3] = pick(3, [0, actRot[2]]); }
+    }
+    rotAt[li] = (tl: number) => { const f = L[li].a + tl * 30 + 1e-6; let p = lp[0]; for (const q of lp) if (f >= q.a) p = q; const k = p.kind === "act" ? acts.indexOf(p) : -1; return k < 0 ? 0 : actRot[k % actRot.length]; };
     pc.heroAt = (t, tl, phi, ho, tr) => { const h = h0(t, tl, phi, ho), R = rotAt[li](tr ?? tl); if (!R) return h; const sn = Math.sin(R), cs = Math.cos(R); return { ...h, pos: [h.pos[0] * cs + h.pos[2] * sn, h.pos[1], -h.pos[0] * sn + h.pos[2] * cs] as V3, face: h.face + R }; };
   }
   const setRig = (li: number, R: number) => { if (R === rigR[li]) return; rigR[li] = R; const q = new THREE.Quaternion().setFromAxisAngle(Y_AX, R); rigs[li].forEach((g) => { g.o.position.copy(g.p).applyAxisAngle(Y_AX, R); g.o.quaternion.copy(q).multiply(g.q); }); stations[li].grp.updateMatrixWorld(true); };

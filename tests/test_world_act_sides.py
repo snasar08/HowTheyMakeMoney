@@ -54,3 +54,49 @@ def test_scenery_turns_with_him_and_the_fit_samples_keep_one_side():
     plain = "stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6)"
     assert body.count(plain) <= 3      # only the samples of OTHER parts (their own frames) and the lean smoothing (which passes tl) may stay plain
     assert body.count(plain[:-1] + ", tm)") >= 6
+
+
+def test_act_rotation_steps_clear_of_the_named_thing():
+    """Dec 17 pf6 round 3 (barbie 11: the reference tower stood between his turned work spot and every lens, 83% behind a BoxGeometry; billy 5: the turned spot lay inside the truck's cab, 72%):
+    the named thing stays while he turns, so the 3rd / 4th act angle is the first of the candidates whose spots stand outside the thing's footprint and whose front window it does not block."""
+    assert "const actRot = ACT_ROT.slice();" in SRC
+    assert "const CAND = [1.75, -1.75, ...[1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8].flatMap((r) => [r, -r])];" in SRC
+    assert "return k < 0 ? 0 : actRot[k % actRot.length]; };" in SRC
+    # the stock angle is kept whenever it is clear (the soft path-width term is off for that test): only a blocked / inside default searches
+    assert "if (base3 > 0) { actRot[2] = pick(2, [0]); if (acts.length > 3) actRot[3] = pick(3, [0, actRot[2]]); }" in SRC
+    assert "score(2, ACT_ROT[2], false)" in SRC and "if (blockedBy(X, Z, 1, 0, 0, 1.2)) sc += 10;" in SRC
+
+
+def test_candidate_angles_keep_the_acts_apart():
+    # every candidate is > 1.2 rad from the 1st / 2nd act's 0 (pick's ok(): the gate wants >= 25 deg + the front window's width) and a 4th-act partner > 1.2 rad from the 3rd always exists
+    cand = [1.75, -1.75] + [s * r / 10 for r in range(13, 29) for s in (1, -1)]
+    wrap = lambda a: math.atan2(math.sin(a), math.cos(a))
+    ok = [r for r in cand if abs(r) > 1.2]
+    assert len(ok) == len(cand)
+    for r3 in cand:
+        assert any(abs(wrap(r4 - r3)) > 1.2 for r4 in cand)
+
+
+def _seg_hits_box(x, z, dx, dz, ln, box, pad):
+    """the python twin of worldpic.ts blockedBy (slab test in the XZ plane)"""
+    t0, t1 = 0.0, ln
+    for o, d, lo, hi in ((x, dx, box[0] - pad, box[2] + pad), (z, dz, box[1] - pad, box[3] + pad)):
+        if abs(d) < 1e-9:
+            if o < lo or o > hi:
+                return False
+        else:
+            a, c = (lo - o) / d, (hi - o) / d
+            t0, t1 = max(t0, min(a, c)), min(t1, max(a, c))
+            if t0 > t1:
+                return False
+    return True
+
+
+def test_footprint_and_window_tests_on_the_two_pf6_cases():
+    truck = (-11.8, -2.8, 9.6, 2.8)      # billy 5: the truck, his turned spot (8.9, 0.6) at the cab's end
+    assert _seg_hits_box(8.9, 0.6, 1, 0, 0, truck, 1.2)      # inside the footprint
+    assert not _seg_hits_box(-2.2, 8.65, 1, 0, 0, truck, 1.2)      # his stock spot is in front of it
+    tower = (4.0, -12.0, 10.0, -6.0)      # barbie 11: the reference tower at (7, -9); his spot (2.4, -4.7) faces -z (3.17 rad)
+    f = 3.17
+    assert any(_seg_hits_box(2.4, -4.7, math.sin(f + d), math.cos(f + d), 14.5, tower, 0.3) for d in (-0.5, -0.25, 0, 0.25, 0.5))
+    assert not any(_seg_hits_box(-3.9, 3.56, math.sin(-1.44 + d), math.cos(-1.44 + d), 14.5, tower, 0.3) for d in (-0.5, 0, 0.5))
