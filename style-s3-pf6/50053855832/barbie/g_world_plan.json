@@ -1,0 +1,173 @@
+{
+ "unsolvable": [
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "body_covered",
+    "head_edge"
+   ],
+   "tried": 54
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 1.2,
+  "2": 0.0,
+  "3": 1.2,
+  "4": 1.2,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "thing:mountain",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "line": 5,
+   "pic": "thing:crown",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "head_edge",
+   "shot": 11,
+   "frame": 503
+  },
+  {
+   "rule": "head_edge",
+   "shot": 11,
+   "frame": 503
+  },
+  {
+   "rule": "body_covered",
+   "shot": 11,
+   "frame": 503
+  },
+  {
+   "rule": "body_covered",
+   "shot": 11,
+   "frame": 516
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.15,
+   0
+  ],
+  "3": [
+   0.18,
+   0
+  ],
+  "4": [
+   0.13,
+   3
+  ],
+  "5": [
+   0.06,
+   3
+  ],
+  "6": [
+   0.0,
+   null
+  ],
+  "7": [
+   0.12,
+   6
+  ],
+  "8": [
+   0.18,
+   7
+  ],
+  "9": [
+   0.14,
+   6
+  ],
+  "10": [
+   0.18,
+   1
+  ],
+  "12": [
+   0.11,
+   7
+  ],
+  "13": [
+   0.21,
+   1
+  ],
+  "14": [
+   0.1,
+   11
+  ],
+  "15": [
+   0.18,
+   4
+  ],
+  "16": [
+   0.18,
+   15
+  ],
+  "17": [
+   0.35,
+   15
+  ]
+ },
+ "repeat_risk": {
+  "17": [
+   0.35,
+   15
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 37,
+ "ok": false
+}
