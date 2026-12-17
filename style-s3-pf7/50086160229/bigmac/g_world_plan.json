@@ -1,0 +1,173 @@
+{
+ "unsolvable": [
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 3,
+   "pic": "pile",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "act",
+   "line": 3,
+   "pic": "pile",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 17,
+   "shot": 17,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 18,
+   "shot": 18,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 3.6,
+  "1": 0.0,
+  "2": 1.8,
+  "3": 0.6,
+  "4": 0.0,
+  "5": 0.0
+ },
+ "demoted": [
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "line": 4,
+   "pic": "line",
+   "rules": [
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "line": 3,
+   "pic": "pile",
+   "rules": [
+    "back_view"
+   ]
+  },
+  {
+   "part": 18,
+   "shot": 18,
+   "line": 5,
+   "pic": "thing:trophy",
+   "rules": [
+    "wide_unreadable"
+   ],
+   "late": true
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "2": [
+   0.14,
+   0
+  ],
+  "3": [
+   0.27,
+   1
+  ],
+  "4": [
+   0.27,
+   3
+  ],
+  "5": [
+   0.25,
+   4
+  ],
+  "6": [
+   0.12,
+   1
+  ],
+  "7": [
+   0.1,
+   0
+  ],
+  "8": [
+   0.21,
+   0
+  ],
+  "9": [
+   0.24,
+   5
+  ],
+  "12": [
+   0.15,
+   3
+  ],
+  "13": [
+   0.26,
+   4
+  ],
+  "15": [
+   0.27,
+   1
+  ],
+  "16": [
+   0.24,
+   6
+  ]
+ },
+ "repeat_risk": {},
+ "inserts": "left to the render gate",
+ "runs": 27,
+ "ok": false
+}
