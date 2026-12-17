@@ -1,0 +1,105 @@
+{
+ "baseline": {
+  "repeated_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 7,
+   "part": 7,
+   "line": 2,
+   "nth": 2,
+   "kind": "insert",
+   "pick": {
+    "off": -0.8
+   },
+   "fails": "1->0",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [],
+ "rounds": 1,
+ "scale": "0.4",
+ "trials": 5,
+ "rejected": [
+  {
+   "shot": 7,
+   "round": 0,
+   "cand": {
+    "off": -0.8
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 0
+  },
+  {
+   "shot": 7,
+   "round": 0,
+   "cand": {
+    "off": 0.4
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 0
+  },
+  {
+   "shot": 7,
+   "round": 0,
+   "cand": {
+    "off": -0.4
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 0
+  },
+  {
+   "shot": 7,
+   "round": 0,
+   "cand": {
+    "off": 1.2
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 0
+  },
+  {
+   "shot": 7,
+   "round": 0,
+   "cand": {
+    "off": -1.2
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [
+    "16:repeated_shot"
+   ],
+   "total": 2
+  }
+ ],
+ "line_judged": 1,
+ "spent": {
+  "7": 0
+ },
+ "size_stat": {},
+ "final": {},
+ "why": {},
+ "picks": [
+  {
+   "part": 7,
+   "line": 2,
+   "nth": 2,
+   "kind": "insert",
+   "pick": {
+    "off": -0.8
+   }
+  }
+ ],
+ "renders": 7,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 169.5,
+ "per_still": 10.7,
+ "stills_per_candidate": 1.4
+}
