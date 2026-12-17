@@ -196,7 +196,7 @@ const hqBuild = (kind: string, th: WTheme, i: number, rnd: () => number): THREE.
 // ------------------------------------------------------------------ set-pieces (local origin = pad centre, y up). Camera + hero frame of every line: phiL.
 // ---- Dec 7: every piece has a WIDE box (the whole compared thing + the hero), an INSERT detail point and an ACT the hero really performs
 type Hero = { pos: V3; face: number; pose: string; expr?: string; /** he holds the story's prop in both hands (scale 0..1) */ held?: number; /** Dec 11 w25: the hand height (hero units above the floor) of the work he is doing: the place pose reaches down / up to it (char.ts) */ reach?: number };
-type Piece = { /** Dec 12 w38: the Moon line aims its tower beam at the sky Moon, whose heading (rad) the camera of every Moon shot sets (the sky dome travels with the camera and turns with it) */ aimTo?: (heading: number) => void; /** round 10: objects the hands work with (the gate's presenting / hand contact) */ tools?: THREE.Object3D[]; /** round 10: runs after the hero is posed this frame (a reel / a tape follows his real hand) */ post?: (hero: Char, grp: THREE.Group) => void; /** round 6 scale_order: the object that IS this line's distance (h = its height in scene units, w = half width, at = pad-local base, ref = the earlier quantity drawn beside it in proportion) */ q?: { obj: THREE.Object3D; h: number; w: number; at: V3; ref?: THREE.Object3D; /** round 7: the small text label next to the earlier quantity (gate reference_visible) */ lab?: THREE.Object3D }; /** round 7 (hands_empty): the SMALL object the hands hold in the line's insert shot (visible only then); the insert frames it and the forearms grip its sides */ grip?: THREE.Group; g: THREE.Group; heroAt: (t: number, tl: number, phi: number, ho: number) => Hero; tick?: (t: number, tl: number, hp: V3, phi: number) => void;
+type Piece = { /** Dec 12 w38: the Moon line aims its tower beam at the sky Moon, whose heading (rad) the camera of every Moon shot sets (the sky dome travels with the camera and turns with it) */ aimTo?: (heading: number) => void; /** round 10: objects the hands work with (the gate's presenting / hand contact) */ tools?: THREE.Object3D[]; /** round 10: runs after the hero is posed this frame (a reel / a tape follows his real hand) */ post?: (hero: Char, grp: THREE.Group) => void; /** round 6 scale_order: the object that IS this line's distance (h = its height in scene units, w = half width, at = pad-local base, ref = the earlier quantity drawn beside it in proportion) */ q?: { obj: THREE.Object3D; h: number; w: number; at: V3; ref?: THREE.Object3D; /** round 7: the small text label next to the earlier quantity (gate reference_visible) */ lab?: THREE.Object3D }; /** round 7 (hands_empty): the SMALL object the hands hold in the line's insert shot (visible only then); the insert frames it and the forearms grip its sides */ grip?: THREE.Group; g: THREE.Group; heroAt: (t: number, tl: number, phi: number, ho: number, tr?: number) => Hero; tick?: (t: number, tl: number, hp: V3, phi: number) => void;
   wide: { c: V3; hw: number; hh: number; /** camera elevation as a fraction of the distance (default 0.08): a landscape thing seen from higher up fills more of a portrait frame */ el?: number; /** frame the box of the named objects (piece.main) itself, not the hand-tuned c / hw / hh: the named thing fills the frame (gate payoff_small) */ fit?: boolean }; detail: { c: V3; d: number }; /** the objects that ARE the named thing (the probe's payoff box) */ main: THREE.Object3D[]; /** the objects the INSERT (detail) shot is about, when that is only a part of the named thing (the mini stack being built) */ dmain?: THREE.Object3D[]; act: string };
 const at = (a: number, r: number, y = 0): V3 => [Math.sin(a) * r, y, Math.cos(a) * r];
 const tri = (u: number) => { const q = u % 2; return q < 1 ? q : 2 - q; };
@@ -660,6 +660,22 @@ const makeCore = (w: WorldFull): Core => {
       const X = Math.min(2.5, Math.max(0, phx - 10)); let bs = cache.get(X); if (bs === undefined) { bs = alignCycle(tg, te, null, X).bs; cache.set(X, bs); }
       CYC_X = X; try { return h0(bs + tl, tl, phi, ho); } finally { CYC_X = 0; } };
   }
+  // Dec 17 ACT SIDES (pf6; spam 12-14 / barbie 13-15 / bigmac 14-17 / billy 14: similar_shot on the 3rd / 4th act of a 3-4 act line; the camera stays on the front half of the hero, and his facing barely changes during a line, so three acts >= 25 deg apart did not fit in ~50 deg):
+  // from the 3rd act of a line on, he WORKS FROM ANOTHER SIDE of the thing: his stand points, the supply crate and the tower (the piece's tools) turn round the pad centre by +100 deg (3rd act), -100 deg (4th act), 0 (5th), the named thing itself stays: the cut between acts hides the step round it, he keeps his work cycle (never idle),
+  // his facing turns with the work spot so the front window of the camera turns too (real yaw separation), and the thing is seen from another side. R depends only on the part the line time falls in (rotAt); heroAt carries it, setRig turns the tools
+  const ACT_ROT = [0, 0, 1.75, -1.75], Y_AX = new THREE.Vector3(0, 1, 0);
+  const rotAt: ((tl: number) => number)[] = L.map(() => () => 0), rigR: number[] = L.map(() => 0);
+  const rigs: { o: THREE.Object3D; p: THREE.Vector3; q: THREE.Quaternion }[][] = L.map(() => []);
+  for (let li = 0; li < L.length; li++) {
+    const pc = stations[li]?.piece, acts = w.parts.filter((q) => q.line === li && q.kind === "act").sort((a, b) => a.a - b.a), lp = w.parts.filter((q) => q.line === li);
+    const objs = pc ? (pc.tools ?? []).filter((o) => o.parent === pc.g) : [];
+    if (!pc || acts.length < 3 || !objs.length) continue;
+    rigs[li] = objs.map((o) => ({ o, p: o.position.clone(), q: o.quaternion.clone() }));
+    rotAt[li] = (tl: number) => { const f = L[li].a + tl * 30 + 1e-6; let p = lp[0]; for (const q of lp) if (f >= q.a) p = q; const k = p.kind === "act" ? acts.indexOf(p) : -1; return k < 0 ? 0 : ACT_ROT[k % ACT_ROT.length]; };
+    const h0 = pc.heroAt;
+    pc.heroAt = (t, tl, phi, ho, tr) => { const h = h0(t, tl, phi, ho), R = rotAt[li](tr ?? tl); if (!R) return h; const sn = Math.sin(R), cs = Math.cos(R); return { ...h, pos: [h.pos[0] * cs + h.pos[2] * sn, h.pos[1], -h.pos[0] * sn + h.pos[2] * cs] as V3, face: h.face + R }; };
+  }
+  const setRig = (li: number, R: number) => { if (R === rigR[li]) return; rigR[li] = R; const q = new THREE.Quaternion().setFromAxisAngle(Y_AX, R); rigs[li].forEach((g) => { g.o.position.copy(g.p).applyAxisAngle(Y_AX, R); g.o.quaternion.copy(q).multiply(g.q); }); stations[li].grp.updateMatrixWorld(true); };
   root.traverse((o) => { if (o.userData.bill) bills.push(o); });
   th.land.slice(0, 3).forEach((nm, k) => { try { const t = makeThing(nm), s = (55 + rnd() * 20) / t.size; t.root.scale.setScalar(s); t.root.position.set((k % 2 ? 1 : -1) * (220 + rnd() * 40), -4, -SPACING * (k * 1.6 + 1.2)); root.add(t.root); } catch { /* unknown name: skip */ } });
   for (let k = 0; k < 16; k++) { const c = sp(root, 4 + rnd() * 4, new THREE.MeshBasicMaterial({ color: night ? dim(hor, 0.9) : "#ffffff", transparent: true, opacity: night ? 0.25 : 0.85, fog: false }), (rnd() - 0.5) * 340, 20 + rnd() * 40, -rnd() * SPACING * (L.length + 1) - 30); c.scale.set(2.2, 0.7, 1.2); c.userData.gsky = true; }
@@ -689,7 +705,7 @@ const makeCore = (w: WorldFull): Core => {
    *  The wrap is centred on the side of the part's offset, so the camera never flips sides across the back of him: it follows his turn from the side it is on. */
   const followFace = (want: number, face: number, side: number, lim = 0.95) => { const c0 = 0.4 * (side >= 0 ? 1 : -1); let d = want - face; d -= 2 * PI * Math.round((d - c0) / (2 * PI)); return face + clamp(d, -lim, lim); };
   const pyawCache = new Map<string, number>(), nxCache = new Map<string, number>();
-  const shotAt = (f: number, best: number, noRef = false): { from: V3; look: V3; part: WPart; ph: number } => {
+  const shotAt0 = (f: number, best: number, noRef = false): { from: V3; look: V3; part: WPart; ph: number } => {
     const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30), moonLn = !!ln.tilt && ln.pic === "thing:moon";      // Dec 12 w38: the Moon line's own cameras (the Moon big and clear in the upper frame, the tower beam climbing to it, the hero low in the frame)
     const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3 + (ln.ph ?? 0), tm, ln.phiL ?? 0.8, ln.ho ?? 6);
     // Dec 7 round 5 (face_cut / back_only): an ACT shot's camera sits on the FRONT side of the hero (his facing at the middle of the shot, +/- the part's offset): his face is always seen, never his back
@@ -820,7 +836,7 @@ const makeCore = (w: WorldFull): Core => {
       const sd = cp ? csd * d : moonLn ? 0 : 1.24 * part.side * [1, 0.55, 1.35][best % 3], sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
       from = [H[0] + Math.sin(ph) * d * cs, H[1] + dy * d, H[2] + Math.cos(ph) * d * cs]; look = [H[0] + sx, H[1] + (ln.tilt ? 0.2 * d : 0) + clookUp * d, H[2] + sz];
       // Dec 11 w26 (mms w25 shots 8 / 12, switch 0: the head sat at x 0.49 carrying and 0.78-0.87 bending to place / pick up, face_cut + head_edge): the lens trucks sideways with the HEAD's lean (smoothed over +-0.45 s so it glides, never a jump at the pose change), the head stays where it was
-      { let lat = 0; for (let k = -3; k <= 3; k++) { const tk = Math.max(0, tl + 0.15 * k), hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); lat += (leanFwd(hq) - 0.3) * (Math.sin(hq.face) * Math.cos(ph) - Math.cos(hq.face) * Math.sin(ph)) / 7; }
+      { let lat = 0; for (let k = -3; k <= 3; k++) { const tk = Math.max(0, tl + 0.15 * k), hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6, tl); lat += (leanFwd(hq) - 0.3) * (Math.sin(hq.face) * Math.cos(ph) - Math.cos(hq.face) * Math.sin(ph)) / 7; }
         const tx = 0.9 * lat * Math.cos(ph), tz = -0.9 * lat * Math.sin(ph); from = [from[0] + tx, from[1], from[2] + tz]; look = [look[0] + tx, look[1], look[2] + tz]; }
       // round 11 (hero_off_frame / face_cut): a bent / reaching hero's head leans ~3 units out of his root and the thing he works on stands beside him: fit the camera to the UNION of the hero's whole path over this act window, his lean and the objects within his reach (10% margin),
       // from the same side and height; the framing is kept as is when it already holds all of that (and then keeps following him)
@@ -895,6 +911,8 @@ const makeCore = (w: WorldFull): Core => {
     }
     return { from, look, part, ph };
   };
+  /** Dec 17: the line's work objects stand where the part holding frame f has them (the occlusion / fit rays of a nested earlier-act shot included); the state of the caller is restored */
+  const shotAt = (f: number, best: number, noRef = false): { from: V3; look: V3; part: WPart; ph: number } => { const R = rotAt[best](Math.max(0, (f - L[best].a) / 30)), R0 = rigR[best]; if (R === R0) return shotAt0(f, best, noRef); setRig(best, R); try { return shotAt0(f, best, noRef); } finally { setRig(best, R0); } };
   let tickRef: (f: number, cam: THREE.Vector3) => void = () => {};
   // Dec 15 (practice post 49631596639, billy 281: guard_frames 5 'short shot' of 7-12 frames INSIDE plan cuts): the raw camera is continuous only while the fit / swing / follow clamp stay in one branch; at a few frames of a cut the fit switches on
   // (worst(from) crosses 1: a 3 m jump in ONE frame at 326), the occlusion swing flips with a carton coming into view, and the follow clamp whips the lens 18 m in 6 frames while he stands still (pickup -> carry). Each reads as a hard cut / whip to the guard
@@ -958,7 +976,7 @@ const makeCore = (w: WorldFull): Core => {
     { const hp = stations[cur].hero.root.getWorldPosition(new THREE.Vector3()); key.target.position.set(hp.x, hp.y + 2.5, hp.z); key.position.set(cam.x + 5, cam.y + 7, cam.z + 3); }
     stations.forEach((s, i) => {
       s.grp.scale.setScalar(Math.max(0.001, pop((f - s.t0) / 14))); s.grp.visible = f >= s.t0 - 1 && i >= cur;       // a pad we have left is gone: the wide shots never fly through it
-      const tl = Math.max(0, (f - L[i].a) / 30), pl = L[i].phiL ?? 0.8, h = s.piece.heroAt(tl + 0.8 + i * 0.3 + (L[i].ph ?? 0), tl, pl, L[i].ho ?? 6); s.hero.root.position.set(...h.pos); s.hero.root.rotation.y = h.face;
+      const tl = Math.max(0, (f - L[i].a) / 30), pl = L[i].phiL ?? 0.8, h = (setRig(i, rotAt[i](tl)), s.piece.heroAt)(tl + 0.8 + i * 0.3 + (L[i].ph ?? 0), tl, pl, L[i].ho ?? 6); s.hero.root.position.set(...h.pos); s.hero.root.rotation.y = h.face;
       s.piece.tick?.(t + i * 1.7, tl, h.pos, pl);
       { const T0 = Math.min(16, L[i].n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, vin = sm((f - (L[i].a - 30)) / 10), vout = 1 - sm((f - (nx - T0)) / (T0 * 0.6)); s.hero.root.scale.setScalar(Math.max(0.001, HERO_K * vin * vout)); }
       s.hero.root.userData.reachY = h.reach; s.hero.set(t, h.pose as never, ((t * 0.7) | 0) % 2 ? "grin" : "smile");
