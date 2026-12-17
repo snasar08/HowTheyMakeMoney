@@ -928,7 +928,9 @@ function buildChar(look: Look, cheap: boolean): Char {
         legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
         legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.65 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.65 + 0.05;
         // Dec 11 w27 (cloud 48914348481: ending_presenting, a carry's hands were steady on his chest, limb 0.05-0.11 < 0.15): what he carries bobs with his steps (up and down once a stride, a little forward and back), as a real carried crate does. Dec 11 w28: 0.09 -> 0.11 (the gate's 5 samples over 0.6 s see >= 1.7 x the amplitude whatever the phase: 0.19 >= 0.15)
-        for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y - 0.5 + 0.11 * sw, 0.42 + 0.05 * Math.cos(ph), 1, -0.6, -0.4);
+        // Dec 16 idle (spam shot 15, idleEnd 0.126 < 0.18 at the END window of a shot, a carry: both hands bobbed TOGETHER, so the pair-relative hand path the gate's idle measure reads was ~0): the crate rolls in his hands with the stride, the hands take it in turn (one forward while the other comes back, one up while the other dips), as a real two-handed carry does
+        const hs = 0.07 * sw, hc = 0.045 * Math.cos(ph);
+        hand(armR, 0.2, SHOULDER_Y - 0.5 + 0.11 * sw + hc, 0.42 + 0.05 * Math.cos(ph) + hs, 1, -0.6, -0.4); hand(armL, 0.2, SHOULDER_Y - 0.5 + 0.11 * sw - hc, 0.42 + 0.05 * Math.cos(ph) - hs, 1, -0.6, -0.4);
         rig.rotation.x = 0.06; rig.rotation.y = sw * 0.05; head.rotation.y += Math.sin(t * 1.5) * 0.05;
         break;
       }
@@ -957,9 +959,9 @@ function buildChar(look: Look, cheap: boolean): Char {
         const d = legs2(0.55 + 0.4 * bend, 0.9 + 0.7 * bend, 0.08);      // Dec 11 w19 (switch w18 sheet: he bent at the tower base and the owner saw the top of his head): the dip comes from the KNEES (more knee, less hip hinge), the head stays up
         rig.position.y += -d; rig.rotation.x = 0.3 + 0.3 * bend;      // Dec 12 w45: less torso lean (0.3 + 0.3 * bend -> 0.3 + 0.1 * bend): the lean tilts the arms' frame forward and cancelled the reach (world arm angle 2-19 deg at the bottom)
         // Dec 11 w26 (redbull w25 shot 14: idle at the end of a pickup, idleEnd 0.07 < 0.18: both hands rose and fell TOGETHER, so the pair-relative hand path the gate measures was ~0): one hand leads (the right takes hold first, the left follows 0.19 s later) and the grip settles by a few cm
-        const liftL = 0.5 - 0.5 * Math.cos(t * 4.2 - 0.8), gw = 0.1 * Math.sin(t * 7);
+        const liftL = 0.5 - 0.5 * Math.cos(t * 4.2 - 0.8), gw = 0.2 * Math.sin(t * 7), gz = 0.12 * Math.sin(t * 7 + 1.2);      // Dec 16 idle (barbie shot 10 hero_idle limb 0.113, spam shot 15 idle idleEnd 0.126: both frames in the bottom DWELL of the squared lift, where only the 0.1 grip settle moved the hands): the grip works the piece in turn, hands sliding fore-aft against each other too (the way the place tamps), so the dwell is work at every phase of a 0.6 s window
         // Dec 12 w45 (WORLD w42 oreo: the pickup bottom read as standing with arms down, hands 28 deg from vertical): at the bottom of the lift the hands reach well FORWARD of the shoulder (z 0.46 -> 0.84) and down to the crate, so the arm is > 40 deg from vertical and he is visibly bending to the thing
-        hand(armR, 0.2, HIP_Y - 0.4 + 0.62 * lift + gw, 0.46 + 0.6 * (1 - lift) + 0.1 * bend, 1, -0.6, -0.4); hand(armL, 0.2, HIP_Y - 0.4 + 0.62 * liftL - gw, 0.46 + 0.6 * (1 - liftL) + 0.1 * (1 - liftL), 1, -0.6, -0.4);
+        hand(armR, 0.2, HIP_Y - 0.4 + 0.62 * lift + gw, 0.46 + 0.6 * (1 - lift) + 0.1 * bend + gz, 1, -0.6, -0.4); hand(armL, 0.2, HIP_Y - 0.4 + 0.62 * liftL - gw, 0.46 + 0.6 * (1 - liftL) + 0.1 * (1 - liftL) - gz, 1, -0.6, -0.4);
         head.rotation.x += -0.3 - 0.5 * bend;      // w19: net head pitch is ~11 degrees UP at the deepest point (the face reads from a lens above him)    //      // Dec 11 back_view (mms sheet: he bent over and the lens saw the top of his head): the head counter-pitches with the bend, so at the deepest point it is ~10 degrees down, not 31 (the face stays on the lens)
         break;
       }
