@@ -1,0 +1,322 @@
+planprobe 380 measurements 25.0s
+planprobe 544 measurements 39.3s
+planprobe 160 measurements 30.7s
+planprobe 160 measurements 30.5s
+planprobe 160 measurements 31.8s
+planprobe 160 measurements 32.2s
+planprobe 400 measurements 8.3s
+planprobe 480 measurements 8.7s
+planprobe 416 measurements 37.9s
+planprobe 400 measurements 7.5s
+planprobe 288 measurements 35.8s
+planprobe 448 measurements 68.8s
+planprobe 168 measurements 55.0s
+planprobe 168 measurements 55.8s
+planprobe 168 measurements 56.7s
+planprobe 168 measurements 59.3s
+planprobe 176 measurements 51.9s
+planprobe 176 measurements 53.3s
+planprobe 176 measurements 53.2s
+planprobe 176 measurements 54.0s
+planprobe 520 measurements 53.6s
+planprobe 524 measurements 113.3s
+planprobe 256 measurements 48.5s
+planprobe 128 measurements 5.7s
+planprobe 320 measurements 17.2s
+planprobe 320 measurements 17.3s
+planprobe 320 measurements 17.8s
+planprobe 320 measurements 17.0s
+planprobe 288 measurements 45.3s
+planprobe 512 measurements 81.5s
+planprobe 160 measurements 45.3s
+planprobe 160 measurements 47.5s
+planprobe 160 measurements 48.6s
+planprobe 160 measurements 50.1s
+planprobe 384 measurements 9.8s
+planprobe 256 measurements 7.1s
+planprobe 148 measurements 6.2s
+planprobe 192 measurements 29.3s
+planprobe 320 measurements 41.4s
+planprobe 512 measurements 60.2s
+planprobe 128 measurements 5.7s
+planprobe 128 measurements 5.6s
+planprobe 128 measurements 5.6s
+planprobe 116 measurements 5.5s
+planprobe 32 measurements 18.0s
+planprobe 64 measurements 26.6s
+planprobe 68 measurements 14.2s
+[world_plan] run 1: measuring 95 candidate(s)
+[world_plan] act phase per line {0: 0.0, 1: 0.0, 2: 0.0, 3: 0.0, 4: 1.8, 5: 0.0} (work-rule fails {line, phase}: {(0, 0.0): 0, (1, 0.0): 0, (2, 0.0): 0, (3, 0.0): 0, (4, 1.8): 4, (5, 0.0): 2})
+[world_plan] run 2: measuring 136 candidate(s)
+[world_plan] run 3: measuring 160 candidate(s)
+[world_plan] run 4: measuring 100 candidate(s)
+[world_plan] shot 0 (line 0, thing:factory): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 0: camera distance ladder [(0.5, 0, 6), (0.57, 0, 6), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 6), (1.1, 0, 6), (1.14, 0, 6), (1.22, 0, 6), (1.32, 0, 6), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 120 candidate(s)
+[world_plan] shot 3 (line 1, thing:yacht): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 1: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 6), (0.88, 0, 6), (0.92, 0, 6), (0.95, 0, 6), (0.98, 0, 6), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] shot 5 (line 2, line): no camera frames the wide (payoff_cropped,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 2: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] run 6: measuring 104 candidate(s)
+[world_plan] run 7: measuring 100 candidate(s)
+[world_plan] shot 14 (line 5, thing:phone): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 5: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 8: measuring 72 candidate(s)
+[world_plan] run 9: measuring 112 candidate(s)
+[world_plan] run 10: measuring 168 candidate(s)
+[world_plan] run 11: measuring 176 candidate(s)
+[world_plan] run 12: measuring 130 candidate(s)
+[world_plan] run 13: measuring 131 candidate(s)
+[world_plan] run 14: measuring 64 candidate(s)
+[world_plan] run 15: measuring 32 candidate(s)
+[world_plan] run 16: measuring 320 candidate(s)
+[world_plan] shot 8 (line 3, thing:truck): no camera frames the wide (back_view,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 6), (0.72, 0, 6), (0.76, 0, 6), (0.8, 0, 6), (0.84, 0, 6), (0.88, 0, 6), (0.92, 0, 6), (0.95, 0, 6), (0.98, 0, 6), (1.0, 0, 6), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] line 4: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 10), (0.8, 0, 10), (0.84, 0, 10), (0.88, 0, 10), (0.92, 0, 10), (0.95, 0, 8), (0.98, 0, 10), (1.0, 0, 10), (1.03, 0, 10), (1.06, 0, 10), (1.1, 0, 10), (1.14, 0, 10), (1.22, 0, 10), (1.32, 0, 10), (1.45, 0, 10), (1.6, 0, 10)] -> x0.95
+[world_plan] run 17: measuring 72 candidate(s)
+[world_plan] run 18: measuring 128 candidate(s)
+[world_plan] run 19: measuring 160 candidate(s)
+[world_plan] run 20: measuring 96 candidate(s)
+[world_plan] run 21: measuring 64 candidate(s)
+[world_plan] run 22: measuring 37 candidate(s)
+[world_plan] shot 11 (line 4, earth): no camera frames the wide (back_view,head_edge,wide_unreadable): it becomes an act shot
+[world_plan] run 23: measuring 48 candidate(s)
+[world_plan] run 24: measuring 80 candidate(s)
+[world_plan] run 25: measuring 128 candidate(s)
+[world_plan] run 26: measuring 32 candidate(s)
+[world_plan] run 27: measuring 32 candidate(s)
+[world_plan] run 28: measuring 32 candidate(s)
+[world_plan] run 29: measuring 29 candidate(s)
+[world_plan] shot 17 (line 5, thing:phone): no camera frames the wide (payoff_small): it becomes an act shot
+[world_plan] run 30: measuring 8 candidate(s)
+[world_plan] run 31: measuring 16 candidate(s)
+[world_plan] run 32: measuring 17 candidate(s)
+[world_plan] {"ok": true, "runs": 32, "unsolvable": [], "phase": {"0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0, "4": 1.8, "5": 0.0}}
+[budget] plan done: 1167 s of 6600 s
+bundle 5.8s
+bundle 5.9s
+bundle 6.0s
+bundle 6.0s
+still 30 8.8s
+still 12 9.3s
+still 62 9.7s
+still 79 9.8s
+still 111 9.5s
+still 126 10.2s
+still 163 9.6s
+still 183 10.3s
+still 272 8.7s
+still 220 10.7s
+still 285 9.4s
+still 240 11.1s
+still 349 8.3s
+still 310 8.3s
+still 362 9.1s
+still 323 8.7s
+still 442 8.9s
+still 396 9.8s
+still 459 10.0s
+still 412 10.4s
+still 538 9.6s
+still 489 10.6s
+still 557 10.1s
+still 502 11.4s
+still 647 10.3s
+still 592 9.5s
+still 666 10.1s
+still 612 10.0s
+still 753 9.6s
+still 701 9.1s
+still 771 10.5s
+still 719 10.0s
+still 855 10.0s
+still 804 9.9s
+still 873 9.2s
+still 822 8.2s
+bundle 5.9s
+bundle 5.9s
+bundle 6.0s
+bundle 6.0s
+still 111 8.4s
+still 111 8.5s
+still 111 9.0s
+still 111 9.1s
+still 126 8.5s
+still 126 9.0s
+still 126 9.8s
+still 126 9.9s
+still 310 8.9s
+still 310 9.6s
+still 310 10.0s
+still 310 8.9s
+still 323 9.3s
+still 323 9.2s
+still 323 9.5s
+still 323 9.7s
+still 489 9.3s
+still 489 9.6s
+still 489 9.5s
+still 489 10.3s
+still 502 11.3s
+still 502 10.2s
+still 502 9.9s
+still 502 10.1s
+still 701 9.2s
+still 701 9.0s
+still 701 8.6s
+still 701 9.9s
+still 719 9.4s
+still 719 9.0s
+still 719 9.8s
+still 719 8.9s
+bundle 3.4s
+still 111 4.1s
+still 126 4.3s
+still 310 3.9s
+still 323 3.9s
+still 489 4.4s
+still 502 4.5s
+still 701 3.9s
+still 719 4.1s
+bundle 2.8s
+still 12 3.8s
+still 30 4.0s
+still 62 4.0s
+still 79 4.1s
+still 111 3.7s
+still 126 4.0s
+bundle 2.8s
+still 272 3.7s
+still 285 3.9s
+still 310 3.8s
+still 323 3.8s
+still 349 3.9s
+still 362 3.9s
+bundle 2.8s
+still 396 4.2s
+still 412 4.3s
+still 442 4.0s
+still 459 4.2s
+still 489 4.3s
+still 502 4.4s
+bundle 5.5s
+bundle 6.0s
+bundle 6.2s
+bundle 6.3s
+still 349 9.0s
+still 349 8.4s
+still 349 8.9s
+still 349 8.7s
+still 362 8.4s
+still 362 8.4s
+still 362 8.6s
+still 362 9.2s
+still 855 9.7s
+still 855 10.9s
+still 855 10.4s
+still 855 10.7s
+still 873 10.0s
+still 873 9.7s
+still 873 10.3s
+still 873 10.4s
+bundle 3.0s
+still 349 3.9s
+still 362 3.9s
+still 855 4.2s
+still 873 4.2s
+bundle 2.8s
+still 272 3.8s
+still 285 4.0s
+still 310 3.8s
+still 323 3.8s
+still 349 4.0s
+still 362 4.1s
+bundle 2.8s
+still 701 4.0s
+still 719 4.2s
+still 753 4.0s
+still 771 4.1s
+still 804 4.0s
+still 822 4.4s
+still 855 4.2s
+still 873 4.2s
+bundle 2.8s
+still 349 3.9s
+still 362 3.9s
+[shot_search] baseline: 8 fails {'repeated_shot': 6, 'forearm_short': 2} (96 s, 10.7 s a still)
+[shot_search] round 0: shot 2 takes {"comp": {"bg": "tower", "h": "high", "pos": "C", "size": "near"}, "off": -1.2} (8 -> 5 fails)
+[shot_search] round 0: shot 6 takes {"comp": {"bg": "tower", "h": "eye", "pos": "C", "size": "near"}, "off": -0.55} (5 -> 4 fails)
+[shot_search] round 0: shot 10 takes {"comp": {"bg": "tower", "h": "eye", "pos": "C", "size": "mid"}, "off": 1.0} (4 -> 4 fails)
+[shot_search] round 0: shot 7 takes {"off": 0.4} (4 -> 3 fails)
+[shot_search] round 0: shot 17 takes {"comp": {"bg": "tower", "h": "eye", "pos": "C", "size": "near"}, "off": -1.2} (3 -> 2 fails)
+[shot_search] 31 candidates judged, 17 stills rendered (0.55 per candidate), 5 whole-line judgements
+[shot_search] done: {'repeated_shot': 6, 'forearm_short': 2} -> {'forearm_short': 2}; accepted [2, 6, 10, 7, 17]; unresolved [7] (17 rendered, 0 cached, 0 failed, 451.5 s)
+[shot_search] confirm: 0 of 36 gate frames changed since they were rendered
+[shot_search] {"baseline": {"repeated_shot": 6, "forearm_short": 2}, "accepted": [{"shot": 2, "part": 2, "line": 0, "nth": 2, "kind": "act", "pick": {"comp": {"bg": "tower", "h": "high", "pos": "C", "size": "near"}, "off": -1.2}, "fails": "8->5", "was": ["repeated_shot"]}, {"shot": 6, "part": 6, "line": 2, "nth": 1, "kind": "act", "pick": {"comp": {"bg": "tower", "h": "eye", "pos": "C", "size": "near"}, "off": -0.55}, "fails": "5->4", "was": ["repeated_shot"]}, {"shot": 10, "part": 10, "line": 3, "nth": 2, "kind": "act", "pick": {"comp": {"bg": "tower", "h": "eye", "pos": "C", "size": "mid"}, "off": 1.0}, "fails": "4->4", "was": ["repeated_shot"]}, {"shot": 7, "part": 7, "line": 2, "nth": 2, "kind": "insert", "pick": {"off": 0.4}, "fails": "4->3", "was": ["forearm_short", "forearm_short", "repeated_shot"]}, {"shot": 17, "part": 17, "line": 5, "nth": 3, "kind": "act", "pick": {"comp": {"bg": "tower", "h": "eye", "pos": "C", "size": "near"}, "off": -1.2}, "fails": "3->2", "was": ["repeated_shot"]}], "unresolved": [7], "rounds": 3, "final": {"forearm_short": 2}, "why": {"7": ["forearm_short"]}, "renders": 17, "cached": 0, "failed": 0, "seconds": 451.5, "per_still": 8.6}
+[budget] search done: 1618 s of 6600 s
+[shot_search] confirm: 36 stills reused, 0 rendered
+[budget] gate done: 1618 s of 6600 s
+[gate_plan] saved {"slug": "285-world-maersk-containers", "props_sha256": "9340d805aa89d9b836b5687307adf2c441090c89c8766d1f9dc69671e38d3c97", "shots": 18, "total": 894, "script_sha256": "8f93aa458989b72d81d7105d9da40ca2dbfdb74b13429cc16584241607f6fc22"}
+[look] maersk: 0 like_other_short vs the ledger
+[post_checks] maersk: 0 fail(s) []
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "forearm_short",
+   "shot": 7,
+   "frame": 349,
+   "detail": "forearm shows 29% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 7,
+   "frame": 349,
+   "detail": "forearm shows 29% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 30.7,
+  "hero_pct_median": 38.05,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 2,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.832,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}
