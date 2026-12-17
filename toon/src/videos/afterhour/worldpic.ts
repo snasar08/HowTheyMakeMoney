@@ -817,9 +817,10 @@ const makeCore = (w: WorldFull): Core => {
         fitWorst = worst;
         if (worst(from, look) > 1) {
           const ub = new THREE.Box3().setFromPoints(pts), uc = ub.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(from[0] - H[0], from[1] - H[1], from[2] - H[2]).normalize(), d0 = d;
-          let dd = d0, fr: V3 = from, lk: V3 = look;
-          for (let it = 0; it < 10; it++) { lk = [uc.x, uc.y + capLift * dd, uc.z]; fr = [uc.x + dir.x * dd, uc.y + dir.y * dd, uc.z + dir.z * dd]; const m = worst(fr, lk); if (m <= 1 && it > 0) break; dd = Math.min(d0 * 1.4, dd * clamp(m, 0.8, 1.6)); }      // Dec 12 w38 (crayola / heinz / hersheys w37: head_edge + face_cut at ALL 83-112 compositions, the fit stopped at +10% distance with the head still at 1.08): a walk that needs more room takes up to +40% (he stays >= 28% of the frame)
-          from = fr; look = lk; fitted = true;
+          const dCap = Math.max(d0, Math.min(d0 * 1.4, DCAM * 1.4)), capped = dCap < d0 * 1.4 - 1e-6;      // Dec 16 (billy 49930781951 shot 10, hero_small 24%: a far lens (1.25 x) + the +40% of the fit = 1.75 x the base distance, the hero 23-25% at the only distance whose static union holds his whole path; every nearer lens failed head_edge): the static fit may never push the lens past the distance where he is still ~31% of the frame (1.4 x the base distance of a mid shot, ~31%)
+          let dd = d0, fr: V3 = from, lk: V3 = look, mm = 9;
+          for (let it = 0; it < 10; it++) { lk = [uc.x, uc.y + capLift * dd, uc.z]; fr = [uc.x + dir.x * dd, uc.y + dir.y * dd, uc.z + dir.z * dd]; mm = worst(fr, lk); if (mm <= 1 && it > 0) break; dd = Math.min(dCap, dd * clamp(mm, 0.8, 1.6)); }      // Dec 12 w38 (crayola / heinz / hersheys w37: head_edge + face_cut at ALL 83-112 compositions, the fit stopped at +10% distance with the head still at 1.08): a walk that needs more room takes up to +40% (he stays >= 28% of the frame)
+          if (!(capped && mm > 1)) { from = fr; look = lk; fitted = true; }      // the union does not fit inside that distance: he is followed at the base distance (head kept in frame by the lens following him) instead of a static far lens
         } }
       // round 11 (face_covered): nothing may stand between the lens and his head. A rig object (the truck's box, a stack, a wall) on the ray hides the face; the CAMERA swings round the look point (smallest angle first, then a nearer lens) until the five head rays are clear.
       // The occluders are everything on the pad (the truck, the stacks, the walls); the hero himself, the brick in his hands and labels never count.
