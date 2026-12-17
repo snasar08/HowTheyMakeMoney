@@ -1,0 +1,28 @@
+{
+ "id": "283",
+ "fails": [],
+ "scenes_real": [
+  183,
+  108,
+  116,
+  111,
+  113,
+  169
+ ],
+ "total_real": 800,
+ "longest_breath": 2.78,
+ "audio_issues": [
+  "scene 2: 'says' at 8.6s is only 20ms \u2014 may be garbled",
+  "scene 4: 'That' at 13.7s is only 20ms \u2014 may be garbled"
+ ],
+ "scenes_plan": [
+  186,
+  110,
+  118,
+  113,
+  115,
+  171
+ ],
+ "total_plan": 813,
+ "ok": true
+}
