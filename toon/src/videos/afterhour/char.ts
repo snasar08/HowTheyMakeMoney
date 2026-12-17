@@ -775,7 +775,10 @@ function buildChar(look: Look, cheap: boolean): Char {
     return drop(a, b);
   };
   /** hand to (x outward on the arm's own side, y, z) in rig space, elbow bending toward the pole */
-  const hand = (a: Limb, x: number, y: number, z: number, px = 1, py = -0.4, pz = -0.6) => {
+  // Dec 17 (pf10, bigmac shot 2 hero_idle limb 0.044): a ONE-HANDED act (eat: the right hand carries the food, the left rests; phone) mirrors its arms when the shot's camera stands on his other side, so the working hand is the one the lens sees (the gate's limb measure and a viewer both ignore a hand behind his torso). The caller (worldpic) sets root.userData.mirrorArms once per shot
+  let mirror = false;
+  const hand = (a0: Limb, x: number, y: number, z: number, px = 1, py = -0.4, pz = -0.6) => {
+    const a = mirror ? (a0 === armR ? armL : armR) : a0;
     // Nov 17: the elbow always bends down and back (px/py/pz kept for the callers but only nudge it), never outward or toward the camera
     tgt.set(a.s * x, y, z); pole.set(a.s * (0.25 + 0.08 * Math.min(px, 2)), -1, -0.45 + 0.1 * Math.max(-1, Math.min(0, pz))); reach(a, tgt, pole);
   };
@@ -801,6 +804,7 @@ function buildChar(look: Look, cheap: boolean): Char {
     if (cheap && !EAT.has(expr)) fe = (expr === "smile" || expr === "grin" || expr === "laugh" || expr === "wink" || expr === "smug") ? "grin" : "neutral";
     const fb = cheap ? false : blink; if (EAT.has(fe) && fe !== "sip" && fe !== "gulp") blink = false;
     if (curExpr !== fe || curBlink !== fb) { (face.material as THREE.Material) = faceMat(fe, fb, faceHalo); curExpr = fe; curBlink = fb; }
+    mirror = !!root.userData.mirrorArms && (pose === "eat" || pose === "phone");
     // reset
     rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); rig.scale.set(1, 1, 1);
     head.position.set(0, HEAD_Y, 0);
@@ -1041,11 +1045,11 @@ function buildChar(look: Look, cheap: boolean): Char {
         rig.rotation.x = 0.1; head.rotation.x += 0.25 + 0.02 * Math.sin(t * 9); head.rotation.y += Math.sin(t * 2) * 0.06;
         break;
       }
-      case "eat": {
+      case "eat": {      // Dec 17 (pf10): the free hand rubs his belly while he chews (a circle, 1.5 Hz): a front view hides the working hand over his face (the gate's seen-hand test), so the seen hand must still move (bigmac shot 2 limb 0.044 with the rest hand static)
         const u = ((t / 1.0) % 1 + 1) % 1, SY = SHOULDER_Y, HY = HEAD_Y;
         const r = kfv(u, [[0, 0.22, SY - 0.38, 0.38], [0.3, 0.06, HY - 0.15, 0.5], [0.6, 0.06, HY - 0.15, 0.5], [0.9, 0.22, SY - 0.38, 0.38], [1, 0.22, SY - 0.38, 0.38]]);
         hand(armR, r[0], r[1], r[2], 1, -0.3, -0.6);
-        hand(armL, 0.12, SY - 0.45, 0.3, 1, -0.5, -0.5);
+        { const ph = t * 9.4; hand(armL, 0.1 + 0.07 * Math.cos(ph), SY - 0.5 + 0.1 * Math.sin(ph), 0.3, 1, -0.5, -0.5); }
         const chew = seg(u, 0.3, 0.4) * (1 - seg(u, 0.88, 1.0));
         head.rotation.x += chew * (0.04 + Math.sin(t * 22) * 0.05) - 0.08 * seg(u, 0.1, 0.3) * (1 - seg(u, 0.6, 0.9));
         head.position.y -= chew * Math.abs(Math.sin(t * 11)) * 0.02;

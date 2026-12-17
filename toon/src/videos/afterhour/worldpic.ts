@@ -986,6 +986,17 @@ const makeCore = (w: WorldFull): Core => {
   });
   const pos = new THREE.Vector3(), lastCam = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
   let fitF = 0;
+  const mirrorCache = new Map<string, boolean>();
+  const oneHandMirror = (li: number, part: WPart): boolean => {
+    const ln = L[li], key = `${li}|${part.a}|${part.n}|${part.off}|${JSON.stringify(part.comp ?? null)}|${ln.ph ?? 0}|${(ln as any).wk ?? 0}`;      // the planner's setters change off / comp / ph / wk: the key follows them
+    let m = mirrorCache.get(key); if (m !== undefined) return m;
+    const fm = part.a + Math.floor(part.n / 2), tm = Math.max(0, (fm - ln.a) / 30), keep = rigR[li];
+    setRig(li, rotAt[li](tm)); const hm = stations[li].piece.heroAt(tm + 0.8 + li * 0.3 + (ln.ph ?? 0), tm, ln.phiL ?? 0.8, ln.ho ?? 6), c = stations[li].grp.position;
+    setRig(li, keep);
+    const sh = shotAt(fm, li), dx = sh.from[0] - (c.x + hm.pos[0]), dz = sh.from[2] - (c.z + hm.pos[2]);
+    m = dx * Math.cos(hm.face) - dz * Math.sin(hm.face) < 0;      // his local +x (the right arm) in the world is (cos face, -sin face): the lens on the other side = mirror
+    mirrorCache.set(key, m); return m;
+  };
   const tickAt = (f: number, cam: THREE.Vector3) => {
     fitF = f;
     const t = f / 30; dome.position.copy(cam); { const cl = L[curLine(f)]; if (!(cl && cl.tilt && cl.pic === "thing:moon")) dome.rotation.y = 0; }      // Dec 12 w38: only a Moon shot turns the sky (shotAt sets it for the frame)
@@ -1004,6 +1015,8 @@ const makeCore = (w: WorldFull): Core => {
       const tl = Math.max(0, (f - L[i].a) / 30), pl = L[i].phiL ?? 0.8, h = (setRig(i, rotAt[i](tl)), s.piece.heroAt)(tl + 0.8 + i * 0.3 + (L[i].ph ?? 0), tl, pl, L[i].ho ?? 6); s.hero.root.position.set(...h.pos); s.hero.root.rotation.y = h.face;
       s.piece.tick?.(t + i * 1.7, tl, h.pos, pl);
       { const T0 = Math.min(16, L[i].n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, vin = sm((f - (L[i].a - 30)) / 10), vout = 1 - sm((f - (nx - T0)) / (T0 * 0.6)); s.hero.root.scale.setScalar(Math.max(0.001, HERO_K * vin * vout)); }
+      // Dec 17 (pf10): a one-handed act (eat) works with the hand on the CAMERA side of the shot: decided once per part from the planned camera at its middle, so it never swaps mid-shot (bigmac shot 2: the lens on his side away from the burger hand = no action seen)
+      s.hero.root.userData.mirrorArms = h.pose === "eat" ? oneHandMirror(i, partAt(f, i)) : false;
       s.hero.root.userData.reachY = h.reach; s.hero.set(t, h.pose as never, ((t * 0.7) | 0) % 2 ? "grin" : "smile");
       s.pose = h.pose;
       if (s.piece.post) { s.grp.updateMatrixWorld(true); s.piece.post(s.hero, s.grp); }
