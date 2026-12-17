@@ -14,7 +14,7 @@ import { makeBackdrop } from "./worldbd";
 
 type V3 = [number, number, number];
 export type WLine = { /** Dec 12 w36: the story prop the picture word names (python world_lines); the orbit view's line is a row of it */ named?: string; tilt?: boolean; /** plan-time act phase (s): added to the hero's act clock so the shots of the line cut onto his WORK, not onto the walk back (pipeline/world_plan.py) */ ph?: number; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string; /** Dec 13 w61 (Sam: Shorts must be FUN): the line's GAG act: topple (bricks tumble off the tower toward him) / buried (copies rain into a heap behind him) / overflow (the vehicle is too small, copies spill over its sides); python world_lines passes the script's "gag" */ gag?: string; /** round 9 scale ladder: this line's backdrop (python assign_backdrops: room / street / skyline / coast / fields / orbit, "" = the global sky) */ bd?: string };
-export type WPart = { a: number; n: number; line: number; kind: "wide" | "act" | "insert"; off: number; side: number; /** round 8 composition of an act shot (python world_parts): background / camera height / hero position in the frame / size class */ comp?: { bg: string; h: string; pos: string; size: string } };
+export type WPart = { a: number; n: number; line: number; kind: "wide" | "act" | "insert"; off: number; side: number; /** round 8 composition of an act shot (python world_parts): background / camera height / hero position in the frame / size class */ comp?: { bg: string; h: string; pos: string; size: string }; /** Dec 17 (pf8): an insert's own framing levers, so a close-up that looks like an earlier shot can be told apart: camera distance multiplier and elevation (fraction of the distance) */ ik?: number; ie?: number; /** Dec 17 (pf8): a wide shot's own distance multiplier on top of its line's wk (a wide that looks like an earlier shot is framed nearer / further) */ wk?: number };
 export type WTheme = { /** sky body: the Moon, a sun or stars only */ body?: string; /** lighting lift added by the face-brightness gate autofix */ lift?: number; sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
 export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look; track: number[][]; step: number; parts: WPart[] };
 
@@ -805,13 +805,13 @@ const makeCore = (w: WorldFull): Core => {
           if (Math.abs(dk[2] + bd) <= 0.8 && Math.abs(dk[5] + bd) <= 0.8) ph = ph0 + bd; else ph = followFace(ph, h.face, part.off, 0.8);
         }
       }
-      let P: V3 = [c.x + W.c[0], c.y + W.c[1], c.z + W.c[2]], D = Math.max(W.hh / (0.66 * TAN_V), W.hw / (0.82 * TAN_H)) * (ln.wk ?? 1), lowY = P[1] * 0.55;
+      let P: V3 = [c.x + W.c[0], c.y + W.c[1], c.z + W.c[2]], D = Math.max(W.hh / (0.66 * TAN_V), W.hw / (0.82 * TAN_H)) * (ln.wk ?? 1) * clamp(part.wk ?? 1, 0.7, 1.4), lowY = P[1] * 0.55;
       wel = Math.min(wel, 0.3);      // Dec 11 w19 (redbull w18 shot 4: the load_truck wide at W.el 0.5 x 1.6 = 0.8 put the lens 42 deg above him: back of his head, back_view 60 / 66 deg): a wide never looks down on him more than ~17 degrees, so his face stays on the lens
       if (fitMode) {   // round 8 (payoff_cropped): the camera is fitted to the UNION box of the named thing + the reference object + its label with a 10% margin, by projecting its 8 corners through the real camera (nothing may be cut at any side)
         const bb = new THREE.Box3(); stn.grp.updateMatrixWorld(true); [...stn.piece.main, ...(qq?.ref ? [qq.ref] : []), ...(qq?.lab ? [qq.lab] : [])].forEach((o) => bb.expandByObject(o));
         const sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3()), el = Math.atan(wel), dv = sz.x * Math.abs(Math.sin(ph)) + sz.z * Math.abs(Math.cos(ph));
         const hw = 0.5 * (sz.x * Math.abs(Math.cos(ph)) + sz.z * Math.abs(Math.sin(ph))), hh = 0.5 * (sz.y * Math.cos(el) + dv * Math.sin(el));
-        P = [ce.x, ce.y, ce.z]; D = Math.max(hh / (0.78 * TAN_V), hw / (0.82 * TAN_H)) * (ln.wk ?? 1); lowY = P[1];
+        P = [ce.x, ce.y, ce.z]; D = Math.max(hh / (0.78 * TAN_V), hw / (0.82 * TAN_H)) * (ln.wk ?? 1) * clamp(part.wk ?? 1, 0.7, 1.4); lowY = P[1];
         const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), cs: THREE.Vector3[] = [];
         for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) cs.push(new THREE.Vector3(X, Y, Z));
         const hps: THREE.Vector3[] = [];
@@ -830,7 +830,7 @@ const makeCore = (w: WorldFull): Core => {
       from = [P[0] + Math.sin(ph) * D, lowY + D * wel, P[2] + Math.cos(ph) * D]; look = [P[0] + wsx, P[1] + D * 0.03, P[2] + wsz];
     } else if (part.kind === "insert") {
       const Dt = stn.piece.detail, P: V3 = [c.x + Dt.c[0], c.y + Dt.c[1], c.z + Dt.c[2]];
-      from = [P[0] + Math.sin(ph) * Dt.d, P[1] + Dt.d * 0.15, P[2] + Math.cos(ph) * Dt.d]; look = P;
+      const dI = Dt.d * clamp(part.ik ?? 1, 0.7, 1.4); from = [P[0] + Math.sin(ph) * dI, P[1] + dI * clamp(part.ie ?? 0.15, -0.1, 0.5), P[2] + Math.cos(ph) * dI]; look = P;
     } else {
       const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (cp ? ck : part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), bentShot = [0, 1, 2, 3, 4, 5, 6, 7, 8].some((k) => { const tk = (part.a - ln.a) / 30 + (part.n / 30) * k / 8, hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6, tm); return hq.pose === "pickup" || (hq.pose === "place" && (hq.reach ?? 9) < 1.0); }),
         dy = Math.min(cp ? cdy : moonLn ? -0.085 : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], bentShot ? 0.1 : 9), cs = Math.sqrt(1 - dy * dy);      // Dec 11 w19 (switch w18 sheet: lens 16-21 deg above a bent pickup = the crown, no face): a shot that has him bend keeps the lens at his head height (<= 0.1 of the distance above his chest)
@@ -972,8 +972,8 @@ const makeCore = (w: WorldFull): Core => {
     for (const b of bills) b.lookAt(cam);      // text labels face the camera
     stations.forEach((s, i) => { const gr = s.piece.grip; if (gr) { gr.visible = isIns && i === cur; const gp = gr.getWorldPosition(tmpA); gr.rotation.set(0.35 + 0.12 * Math.sin(t * 2.2), Math.atan2(cam.x - gp.x, cam.z - gp.z) - s.grp.rotation.y, 0); } });
     if (isIns) { const Dt = stations[cur].piece.detail, c0 = stations[cur].grp.position, Pi = new THREE.Vector3(c0.x + Dt.c[0], c0.y + Dt.c[1], c0.z + Dt.c[2]), dm = stations[cur].piece.dmain ?? stations[cur].piece.main;
-      placeForearms(cam, Pi, Dt.d, (f - L[cur].a) / 30, dm);
-      const gr0 = stations[cur].piece.grip; if (gr0) { holdGrip(gr0); placeForearms(cam, Pi, Dt.d, (f - L[cur].a) / 30, dm); } }
+      placeForearms(cam, Pi, Dt.d * clamp(insPart.ik ?? 1, 0.7, 1.4), (f - L[cur].a) / 30, dm);
+      const gr0 = stations[cur].piece.grip; if (gr0) { holdGrip(gr0); placeForearms(cam, Pi, Dt.d * clamp(insPart.ik ?? 1, 0.7, 1.4), (f - L[cur].a) / 30, dm); } }
     { const hp = stations[cur].hero.root.getWorldPosition(new THREE.Vector3()); key.target.position.set(hp.x, hp.y + 2.5, hp.z); key.position.set(cam.x + 5, cam.y + 7, cam.z + 3); }
     stations.forEach((s, i) => {
       s.grp.scale.setScalar(Math.max(0.001, pop((f - s.t0) / 14))); s.grp.visible = f >= s.t0 - 1 && i >= cur;       // a pad we have left is gone: the wide shots never fly through it

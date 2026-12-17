@@ -281,3 +281,26 @@ def test_acts_of_a_line_stand_a_similar_shot_angle_from_the_two_before():
         for k, o in enumerate(offs):
             for p in offs[max(0, k - 2):k]:
                 assert abs(o - p) * wf.YAW_PER_OFF["act"] >= YAW_APART * 1.1, (n, offs)
+
+
+def test_insert_and_wide_have_their_own_framing_levers():
+    """Dec 17 (pf8, cloud 50053855832): maersk shot 7 (an insert: only 6 camera sides, 'no candidates' ended the search) and spam shot 14 (a wide of the pile, 466 candidates all the same size) stayed repeated_shot (SSIM > 0.45). An insert steps its camera distance / elevation (ik, ie), a wide its own distance (wk); apply + picks keep them"""
+    props = _props()
+    full = wp.share(props)
+    reel = ss.Reel(props, __import__("pathlib").Path(__import__("tempfile").mkdtemp()))
+    ins = next((i for i, q in enumerate(full["parts"]) if q["kind"] == "insert"), None)
+    if ins is not None:
+        out = ss.variants(reel, ins, 99, set(), None, {"repeated_shot"})
+        assert any("ik" in c and "ie" in c for c in out) and len({json.dumps(c, sort_keys=True) for c in out}) == len(out)
+        p2 = ss.apply(props, {ins: {"off": 0.8, "ik": 1.25, "ie": 0.4}})
+        q2 = wp.share(p2)["parts"][ins]
+        assert (q2["ik"], q2["ie"]) == (1.25, 0.4)
+        assert {k: v for k, v in ss.picks_of(props, p2)[0]["pick"].items() if k != "off"} == {"ik": 1.25, "ie": 0.4}
+    wi = next(i for i, q in enumerate(full["parts"]) if q["kind"] == "wide" and q.get("comp"))
+    out = ss.variants(reel, wi, 999, set(), None, {"repeated_shot"})
+    wk = [c for c in out if "wk" in c]
+    assert wk and {c["wk"] for c in wk} <= set(ss.WIDE_WK)
+    p3 = ss.apply(props, {wi: wk[0]})
+    assert wp.share(p3)["parts"][wi]["wk"] == wk[0]["wk"]
+    p4 = ss.apply(p3, {wi: {"comp": dict(wk[0]["comp"]), "off": wk[0]["off"]}})      # a later candidate without wk takes the stock distance again
+    assert "wk" not in wp.share(p4)["parts"][wi]

@@ -306,6 +306,11 @@ def apply(props: dict, assign: dict) -> dict:
             full["lines"][q["line"]]["ph"] = float(c["ph"])
         if c.get("comp"):
             q["comp"] = dict(c["comp"])
+            if q["kind"] == "wide":      # Dec 17 (pf8): a wide's own distance multiplier belongs to the candidate that sets it
+                if c.get("wk") is not None:
+                    q["wk"] = float(c["wk"])
+                else:
+                    q.pop("wk", None)
         if c.get("kind") == "act" and q["kind"] == "wide":      # Dec 11 (w22): a wide that stays a repeat of an earlier wide / act of the same place becomes an ACT shot (the planner's demotion: the line's acts stand at +-0.55 rad, 0 is 31 degrees from both)
             side = [qj.get("side", 1) for qj in full["parts"] if qj["line"] == q["line"] and qj["kind"] == "act"]
             q["kind"], q["off"], q["side"] = "act", float(c.get("off", 0.0)), (-side[0] if side else 1) or 1
@@ -317,6 +322,10 @@ def apply(props: dict, assign: dict) -> dict:
             if q["kind"] == "act" and (c["off"] < 0) != (q.get("off", 0.0) < 0):
                 q["side"] = -(q.get("side", 1) or 1)
             q["off"] = c["off"]
+        if q["kind"] == "insert":
+            for k_ in ("ik", "ie"):
+                if k_ in c:
+                    q[k_] = float(c[k_])
     return p
 
 
@@ -355,6 +364,8 @@ def partner_moves(todo: list, by: dict, like: dict, moved: set, has_own: set, n_
     return out
 
 
+INSERT_FRAMES = ((1.25, 0.15), (0.8, 0.15), (1.0, 0.4), (1.25, 0.4), (0.8, 0.4), (1.0, -0.02), (1.15, 0.28), (0.88, 0.28))      # (distance multiplier ik, elevation ie as a fraction of the distance; the stock insert is 1.0 / 0.15) steps of an insert camera
+WIDE_WK = (1.3, 0.78, 1.15, 0.88)      # per-wide distance multipliers
 EXTRA_OFFS = (0.0, 0.3, -0.3, 0.7, -0.7, 0.45, -0.45, 1.0, -1.0)
 
 
@@ -439,10 +450,20 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, 
         if q["kind"] == "wide" and off:
             for c in [q["comp"]] + ranked[:24]:
                 add({"comp": c, "off": -off})
+        if q["kind"] == "wide":      # Dec 17 (pf8, cloud 50053855832 spam shot 14: 466 candidates, 144 rounds, a wide of the pile still SSIM 0.63 against the line's first act, every candidate the same framing size): when the compositions are spent the wide also steps its own distance (x wk: nearer / further than its line's wide)
+            for wk in WIDE_WK:
+                for c in [q["comp"]] + sp[:6]:
+                    for o in dict.fromkeys((off, -off)):
+                        add({"comp": c, "off": o, "wk": wk})
     else:
         for o in [-off] + [x for x in OFFS if abs(x - off) > 1e-6]:
             if o:
                 add({"off": o})
+        if q["kind"] == "insert":      # Dec 17 (pf8, cloud 50053855832 maersk shot 7: the 6 camera sides were all the insert had, 5 judged, 'no candidates' ended the search at 632 s of 6600 s with shot 7 still SSIM 0.50 > 0.45 against the opener): an insert also steps its own FRAMING (camera distance x ik, elevation ie), at the current side and the other one
+            for ik, ie in INSERT_FRAMES:
+                for o in (off, -off):
+                    if o:
+                        add({"off": o, "ik": ik, "ie": ie})
     return out
 
 
@@ -518,6 +539,9 @@ def picks_of(base: dict, final: dict) -> list:
                 pick["comp"] = dict(b["comp"])
             if b.get("off") != a.get("off"):
                 pick["off"] = b.get("off")
+            for k_ in ("ik", "ie"):      # Dec 17 (pf8): an insert's own framing
+                if b.get(k_) != a.get(k_) and b.get(k_) is not None:
+                    pick[k_] = b[k_]
             if b.get("kind") != a.get("kind") and b.get("kind") == "act":
                 pick["kind"] = "act"
             if pick:
