@@ -1,0 +1,76 @@
+[
+ {
+  "part": 1,
+  "line": 0,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "high",
+    "pos": "C",
+    "size": "near"
+   },
+   "off": 1.1
+  }
+ },
+ {
+  "part": 13,
+  "line": 4,
+  "nth": 2,
+  "kind": "insert",
+  "pick": {
+   "off": 0.4
+  }
+ },
+ {
+  "part": 14,
+  "line": 5,
+  "nth": 0,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "low",
+    "pos": "C",
+    "size": "near"
+   },
+   "off": 1.2
+  }
+ },
+ {
+  "part": 16,
+  "line": 5,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "eye",
+    "pos": "L",
+    "size": "mid"
+   }
+  }
+ },
+ {
+  "part": 17,
+  "line": 5,
+  "nth": 3,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "high",
+    "pos": "C",
+    "size": "far"
+   }
+  }
+ },
+ {
+  "line": 0,
+  "nth": 0,
+  "pick": {
+   "ph": 11.5
+  }
+ }
+]
