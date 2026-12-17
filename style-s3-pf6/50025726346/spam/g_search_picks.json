@@ -1,0 +1,89 @@
+[
+ {
+  "part": 3,
+  "line": 1,
+  "nth": 0,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "high",
+    "pos": "R",
+    "size": "near"
+   },
+   "off": 1.2
+  }
+ },
+ {
+  "part": 4,
+  "line": 1,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "eye",
+    "pos": "C",
+    "size": "far"
+   },
+   "off": -0.9
+  }
+ },
+ {
+  "part": 6,
+  "line": 2,
+  "nth": 0,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "high",
+    "pos": "C",
+    "size": "mid"
+   }
+  }
+ },
+ {
+  "part": 7,
+  "line": 2,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "high",
+    "pos": "R",
+    "size": "near"
+   }
+  }
+ },
+ {
+  "part": 9,
+  "line": 3,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "high",
+    "pos": "L",
+    "size": "mid"
+   },
+   "off": 0.55
+  }
+ },
+ {
+  "part": 10,
+  "line": 3,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "sky",
+    "h": "low",
+    "pos": "L",
+    "size": "far"
+   }
+  }
+ }
+]
