@@ -1,0 +1,39 @@
+{
+ "slug": "285-world-maersk-containers",
+ "props_sha256": "da4670a1a917d689cdac8e00d27d91f8ad9d4feacb65bd26e2b58ea5f72934dc",
+ "shots": 17,
+ "total": 830,
+ "timing": [
+  [
+   0,
+   0,
+   128
+  ],
+  [
+   1,
+   128,
+   118
+  ],
+  [
+   2,
+   246,
+   109
+  ],
+  [
+   3,
+   355,
+   139
+  ],
+  [
+   4,
+   494,
+   165
+  ],
+  [
+   5,
+   659,
+   171
+  ]
+ ],
+ "script_sha256": "8f93aa458989b72d81d7105d9da40ca2dbfdb74b13429cc16584241607f6fc22"
+}
