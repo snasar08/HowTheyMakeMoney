@@ -1,0 +1,17 @@
+[
+ {
+  "part": 3,
+  "line": 1,
+  "nth": 0,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "mountain",
+    "h": "high",
+    "pos": "C",
+    "size": "near"
+   },
+   "off": 1.2
+  }
+ }
+]
