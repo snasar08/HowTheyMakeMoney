@@ -1,0 +1,25 @@
+[
+ {
+  "part": 8,
+  "line": 2,
+  "nth": 2,
+  "kind": "insert",
+  "pick": {
+   "off": 0.4
+  }
+ },
+ {
+  "part": 19,
+  "line": 5,
+  "nth": 3,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "mountain",
+    "h": "low",
+    "pos": "R",
+    "size": "far"
+   }
+  }
+ }
+]
