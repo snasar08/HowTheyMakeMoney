@@ -1,0 +1,182 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 65
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 56
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "act",
+   "line": 4,
+   "pic": "pile",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 60
+  }
+ ],
+ "phase": {
+  "0": 2.4,
+  "1": 0.0,
+  "2": 0.0,
+  "3": 1.2,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "back_view",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:chart",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "line": 2,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "line": 3,
+   "pic": "thing:factory",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "line": 4,
+   "pic": "pile",
+   "rules": [
+    "back_view"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 2,
+   "frame": 118
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 10,
+   "frame": 509
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 14,
+   "frame": 740
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "3": [
+   0.27,
+   0
+  ],
+  "4": [
+   0.33,
+   3
+  ],
+  "5": [
+   0.27,
+   3
+  ],
+  "6": [
+   0.13,
+   2
+  ],
+  "7": [
+   0.32,
+   6
+  ],
+  "8": [
+   0.19,
+   5
+  ],
+  "9": [
+   0.28,
+   6
+  ],
+  "11": [
+   0.25,
+   2
+  ],
+  "12": [
+   0.11,
+   4
+  ],
+  "13": [
+   0.36,
+   7
+  ]
+ },
+ "repeat_risk": {
+  "4": [
+   0.33,
+   3
+  ],
+  "7": [
+   0.32,
+   6
+  ],
+  "13": [
+   0.36,
+   7
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 34,
+ "ok": false
+}
