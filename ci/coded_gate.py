@@ -37,6 +37,7 @@ def main() -> int:
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)
     pj = json.loads(Path(props).read_text(encoding="utf-8"))
     pj["probe"] = True
+    pj["noWords"] = True      # word captions are an overlay band on every frame (as the WORLD path burns them in after the stills gate): the pixel gates judge the picture, the label pill stays
     look_props = {"plan": pj.pop("plan", {})}      # the look fingerprint reads plan.scenes (the world names); the render props stay free of "plan" (HtmmShort reads it)
     pp, lp = f"{prefix}props_probe.json", f"{prefix}props_look.json"
     Path(pp).write_text(json.dumps(pj), encoding="utf-8")

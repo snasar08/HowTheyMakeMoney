@@ -67,7 +67,7 @@ export function worldport(): World {
   const w = newWorld("worldport", "#dfe6ee", "416,000 / HOUR");
   const R = w.root;
   R.add(ground(70, 70, "#cfd4db"));
-  R.add(blk(44, 16, 0.6, "#e9edf2", 0, 8, -24), blk(0.6, 16, 50, "#e3e8ee", -20, 8, -2), blk(0.6, 16, 50, "#e3e8ee", 20, 8, -2));
+  R.add(blk(44, 16, 0.6, "#9fb3cc", 0, 8, -24), blk(0.6, 16, 50, "#a9bbd2", -20, 8, -2), blk(0.6, 16, 50, "#a9bbd2", 20, 8, -2));
   for (let z = -22; z < 10; z += 4) R.add(blk(40, 0.35, 0.35, "#8d939e", 0, 11, z));
   for (let x = -16; x <= 16; x += 8) for (let z = -20; z < 6; z += 8) R.add(blk(1.6, 0.12, 0.5, toonMat("#fffbe8", { emissive: "#fffbe8", emissiveIntensity: 1.2 }), x, 10.6, z));
   // floor stripes (lanes)
@@ -104,7 +104,7 @@ export function worldport(): World {
   lights(R, [8, 18, 10], "#fff6e6", 2.2, "#ffffff", "#c2c8d0", 1.6, 24);
   w.shots = [
     { hero: "dee", act: "carry", rel: { az: [-30, -18], d: [8.6, 7.9], h: [1.1, 1.3], ly: 1.9, sx: -0.3 } },
-    { hero: "dee", act: "pickup", rel: { az: [40, 50], d: [7.0, 6.4], h: [2.6, 2.4], ly: 1.3, sx: 0.3 } },
+    { hero: "dee", act: "pickup", rel: { az: [40, 50], d: [6.6, 6.0], h: [0.7, 0.7], ly: 2.1, sx: 0.3 } },
   ];
   w.tick = (c) => {
     const t = c.t; belts.forEach((b) => b.tick(t)); movers.forEach((m) => m.f(t));
@@ -115,7 +115,7 @@ export function worldport(): World {
     } else {
       // she sorts: lifts the next parcel off a low dolly
       dee.root.position.set(0.4, 0, -1.0); dee.root.rotation.y = 0.15;
-      act(w, "dee", t, "pickup", "smile"); hold(R, dee, box1, 0.42, 0.5);
+      act(w, "dee", t * 1.3, "pickup", "smile"); hold(R, dee, box1, 0.42, 0.5);
     }
     const kp = path([-9, 0, -11.2], [9, 0, -11.2], (t % 9), 1.1); kai.root.position.set(...kp.p); kai.root.rotation.y = kp.yaw; act(w, "kai", t, "carry", "smile"); hold(R, kai, kbox, 0.4);
     popTo(board, c.pop("416")); popTo(pop0, c.pop("416"));
@@ -200,7 +200,7 @@ export function seattle1907(): World {
   lights(R, [-10, 16, 12], "#fff4dc", 2.0, "#e8f4ff", "#b49a70", 1.5, 26);
   w.shots = [
     { hero: "jim", act: "place", rel: { az: [-8, 6], d: [8.0, 7.4], h: [1.2, 1.3], ly: 1.6, sx: 0.0 } },
-    { hero: "rider", act: "ride", rel: { az: [52, 38], d: [10.4, 9.8], h: [1.8, 2.0], ly: 1.3, sx: -0.25 } },
+    { hero: "rider", act: "ride", rel: { az: [52, 38], d: [10.4, 9.8], h: [0.9, 1.0], ly: 1.9, sx: 0.25 } },
   ];
   const SEAT = 0.62;   // seat height matching the toon "sit" hip
   w.tick = (c) => {
@@ -229,10 +229,10 @@ export function seattle1907(): World {
 export function store(): World {
   const w = newWorld("store", "#fff7ea", "SIZE · WEIGHT · SPEED");
   const R = w.root;
-  R.add(ground(20, 20, "#cdbda4"));
-  for (let x = -9; x <= 9; x += 1.2) for (let z = -9; z <= 9; z += 1.2) if ((Math.round(x / 1.2) + Math.round(z / 1.2)) % 2 === 0) { const tl = blk(1.18, 0.01, 1.18, "#ddd4c6", x, 0.006, z); tl.castShadow = false; R.add(tl); }
-  R.add(blk(16, 5, 0.3, "#e9dcc6", 0, 2.5, -4.5), blk(5, 5, 0.32, BROWN, -3.4, 2.5, -4.45), blk(0.3, 5, 12, "#e4d5bd", -6.5, 2.5, 0), blk(0.3, 5, 12, "#e4d5bd", 6.5, 2.5, 0));
-  const ups = badge("UPS", BROWN_D, GOLD, 1.6); ups.position.set(-3.4, 3.2, -4.25); R.add(ups); w.signs.push(ups.children[0]);
+  R.add(ground(20, 20, "#a88d6a"));
+  for (let x = -9; x <= 9; x += 1.2) for (let z = -9; z <= 9; z += 1.2) if ((Math.round(x / 1.2) + Math.round(z / 1.2)) % 2 === 0) { const tl = blk(1.18, 0.01, 1.18, "#977b58", x, 0.006, z); tl.castShadow = false; R.add(tl); }
+  R.add(blk(16, 5, 0.3, "#e0bf86", 0, 2.5, -4.5), blk(7, 5, 0.32, BROWN, -2.6, 2.5, -4.45), blk(0.3, 5, 12, "#d9b77d", -6.5, 2.5, 0), blk(0.3, 5, 12, "#d9b77d", 6.5, 2.5, 0));
+  const ups = badge("UPS", BROWN_D, GOLD, 1.3); ups.position.set(-1.9, 2.3, -4.25); R.add(ups); w.signs.push(ups.children[0]);
   // shelves of boxes on the right wall
   for (const y of [0.6, 1.5, 2.4]) { R.add(blk(0.6, 0.08, 7, "#c9b79c", 6.0, y, -0.5)); for (let k = 0; k < 6; k++) { const p = parcel(0.45, 0.4, 0.5, ["#c8955a", "#d6a868", "#b9844c"][k % 3]); p.rotation.y = Math.PI / 2; p.position.set(6.0, y + 0.04, -3.3 + k * 1.1); R.add(p); } }
   // packing table that runs away from the lens on the clerk's right, with the scale at its front end
@@ -273,14 +273,14 @@ export function store(): World {
 export function apron(): World {
   const w = newWorld("apron", "#ffd9b0", "155 MILES OF BELTS");
   const R = w.root;
-  R.add(skyDome("#8fb8e8", "#ffd2a6", 170));
-  R.add(ground(140, 140, "#8f9196"));
+  R.add(skyDome("#4f86cf", "#ffc890", 170));
+  R.add(ground(140, 140, "#6c6f75"));
   for (let x = -40; x < 40; x += 6) R.add(blk(3, 0.02, 0.25, "#f7f2e6", x, 0.012, 9));
   const sun = sph(5, new THREE.MeshBasicMaterial({ color: "#ffd27a", fog: false }), -30, -2, -120); sun.userData.noOcc = true; R.add(sun);
   // the hub building with its name
-  const hub = new THREE.Group(); hub.position.set(0, 0, -34); R.add(hub);
+  const hub = new THREE.Group(); hub.position.set(-42, 0, -26); hub.rotation.y = 0.7; R.add(hub);
   hub.add(blk(60, 9, 10, "#e7e3dc", 0, 4.5, 0), blk(60, 1, 10.4, BROWN, 0, 9.4, 0));
-  const hubSign = textPlane("WORLDPORT", 16, 2.6, { bg: BROWN_D, fg: GOLD, radius: 0.12 }); hubSign.position.set(0, 6.2, 5.06); hub.add(hubSign); w.signs.push(hubSign);
+  const hubSign = textPlane("WORLDPORT", 16, 2.6, { bg: BROWN_D, fg: GOLD, radius: 0.12 }); hubSign.visible = false;
   // a tangle of belts rising into the building, carrying parcels (the 155 miles)
   const movers: ((t: number) => void)[] = [];
   for (let k = 0; k < 4; k++) {
@@ -301,8 +301,8 @@ export function apron(): World {
   const box1 = parcel(0.6, 0.42, 0.48); R.add(box1); w.tools.sam = [box1, pal];
   lights(R, [-20, 22, 14], "#ffe8c8", 2.3, "#cfe3ff", "#c9b9a5", 1.5, 30);
   w.shots = [
-    { hero: "sam", act: "carry", rel: { az: [-36, -24], d: [8.4, 7.8], h: [1.0, 1.2], ly: 2.0, sx: 0.0 } },
-    { hero: "sam", act: "place", rel: { az: [10, 22], d: [7.4, 6.8], h: [1.7, 1.6], ly: 1.4, sx: -0.2 } },
+    { hero: "sam", act: "carry", rel: { az: [-36, -24], d: [8.4, 7.8], h: [1.0, 1.2], ly: 2.0, sx: 0.3 } },
+    { hero: "sam", act: "place", rel: { az: [10, 22], d: [7.4, 6.8], h: [1.7, 1.6], ly: 1.4, sx: 0.22 } },
     { hero: "sam", act: "carry", rel: { az: [56, 64], d: [8.6, 8.2], h: [1.2, 1.1], ly: 2.0, sx: 0.32 } },
   ];
   w.tick = (c) => {
@@ -310,17 +310,19 @@ export function apron(): World {
     movers.forEach((f) => f(t));
     if (t < s1) {          // he carries a parcel off the plane, the plane lands behind
       const p = path([1.6, 0, -4.0], [0.4, 0, 0.6], t, 0.9); sam.root.position.set(...p.p); sam.root.rotation.y = p.yaw; act(w, "sam", t, "carry", "grin"); hold(R, sam, box1, 0.42);
-      flyer.visible = true; const u = t / s1; flyer.position.set(-30 + 40 * u, 16 - 10 * u, -48); flyer.rotation.set(0, 0, -0.08);
+      // the plane coming in to land, across the sky behind him (70 m out along the lens line, gliding down)
+      flyer.visible = true; const u = t / s1, hp = sam.root.position, cx = hp.x + 30, cz = hp.z - 53; flyer.scale.setScalar(0.55);
+      flyer.position.set(cx + 0.86 * (-16 + 22 * u), 15 - 6 * u, cz + 0.49 * (-16 + 22 * u)); flyer.rotation.set(0, -0.52, -0.07);
     } else if (t < s2) {   // he loads it onto the belts that climb into the hub
       sam.root.position.set(-4.2, 0, -5.8); sam.root.rotation.y = 0.1; sam.root.userData.reachY = 0.72; act(w, "sam", t, "place", "smile"); hold(R, sam, box1, 0.42, 0.35);
       flyer.visible = false;
     } else {               // the next one goes on, and the plane takes off before the sun is up
       const p = path([-0.6, 0, -4.4], [0.6, 0, -1.2], t - s2, 0.9); sam.root.position.set(...p.p); sam.root.rotation.y = p.yaw; act(w, "sam", t, "carry", "grin"); hold(R, sam, box1, 0.42);
-      flyer.visible = true; const u = (t - s2) / Math.max(0.1, d - s2), hp = sam.root.position;      // across the sky behind him (the lens looks from his front-right)
+      flyer.visible = true; flyer.scale.setScalar(0.9); const u = (t - s2) / Math.max(0.1, d - s2), hp = sam.root.position;      // across the sky behind him (the lens looks from his front-right)
       flyer.position.set(hp.x - 34 + 0.5 * (-22 + 44 * u), 3 + 16 * u * u, hp.z - 20 - 0.87 * (-22 + 44 * u)); flyer.rotation.set(0, 1.05, 0.1 + 0.12 * u);
     }
     sun.position.y = -2 + 6 * Math.min(1, t / d);
-    popTo(miles, c.pop("155")); popTo(cityTag, c.pop("Louisville")); popTo(hubSign, 1);
+    popTo(miles, c.pop("155")); popTo(cityTag, c.pop("Louisville")); 
   };
   return w;
 }
@@ -329,11 +331,11 @@ export function apron(): World {
 export function december(): World {
   const w = newWorld("december", "#dfeefa", "UP TO $2.05 A BOX");
   const R = w.root;
-  R.add(skyDome("#a9d2f2", "#eef6fb"));
+  R.add(skyDome("#3f7fcf", "#cfe4f5"));
   R.add(ground(90, 90, "#f4f8fb"));
   R.add(blk(60, 0.04, 6, "#9aa3ad", 0, 0.02, 6));                 // the plowed street
   for (let x = -28; x < 28; x += 5) R.add(blk(2.2, 0.01, 0.18, "#e9ecef", x, 0.045, 6));
-  const cols = [["#d9e4ec", "#8c3b3b"], ["#f1dcc0", "#3b5d8c"], ["#c9e0cf", "#6b3b2b"], ["#f3e7a8", "#4a4a5a"]];
+  const cols = [["#d9e4ec", "#8c3b3b"], ["#2f4a5e", "#c8102e"], ["#c9e0cf", "#6b3b2b"], ["#f3e7a8", "#4a4a5a"]];
   cols.forEach(([wall, door], i) => {
     const g = house(6.5, 3.6, 6, wall, "#555", true); g.position.set(-12 + i * 9, 0, -6); R.add(g);
     const dr = blk(1.1, 2.1, 0.1, door, 0.0, 1.05, 3.02); g.add(dr);
@@ -352,8 +354,8 @@ export function december(): World {
   const nb = actor(w, "nb", { body: "#2f6d8f", legs: "#33363d", skin: "#f0c8a0", hat: "cap", hatColor: "#c8102e" }, [6.5, 0, -1.4], -0.5);
   lights(R, [12, 18, 14], "#fffaf2", 1.9, "#e6f2ff", "#ffffff", 1.4, 26);
   w.shots = [
-    { hero: "ana", act: "carry", rel: { az: [56, 68], d: [7.4, 6.8], h: [2.6, 2.5], ly: 1.2, sx: -0.3 } },
-    { hero: "ana", act: "place", rel: { az: [4, 14], d: [7.2, 6.6], h: [1.5, 1.4], ly: 1.3, sx: 0.3 } },
+    { hero: "ana", act: "carry", rel: { az: [104, 116], d: [6.8, 6.2], h: [0.8, 0.8], ly: 2.0, sx: -0.28 } },
+    { hero: "ana", act: "place", rel: { az: [36, 46], d: [8.4, 8.0], h: [1.7, 1.6], ly: 1.4, sx: 0.3 } },
   ];
   w.tick = (c) => {
     const t = c.t, half = c.dur / 2;
@@ -401,14 +403,14 @@ export function northPole(): World {
   const jbox = parcel(0.55, 0.4, 0.45); R.add(jbox); w.tools.joe = [jbox, reg];
   lights(R, [10, 16, 14], "#fffaf2", 1.9, "#e6f2ff", "#ffffff", 1.4, 22);
   w.shots = [
-    { hero: "santa", act: "pickup", rel: { az: [44, 54], d: [8.0, 7.4], h: [2.6, 2.4], ly: 1.4, sx: -0.12 } },
-    { hero: "joe", act: "carry", rel: { az: [2, 10], d: [7.6, 7.0], h: [1.2, 1.3], ly: 1.7, sx: 0.3 } },
+    { hero: "santa", act: "pickup", rel: { az: [62, 72], d: [7.6, 7.0], h: [2.5, 2.3], ly: 1.6, sx: 0.15 } },
+    { hero: "joe", act: "carry", rel: { az: [-16, -6], d: [8.2, 7.6], h: [0.7, 0.75], ly: 2.4, sx: 0.25 } },
   ];
   const tNo = (c: Ctx) => c.at("UPS");
   w.tick = (c) => {
     const t = c.t;
-    santa.root.position.set(0.15, 0.22, 0.1); santa.root.rotation.y = 0.25; act(w, "santa", t, "pickup", "laugh"); hold(R, santa, gift, 0.45, 0.5);
-    { const p = path([-5.6, 0, -1.6], [-3.6, 0, 1.6], Math.max(0, t - tNo(c) + 0.9), 1.0); clerk.root.position.set(...p.p); clerk.root.rotation.y = p.yaw; act(w, "joe", t, "carry", "grin"); hold(R, clerk, jbox, 0.4); }
+    santa.root.position.set(0.15, 0.22, 0.1); santa.root.rotation.y = 0.6; act(w, "santa", t, "pickup", "laugh"); hold(R, santa, gift, 0.45, 0.5);
+    { const p = path([-6.6, 0, -1.4], [-5.4, 0, 1.9], Math.max(0, t - tNo(c) + 0.9), 1.0); clerk.root.position.set(...p.p); clerk.root.rotation.y = p.yaw; act(w, "joe", t, "carry", "grin"); hold(R, clerk, jbox, 0.4); }
     popTo(free, c.pop("free"));
     const t0 = tNo(c), k = Math.max(0, t - t0 - 0.25);
     coins.forEach((cn, i) => { const a = i * 0.63, s = Math.min(1.4, k * (1.6 + (i % 3) * 0.3)); cn.visible = k > 0 && k < 2.2; cn.position.set(-2.9 + Math.cos(a) * s * 0.6, 2.2 + s * 1.2 - s * s * 0.45, 0.95 + Math.sin(a) * s * 0.35); cn.rotation.set(k * 6 + i, 0, k * 3); });
@@ -446,7 +448,7 @@ export function rooftop(): World {
   w.tick = (c) => {
     const t = c.t, half = c.dur / 2;
     chute.tick(t); flow.forEach((f) => f(t));
-    if (t < half) { const p = path([4.4, 0, -2.3], [1.0, 0, -0.6], t, 0.8); exec.root.position.set(...p.p); exec.root.rotation.y = -1.1; act(w, "ruth", t, "carry", "grin"); hold(R, exec, brick, 0.16, 0.5); }
+    if (t < half) { const p = path([4.4, 0, -2.3], [1.0, 0, -0.6], t, 1.25); exec.root.position.set(...p.p); exec.root.rotation.y = -1.1; act(w, "ruth", t * 1.5, "carry", "grin"); hold(R, exec, brick, 0.16, 0.5); }
     else { exec.root.position.set(-0.6, 0, -1.4); exec.root.rotation.y = -0.2; act(w, "ruth", t * 1.3, "pickup", "grin"); hold(R, exec, brick, 0.16, 0.5); }
     const kp = c.pop("88"); pile.g.scale.setScalar(1.25 * (0.55 + 0.45 * Math.min(1.1, kp))); pile.items.forEach((o, i) => { o.visible = i < 30 + Math.floor(Math.min(1, kp) * (pile.items.length - 30)); });
     popTo(big, kp); popTo(day, c.pop("23"));

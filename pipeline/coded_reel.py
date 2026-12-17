@@ -165,7 +165,8 @@ def make(args) -> int:
         blockers.append(f"render incomplete: {got} of {want} frames ({len(parts)} parts)")
     if info.get("clarity") is None:
         blockers.append("clarity not measured (Whisper missing): not posted")
-    blockers += old.gate(script, info) + old.guards(script, video)
+    gs = {**script, "scenes": [{**sc, "visual": sc.get("visual") or {"type": "coded"}} for sc in script["scenes"]]}      # run.gate's chart-zone check reads scenes[].visual (a coded reel has no chart scenes)
+    blockers += old.gate(gs, info) + old.guards(gs, video)
     if os.environ.get("AUDIO_CHECK") == "strict" and info.get("audio_issues"):
         blockers.append(f"audio check: {len(info['audio_issues'])} issue(s)")
     eyes_r = None

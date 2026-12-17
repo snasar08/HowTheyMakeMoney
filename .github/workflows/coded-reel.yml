@@ -11,7 +11,7 @@ on:
     paths: ["ci/coded_reel.json", "toon/src/videos/coded/**", "pipeline/coded_reel.py", "ci/coded_gate.py", ".github/workflows/coded-reel.yml", "content/scripts/300-*.json"]
 
 permissions:
-  contents: read
+  contents: write   # the make job pushes its results (summary, sheets, mp4) to the branch <branch>-results
 
 concurrency:
   group: coded-reel-${{ github.ref_name }}
@@ -196,6 +196,18 @@ jobs:
           POST=$(python3 -c "import json;print('--post' if json.load(open('ci/coded_reel.json')).get('post') else '')")
           python -m pipeline.coded_reel make --id ${{ needs.voice.outputs.id }} --parts parts --audio reel/mix.wav --info reel/info.json --props reel/props.json --gates gate_out/g_gates.json --out-dir out $POST
           cp gate_out/g_sheet.jpg gate_out/g_gates.json out/ 2>/dev/null || true
+      - name: Results to the branch <this branch>-results (summary, sheets, probe, props, mp4)
+        if: always()
+        run: |
+          set -e
+          mkdir -p out
+          cp reel/props.json reel/info.json reel/report-*.md out/ 2>/dev/null || true
+          cp gate_out/g_probe.json gate_out/g_look.json out/ 2>/dev/null || true
+          git config user.name "coded-reel"; git config user.email "coded-reel@users.noreply.github.com"
+          RB="${GITHUB_REF_NAME}-results"; D="run-${GITHUB_RUN_ID}"
+          if git ls-remote --exit-code --heads origin "$RB" >/dev/null 2>&1; then git fetch -q origin "$RB"; git worktree add -q /tmp/rb -B "$RB" "origin/$RB"; else git worktree add -q --detach /tmp/rb; (cd /tmp/rb && git checkout -q --orphan "$RB" && git rm -rqf . ); fi
+          mkdir -p "/tmp/rb/$D"; cp out/* "/tmp/rb/$D/" 2>/dev/null || true
+          cd /tmp/rb && git add "$D" && git commit -q -m "coded reel results $GITHUB_RUN_ID" && git push -q origin "HEAD:refs/heads/$RB"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

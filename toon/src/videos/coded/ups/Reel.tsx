@@ -79,7 +79,7 @@ const Inner: React.FC = () => {
   } else cm = spec.cam!(u);
   const cam = camera as THREE.PerspectiveCamera, since = f - sh.a;
   cam.fov = (cm.fov ?? 40) * (since < 6 ? 1 + 0.05 * (1 - since / 6) ** 2 : 1); cam.near = 0.1; cam.far = 400;
-  cam.position.set(...cm.p); cam.lookAt(...cm.l); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  cam.position.set(...cm.p); cam.lookAt(...cm.l); cam.rotateZ((((k * 37) % 3) - 1) * 0.11 * (0.6 + 0.4 * u)); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);   // a slight dutch tilt that differs shot to shot (-6, 0, +6 deg) and grows with the move
   scene.background = new THREE.Color(w.bg); scene.fog = null;
   fill.position.copy(cam.position).add(new THREE.Vector3(0, 1.5, 0)); fill.target.position.set(...cm.l); fill.target.updateMatrixWorld(true);
   // named things beside the hero: in the empty side of the frame, at his distance, facing the lens (their pop scale comes from the world's tick)
@@ -111,6 +111,7 @@ const Inner: React.FC = () => {
 /** word captions (lower third): 3 words at a time, the spoken word in gold */
 const Words: React.FC = () => {
   const f = useCurrentFrame(), t = f / FPS, lines = P().lines;
+  if ((P() as { noWords?: boolean }).noWords) return null;      // the stills gate judges the picture (the WORLD stills carry no burned-in word captions either)
   const all = lines.flatMap((ln) => (ln.words.length ? ln.words.map((w) => ({ w: w.w, t: ln.a / FPS + w.t })) : ln.text.split(/\s+/).map((w, i, arr) => ({ w, t: (ln.a + (i / arr.length) * ln.n) / FPS }))));
   let cur = -1; all.forEach((w, i) => { if (t >= w.t - 0.04) cur = i; });
   if (cur < 0) return null;
