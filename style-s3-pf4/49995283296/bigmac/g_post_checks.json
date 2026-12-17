@@ -1,0 +1,27 @@
+{
+ "id": "284",
+ "fails": [],
+ "scenes_real": [
+  109,
+  193,
+  114,
+  132,
+  137,
+  205
+ ],
+ "total_real": 889,
+ "longest_breath": 6.18,
+ "audio_issues": [
+  "one-breath run of 6.2s at 3.7s (max 6s) \u2014 add a comma/period or split the line"
+ ],
+ "scenes_plan": [
+  111,
+  195,
+  116,
+  134,
+  139,
+  207
+ ],
+ "total_plan": 902,
+ "ok": true
+}
