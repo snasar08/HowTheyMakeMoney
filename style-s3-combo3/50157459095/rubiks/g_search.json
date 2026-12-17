@@ -1,0 +1,1284 @@
+{
+ "baseline": {
+  "repeated_shot": 2
+ },
+ "accepted": [
+  {
+   "shot": 13,
+   "part": 13,
+   "line": 4,
+   "nth": 2,
+   "kind": "act",
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": -1.0
+   },
+   "fails": "2->1",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  14
+ ],
+ "rounds": 150,
+ "scale": "0.4",
+ "trials": 498,
+ "rejected": [
+  {
+   "shot": 13,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": -1.0
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 13,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": -1.2
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 13,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": -0.9
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 13,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 13,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": 1.0
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 1.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": -1.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": 1.2
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": -1.2
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": -1.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 1,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 1.0
+   },
+   "fails_now": [
+    "body_covered",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:body_covered"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 14,
+   "round": 1,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": -1.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 1,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 1.2
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 2,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": -1.2
+   },
+   "fails_now": [
+    "back_view",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 14,
+   "round": 2,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 1.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 2,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": -1.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 3,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": -1.0
+   },
+   "fails_now": [
+    "back_view",
+    "body_covered",
+    "repeated_shot",
+    "vignette"
+   ],
+   "new": [
+    "14:back_view",
+    "14:body_covered",
+    "14:vignette"
+   ],
+   "total": 4
+  },
+  {
+   "shot": 14,
+   "round": 3,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 1.2
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 3,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": -1.2
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 4,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 1.0
+   },
+   "fails_now": [
+    "back_view",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 14,
+   "round": 4,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": 1.2
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 4,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 1.2
+   },
+   "fails_now": [
+    "body_covered",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:body_covered"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 14,
+   "round": 5,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": -1.2
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 5,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": -1.0
+   },
+   "fails_now": [
+    "back_view",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 14,
+   "round": 5,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 1.2
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 6,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": -1.2
+   },
+   "fails_now": [
+    "back_view",
+    "body_covered",
+    "repeated_shot",
+    "vignette"
+   ],
+   "new": [
+    "14:back_view",
+    "14:body_covered",
+    "14:vignette"
+   ],
+   "total": 4
+  },
+  {
+   "shot": 14,
+   "round": 6,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 1.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 6,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 1.2
+   },
+   "fails_now": [
+    "back_view",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 14,
+   "round": 7,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": -1.2
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 7,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": 1.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 7,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "back_view",
+    "body_covered"
+   ],
+   "new": [
+    "14:back_view",
+    "14:body_covered"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 14,
+   "round": 8,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 8,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 8,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "back_view",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 5,
+   "round": 8,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": 0.55
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 5,
+   "round": 8,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [
+    "5:repeated_shot"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 5,
+   "round": 8,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": 0.55
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 9,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 9,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": 0.0
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 9,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 0.3
+   },
+   "fails_now": [
+    "body_covered",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:body_covered"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 7,
+   "round": 9,
+   "cand": {
+    "comp": {
+     "bg": "mountain",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 7,
+   "round": 9,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [
+    "7:repeated_shot"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 7,
+   "round": 9,
+   "cand": {
+    "comp": {
+     "bg": "mountain",
+     "h": "eye",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 10,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 0.3
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 10,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 0.3
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 10,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 0.3
+   },
+   "fails_now": [
+    "back_view",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 9,
+   "round": 10,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails_now": [
+    "occlusion"
+   ],
+   "new": [
+    "9:occlusion"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 9,
+   "round": 10,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails_now": [
+    "occlusion"
+   ],
+   "new": [
+    "9:occlusion"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 9,
+   "round": 10,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails_now": [
+    "occlusion"
+   ],
+   "new": [
+    "9:occlusion"
+   ],
+   "total": 3
+  },
+  {
+   "shot": 14,
+   "round": 11,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 0.3
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 11,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": 0.3
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 11,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": -0.3
+   },
+   "fails_now": [
+    "back_view",
+    "body_covered",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:back_view",
+    "14:body_covered"
+   ],
+   "total": 3
+  },
+  {
+   "shot": 6,
+   "round": 11,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": 0.12
+   },
+   "fails_now": [
+    "payoff_small",
+    "wide_unreadable"
+   ],
+   "new": [
+    "6:payoff_small",
+    "6:wide_unreadable"
+   ],
+   "total": 5
+  },
+  {
+   "shot": 6,
+   "round": 11,
+   "cand": {
+    "comp": {
+     "bg": "mountain",
+     "h": "low",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": 0.12
+   },
+   "fails_now": [
+    "payoff_small",
+    "wide_unreadable"
+   ],
+   "new": [
+    "6:payoff_small",
+    "6:wide_unreadable"
+   ],
+   "total": 5
+  },
+  {
+   "shot": 6,
+   "round": 11,
+   "cand": {
+    "comp": {
+     "bg": "mountain",
+     "h": "low",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.12
+   },
+   "fails_now": [
+    "payoff_small",
+    "wide_unreadable"
+   ],
+   "new": [
+    "6:payoff_small",
+    "6:wide_unreadable"
+   ],
+   "total": 5
+  },
+  {
+   "shot": 14,
+   "round": 12,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": -0.3
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 12,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": -0.3
+   },
+   "fails_now": [
+    "back_view"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 14,
+   "round": 12,
+   "cand": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": -0.3
+   },
+   "fails_now": [
+    "back_view",
+    "repeated_shot"
+   ],
+   "new": [
+    "14:back_view"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 5,
+   "round": 12,
+   "cand": {
+    "comp": {
+     "bg": "mountain",
+     "h": "high",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [
+    "5:repeated_shot"
+   ],
+   "total": 2
+  },
+  {
+   "shot": 5,
+   "round": 12,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "hero_big"
+   ],
+   "new": [
+    "5:hero_big",
+    "9:repeated_shot"
+   ],
+   "total": 3
+  }
+ ],
+ "line_judged": 1,
+ "spent": {
+  "5": 108,
+  "6": 105,
+  "7": 108,
+  "9": 105,
+  "13": 0,
+  "14": 67
+ },
+ "size_stat": {
+  "mid": [
+   18,
+   150
+  ],
+  "near": [
+   25,
+   153
+  ],
+  "far": [
+   0,
+   152
+  ]
+ },
+ "final": {
+  "repeated_shot": 1
+ },
+ "why": {
+  "14": [
+   "repeated_shot"
+  ]
+ },
+ "picks": [
+  {
+   "part": 13,
+   "line": 4,
+   "nth": 2,
+   "kind": "act",
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "mid"
+    }
+   }
+  }
+ ],
+ "renders": 459,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 4035.3,
+ "per_still": 11.0,
+ "stills_per_candidate": 0.92
+}

@@ -1,0 +1,16 @@
+[
+ {
+  "part": 13,
+  "line": 4,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "high",
+    "pos": "L",
+    "size": "mid"
+   }
+  }
+ }
+]
