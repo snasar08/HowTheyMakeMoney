@@ -1,0 +1,220 @@
+{
+ "baseline": {
+  "repeated_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 12,
+   "part": 12,
+   "line": 4,
+   "nth": 2,
+   "kind": "act",
+   "pick": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 1.0
+   },
+   "fails": "1->0",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [],
+ "rounds": 2,
+ "scale": "0.4",
+ "trials": 8,
+ "rejected": [
+  {
+   "shot": 12,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": 1.0
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 12,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "tower",
+     "h": "high",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": 1.2
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 12,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 0.9
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 12,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "mountain",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails_now": [
+    "occlusion"
+   ],
+   "new": [
+    "12:occlusion"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 12,
+   "round": 0,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": -1.0
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [],
+   "total": 1
+  },
+  {
+   "shot": 12,
+   "round": 1,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": -1.2
+   },
+   "fails_now": [],
+   "new": [
+    "13:repeated_shot"
+   ],
+   "total": 1
+  },
+  {
+   "shot": 12,
+   "round": 1,
+   "cand": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 1.0
+   },
+   "fails_now": [],
+   "new": [],
+   "total": 0
+  },
+  {
+   "shot": 12,
+   "round": 1,
+   "cand": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 1.2
+   },
+   "fails_now": [
+    "repeated_shot"
+   ],
+   "new": [],
+   "total": 1
+  }
+ ],
+ "line_judged": 1,
+ "spent": {
+  "12": 0
+ },
+ "size_stat": {
+  "mid": [
+   0,
+   2
+  ],
+  "near": [
+   0,
+   4
+  ],
+  "far": [
+   0,
+   2
+  ]
+ },
+ "final": {},
+ "why": {},
+ "picks": [
+  {
+   "part": 12,
+   "line": 4,
+   "nth": 2,
+   "kind": "act",
+   "pick": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 1.0
+   }
+  }
+ ],
+ "renders": 10,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 253.6,
+ "per_still": 13.2,
+ "stills_per_candidate": 1.25
+}
