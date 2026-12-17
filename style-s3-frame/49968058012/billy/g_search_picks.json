@@ -1,0 +1,31 @@
+[
+ {
+  "part": 5,
+  "line": 1,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "factory",
+    "h": "high",
+    "pos": "C",
+    "size": "far"
+   }
+  }
+ },
+ {
+  "part": 11,
+  "line": 3,
+  "nth": 2,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "mountain",
+    "h": "high",
+    "pos": "R",
+    "size": "near"
+   },
+   "off": -1.2
+  }
+ }
+]
