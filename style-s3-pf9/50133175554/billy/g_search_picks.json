@@ -1,0 +1,30 @@
+[
+ {
+  "part": 12,
+  "line": 4,
+  "nth": 1,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "eye",
+    "pos": "R",
+    "size": "far"
+   }
+  }
+ },
+ {
+  "part": 14,
+  "line": 4,
+  "nth": 3,
+  "kind": "act",
+  "pick": {
+   "comp": {
+    "bg": "field",
+    "h": "low",
+    "pos": "L",
+    "size": "mid"
+   }
+  }
+ }
+]
