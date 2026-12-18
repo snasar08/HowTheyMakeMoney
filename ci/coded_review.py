@@ -34,6 +34,7 @@ CAP_TOP, CAP_BOT, BADGE_BOT = 0.74, 0.88, 0.17          # word-caption band (top
 DEAD_WIN, DEAD_HOT, DEAD_CELL, DEAD_MIN = 36, 3, 0.45, 45
 POSE_MAX, BADGE_LEAD, TONE_BANDS, TONE_SHARE = 2, 0.8, 3, 0.5
 CAP_W, CAP_CHAR, CAP_GAP = 1000, 60, 18                  # caption row width (left/right 40), ~px per Arial Black 82 caps letter (+stroke), gap
+SMART_CHUNKS = True       # Dec 18: reels from 301 on chunk captions by width + clause (Reel.tsx chunks()); the UPS pilot (300) used plain 3-word chunks
 NUMWORD = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "10": "ten", "19": "nineteen", "20": "twenty", "100": "hundred"}
 
 
@@ -249,6 +250,30 @@ def caption_chunks(lines: list[dict]) -> list[dict]:
                 mw[-1] = {**mw[-1], "w": mw[-1]["w"] + w["w"]}
             else:
                 mw.append({"w": w["w"], "t": ln["a"] / FPS + w["t"]})
+        if ln.get("smart", True) and SMART_CHUNKS:
+            # Dec 18 (Dunesday reel): up to 3 words, never wider than one row, and a chunk ENDS at a comma or a sentence end
+            # (Reel.tsx chunks() of coded reels from 301 on is the same code); a 1-word tail of a clause joins the chunk before when it fits.
+            cur: list[dict] = []
+            for w in mw:
+                wpx = len(re.sub(r"[.,!?]$", "", w["w"])) * CAP_CHAR
+                cw = sum(len(re.sub(r"[.,!?]$", "", x["w"])) * CAP_CHAR for x in cur) + CAP_GAP * len(cur) + wpx
+                if cur and (len(cur) >= 3 or cw > CAP_W):
+                    out.append({"line": li, "words": cur}); cur = []
+                cur.append(w)
+                if re.search(r"[.,!?;:]$", w["w"]):
+                    prev = out[-1] if out and out[-1]["line"] == li else None
+                    if len(cur) == 1 and prev and len(prev["words"]) < 3 and not re.search(r"[.,!?;:]$", prev["words"][-1]["w"]) \
+                            and sum(len(re.sub(r"[.,!?]$", "", x["w"])) * CAP_CHAR for x in prev["words"] + cur) + CAP_GAP * len(prev["words"]) <= CAP_W:
+                        prev["words"] = prev["words"] + cur
+                    elif len(cur) == 1 and prev and len(prev["words"]) >= 3 and not re.search(r"[.,!?;:]$", prev["words"][-1]["w"]):
+                        cur = [prev["words"][-1]] + cur; prev["words"] = prev["words"][:-1]      # no lone 1-word tail: 3+1 -> 2+2
+                        out.append({"line": li, "words": cur})
+                    else:
+                        out.append({"line": li, "words": cur})
+                    cur = []
+            if cur:
+                out.append({"line": li, "words": cur})
+            continue
         for i in range(0, len(mw), 3):
             out.append({"line": li, "words": mw[i:i + 3]})
     return out

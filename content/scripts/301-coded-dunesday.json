@@ -1,0 +1,90 @@
+{
+  "format": "story",
+  "visual_style": "coded",
+  "look": "coded",
+  "status": "draft",
+  "id": "301",
+  "slug": "coded-dunesday",
+  "company": "Dune vs Avengers: Doomsday",
+  "title": "Dunesday: Why a $270M Movie Needs $700M",
+  "description": "Avengers: Doomsday and Dune: Part Three open on the same day, December 18, 2026. Fans call it Dunesday.\n\nFacts: Box Office Pro forecast Avengers: Doomsday at $400M+ for its US opening weekend, which would beat the record of $360M set by Spider-Man: Brand New Day in August 2026 (Sony). Dune: Part Three holds an exclusive window on US IMAX screens, so Doomsday plays in IMAX only in some markets abroad. Variety reported Dune: Part Three cost $270M, and that it needs nearly $700M worldwide to break even. Theaters and studios split ticket money roughly in half, and marketing is paid on top. Forecasts are not results: the real numbers come on Sunday.\n\n#shorts #dune #avengers #boxoffice #howtheymakemoney",
+  "tags": [
+    "dune part three",
+    "avengers doomsday",
+    "dunesday",
+    "box office",
+    "movies",
+    "how they make money",
+    "shorts"
+  ],
+  "loop": "",
+  "cta": "",
+  "sources": [
+    {
+      "title": "Box Office Pro: Weekend preview, Avengers: Doomsday x Dune: Part Three ($400M-$425M forecast; first $400M opening)",
+      "url": "https://boxofficepro.com/weekend-preview-avengers-doomsday-x-dune-part-three-and-a-record-breaking-weekend/"
+    },
+    {
+      "title": "American Bazaar (Dec 16 2026): Avengers: Doomsday eyes $400 million opening",
+      "url": "https://americanbazaaronline.com/2026/12/16/avengers-doomsday-eyes-400-million-opening-can-it-break-the-us-box-office-record-494718/"
+    },
+    {
+      "title": "Fortune (Aug 3 2026): Spider-Man: Brand New Day sets the opening record, $360M (Sony update)",
+      "url": "https://fortune.com/2026/08/03/spider-man-brand-new-day-box-office-record-endgame/"
+    },
+    {
+      "title": "World of Reel (Dec 15 2026), citing Variety: Dune: Part Three cost $270M, needs nearly $700M to break even",
+      "url": "https://www.worldofreel.com/blog/2026/12/15/dune-part-three-cost-270m-needs-nearly-700m-to-break-even"
+    },
+    {
+      "title": "Just Jared (Dec 15 2026): why Avengers: Doomsday isn't in IMAX in the US; Dune: Part Three secured the screens",
+      "url": "https://www.justjared.com/2026/12/15/avengers-doomsday-not-in-imax-dune-part-three/"
+    },
+    {
+      "title": "GamesRadar: Dune 3 takes the IMAX exclusivity window on Dunesday",
+      "url": "https://www.gamesradar.com/entertainment/sci-fi-movies/dune-3-takes-first-victory-over-avengers-doomsday-on-dunesday-thanks-to-imax-exclusivity-window/"
+    },
+    {
+      "title": "Slashfilm: Dunesday guide, Avengers: Doomsday and Dune 3 on December 18, 2026",
+      "url": "https://www.slashfilm.com/2114110/dunesday-avengers-doomsday-dune-3-december-18-2026-guide"
+    },
+    {
+      "title": "Roger Ebert: how your ticket price is divided (studio and theater split)",
+      "url": "https://www.rogerebert.com/roger-ebert/how-your-ticket-price-is-divided"
+    },
+    {
+      "title": "Marketplace: theaters and studios split the box office roughly 50-50",
+      "url": "https://www.marketplace.org/story/2014/08/04/why-does-popcorn-movies-cost-so-much"
+    }
+  ],
+  "scenes": [
+    {
+      "narration": "400 million dollars is what Avengers: Doomsday could make this weekend, the biggest opening ever.",
+      "label": "$400M"
+    },
+    {
+      "narration": "Same day, Dune Part Three opens too, so fans call it Dunesday.",
+      "label": "SAME DAY"
+    },
+    {
+      "narration": "Every IMAX screen in America went to Dune, so Doomsday gets none.",
+      "label": "IMAX"
+    },
+    {
+      "narration": "Dune cost 270 million dollars to make, but it needs almost 700 million to break even.",
+      "label": "$270M"
+    },
+    {
+      "narration": "About half of every ticket stays with the theater, and the ads cost extra.",
+      "label": "HALF"
+    },
+    {
+      "narration": "So two giant movies fight all weekend, and the theater wins either way.",
+      "label": "2 MOVIES"
+    },
+    {
+      "narration": "Sunday we find out the winner. Dune or Doomsday?",
+      "label": "SUNDAY"
+    }
+  ]
+}

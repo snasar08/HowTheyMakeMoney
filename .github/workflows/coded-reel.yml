@@ -146,7 +146,12 @@ jobs:
           python3 - <<'PY'
           import json
           p = json.load(open("reel/props.json"))
-          p["plan"] = {"scenes": [{"set": s} for s in ["worldport", "basement1907", "seattle1907", "upsstore", "apron", "december", "northpole", "rooftop", "frontdoor"]]}
+          name = json.load(open("ci/coded_reel.json"))["name"]
+          try:
+              worlds = json.load(open(f"toon/src/videos/coded/{name}/shots.json"))["worlds"]      # each reel names its own worlds (the look fingerprint)
+          except Exception:
+              worlds = ["worldport", "basement1907", "seattle1907", "upsstore", "apron", "december", "northpole", "rooftop", "frontdoor"]
+          p["plan"] = {"scenes": [{"set": s} for s in worlds]}
           json.dump(p, open("reel/props_gate.json", "w"))
           PY
           xvfb-run -a -s "-screen 0 1280x1024x24" python ci/coded_gate.py ${{ needs.voice.outputs.comp }} reel/props_gate.json gate_out/g_ ${{ needs.voice.outputs.id }}-coded 2>&1 | grep -v "THREE.Clock\|GL Driver\|emory\|docker" | tail -80

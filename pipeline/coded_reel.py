@@ -22,6 +22,23 @@ LEAD = 0.25         # silence before the first word
 TAIL = 0.9          # hold after the last word
 
 
+def shot_counts(nlines: int) -> list[int]:
+    """shots per spoken line of the reel named in ci/coded_reel.json: counted from its shots.json ("line" of every shot, 0-based);
+    the UPS pilot's table when there is none (Dec 18, Dunesday: the counts were hard-coded for UPS)."""
+    try:
+        name = json.loads((ROOT / "ci" / "coded_reel.json").read_text(encoding="utf-8")).get("name")
+        d = json.loads((ROOT / "toon" / "src" / "videos" / "coded" / str(name) / "shots.json").read_text(encoding="utf-8"))
+        sh = d.get("shots") if isinstance(d, dict) else d
+        c = [0] * nlines
+        for x in sh:
+            c[int(x["line"])] += 1
+        if all(c):
+            return c
+    except Exception:  # noqa: BLE001
+        pass
+    return [2, 2, 2, 2, 3, 2, 2, 2, 2][:nlines] + [2] * max(0, nlines - 9)
+
+
 def script_for(sid: str) -> tuple[Path, dict]:
     p = next((ROOT / "content" / "scripts").glob(f"{sid}-*.json"))
     return p, json.loads(p.read_text(encoding="utf-8"))
@@ -119,9 +136,9 @@ def stills(args) -> int:
     sys.path.insert(0, str(ROOT))
     from .quality_gates import gate_fracs
     pr = json.loads(Path(args.props).read_text(encoding="utf-8"))
-    counts = [2, 2, 2, 2, 3, 2, 2, 2, 2]
-    out = []
     lines = pr["lines"]
+    counts = shot_counts(len(lines))
+    out = []
     for i, ln in enumerate(lines):
         c = counts[i]
         end = lines[i + 1]["a"] if i + 1 < len(lines) else pr["frames"]
@@ -212,7 +229,7 @@ def make(args) -> int:
     try:
         old.save_cover(video, out / "cover.jpg")
         mids = []
-        counts = [2, 2, 2, 2, 3, 2, 2, 2, 2]
+        counts = shot_counts(len(pr["lines"]))
         for i, ln in enumerate(pr["lines"]):
             end = pr["lines"][i + 1]["a"] if i + 1 < len(pr["lines"]) else pr["frames"]
             a0 = 0 if i == 0 else ln["a"]
