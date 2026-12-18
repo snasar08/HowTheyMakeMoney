@@ -35,10 +35,10 @@ code on `claude/coded-reel-ups`) is the example to beat.
    results to `<branch>-results`. Wait for it (poll the results branch every few minutes, not faster).
 7. **Watch it frame by frame.** Pull the mp4, extract 5 fps, make time-stamped contact sheets, look at EVERY sheet like Sam would:
    dead stretches, repeated motion, line says X but screen doesn't show X, captions, overlaps, faces covered, same skin, doubled numbers.
-   Fix the code (and if the mistake could happen again, the guide/checks on `coded-reels`) and re-render. Max 3 renders.
+   Fix the code (and if the mistake could happen again, the guide/checks on `coded-reels`) and re-render. Max 5 renders.
 8. **Post only if great:** every blocking gate passes AND your frame-by-frame look finds nothing you'd be embarrassed by. Then push one
    commit setting `"post": true`; the workflow re-renders, re-gates and uploads PUBLIC at once (no private, no publishAt). Confirm the
-   YouTube link in the results summary. If it is not great after 3 renders: do not post, write down why.
+   YouTube link in the results summary. If a render is blocked, FIX IT YOURSELF and render again (up to 5 renders); never stop to ask. Only if it is still not great after 5 renders: do not post, write down why.
 9. **Teach the system.** On `coded-reels` (commit message ends with `[skip ci]`, rebase on conflict, never force): append to
    `content/coded_reels.md` (date, topic, link or "not posted", renders used, problems found, lesson); improve the guide or
    `ci/coded_review.py` when you found a new kind of mistake (checks stay blocking, never loosen a threshold); add the posted reel
@@ -49,4 +49,10 @@ code on `claude/coded-reel-ups`) is the example to beat.
 - Never create, print or type secrets. Repo is public: no personal data.
 - No force push. Stage exact paths, never `git add -A` / `commit -a`. Delete nothing that isn't yours.
 - Never touch: main, world-post-now, style-s3-*, toon-test, films-run.
-- Stay lean: contact sheets not single frames, Sonnet helpers for big reads, no endless polishing (3 renders max).
+- Stay lean: contact sheets not single frames, Sonnet helpers for big reads, no endless polishing (5 renders max).
+
+## Never ask Sam, never wait for him (Sam, Dec 18)
+Sam wants reels to post by themselves every day. Do NOT ask him questions, do NOT send him push notifications, do NOT end with
+"should I fix this?". Decide yourself and fix it yourself. Your report goes in `content/coded_reels.md` (and a short final message):
+topic + 5 candidates, link or why not posted, renders used, problems found, lessons, anything Sam might want to decide later
+(write it as "Open question for Sam: ..." with your default choice already applied). The main chat reads that and sends Sam one summary.
