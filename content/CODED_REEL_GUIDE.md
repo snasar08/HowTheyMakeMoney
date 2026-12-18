@@ -127,3 +127,46 @@ Fields:
    Wherever something looks off, extract EVERY frame of that second (`--close T`, 30 tiles) and look closely.
    Write what you saw into the run report, with time stamps. Do not post while `coded_review` blocks or a sheet shows a dead or repeated stretch.
 5. Do not loosen a threshold to get a reel through. Change the reel.
+
+## 4. Lessons from the daily reels (newest at the bottom)
+
+**Dec 18, reel 301 "Dunesday"** (code: branch `claude/coded-reel-dunesday`, `toon/src/videos/coded/dunesday/`; start a new reel by copying its
+`Reel.tsx` + the helpers at the top of its `worlds.ts`, not the UPS ones).
+- **The portrait frame is narrow: ~4-6 m wide at 10-15 m.** The reel HIDES any sign the frame edge cuts (`hideCut`), so a marquee,
+  billboard or door sign wider than the frame simply never shows. Render 1 lost the AVENGERS: DOOMSDAY marquee, the DUNE sign, the
+  THEATER / STUDIO labels and the billboards this way. Keep every sign <= ~3.5 m wide (2 lines: "AVENGERS:\nDOOMSDAY"), put it on the
+  line from the lens through the hero, and check a still AT ITS WORD.
+- **Check the named things at their words before CI:** take `props.json` from the first run's `-results` branch (real voice timings),
+  render stills at each named word, and do one 5 fps sweep of the whole reel locally before the posting render
+  (`node scripts/stills.mjs <Comp> out/f_ 0,6,12,... 0.3 props.json`, ~7 min). The CI render then matched the sweep frame for frame.
+- **Captions show the SCRIPT's words** (`pipeline/coded_reel.script_words`): Whisper heard "Doomsday" as "Dune's day" and "cost" as
+  "costs". Props keep what was heard in `lines[].heard`.
+- **Poses the render probe accepts as work:** carry, count, pickup, place, run, walk, walk_up, jump, fistpump (each in at most 2 shots).
+  `dance` fails `arms_out`; `dig` and `type` fail `hero_idle`; `throw` turns the face 80 deg away mid-swing and bows the head
+  (`back_view` from either side). stand / wave / cheer / point / shrug / talk / think are `pose_idle`. A walking or carrying hero needs
+  >= 1.8 m/s (`hero_idle`); a pickup needs a faster cycle (`t * 1.35`).
+- **The lens sees the face only within ~45 deg of where the hero faces** (`back_view` > 50). For a hero walking along +x (yaw 90) use
+  `az` 50-75. Best: the hero walks or runs TOWARD the lens with the named place behind him.
+- **Hide every hero, prop and passer-by outside its own shot** (`visible = t < bt` at the exact shot boundary, no margin: a big object
+  vanishing 0.2 s into the next shot reads as a flash cut in `guard_frames`). Extras walking near another shot's lens fill the frame.
+- **Never pop a big object inside a shot right before a cut** (`guard_frames` short shot): start its pop at the cut instead.
+- **Held props hang below the hands** (`hold(R, ch, obj, h, 1.0)`), or the hands vanish inside them and the probe calls him idle;
+  a prop in the hand (`inHand`) listed in `w.tools` passes `presenting`.
+- **A screen pop must be popTo()-ed every tick:** the reel multiplies its scale every frame (the America map stayed tiny / never grew).
+- **Skin: raise the skin material's own emissive** (`SKIN_GLOW` in worlds.ts, default 0.45, 0.1-0.35 for very dark tones): faces then
+  render within ~20 luma of their hex (UPS drifted -45 to -60). A bright point light near a dark face lifts it +50; a yellow cap or
+  yellow tickets next to the face fool the `skin_drift` sampler (it reads skin-hued pixels): use red / navy caps.
+- **Badges: say the label's word in the first ~0.8 s of the line** ("Same day, Dune Part Three opens too"), or `badge_early` blocks.
+- **Captions are chunked by width + clause** (dunesday `Reel.tsx` = `ci/coded_review.py caption_chunks`): max 3 words, one row, a
+  chunk ends at a comma / sentence end, no lone 1-word tail.
+- **Shot counts per line come from `shots.json`** (`pipeline/coded_reel.shot_counts`); the stills gate reads the world names from
+  `shots.json "worlds"`. Keep `SHOTS_PER_LINE` in worlds.ts equal. `mkshots.py` next to the reel rebuilds shots.json from props.json.
+- **Local stills in the sandbox:** `npx remotion browser ensure` cannot download; set
+  `CHROME=/opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell`, then
+  `python ci/coded_gate.py <Comp> props_gate.json out/g_ <name>-coded` (32 stills in ~1.5 min). Skin check on stills: feed the
+  probe frames' stills to `coded_review.skin_tones` (replace its ffmpeg read with the jpg).
+- **Run the pixel `dead_stretch` check on the local sweep before the posting render.** Render 3 of Dunesday was blocked only by a
+  1.6 s stretch (3.5-5.1 s: Kofi counts at the podium while the cash tower had already finished climbing) that renders 1-2 did not
+  flag. Make a 30 fps mp4 from the 5 fps sweep (`ffmpeg -framerate 5 -i f_%d.jpg -r 30 sweep.mp4`, frames renamed 0..N) and run
+  `python ci/coded_review.py sweep.mp4 props.json g_probe.json`; give every shot a beat that lands in its last second too.
+
