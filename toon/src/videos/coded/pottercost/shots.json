@@ -569,7 +569,7 @@
    "line": 5,
    "from": 27.5,
    "to": 29.2,
-   "scene": "Off screen: paymaster table behind the flat, plywood, planks, paint cans",
+   "scene": "Off screen: the paymaster by the green-screen wall behind the flat, planks",
    "who": "jo",
    "skin": "#8d5524",
    "pose": "count",
@@ -598,7 +598,7 @@
      "as": "3d"
     }
    ],
-   "cam": "swing round behind the flat",
+   "cam": "swing round to the green-screen side, push in",
    "texts": [],
    "mid": 850
   },
@@ -670,6 +670,10 @@
      "what": "the clapperboards clap"
     },
     {
+     "t": 32.83,
+     "what": "a $25M EACH? price tag swings in, a second confetti burst"
+    },
+    {
      "t": 33.3,
      "what": "the tree lights blink, snow keeps falling"
     },
@@ -682,10 +686,16 @@
     {
      "word": "25 million",
      "as": "3d"
+    },
+    {
+     "word": "each",
+     "as": "3d"
     }
    ],
    "cam": "low lens, pull out as the ? pops",
-   "texts": [],
+   "texts": [
+    "$25M EACH?"
+   ],
    "mid": 988
   }
  ]

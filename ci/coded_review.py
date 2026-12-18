@@ -240,6 +240,14 @@ def skin_tones(video: str, probe: list[dict], shots_json: list[dict] | None = No
 
 
 # ------------------------------------------------------------------ props (voice timing + captions)
+UNITS = ("million", "billion", "thousand", "trillion", "percent")
+
+
+def _num_unit(ws: list[dict]) -> bool:
+    """the chunk ends in a number followed by its unit word ("25 million"): the two stay together on screen"""
+    return len(ws) >= 3 and bool(re.search(r"\d", ws[-2]["w"])) and re.sub(r"[^a-z]", "", ws[-1]["w"].lower()) in UNITS
+
+
 def caption_chunks(lines: list[dict]) -> list[dict]:
     """the exact chunking of the coded reel's <Words/> (Reel.tsx): pieces starting with . - , ' % glue to the word before; 3 words per chunk; never across a line"""
     out = []
@@ -266,7 +274,8 @@ def caption_chunks(lines: list[dict]) -> list[dict]:
                             and sum(len(re.sub(r"[.,!?]$", "", x["w"])) * CAP_CHAR for x in prev["words"] + cur) + CAP_GAP * len(prev["words"]) <= CAP_W:
                         prev["words"] = prev["words"] + cur
                     elif len(cur) == 1 and prev and len(prev["words"]) >= 3 and not re.search(r"[.,!?;:]$", prev["words"][-1]["w"]):
-                        cur = [prev["words"][-1]] + cur; prev["words"] = prev["words"][:-1]      # no lone 1-word tail: 3+1 -> 2+2
+                        k = 2 if _num_unit(prev["words"]) else 1      # Dec 18 (302): never split "25 | million": 3+1 -> 1+3 when the 3 end in a number + its unit
+                        cur = prev["words"][-k:] + cur; prev["words"] = prev["words"][:-k]      # no lone 1-word tail: 3+1 -> 2+2
                         out.append({"line": li, "words": cur})
                     else:
                         out.append({"line": li, "words": cur})

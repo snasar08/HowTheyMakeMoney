@@ -56,6 +56,8 @@ function hold(root: THREE.Object3D, ch: Char, obj: THREE.Object3D, h: number, dr
 function inHand(root: THREE.Object3D, ch: Char, obj: THREE.Object3D, side: "l" | "r" = "r", dy = 0) {
   ch.root.updateMatrixWorld(true); ch.hand(side).getWorldPosition(_a); root.updateMatrixWorld(true); root.worldToLocal(_a); obj.position.set(_a.x, _a.y + dy, _a.z); obj.rotation.y = ch.root.rotation.y;
 }
+/** the exact time of shot j's start (of n) in the line, frame for frame the same as Reel.tsx shotTable (a hero hidden at t < cut is gone on the cut frame) */
+const cut = (c: Ctx, j: number, n: number) => Math.floor((Math.round(c.dur * 30) * j) / n) / 30;
 const popTo = (o: THREE.Object3D, k: number, base = 1) => { o.visible = k > 0.003; o.scale.setScalar(Math.max(0.001, k) * base); };
 const path = (a: V3, b: V3, t: number, speed: number) => { const L = Math.hypot(b[0] - a[0], b[2] - a[2]), u = Math.min(1, (t * speed) / L); return { p: lerp3(a, b, u), yaw: Math.atan2(b[0] - a[0], b[2] - a[2]), done: u >= 1 }; };
 const newWorld = (name: string, bg: string, label: string): World => ({ screen: [], name, root: new THREE.Group(), bg, shots: [], chars: {}, pose: {}, tick: () => {}, signs: [], tools: {}, ground: 0, label });
@@ -179,7 +181,7 @@ export function backlot(): World {
   const ltk = new THREE.Group(); ltk.add(blk(0.24, 0.32, 0.02, "#ffffff", 0, 0.16, 0)); ltk.add(blk(0.2, 0.03, 0.025, "#333", 0, 0.24, 0), blk(0.2, 0.03, 0.025, "#333", 0, 0.16, 0)); R.add(ltk);   // a script page
   const bigTv = tv(1.6); w.screen.push({ obj: bigTv, shots: [2], ny: 0.1, wNdc: 0.9 });
   R.add(bigTv);
-  const crew = [walker(w, "w1", FAN("#d1b03b", "#c68642", "#111", "cap"), [-7, 0, -7], [6, 0, -7.4], 1.9, 0.0), walker(w, "w2", FAN("#8a3bd1", "#f6d3b3", "#7a4a20"), [6, 0, -6.6], [-7, 0, -6.2], 1.9, 0.4),
+  const crew = [walker(w, "w1", FAN("#d1b03b", "#c68642", "#111", "cap"), [-7, 0, -7], [6, 0, -7.4], 1.9, 0.0), walker(w, "w2", FAN("#8a3bd1", "#f6d3b3", "#7a4a20"), [7.5, 0, -6.6], [2.6, 0, -6.2], 1.9, 0.4),
     walker(w, "w3", FAN("#3bd18a", "#6a3b25", "#111"), [5, 0, -3], [2, 0, -7.6], 1.9, 0.2)];
   w.tools = { kai: [mega], ana: [camR], lu: [ltk, bigTv] };
   lights(R, [6, 14, 10], "#fff0dc", 1.8, "#c8c4ff", "#40384a", 1.6, 22);
@@ -190,7 +192,7 @@ export function backlot(): World {
     { hero: "lu", act: "jump", rel: { az: [-74, -60], d: [8.4, 7.8], h: [0.9, 1.1], ly: 2.3, sx: 0.34 } },
   ];
   w.tick = (c) => {
-    const t = c.t, b1 = c.dur / 3, b2 = (2 * c.dur) / 3; crew.forEach((f) => f(t));
+    const t = c.t, b1 = cut(c, 1, 3), b2 = cut(c, 2, 3); crew.forEach((f) => f(t));
     lamps.forEach((l, i) => { (l.material as THREE.MeshToonMaterial).emissiveIntensity = ((i + Math.floor(t * 7)) % 3) ? 1.6 : 0.1; });
     const t25 = c.at("25"); rain.forEach((b, i) => { const p = rainP[i], u = (t - t25) * 0.35 + p[1]; b.visible = t > t25 - 0.05 + p[1] * 0.3; const y = 7.5 - ((u * 7.5) % 7.5); b.position.set(p[0] + Math.sin(t * 2 + i) * 0.3, y, p[2]); b.rotation.set(t * 3 + i, t * 2, i); });
     clap(clap1, t, [t25, c.at("episode"), c.at("show")]);
@@ -249,7 +251,7 @@ export function thrones(): World {
     { hero: "ida", act: "walk", rel: { az: [-14, 4], d: [8.4, 7.6], h: [1.4, 1.6], ly: 2.0, sx: 0.34 } },
   ];
   w.tick = (c) => {
-    const t = c.t, bt = c.dur / 2; guards.forEach((f) => f(t));
+    const t = c.t, bt = cut(c, 1, 2); guards.forEach((f) => f(t));
     torches.forEach((f, i) => f.scale.set(1, 0.85 + 0.25 * Math.abs(Math.sin(t * 9 + i * 2)), 1));
     banners.forEach((b, i) => { b.rotation.y = Math.sin(t * 1.5 + i) * 0.08; });
     // Bo lands a brick every 0.4 s: the POTTER pan fills and sinks, THRONES rises
@@ -298,7 +300,7 @@ export function vault(): World {
     { hero: "meg", act: "pickup", rel: { az: [14, 32], d: [8.2, 7.6], h: [1.4, 1.6], ly: 1.6, sx: 0.3 } },
   ];
   w.tick = (c) => {
-    const t = c.t, bt = c.dur / 2; editor(t);
+    const t = c.t, bt = cut(c, 1, 2); editor(t);
     const t8 = c.at("Eight"); screens.forEach((s, k) => { const kk = clamp01((t - t8 - k * 0.16) / 0.18); tvOn(s, kk); s.scale.setScalar(1 + 0.12 * Math.sin(Math.PI * kk)); });
     act(w, "raf", t, "count", "grin"); hold(R, raf, rcash, 0.0, 0.0); raf.root.visible = rcash.visible = desk.visible = t < bt;
     act(w, "meg", t * 1.35, "pickup", "grin"); hold(R, meg, sack, 0.5, 0.6); meg.root.visible = sack.visible = t >= bt;
@@ -330,7 +332,7 @@ export function castle(): World {
   const cable = cyl(0.025, 0.025, 1, "#333", 0, 0, 0, 6); crane.add(cable);
   // seven banners on the wall top: they pop one by one on "seven"
   const bcols = ["#c8102e", "#1e7a3a", "#1e4fa3", "#e6b23a", "#7a3bd1", "#ff6b35", "#2fb5a8"]; const banners: THREE.Object3D[] = [];
-  const bRow = new THREE.Group(); R.add(bRow); bRow.userData.w0 = 8.2; w.screen.push({ obj: bRow, shots: [2], ny: 0.3, wNdc: 0.95 });
+  const bRow = new THREE.Group(); R.add(bRow); bRow.userData.w0 = 8.2; w.screen.push({ obj: bRow, shots: [2], ny: 0.26, wNdc: 1.2 });
   bcols.forEach((col, i) => { const b = new THREE.Group(); b.position.set(-3.6 + i * 1.2, 0, 0); b.add(blk(0.8, 1.6, 0.05, col, 0, 0, 0), mesh(new THREE.ConeGeometry(0.4, 0.4, 3), toonMat(col), 0, -0.95, 0)); b.add(blk(0.9, 0.06, 0.06, "#5a3a22", 0, 0.82, 0)); bRow.add(b); banners.push(b); });
   // stacks of planks and stone blocks on the lot
   const planks = new THREE.Group(); planks.position.set(-3.2, 0, -3.5); R.add(planks); for (let k = 0; k < 5; k++) planks.add(blk(2.4, 0.08, 0.3, "#c8955a", 0, 0.05 + k * 0.09, (k % 2) * 0.05));
@@ -352,10 +354,10 @@ export function castle(): World {
   w.shots = [
     { hero: "tom", act: "walk_up", rel: { az: [-6, 10], d: [8.6, 7.8], h: [1.4, 1.6], ly: 2.0, sx: 0.34 } },
     { hero: "zara", act: "carry", rel: { az: [30, 42], d: [9.0, 8.0], h: [1.8, 2.0], ly: 1.9, sx: -0.22 } },
-    { hero: "ole", act: "place", rel: { az: [-44, -30], d: [8.0, 9.4], h: [1.6, 1.9], ly: 1.9, sx: 0.22 } },
+    { hero: "ole", act: "place", rel: { az: [-44, -30], d: [8.4, 9.4], h: [1.6, 1.9], ly: 1.9, sx: 0.34 } },
   ];
   w.tick = (c) => {
-    const t = c.t, b1 = c.dur / 3, b2 = (2 * c.dur) / 3; builders.forEach((f) => f(t));
+    const t = c.t, b1 = cut(c, 1, 3), b2 = cut(c, 2, 3); builders.forEach((f) => f(t));
     const kq = clamp01((t - c.at("Why") + 0.05) / 0.32); popTo(qg, kq > 0 ? (1 + 2.2 * (kq - 1) ** 3 + 1.2 * (kq - 1) ** 2) * (1 + 0.08 * Math.sin(t * 8)) : 0); qg.rotation.z = 0.15 * Math.sin(t * 5);
     const pt = path([0.4, 0, -6.4], [-0.2, 0, 0.6], t, 1.9); tom.root.position.set(...pt.p); tom.root.rotation.y = pt.yaw; act(w, "tom", t, "walk_up", "shock"); inHand(R, tom, roll, "r", 0.0);
     tom.root.visible = roll.visible = t < b1;
@@ -408,7 +410,7 @@ export function office(): World {
     { hero: "dev", act: "run", rel: { az: [-44, -30], d: [8.0, 7.2], h: [1.6, 1.9], ly: 2.2, sx: -0.34 } },
   ];
   w.tick = (c) => {
-    const t = c.t, bt = c.dur / 2; staff(t);
+    const t = c.t, bt = cut(c, 1, 2); staff(t);
     const pn = path([-0.6, 0, -5.2], [0.4, 0, 1.0], t, 1.9); nia.root.position.set(...pn.p); nia.root.rotation.y = pn.yaw; act(w, "nia", t, "walk", "grin"); inHand(R, nia, order, "r", -0.1);
     nia.root.visible = order.visible = t < bt;
     const ko = (t - c.at("ordered") + 0.05) / 0.22, kk = ko <= 0 ? 0 : ko >= 1 ? 1 : 1 + 2.2 * (ko - 1) ** 3 + 1.2 * (ko - 1) ** 2; popTo(stampG, ko > 0 ? (2.2 - 1.2 * clamp01(ko)) * kk : 0);
@@ -433,10 +435,10 @@ export function magic(): World {
   for (const x of [-3.6, -1.2, 1.2, 3.6]) { const br = blk(0.12, 6.4, 0.12, "#9a6a3a", x, 3.0, -1.4); br.rotation.x = -0.45; flat.add(br); flat.add(blk(0.12, 6, 0.12, "#9a6a3a", x, 3, -0.12)); }
   flat.add(blk(9, 0.12, 0.12, "#9a6a3a", 0, 2, -0.12), blk(9, 0.12, 0.12, "#9a6a3a", 0, 4.2, -0.12));
   // behind the flat: green screen wall, light stands, paint cans, a stack of planks
-  R.add(blk(0.2, 7, 10, "#3fbf5a", 7, 3.5, -6));
+  R.add(blk(0.2, 7, 14, "#3fbf5a", 7, 3.5, -6)); R.add(blk(0.2, 7, 14, "#3fbf5a", -9, 3.5, -6));
   for (const x of [-5.5, 5.5]) { R.add(cyl(0.05, 0.05, 3, "#333", x, 1.5, -8)); const hd = blk(0.6, 0.5, 0.4, "#222", x, 3.1, -8); hd.rotation.x = -0.4; R.add(hd); }
   const cans: THREE.Object3D[] = []; [["#e01e3c", -2.2], ["#1e4fa3", -1.6], ["#ffd23f", -1.0]].forEach(([col, x]) => { const cn = new THREE.Group(); cn.position.set(x as number, 0, -6.6); cn.add(cyl(0.2, 0.2, 0.34, "#c0c0c8", 0, 0.17, 0, 14), cyl(0.205, 0.205, 0.06, col as string, 0, 0.32, 0, 14)); R.add(cn); cans.push(cn); });
-  for (let k = 0; k < 4; k++) R.add(blk(2.2, 0.08, 0.3, "#c8955a", 2.4, 0.05 + k * 0.09, -6.8));
+  for (let k = 0; k < 4; k++) R.add(blk(2.2, 0.08, 0.3, "#c8955a", 4.6, 0.05 + k * 0.09, -8.6));
   // stars + moon in the sky beyond (the "on screen" view looks into a dark sky)
   const stars: THREE.Mesh[] = []; const sr = rnd(4); for (let i = 0; i < 30; i++) { const s = sph(0.05, new THREE.MeshBasicMaterial({ color: "#fff6c8" }), (sr() - 0.5) * 12, 3 + sr() * 5, 4 + sr() * 3); s.userData.noOcc = true; R.add(s); stars.push(s); }
   // hero 1: Wren (wizard hat, purple robe) jumps on a broom in front of the castle, sparkles trail
@@ -448,10 +450,10 @@ export function magic(): World {
   // the rig arm that holds the broom (only matters from behind)
   const rig = new THREE.Group(); R.add(rig); rig.add(cyl(0.05, 0.05, 2.6, "#888", 0, 1.3, 0, 8), blk(0.6, 0.1, 0.6, "#555", 0, 0.05, 0));
   // hero 2: Jo, the paymaster behind the flat, counts paychecks; envelopes fly to the crew
-  const jo = actor(w, "jo", { body: "#ffb000", legs: "#1b1b24", skin: "#8d5524", hat: "fedora", hatColor: "#333", hair: "#111", glasses: "round" }, [1.6, 0, -7.0], Math.PI + 0.45);
+  const jo = actor(w, "jo", { body: "#ffb000", legs: "#1b1b24", skin: "#8d5524", hat: "fedora", hatColor: "#333", hair: "#111", glasses: "round" }, [1.6, 0, -7.0], -2.1);
   const pay = new THREE.Group(); for (let k = 0; k < 4; k++) pay.add(blk(0.32, 0.012, 0.16, "#ffffff", 0, k * 0.014, 0)); R.add(pay);
   const env: THREE.Object3D[] = []; for (let k = 0; k < 6; k++) { const e = new THREE.Group(); e.add(blk(0.34, 0.02, 0.2, "#f4ead8", 0, 0, 0)); const s = tag("$", 0.12, 0.12, "#2f8f6a", "#ffffff"); s.rotation.x = -Math.PI / 2; s.position.y = 0.012; e.add(s); R.add(e); env.push(e); }
-  const crew = [walker(w, "k1", FAN("#2b3440", "#e0ac69", "#111", "cap"), [2.2, 0, -5.3], [7, 0, -5.5], 1.9, 0.1), walker(w, "k2", FAN("#c8102e", "#ffe0cc", "#a0522d"), [7.5, 0, -4.8], [2.6, 0, -4.9], 1.9, 0.5)];
+  const crew = [walker(w, "k1", FAN("#2b3440", "#e0ac69", "#111", "cap"), [5.2, 0, -9.4], [5.4, 0, -12.6], 1.9, 0.1), walker(w, "k2", FAN("#c8102e", "#ffe0cc", "#a0522d"), [5.8, 0, -12.8], [5.6, 0, -9.6], 1.9, 0.5)];
   // hero 2: Pia walks along the plywood braces with a dripping paint can and a brush
   const pia = actor(w, "pia", { body: "#ffffff", legs: "#3a5a9a", skin: "#c68642", hat: "cap", hatColor: "#e01e3c", hair: "#111" }, [-3, 0, -5.2]);
   const pcan = new THREE.Group(); pcan.add(cyl(0.16, 0.16, 0.26, "#c0c0c8", 0, -0.14, 0, 14), cyl(0.165, 0.165, 0.05, "#e01e3c", 0, -0.02, 0, 14), cyl(0.012, 0.012, 0.3, "#555", 0, 0.08, 0, 6)); R.add(pcan);
@@ -462,10 +464,10 @@ export function magic(): World {
   w.shots = [
     { hero: "wren", act: "jump", rel: { az: [-10, 10], d: [7.2, 6.4], h: [1.4, 1.6], ly: 1.8, sx: 0.0 } },
     { hero: "pia", act: "walk_up", rel: { az: [156, 170], d: [8.0, 7.2], h: [1.7, 1.9], ly: 2.0, sx: -0.34 } },
-    { hero: "jo", act: "count", rel: { az: [200, 216], d: [7.8, 7.0], h: [1.7, 1.9], ly: 1.8, sx: 0.34 } },
+    { hero: "jo", act: "count", rel: { az: [-132, -116], d: [7.0, 6.4], h: [1.2, 1.4], ly: 1.7, sx: -0.32 } },
   ];
   w.tick = (c) => {
-    const t = c.t, b1 = c.dur / 3, bt = (2 * c.dur) / 3; crew.forEach((f) => f(t)); spk.tick(t);
+    const t = c.t, b1 = cut(c, 1, 3), bt = cut(c, 2, 3); crew.forEach((f) => f(t)); spk.tick(t);
     const pp = path([-3.0, 0, -5.4], [-2.0, 0, -8.9], Math.max(0, t - b1 + 0.2), 1.9); pia.root.position.set(...pp.p); pia.root.rotation.y = pp.yaw; act(w, "pia", t, "walk_up", "grin"); inHand(R, pia, pcan, "r", 0.0);
     pia.root.visible = pcan.visible = t >= b1 && t < bt; drip.forEach((d, k) => { const u = ((t * 1.5 + k / 4) % 1); d.visible = pia.root.visible; d.position.set(pcan.position.x, pcan.position.y - 0.3 - u * 0.9, pcan.position.z); });
     stars.forEach((s, i) => s.scale.setScalar(0.6 + 0.6 * Math.abs(Math.sin(t * 3 + i))));
@@ -508,6 +510,8 @@ export function christmas(): World {
   // the two episodes: two clapperboards that pop out of the TV on "two"
   const ep1 = clapper(0.7), ep2 = clapper(0.7); R.add(ep1, ep2);
   const bigQ = new THREE.Group(); const qq = textPlane("?", 1.2, 1.6, { bg: "#ffd23f", fg: "#1a1a1a", radius: 0.3, border: "#1a1a1a" }); bigQ.add(qq); R.add(bigQ); w.screen.push({ obj: bigQ, shots: [1], ny: 0.28, wNdc: 0.4 });
+  const priceT = new THREE.Group(); const pt = plainSign("$25M\nEACH?", 1.3, 0.9, "#ffd23f", "#1a1a1a", false, "#1a1a1a"); priceT.add(pt); priceT.add(cyl(0.02, 0.02, 0.5, "#1a1a1a", 0, 0.65, 0, 6)); R.add(priceT); w.signs.push(pt);
+  w.screen.push({ obj: priceT, shots: [1], ny: -0.18, wNdc: 0.5 });
   const conf = confetti(110, 12, ["#ffffff", "#ffd23f", "#ff3b3b", "#7cff8a"]); R.add(conf.g); const conf2 = confetti(110, 31, ["#ffd23f", "#ffffff", "#5ad1ff"]); R.add(conf2.g);
   // hero: Mila (kid) picks up her gift, then fist-pumps holding it as the show starts
   const mila = actor(w, "mila", { body: "#e01e3c", legs: "#2b3440", skin: "#e0ac69", hat: "hair", hair: "#2a1a10" }, [0.6, 0, -1.2], 0.15, 0.85);
@@ -521,7 +525,7 @@ export function christmas(): World {
     { hero: "mila", act: "fistpump", rel: { az: [32, 44], d: [5.2, 6.2], h: [1.4, 1.6], ly: 1.4, sx: 0.34 } },
   ];
   w.tick = (c) => {
-    const t = c.t, bt = c.dur / 2; fam(t);
+    const t = c.t, bt = cut(c, 1, 2); fam(t);
     tlights.forEach((l, i) => { (l.material as THREE.MeshToonMaterial).emissiveIntensity = ((i + Math.floor(t * 4)) % 3) ? 1.6 : 0.15; }); star.rotation.y = t * 2;
     snow.forEach((s) => { const u = (t * 0.25 + (s.userData.p as number)) % 1; s.position.y = 3.5 - u * 1.6; });
     if (t < bt) { act(w, "mila", t * 1.35, "pickup", "grin"); hold(R, mila, gift, 0.34, 0.6); }
@@ -529,7 +533,8 @@ export function christmas(): World {
     tvOn(bigTv, (t - c.at("drop") + 0.3) / 0.4);
     const t2 = c.at("two"); [ep1, ep2].forEach((e, i) => { const k = clamp01((t - t2 - i * 0.18) / 0.5); e.visible = k > 0; e.position.set(-0.2 + (i ? 1 : -1) * 0.7 * ease(k), 1.6 + 1.5 * ease(k), -4.9 + 0.8 * ease(k)); e.scale.setScalar(0.4 + 0.6 * ease(k)); e.rotation.z = (i ? -1 : 1) * 0.2; clap(e, t, [t2 + 0.5 + i * 0.18, t2 + 1.4 + i * 0.18]); });
     const kq = clamp01((t - Math.max(bt, c.at("Worth")) + 0.05) / 0.32); popTo(bigQ, kq > 0 ? (1 + 2.2 * (kq - 1) ** 3 + 1.2 * (kq - 1) ** 2) * (1 + 0.06 * Math.sin(t * 9)) : 0); bigQ.rotation.z = 0.12 * Math.sin(t * 4);
-    conf.g.position.set(0.6, 2.2, -1.0); conf.tick(t - c.at("25")); conf2.g.position.set(0.2, 2.6, -1.4); conf2.tick(t - c.at("each"));
+    const ke = clamp01((t - Math.max(c.at("each"), bt) + 0.05) / 0.32); popTo(priceT, ke > 0 ? (1 + 2.2 * (ke - 1) ** 3 + 1.2 * (ke - 1) ** 2) : 0);
+    conf.g.position.set(0.6, 0.6, -0.6); conf.tick(t - c.at("25")); conf2.g.position.set(0.0, 0.4, -0.2); conf2.tick(t - c.at("each"));
   };
   return w;
 }

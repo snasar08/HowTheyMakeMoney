@@ -53,15 +53,15 @@ S = [
  dict(line=5, scene="Off screen: behind the castle flat, plywood and wooden braces, paint cans", who="pia", skin="#c68642", pose="walk_up", prop="dripping paint can", cam="swing round behind the flat, walk with her",
       beats=[(0.0, "cut on 'Off': the camera is behind the flat, plywood braces"), (0.4, "Pia walks along the braces, red paint drips from her can"), ("word:wood", "she passes the wooden braces"), (1.2, "crew carry on behind")],
       named=[("off screen", "3d"), ("wood", "3d"), ("paint", "3d")], texts=[]),
- dict(line=5, scene="Off screen: paymaster table behind the flat, plywood, planks, paint cans", who="jo", skin="#8d5524", pose="count", prop="paychecks", cam="swing round behind the flat",
+ dict(line=5, scene="Off screen: the paymaster by the green-screen wall behind the flat, planks", who="jo", skin="#8d5524", pose="count", prop="paychecks", cam="swing round to the green-screen side, push in",
       beats=[(0.0, "Jo counts paychecks, envelopes fly to the crew"), (0.5, "paint cans spin"), ("word:paychecks", "more envelopes fly"), (1.2, "crew carry on")],
       named=[("paychecks", "3d")], texts=[]),
  dict(line=6, scene="Christmas living room: tree with blinking lights, snow outside, TV, sofa, gifts", who="mila", skin="#e0ac69", pose="pickup", prop="gift", cam="push in past the tree",
       beats=[(0.0, "Mila picks up her gift"), (0.5, "snow falls outside, tree lights blink"), ("word:two", "two clapperboards fly out of the TV"), ("word:drop", "the TV lights up with the castle")],
       named=[("Christmas Day", "3d"), ("two episodes", "3d")], texts=[]),
  dict(line=6, scene="Living room, low lens", who="mila", skin="#e0ac69", pose="fistpump", prop="gift (held up)", cam="low lens, pull out as the ? pops",
-      beats=[(0.0, "Mila fist-pumps with her gift"), ("word:Worth", "a giant ? pops"), (1.6, "the tree lights blink, snow keeps falling"), (2.2, "Mila jumps the gift up again"), ("word:25", "confetti bursts"), (1.1, "the clapperboards clap")],
-      named=[("25 million", "3d")], texts=[]),
+      beats=[(0.0, "Mila fist-pumps with her gift"), ("word:Worth", "a giant ? pops"), (1.6, "the tree lights blink, snow keeps falling"), (2.2, "Mila jumps the gift up again"), ("word:25", "confetti bursts"), ("word:each", "a $25M EACH? price tag swings in, a second confetti burst"), (1.1, "the clapperboards clap")],
+      named=[("25 million", "3d"), ("each", "3d")], texts=["$25M EACH?"]),
 ]
 out = []; k = 0
 for i, ln in enumerate(L):

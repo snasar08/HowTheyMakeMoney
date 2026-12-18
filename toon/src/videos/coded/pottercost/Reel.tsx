@@ -65,6 +65,9 @@ const Inner: React.FC = () => {
   const dur = (lineEnd - lineStart) / FPS;
   const ctxAt = (t: number): Ctx => ({ t, dur, at: (key) => wordAt(ln, key) + (ln.a - lineStart) / FPS, pop: (key, lead = 0) => popK((t - (wordAt(ln, key) + (ln.a - lineStart) / FPS) + lead + 0.05) / 0.32) });
   const tLine = (f - lineStart) / FPS;
+  // Dec 18 (302): hideCut() hid a cut sign for the REST of a sequential render (the CI renders frames in order; local stills start fresh,
+  // so they never showed it): the HARRY POTTER sign of render 2 never came back. Un-hide what hideCut hid last frame, then judge again.
+  for (const s of w.signs) if (s.userData.cutHidden) { s.visible = true; s.userData.cutHidden = false; }
   w.tick(ctxAt(tLine));
   // camera: the shot's own move (eased, never still), plus a short settle on every cut
   const spec = w.shots[sh.j] ?? w.shots[w.shots.length - 1];
@@ -95,7 +98,7 @@ const Inner: React.FC = () => {
   const hideCut = () => { w.root.updateMatrixWorld(true);
   for (const s of w.signs) { if (!s.visible) continue; const bb = new THREE.Box3().setFromObject(s); if (bb.isEmpty()) continue; let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = true; const v = new THREE.Vector3();
     for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { v.set(x, y, z).project(cam); if (v.z > 1) front = false; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
-    const inside = x0 >= -1 && x1 <= 1 && y0 >= -1 && y1 <= 1, touches = x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1; if (front && touches && !inside) s.visible = false; } };
+    const inside = x0 >= -1 && x1 <= 1 && y0 >= -1 && y1 <= 1, touches = x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1; if (front && touches && !inside) { s.visible = false; s.userData.cutHidden = true; } } };
   hideCut();
   if (props.probe) {
     const hero = w.chars[spec.hero], tl = (f - sh.a) / FPS, shotT0 = (sh.a - lineStart) / FPS, cl = capLayout(ln.label);
@@ -126,7 +129,7 @@ const Words: React.FC = () => {
       if (/[.,!?;:]$/.test(w.w)) {
         const prev = mine.length ? mine[mine.length - 1] : null;
         if (cur.length === 1 && prev && prev.length < 3 && !/[.,!?;:]$/.test(prev[prev.length - 1].w) && wide([...prev, ...cur]) <= 1000) mine[mine.length - 1] = [...prev, ...cur];
-        else if (cur.length === 1 && prev && prev.length >= 3 && !/[.,!?;:]$/.test(prev[prev.length - 1].w)) { const mv = prev.pop()!; mine.push([mv, ...cur]); }
+        else if (cur.length === 1 && prev && prev.length >= 3 && !/[.,!?;:]$/.test(prev[prev.length - 1].w)) { const k = /\d/.test(prev[prev.length - 2].w) && /^(million|billion|thousand|trillion|percent)$/.test(prev[prev.length - 1].w.toLowerCase().replace(/[^a-z]/g, "")) ? 2 : 1; const mv = prev.splice(prev.length - k, k); mine.push([...mv, ...cur]); }      // Dec 18 (302): never split "25 | million" (ci/coded_review.py _num_unit)
         else mine.push(cur);
         cur = [];
       }
