@@ -1,0 +1,328 @@
+{
+ "ok": false,
+ "blocking": [
+  {
+   "rule": "skin_drift",
+   "shot": 3,
+   "why": "skin #6a3b25 renders -32 luma off (lights / ink / tone map)"
+  },
+  {
+   "rule": "face_caption",
+   "shot": 2,
+   "frames": [
+    169
+   ],
+   "why": "the word caption sits over the hero's face / chin"
+  }
+ ],
+ "warn": [
+  {
+   "rule": "hero_centred",
+   "warn": true,
+   "shots": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "why": "hero centred in 12/16 shots"
+  }
+ ],
+ "shots": [
+  [
+   0.0,
+   2.17
+  ],
+  [
+   2.17,
+   4.33
+  ],
+  [
+   4.33,
+   6.53
+  ],
+  [
+   6.53,
+   8.5
+  ],
+  [
+   8.5,
+   10.47
+  ],
+  [
+   10.47,
+   12.4
+  ],
+  [
+   12.4,
+   14.37
+  ],
+  [
+   14.37,
+   16.03
+  ],
+  [
+   16.03,
+   19.37
+  ],
+  [
+   19.37,
+   21.77
+  ],
+  [
+   21.77,
+   24.17
+  ],
+  [
+   24.17,
+   26.67
+  ],
+  [
+   26.67,
+   29.2
+  ],
+  [
+   29.2,
+   31.23
+  ],
+  [
+   31.23,
+   34.2
+  ]
+ ],
+ "skin": [
+  {
+   "shot": 0,
+   "line": 0,
+   "frame": 16,
+   "rgb": [
+    114,
+    70,
+    37
+   ],
+   "luma": 79,
+   "band": "dark",
+   "who": "kai",
+   "declared": "#8d5524"
+  },
+  {
+   "shot": 1,
+   "line": 0,
+   "frame": 81,
+   "rgb": [
+    254,
+    220,
+    197
+   ],
+   "luma": 228,
+   "band": "light",
+   "who": "ana",
+   "declared": "#ffe0cc"
+  },
+  {
+   "shot": 2,
+   "line": 0,
+   "frame": 146,
+   "rgb": [
+    205,
+    155,
+    95
+   ],
+   "luma": 163,
+   "band": "tan",
+   "who": "lu",
+   "declared": "#e0ac69"
+  },
+  {
+   "shot": 3,
+   "line": 1,
+   "frame": 210,
+   "rgb": [
+    60,
+    32,
+    21
+   ],
+   "luma": 39,
+   "band": "deep",
+   "who": "bo",
+   "declared": "#6a3b25"
+  },
+  {
+   "shot": 4,
+   "line": 1,
+   "frame": 269,
+   "rgb": [
+    248,
+    207,
+    182
+   ],
+   "luma": 216,
+   "band": "light",
+   "who": "ida",
+   "declared": "#f9d7c0"
+  },
+  {
+   "shot": 5,
+   "line": 2,
+   "frame": 328,
+   "rgb": [
+    172,
+    118,
+    58
+   ],
+   "luma": 127,
+   "band": "medium",
+   "who": "raf",
+   "declared": "#c68642"
+  },
+  {
+   "shot": 6,
+   "line": 2,
+   "frame": 386,
+   "rgb": [
+    239,
+    207,
+    178
+   ],
+   "luma": 213,
+   "band": "light",
+   "who": "meg",
+   "declared": "#f6d3b3"
+  },
+  {
+   "shot": 7,
+   "line": 3,
+   "frame": 443,
+   "rgb": [
+    152,
+    125,
+    68
+   ],
+   "luma": 127,
+   "band": "medium",
+   "who": "tom",
+   "declared": "#a8683a"
+  },
+  {
+   "shot": 8,
+   "line": 3,
+   "frame": 493,
+   "rgb": [
+    120,
+    77,
+    51
+   ],
+   "luma": 87,
+   "band": "dark",
+   "who": "zara",
+   "declared": "#94582f"
+  },
+  {
+   "shot": 9,
+   "line": 3,
+   "frame": 543,
+   "rgb": [
+    251,
+    219,
+    198
+   ],
+   "luma": 226,
+   "band": "light",
+   "who": "ole",
+   "declared": "#ffe0cc"
+  },
+  {
+   "shot": 10,
+   "line": 4,
+   "frame": 599,
+   "rgb": [
+    197,
+    144,
+    91
+   ],
+   "luma": 154,
+   "band": "tan",
+   "who": "nia",
+   "declared": "#d9a066"
+  },
+  {
+   "shot": 11,
+   "line": 4,
+   "frame": 671,
+   "rgb": [
+    218,
+    176,
+    134
+   ],
+   "luma": 184,
+   "band": "light",
+   "who": "dev",
+   "declared": "#e8bf94"
+  },
+  {
+   "shot": 12,
+   "line": 5,
+   "frame": 743,
+   "rgb": [
+    253,
+    233,
+    197
+   ],
+   "luma": 235,
+   "band": "light",
+   "who": "wren",
+   "declared": "#f1c9a5"
+  },
+  {
+   "shot": 13,
+   "line": 5,
+   "frame": 819,
+   "rgb": [
+    109,
+    66,
+    33
+   ],
+   "luma": 75,
+   "band": "dark",
+   "who": "jo",
+   "declared": "#8d5524"
+  },
+  {
+   "shot": 14,
+   "line": 6,
+   "frame": 894,
+   "rgb": [
+    210,
+    158,
+    95
+   ],
+   "luma": 166,
+   "band": "tan",
+   "who": "mila",
+   "declared": "#e0ac69"
+  },
+  {
+   "shot": 15,
+   "line": 6,
+   "frame": 969,
+   "rgb": [
+    213,
+    160,
+    95
+   ],
+   "luma": 168,
+   "band": "tan",
+   "who": "mila",
+   "declared": "#e0ac69"
+  }
+ ],
+ "frames": 1026
+}

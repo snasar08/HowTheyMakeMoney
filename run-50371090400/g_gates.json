@@ -1,0 +1,164 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 81,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.154,
+    "dist": 1.35
+   }
+  },
+  {
+   "rule": "face_caption",
+   "shot": 2,
+   "frames": [
+    169
+   ],
+   "why": "the word caption sits over the hero's face / chin"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 44.2,
+  "small_shots": [],
+  "occlusions": 1,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.227,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "like_other_short": 0,
+  "coded_review": 1
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.4,
+   0
+  ],
+  "2": [
+   0.05,
+   0
+  ],
+  "3": [
+   -0.01,
+   0
+  ],
+  "4": [
+   0.16,
+   0
+  ],
+  "5": [
+   0.22,
+   3
+  ],
+  "6": [
+   0.22,
+   5
+  ],
+  "7": [
+   0.12,
+   3
+  ],
+  "8": [
+   0.23,
+   3
+  ],
+  "9": [
+   0.36,
+   7
+  ],
+  "10": [
+   0.25,
+   8
+  ],
+  "11": [
+   0.26,
+   7
+  ],
+  "12": [
+   0.13,
+   11
+  ],
+  "13": [
+   0.32,
+   3
+  ],
+  "14": [
+   0.39,
+   10
+  ],
+  "15": [
+   0.18,
+   11
+  ]
+ },
+ "frames": [
+  16,
+  39,
+  81,
+  104,
+  146,
+  169,
+  210,
+  231,
+  269,
+  290,
+  328,
+  348,
+  386,
+  407,
+  443,
+  461,
+  493,
+  511,
+  543,
+  561,
+  599,
+  624,
+  671,
+  696,
+  743,
+  770,
+  819,
+  845,
+  894,
+  921,
+  969,
+  996
+ ]
+}

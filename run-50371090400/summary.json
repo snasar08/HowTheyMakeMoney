@@ -1,0 +1,35 @@
+{
+ "id": "302-coded-pottercost",
+ "frames": 1026,
+ "seconds": 34.2,
+ "clarity": 0.964,
+ "audio_issues": [
+  "scene 6: 2.9 syllables/s (too slow)",
+  "scene 6: 'and' at 28.1s is only 19ms \u2014 may be garbled",
+  "scene 7: 'Christmas' at 29.6s is only 0ms \u2014 may be garbled",
+  "scene 7: 'the' at 30.2s is only 43ms \u2014 may be garbled",
+  "scene 7: 'Worth' at 31.8s is only 0ms \u2014 may be garbled",
+  "'final' at 7.3s heard but unclear (low confidence)",
+  "'$200' at 12.3s heard but unclear (low confidence)"
+ ],
+ "eyes": {
+  "score": 9,
+  "problems": [
+   "The caption 'CHRISTMAS' at the end is redundant and visually distracting as it stays on screen for a long duration while the narration finishes."
+  ],
+  "best_fix": "Remove the persistent 'CHRISTMAS' caption bar at the end of the video to allow the final visual to stand on its own.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [],
+ "problems": [
+  "warn hero_centred: hero centred in 12/16 shots",
+  "eyes: The caption 'CHRISTMAS' at the end is redundant and visually distracting as it stays on screen for a long duration while the narration finishes."
+ ],
+ "blockers": [
+  "stills gate face_caption: 1 fail(s)",
+  "stills gate occlusion: 1 fail(s)",
+  "coded review skin_drift: 1"
+ ],
+ "posted": false,
+ "at": "2026-12-18T19:35:21.145052+00:00"
+}

@@ -1,0 +1,43 @@
+{
+ "seconds": 34.2,
+ "timed_words": true,
+ "images_ok": [],
+ "blank_frames": [],
+ "longest_breath": 3.62,
+ "clipped_pct": 0.001,
+ "syllables_per_s": [
+  3.25,
+  5.52,
+  5.29,
+  3.86,
+  4.96,
+  2.94,
+  4.83
+ ],
+ "pitch_spread_st": [
+  4.25,
+  5.33,
+  3.76,
+  2.99,
+  4.66,
+  4.43,
+  3.66
+ ],
+ "clarity": 0.964,
+ "unclear_words": [
+  "'an' at 9.5s",
+  "'Off screen,' at 25.9s",
+  "final",
+  "$200"
+ ],
+ "heard": "$25 million. That's what one episode of HBO's new Harry Potter show costs. Game of Thrones final season cost about $15 million in episode. Eight episodes this season, so that's over $200 million dollars. Why so much? Giant castle sets? Built once to last all seven seasons. Season two was ordered before anyone watched, and later seasons should cost less. On screen, screen, it's magic. Offscreen, it's wood, paint, and paychecks. Christmas Day, the first two episodes drop. Worth 25 million each?",
+ "audio_issues": [
+  "scene 6: 2.9 syllables/s (too slow)",
+  "scene 6: 'and' at 28.1s is only 19ms \u2014 may be garbled",
+  "scene 7: 'Christmas' at 29.6s is only 0ms \u2014 may be garbled",
+  "scene 7: 'the' at 30.2s is only 43ms \u2014 may be garbled",
+  "scene 7: 'Worth' at 31.8s is only 0ms \u2014 may be garbled",
+  "'final' at 7.3s heard but unclear (low confidence)",
+  "'$200' at 12.3s heard but unclear (low confidence)"
+ ]
+}
