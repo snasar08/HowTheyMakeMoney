@@ -1,0 +1,549 @@
+{
+ "lines": [
+  {
+   "a": 8,
+   "n": 171,
+   "text": "Every hour, one building in Kentucky can sort 416,000 packages.",
+   "label": "416,000",
+   "words": [
+    {
+     "w": "Every",
+     "t": 0.0
+    },
+    {
+     "w": "hour,",
+     "t": 0.2
+    },
+    {
+     "w": "one",
+     "t": 0.7
+    },
+    {
+     "w": "building",
+     "t": 1.0
+    },
+    {
+     "w": "in",
+     "t": 1.34
+    },
+    {
+     "w": "Kentucky",
+     "t": 1.54
+    },
+    {
+     "w": "can",
+     "t": 1.92
+    },
+    {
+     "w": "sort",
+     "t": 2.3
+    },
+    {
+     "w": "416",
+     "t": 2.54
+    },
+    {
+     "w": ",000",
+     "t": 3.1
+    },
+    {
+     "w": "packages.",
+     "t": 4.82
+    }
+   ]
+  },
+  {
+   "a": 183,
+   "n": 172,
+   "text": "It's UPS, and it started in a Seattle basement in 1907 with a 100 dollar loan.",
+   "label": "1907",
+   "words": [
+    {
+     "w": "It's",
+     "t": 0.023
+    },
+    {
+     "w": "UPS,",
+     "t": 0.203
+    },
+    {
+     "w": "and",
+     "t": 0.923
+    },
+    {
+     "w": "it",
+     "t": 1.103
+    },
+    {
+     "w": "started",
+     "t": 1.203
+    },
+    {
+     "w": "in",
+     "t": 1.423
+    },
+    {
+     "w": "a",
+     "t": 1.703
+    },
+    {
+     "w": "Seattle",
+     "t": 1.783
+    },
+    {
+     "w": "basement",
+     "t": 2.043
+    },
+    {
+     "w": "in",
+     "t": 2.443
+    },
+    {
+     "w": "1907",
+     "t": 2.843
+    },
+    {
+     "w": "with",
+     "t": 3.603
+    },
+    {
+     "w": "a",
+     "t": 4.123
+    },
+    {
+     "w": "$100",
+     "t": 4.203
+    },
+    {
+     "w": "loan.",
+     "t": 4.803
+    }
+   ]
+  },
+  {
+   "a": 360,
+   "n": 119,
+   "text": "Nineteen-year-old Jim Casey sent messengers across town on bicycles.",
+   "label": "AGE 19",
+   "words": [
+    {
+     "w": "19",
+     "t": 0.0
+    },
+    {
+     "w": "-year",
+     "t": 0.333
+    },
+    {
+     "w": "-old",
+     "t": 0.533
+    },
+    {
+     "w": "Jim",
+     "t": 0.633
+    },
+    {
+     "w": "Casey",
+     "t": 0.793
+    },
+    {
+     "w": "sent",
+     "t": 1.053
+    },
+    {
+     "w": "messengers",
+     "t": 1.493
+    },
+    {
+     "w": "across",
+     "t": 1.893
+    },
+    {
+     "w": "town",
+     "t": 2.293
+    },
+    {
+     "w": "on",
+     "t": 2.733
+    },
+    {
+     "w": "bicycles.",
+     "t": 3.073
+    }
+   ]
+  },
+  {
+   "a": 483,
+   "n": 142,
+   "text": "Today UPS charges every box by its size, its weight and its speed.",
+   "label": "PER BOX",
+   "words": [
+    {
+     "w": "Today",
+     "t": 0.17
+    },
+    {
+     "w": "UPS",
+     "t": 0.71
+    },
+    {
+     "w": "charges",
+     "t": 1.0
+    },
+    {
+     "w": "every",
+     "t": 1.44
+    },
+    {
+     "w": "box",
+     "t": 1.9
+    },
+    {
+     "w": "by",
+     "t": 2.24
+    },
+    {
+     "w": "its",
+     "t": 2.56
+    },
+    {
+     "w": "size,",
+     "t": 2.7
+    },
+    {
+     "w": "its",
+     "t": 3.36
+    },
+    {
+     "w": "weight",
+     "t": 3.4
+    },
+    {
+     "w": "and",
+     "t": 4.04
+    },
+    {
+     "w": "its",
+     "t": 4.14
+    },
+    {
+     "w": "speed.",
+     "t": 4.24
+    }
+   ]
+  },
+  {
+   "a": 630,
+   "n": 191,
+   "text": "The fastest boxes fly to Louisville, ride about 155 miles of belts, and take off again before sunrise.",
+   "label": "155 MI",
+   "words": [
+    {
+     "w": "The",
+     "t": 0.0
+    },
+    {
+     "w": "fastest",
+     "t": 0.094
+    },
+    {
+     "w": "boxes",
+     "t": 0.494
+    },
+    {
+     "w": "fly",
+     "t": 0.854
+    },
+    {
+     "w": "to",
+     "t": 1.354
+    },
+    {
+     "w": "Louisville,",
+     "t": 1.534
+    },
+    {
+     "w": "ride",
+     "t": 2.13
+    },
+    {
+     "w": "about",
+     "t": 2.324
+    },
+    {
+     "w": "155",
+     "t": 2.584
+    },
+    {
+     "w": "miles",
+     "t": 3.304
+    },
+    {
+     "w": "of",
+     "t": 4.124
+    },
+    {
+     "w": "belts,",
+     "t": 4.384
+    },
+    {
+     "w": "and",
+     "t": 5.044
+    },
+    {
+     "w": "take",
+     "t": 5.264
+    },
+    {
+     "w": "off",
+     "t": 5.444
+    },
+    {
+     "w": "again",
+     "t": 5.684
+    },
+    {
+     "w": "before",
+     "t": 5.904
+    },
+    {
+     "w": "sunrise.",
+     "t": 6.184
+    }
+   ]
+  },
+  {
+   "a": 826,
+   "n": 173,
+   "text": "And in December, home deliveries get a holiday fee of up to two dollars and five cents a box.",
+   "label": "+$2.05",
+   "words": [
+    {
+     "w": "And",
+     "t": 0.0
+    },
+    {
+     "w": "in",
+     "t": 0.46
+    },
+    {
+     "w": "December,",
+     "t": 0.94
+    },
+    {
+     "w": "home",
+     "t": 1.5
+    },
+    {
+     "w": "deliveries",
+     "t": 1.66
+    },
+    {
+     "w": "get",
+     "t": 1.92
+    },
+    {
+     "w": "a",
+     "t": 2.28
+    },
+    {
+     "w": "holiday",
+     "t": 2.36
+    },
+    {
+     "w": "fee",
+     "t": 2.6
+    },
+    {
+     "w": "of",
+     "t": 2.94
+    },
+    {
+     "w": "up",
+     "t": 3.18
+    },
+    {
+     "w": "to",
+     "t": 3.34
+    },
+    {
+     "w": "$2",
+     "t": 3.48
+    },
+    {
+     "w": ".05",
+     "t": 4.04
+    },
+    {
+     "w": "a",
+     "t": 4.82
+    },
+    {
+     "w": "box.",
+     "t": 5.04
+    }
+   ]
+  },
+  {
+   "a": 1004,
+   "n": 74,
+   "text": "Santa works for free. UPS does not.",
+   "label": "$0",
+   "words": [
+    {
+     "w": "Santa",
+     "t": 0.238
+    },
+    {
+     "w": "works",
+     "t": 0.345
+    },
+    {
+     "w": "for",
+     "t": 0.474
+    },
+    {
+     "w": "free.",
+     "t": 0.689
+    },
+    {
+     "w": "UPS",
+     "t": 1.419
+    },
+    {
+     "w": "does",
+     "t": 1.419
+    },
+    {
+     "w": "not.",
+     "t": 2.036
+    }
+   ]
+  },
+  {
+   "a": 1083,
+   "n": 187,
+   "text": "With over 23 million packages a day, UPS made 88.7 billion dollars in 2025.",
+   "label": "$88.7B",
+   "words": [
+    {
+     "w": "With",
+     "t": 0.124
+    },
+    {
+     "w": "over",
+     "t": 0.124
+    },
+    {
+     "w": "23",
+     "t": 0.264
+    },
+    {
+     "w": "million",
+     "t": 0.624
+    },
+    {
+     "w": "packages",
+     "t": 1.164
+    },
+    {
+     "w": "a",
+     "t": 1.684
+    },
+    {
+     "w": "day,",
+     "t": 1.944
+    },
+    {
+     "w": "UPS",
+     "t": 2.724
+    },
+    {
+     "w": "made",
+     "t": 2.844
+    },
+    {
+     "w": "88.7",
+     "t": 3.184
+    },
+    {
+     "w": "billion",
+     "t": 3.564
+    },
+    {
+     "w": "dollars",
+     "t": 4.384
+    },
+    {
+     "w": "in",
+     "t": 4.744
+    },
+    {
+     "w": "2025.",
+     "t": 5.364
+    }
+   ]
+  },
+  {
+   "a": 1275,
+   "n": 95,
+   "text": "So every knock on your door is a tiny piece of that pile.",
+   "label": "KNOCK!",
+   "words": [
+    {
+     "w": "So",
+     "t": 0.096
+    },
+    {
+     "w": "every",
+     "t": 0.176
+    },
+    {
+     "w": "knock",
+     "t": 0.416
+    },
+    {
+     "w": "on",
+     "t": 0.636
+    },
+    {
+     "w": "your",
+     "t": 0.836
+    },
+    {
+     "w": "door",
+     "t": 0.956
+    },
+    {
+     "w": "is",
+     "t": 1.136
+    },
+    {
+     "w": "a",
+     "t": 1.616
+    },
+    {
+     "w": "tiny",
+     "t": 1.776
+    },
+    {
+     "w": "piece",
+     "t": 2.096
+    },
+    {
+     "w": "of",
+     "t": 2.476
+    },
+    {
+     "w": "that",
+     "t": 2.616
+    },
+    {
+     "w": "pile.",
+     "t": 2.736
+    }
+   ]
+  }
+ ],
+ "frames": 1398
+}

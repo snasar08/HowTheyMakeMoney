@@ -1,0 +1,41 @@
+{
+ "id": "300-coded-ups",
+ "frames": 1398,
+ "seconds": 46.6,
+ "clarity": 1.0,
+ "audio_issues": [
+  "scene 4: 'its' at 19.5s is only 40ms \u2014 may be garbled",
+  "scene 7: 'UPS' at 34.9s is only 0ms \u2014 may be garbled",
+  "scene 8: 'With' at 36.2s is only 0ms \u2014 may be garbled",
+  "'Santa' at 33.7s heard but unclear (low confidence)"
+ ],
+ "eyes": {
+  "score": 9,
+  "problems": [
+   "The caption 'A HOLIDAY FEE' (frame 894) is slightly cut off at the bottom edge of the screen.",
+   "The caption 'A PIECE OF THAT' (frame 1340) is slightly cut off at the bottom edge of the screen."
+  ],
+  "best_fix": "Adjust the vertical safe zone for the bottom captions to ensure they are fully visible on all mobile devices.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [
+  "shot 12 @1002: jump inside shot (11) - something teleports?"
+ ],
+ "blockers": [],
+ "posted": true,
+ "at": "2026-12-18T00:06:04.225144+00:00",
+ "upload": {
+  "video_id": "MdAfJPH-lYY",
+  "url": "https://youtube.com/shorts/MdAfJPH-lYY",
+  "thumbnail": true,
+  "status": {
+   "uploadStatus": "uploaded",
+   "privacyStatus": "public",
+   "license": "youtube",
+   "embeddable": true,
+   "publicStatsViewable": true,
+   "madeForKids": false,
+   "selfDeclaredMadeForKids": false
+  }
+ }
+}
