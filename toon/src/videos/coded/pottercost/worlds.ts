@@ -170,7 +170,7 @@ export function backlot(): World {
   // the clapperboard on a stand, left of the door: claps on "25", "episode" and "show"
   const clap1 = clapper(1.3); clap1.position.set(-2.6, 1.6, -5.6); clap1.rotation.y = 0.3; R.add(clap1); R.add(cyl(0.05, 0.05, 1.6, "#333", -2.6, 0.8, -5.62));
   // hero 1: Kai runs out of the stage toward the lens with a megaphone
-  const kai = actor(w, "kai", { body: "#2b7bd1", legs: "#1b1b24", skin: "#8d5524", hat: "cap", hatColor: "#1a1a1a", hair: "#111" }, [0, 0, -6]);
+  const kai = actor(w, "kai", { body: "#2b7bd1", legs: "#1b1b24", skin: "#8d5524", hat: "cap", hatColor: "#c8102e", hair: "#111" }, [0, 0, -6]);
   const mega = new THREE.Group(); const cone = mesh(new THREE.CylinderGeometry(0.16, 0.06, 0.4, 16, 1, true), toonMat("#ff6b35"), 0, 0, 0.2); cone.rotation.x = Math.PI / 2; mega.add(cone, cyl(0.03, 0.03, 0.18, "#333", 0, -0.1, 0.05)); R.add(mega);
   // hero 2: Ana carries a film camera across the lot
   const ana = actor(w, "ana", { body: "#2f8f6a", legs: "#2b3440", skin: "#ffe0cc", hat: "hair", hair: "#c9893a", glasses: "shades" }, [-3.5, 0, -4]);
@@ -185,9 +185,9 @@ export function backlot(): World {
     walker(w, "w3", FAN("#3bd18a", "#6a3b25", "#111"), [5, 0, -3], [2, 0, -7.6], 1.9, 0.2)];
   w.tools = { kai: [mega], ana: [camR], lu: [ltk, bigTv] };
   lights(R, [6, 14, 10], "#fff0dc", 1.8, "#c8c4ff", "#40384a", 1.6, 22);
-  const doorL = new THREE.PointLight("#ffd27a", 14, 14, 1.5); doorL.position.set(0, 3.0, -6); R.add(doorL);
+  const doorL = new THREE.PointLight("#ffe2c0", 22, 14, 1.5); doorL.position.set(0.3, 2.6, -4.6); R.add(doorL);
   w.shots = [
-    { hero: "kai", act: "run", rel: { az: [-8, 8], d: [9.6, 8.4], h: [1.5, 1.9], ly: 2.4, sx: 0.0 } },
+    { hero: "kai", act: "run", rel: { az: [-8, 8], d: [8.4, 7.6], h: [1.5, 1.9], ly: 2.3, sx: 0.0 } },
     { hero: "ana", act: "carry", rel: { az: [48, 66], d: [8.0, 7.2], h: [1.6, 1.8], ly: 1.9, sx: -0.34 } },
     { hero: "lu", act: "jump", rel: { az: [-74, -60], d: [8.4, 7.8], h: [0.9, 1.1], ly: 2.3, sx: 0.34 } },
   ];
@@ -435,10 +435,10 @@ export function magic(): World {
   for (const x of [-3.6, -1.2, 1.2, 3.6]) { const br = blk(0.12, 6.4, 0.12, "#9a6a3a", x, 3.0, -1.4); br.rotation.x = -0.45; flat.add(br); flat.add(blk(0.12, 6, 0.12, "#9a6a3a", x, 3, -0.12)); }
   flat.add(blk(9, 0.12, 0.12, "#9a6a3a", 0, 2, -0.12), blk(9, 0.12, 0.12, "#9a6a3a", 0, 4.2, -0.12));
   // behind the flat: green screen wall, light stands, paint cans, a stack of planks
-  R.add(blk(0.2, 7, 14, "#3fbf5a", 7, 3.5, -6)); R.add(blk(0.2, 7, 14, "#3fbf5a", -9, 3.5, -6));
-  for (const x of [-5.5, 5.5]) { R.add(cyl(0.05, 0.05, 3, "#333", x, 1.5, -8)); const hd = blk(0.6, 0.5, 0.4, "#222", x, 3.1, -8); hd.rotation.x = -0.4; R.add(hd); }
+  R.add(blk(0.2, 7, 14, "#45e060", 7, 3.5, -6)); R.add(blk(0.2, 7, 14, "#45e060", -9, 3.5, -6));
+  for (const x of [-6.5]) { R.add(cyl(0.05, 0.05, 3, "#333", x, 1.5, -6.0)); const hd = blk(0.6, 0.5, 0.4, "#222", x, 3.1, -6.0); hd.rotation.x = -0.4; R.add(hd); }
   const cans: THREE.Object3D[] = []; [["#e01e3c", -2.2], ["#1e4fa3", -1.6], ["#ffd23f", -1.0]].forEach(([col, x]) => { const cn = new THREE.Group(); cn.position.set(x as number, 0, -6.6); cn.add(cyl(0.2, 0.2, 0.34, "#c0c0c8", 0, 0.17, 0, 14), cyl(0.205, 0.205, 0.06, col as string, 0, 0.32, 0, 14)); R.add(cn); cans.push(cn); });
-  for (let k = 0; k < 4; k++) R.add(blk(2.2, 0.08, 0.3, "#c8955a", 4.6, 0.05 + k * 0.09, -8.6));
+  for (let k = 0; k < 4; k++) R.add(blk(2.2, 0.08, 0.3, "#c8955a", -0.6, 0.05 + k * 0.09, -7.6));
   // stars + moon in the sky beyond (the "on screen" view looks into a dark sky)
   const stars: THREE.Mesh[] = []; const sr = rnd(4); for (let i = 0; i < 30; i++) { const s = sph(0.05, new THREE.MeshBasicMaterial({ color: "#fff6c8" }), (sr() - 0.5) * 12, 3 + sr() * 5, 4 + sr() * 3); s.userData.noOcc = true; R.add(s); stars.push(s); }
   // hero 1: Wren (wizard hat, purple robe) jumps on a broom in front of the castle, sparkles trail
@@ -450,10 +450,10 @@ export function magic(): World {
   // the rig arm that holds the broom (only matters from behind)
   const rig = new THREE.Group(); R.add(rig); rig.add(cyl(0.05, 0.05, 2.6, "#888", 0, 1.3, 0, 8), blk(0.6, 0.1, 0.6, "#555", 0, 0.05, 0));
   // hero 2: Jo, the paymaster behind the flat, counts paychecks; envelopes fly to the crew
-  const jo = actor(w, "jo", { body: "#ffb000", legs: "#1b1b24", skin: "#8d5524", hat: "fedora", hatColor: "#333", hair: "#111", glasses: "round" }, [1.6, 0, -7.0], -2.1);
+  const jo = actor(w, "jo", { body: "#ffb000", legs: "#1b1b24", skin: "#8d5524", hat: "fedora", hatColor: "#333", hair: "#111", glasses: "round" }, [3.4, 0, -9.0], -2.1);
   const pay = new THREE.Group(); for (let k = 0; k < 4; k++) pay.add(blk(0.32, 0.012, 0.16, "#ffffff", 0, k * 0.014, 0)); R.add(pay);
   const env: THREE.Object3D[] = []; for (let k = 0; k < 6; k++) { const e = new THREE.Group(); e.add(blk(0.34, 0.02, 0.2, "#f4ead8", 0, 0, 0)); const s = tag("$", 0.12, 0.12, "#2f8f6a", "#ffffff"); s.rotation.x = -Math.PI / 2; s.position.y = 0.012; e.add(s); R.add(e); env.push(e); }
-  const crew = [walker(w, "k1", FAN("#2b3440", "#e0ac69", "#111", "cap"), [5.2, 0, -9.4], [5.4, 0, -12.6], 1.9, 0.1), walker(w, "k2", FAN("#c8102e", "#ffe0cc", "#a0522d"), [5.8, 0, -12.8], [5.6, 0, -9.6], 1.9, 0.5)];
+  const crew = [walker(w, "k1", FAN("#2b3440", "#e0ac69", "#111", "cap"), [6.3, 0, -11.0], [6.4, 0, -14.0], 1.9, 0.1), walker(w, "k2", FAN("#c8102e", "#ffe0cc", "#a0522d"), [6.2, 0, -14.4], [6.3, 0, -11.4], 1.9, 0.5)];
   // hero 2: Pia walks along the plywood braces with a dripping paint can and a brush
   const pia = actor(w, "pia", { body: "#ffffff", legs: "#3a5a9a", skin: "#c68642", hat: "cap", hatColor: "#e01e3c", hair: "#111" }, [-3, 0, -5.2]);
   const pcan = new THREE.Group(); pcan.add(cyl(0.16, 0.16, 0.26, "#c0c0c8", 0, -0.14, 0, 14), cyl(0.165, 0.165, 0.05, "#e01e3c", 0, -0.02, 0, 14), cyl(0.012, 0.012, 0.3, "#555", 0, 0.08, 0, 6)); R.add(pcan);
@@ -478,7 +478,7 @@ export function magic(): World {
     spk.g.position.set(brm.position.x - 1.3, brm.position.y + 0.1, brm.position.z);
     rig.visible = false;
     act(w, "jo", t, "count", "grin"); hold(R, jo, pay, 0.0, 0.0); jo.root.visible = pay.visible = t >= bt;
-    env.forEach((e, k) => { const u = ((t * 0.8 + k / 6) % 1); e.visible = t >= bt; const s = k % 2 ? 1 : -1; e.position.set(1.4 + s * u * 3.2, 1.3 + Math.sin(u * Math.PI) * 1.3, -7.0 + u * 0.6); e.rotation.set(u * 6, u * 4 + k, u * 2); });
+    env.forEach((e, k) => { const u = ((t * 0.8 + k / 6) % 1); e.visible = t >= bt; const s = k % 2 ? 1 : -1; e.position.set(3.2 + s * u * 2.6, 1.3 + Math.sin(u * Math.PI) * 1.3, -9.0 + u * 0.6); e.rotation.set(u * 6, u * 4 + k, u * 2); });
     cans.forEach((cn, i) => { cn.rotation.y = t * (0.5 + i * 0.2); });
   };
   return w;
