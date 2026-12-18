@@ -58,7 +58,8 @@ their money, told as fast 3D cartoon stories with an AI voice. Owner: Sam (snasa
 - Coded reels (Dec 18 pilot, UPS = YouTube MdAfJPH-lYY; branch `claude/coded-reel-ups`, workflow `coded-reel.yml`, results on `<branch>-results`):
   read `content/CODED_REEL_GUIDE.md` BEFORE the shot list (action beat every ~1 s, no pose/prop in more than 2 shots, named things as 3D
   objects, each number once, varied rendered skin, moving camera); `ci/coded_review.py` blocks in the stills gate and on the mp4; watch the
-  reel frame by frame before it posts. Never post from a test push: `ci/coded_reel.json` "post" stays false unless Sam says so.
+  reel frame by frame before it posts. Never post from a test push: `ci/coded_reel.json` "post" stays false except in the daily coded reel routine
+  (Sam, Dec 18: 2 trend reels a day, posted only when great; steps in `content/CODED_REEL_ROUTINE.md`, base branch `coded-reels`).
 - Comment replies: `comments.yml` Saturdays answers the week's top 100 comments (1-10 words, `pipeline/comment_replies.py`,
   YouTube API: Buffer has no comment API). Needs secrets YTC_* from `pipeline/comment_auth.py`; branch `comments-test` = dry run.
 - Analytics: `stats.yml` daily -> analytics/insights.md, health.md, retention.md. "How are the Shorts doing" ->

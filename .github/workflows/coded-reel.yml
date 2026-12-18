@@ -8,7 +8,7 @@ name: "Coded reel pilot (one hand-coded Short, rendered, gated, posted only when
 on:
   push:
     branches: ["claude/coded-reel-*"]
-    paths: ["ci/coded_reel.json", "toon/src/videos/coded/**", "pipeline/coded_reel.py", "ci/coded_gate.py", ".github/workflows/coded-reel.yml", "content/scripts/300-*.json"]
+    paths: ["ci/coded_reel.json", "toon/src/videos/coded/**", "pipeline/coded_reel.py", "ci/coded_gate.py", ".github/workflows/coded-reel.yml", "content/scripts/3*.json"]
 
 permissions:
   contents: write   # the make job pushes its results (summary, sheets, mp4) to the branch <branch>-results
