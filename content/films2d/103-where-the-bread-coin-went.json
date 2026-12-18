@@ -1,6 +1,6 @@
 {
  "id": "103-where-the-bread-coin-went",
- "status": "ready",
+ "status": "delivered",
  "title": "Where The Bread Coin Went",
  "description": "Nova thinks the baker keeps every coin she pays. Then she follows one note through the bakery and finds out whose day it pays for.",
  "tags": [
@@ -1403,5 +1403,9 @@
    "bright": 1.0,
    "rim": "#ffe8f6"
   }
- ]
+ ],
+ "posted_at": "2026-12-18T22:38:29Z",
+ "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/film-103",
+ "youtube": "https://youtu.be/mQWcoi6ecHQ",
+ "thumb_set": true
 }
