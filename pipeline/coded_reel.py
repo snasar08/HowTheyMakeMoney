@@ -57,6 +57,38 @@ def voiced_lines(script: dict):
     return out
 
 
+def script_words(text: str, words) -> list[tuple[str, float]]:
+    """caption words = the SCRIPT's own tokens, timed by the voice's word timings (Dec 18, Dunesday: Whisper heard "Doomsday" as
+    "Dune's day" and "cost" as "costs", and the captions showed it). Tokens are matched in order (difflib); a script token Whisper
+    split or misheard takes the time of the heard piece(s) it replaces; a token with no heard match is placed between its neighbours."""
+    import difflib
+    import re
+    toks = text.split()
+    heard = [(str(w[0]), float(w[1])) for w in words]
+    if not toks or not heard:
+        return heard
+    nz = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())  # noqa: E731
+    sm = difflib.SequenceMatcher(a=[nz(t) for t in toks], b=[nz(w) for w, _ in heard], autojunk=False)
+    at: list[float | None] = [None] * len(toks)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            for k in range(i2 - i1):
+                at[i1 + k] = heard[j1 + k][1]
+        elif tag == "replace":
+            t0 = heard[j1][1]
+            t1 = heard[j2][1] if j2 < len(heard) else heard[j2 - 1][1] + 0.25
+            for k in range(i2 - i1):
+                at[i1 + k] = t0 + (t1 - t0) * k / (i2 - i1)
+    for i in range(len(at)):      # unmatched script tokens: between the neighbours
+        if at[i] is None:
+            prev = next((at[j] for j in range(i - 1, -1, -1) if at[j] is not None), 0.0)
+            nxt = next((at[j] for j in range(i + 1, len(at)) if at[j] is not None), None)
+            at[i] = prev + 0.18 if nxt is None else (prev + nxt) / 2
+    for i in range(1, len(at)):
+        at[i] = max(at[i], at[i - 1] + 0.05)
+    return [(t, round(float(a), 3)) for t, a in zip(toks, at)]
+
+
 def props(args) -> int:
     _, s = script_for(args.id)
     lines, t = [], LEAD
@@ -72,7 +104,8 @@ def props(args) -> int:
         for text, a, words in voiced_lines(s):
             d = len(a) / tts.SAMPLE_RATE
             lines.append({"a": round(t * FPS), "n": round(d * FPS), "text": text, "label": s["scenes"][len(lines)].get("label", ""),
-                          "words": [{"w": str(w[0]), "t": round(float(w[1]), 3)} for w in words]})
+                          "words": [{"w": w, "t": tt} for w, tt in script_words(text, words)],
+                          "heard": " ".join(str(w[0]) for w in words)})
             t += d + GAP
     frames = int(math.ceil((t - GAP + TAIL) * FPS))
     Path(args.out).write_text(json.dumps({"lines": lines, "frames": frames}, indent=1), encoding="utf-8")

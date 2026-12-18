@@ -13,7 +13,7 @@
   {
    "line": 0,
    "from": 0.0,
-   "to": 1.83,
+   "to": 2.13,
    "scene": "Premiere night: purple cinema, AVENGERS: DOOMSDAY marquee with chasing bulbs, red carpet, searchlights",
    "who": "ava",
    "skin": "#ffe0cc",
@@ -45,31 +45,34 @@
    ],
    "cam": "low push in down the carpet, tilt up to the marquee",
    "texts": [
-    "AVENGERS: DOOMSDAY",
-    "OPENS TONIGHT"
+    "AVENGERS: DOOMSDAY"
    ]
   },
   {
    "line": 0,
-   "from": 1.83,
-   "to": 3.7,
+   "from": 2.13,
+   "to": 4.3,
    "scene": "Ticket podium beside the doors",
    "who": "kofi",
-   "skin": "#6a3b25",
+   "skin": "#7a4a2e",
    "pose": "count",
    "prop": "ticket cash",
    "beats": [
     {
-     "t": 1.83,
+     "t": 2.13,
      "what": "Kofi counts ticket cash at the podium"
     },
     {
-     "t": 2.23,
+     "t": 2.53,
      "what": "tickets shoot out of the printer and fly"
     },
     {
-     "t": 2.73,
+     "t": 3.03,
      "what": "cash tower climbs row by row"
+    },
+    {
+     "t": 4.0,
+     "what": "next tickets fly out"
     }
    ],
    "named": [
@@ -89,8 +92,8 @@
   },
   {
    "line": 0,
-   "from": 3.7,
-   "to": 5.57,
+   "from": 4.3,
+   "to": 6.47,
    "scene": "Red carpet, low lens",
    "who": "lena",
    "skin": "#e0ac69",
@@ -98,16 +101,20 @@
    "prop": "ticket",
    "beats": [
     {
-     "t": 3.7,
+     "t": 4.3,
      "what": "Lena jumps with her ticket"
     },
     {
-     "t": 4.4,
+     "t": 4.78,
      "what": "gold RECORD trophy pops in, confetti bursts"
     },
     {
-     "t": 4.6,
+     "t": 5.2,
      "what": "she jumps again, confetti falls"
+    },
+    {
+     "t": 5.8,
+     "what": "fans keep walking in behind her"
     }
    ],
    "named": [
@@ -123,8 +130,8 @@
   },
   {
    "line": 1,
-   "from": 5.57,
-   "to": 7.7,
+   "from": 6.47,
+   "to": 8.53,
    "scene": "Sunset plaza: sand-coloured Dune cinema pouring sand, purple Doomsday cinema, a giant calendar between",
    "who": "max",
    "skin": "#c68642",
@@ -132,19 +139,19 @@
    "prop": "two tickets",
    "beats": [
     {
-     "t": 5.57,
+     "t": 6.47,
      "what": "Max runs from the Dune doors toward the Doomsday doors"
     },
     {
-     "t": 5.57,
+     "t": 6.47,
      "what": "the calendar page flips over to DEC 18"
     },
     {
-     "t": 6.07,
+     "t": 6.97,
      "what": "sand pours off the Dune marquee"
     },
     {
-     "t": 7.17,
+     "t": 8.07,
      "what": "queues of fans walk into both cinemas"
     }
    ],
@@ -167,8 +174,8 @@
   },
   {
    "line": 1,
-   "from": 7.7,
-   "to": 9.87,
+   "from": 8.53,
+   "to": 10.63,
    "scene": "Under the DUNESDAY neon",
    "who": "zoe",
    "skin": "#f9d7c0",
@@ -176,19 +183,19 @@
    "prop": "pennant",
    "beats": [
     {
-     "t": 7.7,
+     "t": 8.53,
      "what": "Zoe jumps for joy with her pennant"
     },
     {
-     "t": 8.3,
-     "what": "fans keep walking into both doors"
-    },
-    {
-     "t": 8.33,
+     "t": 9.1,
      "what": "a fan crosses behind her"
     },
     {
-     "t": 9.36,
+     "t": 9.13,
+     "what": "fans keep walking into both doors"
+    },
+    {
+     "t": 9.76,
      "what": "the DUNESDAY neon letters light up one by one"
     }
    ],
@@ -209,8 +216,8 @@
   },
   {
    "line": 2,
-   "from": 9.87,
-   "to": 12.0,
+   "from": 10.63,
+   "to": 13.13,
    "scene": "Dark IMAX hall: giant curved screen showing the desert, projector beam, blue seats",
    "who": "raj",
    "skin": "#94582f",
@@ -218,19 +225,19 @@
    "prop": "DUNE film reel",
    "beats": [
     {
-     "t": 9.87,
+     "t": 10.63,
      "what": "Raj lifts the spinning DUNE reel off the cart"
     },
     {
-     "t": 9.87,
+     "t": 10.95,
      "what": "screens pop up across the map of America, one after another"
     },
     {
-     "t": 10.77,
+     "t": 11.53,
      "what": "more map screens light with sand"
     },
     {
-     "t": 11.47,
+     "t": 12.23,
      "what": "Raj lifts the reel again"
     }
    ],
@@ -251,8 +258,8 @@
   },
   {
    "line": 2,
-   "from": 12.0,
-   "to": 14.17,
+   "from": 13.13,
+   "to": 15.63,
    "scene": "IMAX door, 'IMAX: DUNE ONLY'",
    "who": "kim",
    "skin": "#f6d3b3",
@@ -260,15 +267,15 @@
    "prop": "DOOMSDAY film case",
    "beats": [
     {
-     "t": 12.0,
+     "t": 13.13,
      "what": "Kim walks the DOOMSDAY case to the IMAX door"
     },
     {
-     "t": 12.6,
+     "t": 13.73,
      "what": "an usher sweeps past in the back"
     },
     {
-     "t": 13.66,
+     "t": 14.73,
      "what": "the shutter slams down, a red X pops"
     }
    ],
@@ -289,8 +296,8 @@
   },
   {
    "line": 3,
-   "from": 14.17,
-   "to": 16.07,
+   "from": 15.63,
+   "to": 17.63,
    "scene": "Desert film set: dunes, film camera, big light, director's chair",
    "who": "omar",
    "skin": "#6a3b25",
@@ -298,19 +305,19 @@
    "prop": "sack of coins",
    "beats": [
     {
-     "t": 14.17,
+     "t": 15.63,
      "what": "Omar heaves a sack of coins"
     },
     {
-     "t": 14.67,
+     "t": 16.13,
      "what": "coins arc onto the pile"
     },
     {
-     "t": 14.86,
+     "t": 16.34,
      "what": "the money pile grows big"
     },
     {
-     "t": 15.67,
+     "t": 17.13,
      "what": "more coins fly"
     }
    ],
@@ -329,8 +336,8 @@
   },
   {
    "line": 3,
-   "from": 16.07,
-   "to": 17.97,
+   "from": 17.63,
+   "to": 19.63,
    "scene": "Cash tower beside the goal pole",
    "who": "ines",
    "skin": "#e8bf94",
@@ -338,15 +345,15 @@
    "prop": "cash brick",
    "beats": [
     {
-     "t": 16.07,
+     "t": 17.63,
      "what": "Ines stacks cash bricks"
     },
     {
-     "t": 16.97,
+     "t": 18.53,
      "what": "another row lands"
     },
     {
-     "t": 17.27,
+     "t": 18.76,
      "what": "the tower climbs row by row"
     }
    ],
@@ -364,8 +371,8 @@
   },
   {
    "line": 3,
-   "from": 17.97,
-   "to": 19.87,
+   "from": 19.63,
+   "to": 21.63,
    "scene": "Producer by the film camera",
    "who": "ben",
    "skin": "#ffe0cc",
@@ -373,15 +380,11 @@
    "prop": "bills",
    "beats": [
     {
-     "t": 17.96,
-     "what": "the $700M BREAK EVEN goal pole pops in beside him"
-    },
-    {
-     "t": 17.97,
+     "t": 19.63,
      "what": "Ben counts bills, the camera reel spins"
     },
     {
-     "t": 18.87,
+     "t": 20.53,
      "what": "a crew member walks the set behind"
     }
    ],
@@ -399,28 +402,28 @@
   },
   {
    "line": 4,
-   "from": 19.87,
-   "to": 22.33,
+   "from": 21.63,
+   "to": 23.57,
    "scene": "Street kiosk THEATER and a STUDIO truck",
    "who": "sofia",
    "skin": "#d9a066",
-   "pose": "throw",
-   "prop": "giant ticket",
+   "pose": "walk",
+   "prop": "ticket stub",
    "beats": [
     {
-     "t": 19.87,
-     "what": "Sofia swings the giant ticket"
+     "t": 21.63,
+     "what": "Sofia walks under the giant ticket"
     },
     {
-     "t": 20.21,
+     "t": 21.8,
      "what": "the ticket tears: one half drops into the theater till"
     },
     {
-     "t": 20.37,
+     "t": 22.13,
      "what": "the other half flies into the studio truck"
     },
     {
-     "t": 21.17,
+     "t": 22.93,
      "what": "the next half flies"
     }
    ],
@@ -447,8 +450,8 @@
   },
   {
    "line": 4,
-   "from": 22.33,
-   "to": 24.83,
+   "from": 23.57,
+   "to": 25.5,
    "scene": "City street with billboards and a bus",
    "who": "leo",
    "skin": "#8d5524",
@@ -456,20 +459,20 @@
    "prop": "poster roll",
    "beats": [
     {
-     "t": 22.33,
+     "t": 23.57,
      "what": "Leo runs down the street with a poster roll"
     },
     {
-     "t": 22.93,
+     "t": 24.17,
      "what": "a bus with an ad drives past"
     },
     {
-     "t": 23.53,
-     "what": "the studio truck drives off"
+     "t": 24.64,
+     "what": "billboards pop up across town one by one"
     },
     {
-     "t": 23.66,
-     "what": "billboards pop up across town one by one"
+     "t": 24.77,
+     "what": "the studio truck drives off"
     }
    ],
    "named": [
@@ -487,8 +490,8 @@
   },
   {
    "line": 5,
-   "from": 24.83,
-   "to": 27.17,
+   "from": 25.5,
+   "to": 28.13,
    "scene": "Cinema lobby: DUNE door left, DOOMSDAY door right, two crowds",
    "who": "mia",
    "skin": "#a8683a",
@@ -496,24 +499,24 @@
    "prop": "cash box",
    "beats": [
     {
-     "t": 24.83,
+     "t": 25.5,
      "what": "Mia carries the cash box across the lobby"
     },
     {
-     "t": 25.33,
+     "t": 26.0,
      "what": "two crowds stream to the two doors"
     },
     {
-     "t": 25.93,
+     "t": 26.6,
      "what": "bills fly in from both doors"
     },
     {
-     "t": 26.21,
-     "what": "the two crowds cross behind her"
+     "t": 27.3,
+     "what": "she reaches the far side"
     },
     {
-     "t": 26.63,
-     "what": "she reaches the far side"
+     "t": 27.47,
+     "what": "the two crowds cross behind her"
     }
    ],
    "named": [
@@ -534,8 +537,8 @@
   },
   {
    "line": 5,
-   "from": 27.17,
-   "to": 29.5,
+   "from": 28.13,
+   "to": 30.8,
    "scene": "Concession register",
    "who": "theo",
    "skin": "#f9d7c0",
@@ -543,23 +546,23 @@
    "prop": "bills into the till",
    "beats": [
     {
-     "t": 27.17,
+     "t": 28.13,
      "what": "Theo stacks bills into the till"
     },
     {
-     "t": 27.77,
+     "t": 28.73,
      "what": "bills fly in from both doors"
     },
     {
-     "t": 28.28,
-     "what": "a gold crown drops onto his cap"
-    },
-    {
-     "t": 28.37,
+     "t": 29.33,
      "what": "another bill lands on the stack"
     },
     {
-     "t": 28.97,
+     "t": 29.56,
+     "what": "a gold crown drops onto his cap"
+    },
+    {
+     "t": 29.93,
      "what": "more bills fly in"
     }
    ],
@@ -580,28 +583,28 @@
   },
   {
    "line": 6,
-   "from": 29.5,
-   "to": 31.5,
+   "from": 30.8,
+   "to": 32.73,
    "scene": "Sunday plaza: scoreboard DUNE vs DOOMSDAY with spinning ? drums, sun rising",
    "who": "noah",
    "skin": "#f1c9a5",
-   "pose": "walk",
+   "pose": "walk_up",
    "prop": "two tickets",
    "beats": [
     {
-     "t": 29.5,
-     "what": "Noah walks in with two tickets"
+     "t": 30.8,
+     "what": "Noah walks in looking up at the scoreboard"
     },
     {
-     "t": 29.5,
+     "t": 30.8,
      "what": "the sun rises, the SUNDAY sign spins"
     },
     {
-     "t": 30.4,
+     "t": 31.7,
      "what": "the ? drums spin on the scoreboard"
     },
     {
-     "t": 31.1,
+     "t": 32.4,
      "what": "a family walks past"
     }
    ],
@@ -624,28 +627,24 @@
   },
   {
    "line": 6,
-   "from": 31.5,
-   "to": 33.5,
+   "from": 32.73,
+   "to": 34.7,
    "scene": "Sunday plaza, closer",
    "who": "noah",
    "skin": "#f1c9a5",
-   "pose": "throw",
-   "prop": "ticket pair (tossed)",
+   "pose": "fistpump",
+   "prop": "ticket pair (held up)",
    "beats": [
     {
-     "t": 31.5,
-     "what": "Noah tosses his two tickets up"
+     "t": 32.73,
+     "what": "Noah fist-pumps with both tickets"
     },
     {
-     "t": 31.57,
-     "what": "a giant DUNE ticket pops on the left"
-    },
-    {
-     "t": 32.26,
+     "t": 33.09,
      "what": "a giant DOOMSDAY ticket pops on the right"
     },
     {
-     "t": 32.5,
+     "t": 33.73,
      "what": "the bulbs chase, the drums spin"
     }
    ],
