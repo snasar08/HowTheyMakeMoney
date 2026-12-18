@@ -29,6 +29,10 @@
      "what": "cash bricks start stacking into a tower by the door"
     },
     {
+     "t": 0.3,
+     "what": "press flashbulbs pop along the carpet"
+    },
+    {
      "t": 0.6,
      "what": "searchlights swing across the sky"
     },
@@ -61,6 +65,10 @@
     {
      "t": 2.13,
      "what": "Kofi counts ticket cash at the podium"
+    },
+    {
+     "t": 2.43,
+     "what": "press flashbulbs pop along the carpet"
     },
     {
      "t": 2.53,
@@ -103,6 +111,10 @@
     {
      "t": 4.3,
      "what": "Lena jumps with her ticket"
+    },
+    {
+     "t": 4.6,
+     "what": "press flashbulbs pop along the carpet"
     },
     {
      "t": 4.78,

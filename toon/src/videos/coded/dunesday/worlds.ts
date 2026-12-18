@@ -130,6 +130,9 @@ export function premiere(): World {
   const rec = plainSign("RECORD", 1.2, 0.36, "#1a0b10", "#ffd23f"); rec.position.set(0, 0.62, 0.62); trophy.add(rec);
   w.screen.push({ obj: trophy, shots: [2], ny: 0.12, wNdc: 0.5 });
   const conf = confetti(60, 7); R.add(conf.g);
+  // press photographers' flashbulbs pop along the carpet all through the line (a premiere is never still)
+  const flashes: THREE.Mesh[] = []; const fr0 = rnd(21);
+  for (let i = 0; i < 12; i++) { const side = i % 2 ? 1 : -1; const f = sph(0.16, new THREE.MeshBasicMaterial({ color: "#ffffff" }), side * (2.3 + fr0() * 1.6), 1.2 + fr0() * 1.6, -5.5 + fr0() * 5.0); f.castShadow = false; f.userData.noOcc = true; R.add(f); flashes.push(f); }
   // hero 1: Ava carries a crate of film reels down the carpet toward the lens
   const ava = actor(w, "ava", { body: "#7a0f1f", jacket: "#7a0f1f", legs: "#1b1b24", skin: "#ffe0cc", hat: "hair", hair: "#c9893a", shirt: "#ffffff", tie: "#ffd23f" }, [0, 0, 2]);
   const crate = new THREE.Group(); crate.add(blk(0.7, 0.36, 0.42, "#8a5a2b", 0, 0.18, 0, 0.01)); for (let k = 0; k < 3; k++) { const r0 = filmReel(0.16, "#b8bcc6"); r0.position.set(-0.22 + k * 0.22, 0.42, 0); crate.add(r0); } R.add(crate);
@@ -160,7 +163,9 @@ export function premiere(): World {
     act(w, "kofi", t, "count", "grin"); hold(R, kofi, kcash, 0.0, 0.0); kofi.root.visible = podium.visible = kcash.visible = t >= b1t - 0.04 && t < b2t;
     flying.forEach((tk, k) => { const u = ((t * 0.8 + k / 4) % 1); tk.visible = kofi.root.visible; tk.position.set(1.7 - u * 2.4, 1.0 + u * 1.0 - u * u * 0.9, -2.0 + u * 0.8); tk.rotation.set(u * 5, u * 7 + k, u * 3); });
     // the tower: 40% on "400", full by the end of the line
-    const k0 = clamp01((t - c.at("400")) / 0.9), k1 = clamp01((t - c.at("400")) / Math.max(1, c.dur - 0.5)); const n = Math.floor((0.4 * ease(k0) + 0.6 * k1) * bricks.length);
+    flashes.forEach((f, i) => { const ph = ((t * 2.9 + i * 0.37) % 1); f.visible = ph < 0.12; f.scale.setScalar(1 + 2.5 * ph); });
+    // the tower: 40% on "400", then row after row lands until Kofi's shot ends (a beat in every second of it)
+    const k0 = clamp01((t - c.at("400")) / 0.9), k1 = clamp01((t - c.at("400") - 0.9) / Math.max(0.5, b2t - c.at("400") - 0.9)); const n = Math.floor((0.4 * ease(k0) + 0.6 * k1) * bricks.length);
     bricks.forEach((b, i) => { b.visible = i < n; });
     lena.root.position.set(1.0, 0, -1.2); lena.root.visible = ltk.visible = t >= b2t - 0.04; act(w, "lena", t, "jump", "laugh"); inHand(R, lena, ltk, "r", -0.05);
     popTo(trophy, c.pop("biggest")); conf.g.position.set(1.0, 2.6, -1.0); conf.tick(t - c.at("biggest"));
