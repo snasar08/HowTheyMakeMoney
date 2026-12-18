@@ -1,0 +1,400 @@
+{
+ "lines": [
+  {
+   "a": 8,
+   "n": 184,
+   "text": "25 million dollars. That's what one episode of HBO's new Harry Potter show costs.",
+   "label": "$25M",
+   "words": [
+    {
+     "w": "25",
+     "t": 0.0
+    },
+    {
+     "w": "million",
+     "t": 0.759
+    },
+    {
+     "w": "dollars.",
+     "t": 1.57
+    },
+    {
+     "w": "That's",
+     "t": 2.381
+    },
+    {
+     "w": "what",
+     "t": 2.661
+    },
+    {
+     "w": "one",
+     "t": 2.738
+    },
+    {
+     "w": "episode",
+     "t": 3.027
+    },
+    {
+     "w": "of",
+     "t": 3.645
+    },
+    {
+     "w": "HBO's",
+     "t": 4.011
+    },
+    {
+     "w": "new",
+     "t": 4.532
+    },
+    {
+     "w": "Harry",
+     "t": 4.667
+    },
+    {
+     "w": "Potter",
+     "t": 4.918
+    },
+    {
+     "w": "show",
+     "t": 5.342
+    },
+    {
+     "w": "costs.",
+     "t": 5.613
+    }
+   ],
+   "heard": "$25 million. That's what one episode of HBO's new Harry Potter show costs."
+  },
+  {
+   "a": 196,
+   "n": 112,
+   "text": "Game of Thrones' final season cost about 15 million an episode.",
+   "label": "VS THRONES",
+   "words": [
+    {
+     "w": "Game",
+     "t": 0.0
+    },
+    {
+     "w": "of",
+     "t": 0.143
+    },
+    {
+     "w": "Thrones'",
+     "t": 0.283
+    },
+    {
+     "w": "final",
+     "t": 0.783
+    },
+    {
+     "w": "season",
+     "t": 0.923
+    },
+    {
+     "w": "cost",
+     "t": 1.243
+    },
+    {
+     "w": "about",
+     "t": 1.562
+    },
+    {
+     "w": "15",
+     "t": 1.863
+    },
+    {
+     "w": "million",
+     "t": 2.623
+    },
+    {
+     "w": "an",
+     "t": 3.003
+    },
+    {
+     "w": "episode.",
+     "t": 3.163
+    }
+   ],
+   "heard": "Game of Thrones' final season cost about 15 million an episode."
+  },
+  {
+   "a": 314,
+   "n": 112,
+   "text": "Eight episodes this season, so that's over 200 million dollars.",
+   "label": "8 EPISODES",
+   "words": [
+    {
+     "w": "Eight",
+     "t": 0.0
+    },
+    {
+     "w": "episodes",
+     "t": 0.131
+    },
+    {
+     "w": "this",
+     "t": 0.491
+    },
+    {
+     "w": "season,",
+     "t": 0.711
+    },
+    {
+     "w": "so",
+     "t": 1.231
+    },
+    {
+     "w": "that's",
+     "t": 1.432
+    },
+    {
+     "w": "over",
+     "t": 1.651
+    },
+    {
+     "w": "200",
+     "t": 1.831
+    },
+    {
+     "w": "million",
+     "t": 2.272
+    },
+    {
+     "w": "dollars.",
+     "t": 2.452
+    }
+   ],
+   "heard": "Eight episodes this season, so that's over $200 million."
+  },
+  {
+   "a": 431,
+   "n": 145,
+   "text": "Why so much? Giant castle sets, built once to last all seven seasons.",
+   "label": "WHY?",
+   "words": [
+    {
+     "w": "Why",
+     "t": 0.399
+    },
+    {
+     "w": "so",
+     "t": 0.555
+    },
+    {
+     "w": "much?",
+     "t": 0.769
+    },
+    {
+     "w": "Giant",
+     "t": 1.591
+    },
+    {
+     "w": "castle",
+     "t": 1.721
+    },
+    {
+     "w": "sets,",
+     "t": 2.073
+    },
+    {
+     "w": "built",
+     "t": 2.518
+    },
+    {
+     "w": "once",
+     "t": 2.926
+    },
+    {
+     "w": "to",
+     "t": 3.242
+    },
+    {
+     "w": "last",
+     "t": 3.501
+    },
+    {
+     "w": "all",
+     "t": 3.668
+    },
+    {
+     "w": "seven",
+     "t": 3.946
+    },
+    {
+     "w": "seasons.",
+     "t": 4.206
+    }
+   ],
+   "heard": "Why so much? Giant castle sets, built once to last all seven seasons."
+  },
+  {
+   "a": 581,
+   "n": 140,
+   "text": "Season two was ordered before anyone watched, and later seasons should cost less.",
+   "label": "SEASON 2",
+   "words": [
+    {
+     "w": "Season",
+     "t": 0.0
+    },
+    {
+     "w": "two",
+     "t": 0.137
+    },
+    {
+     "w": "was",
+     "t": 0.537
+    },
+    {
+     "w": "ordered",
+     "t": 0.757
+    },
+    {
+     "w": "before",
+     "t": 1.017
+    },
+    {
+     "w": "anyone",
+     "t": 1.317
+    },
+    {
+     "w": "watched,",
+     "t": 1.697
+    },
+    {
+     "w": "and",
+     "t": 2.597
+    },
+    {
+     "w": "later",
+     "t": 2.697
+    },
+    {
+     "w": "seasons",
+     "t": 2.997
+    },
+    {
+     "w": "should",
+     "t": 3.337
+    },
+    {
+     "w": "cost",
+     "t": 3.677
+    },
+    {
+     "w": "less.",
+     "t": 3.997
+    }
+   ],
+   "heard": "Season two was ordered before anyone watched, and later seasons should cost less."
+  },
+  {
+   "a": 725,
+   "n": 146,
+   "text": "On screen, it's magic. Off screen, it's wood, paint and paychecks.",
+   "label": "ON SCREEN",
+   "words": [
+    {
+     "w": "On",
+     "t": 0.054
+    },
+    {
+     "w": "screen,",
+     "t": 0.165
+    },
+    {
+     "w": "it's",
+     "t": 0.906
+    },
+    {
+     "w": "magic.",
+     "t": 1.129
+    },
+    {
+     "w": "Off",
+     "t": 1.697
+    },
+    {
+     "w": "screen,",
+     "t": 1.965
+    },
+    {
+     "w": "it's",
+     "t": 2.597
+    },
+    {
+     "w": "wood,",
+     "t": 2.746
+    },
+    {
+     "w": "paint",
+     "t": 3.322
+    },
+    {
+     "w": "and",
+     "t": 3.973
+    },
+    {
+     "w": "paychecks.",
+     "t": 4.023
+    }
+   ],
+   "heard": "On screen, it's magic. Off screen, it's wood, paint and paychecks."
+  },
+  {
+   "a": 876,
+   "n": 123,
+   "text": "Christmas Day, the first two episodes drop. Worth 25 million each?",
+   "label": "CHRISTMAS",
+   "words": [
+    {
+     "w": "Christmas",
+     "t": 0.352
+    },
+    {
+     "w": "Day,",
+     "t": 0.402
+    },
+    {
+     "w": "the",
+     "t": 0.957
+    },
+    {
+     "w": "first",
+     "t": 1.007
+    },
+    {
+     "w": "two",
+     "t": 1.259
+    },
+    {
+     "w": "episodes",
+     "t": 1.475
+    },
+    {
+     "w": "drop.",
+     "t": 1.734
+    },
+    {
+     "w": "Worth",
+     "t": 2.619
+    },
+    {
+     "w": "25",
+     "t": 2.669
+    },
+    {
+     "w": "million",
+     "t": 3.222
+    },
+    {
+     "w": "each?",
+     "t": 3.632
+    }
+   ],
+   "heard": "Christmas Day, the first two episodes drop. Worth 25 million each?"
+  }
+ ],
+ "frames": 1026
+}

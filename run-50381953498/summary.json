@@ -1,0 +1,37 @@
+{
+ "id": "302-coded-pottercost",
+ "frames": 1026,
+ "seconds": 34.2,
+ "clarity": 0.964,
+ "audio_issues": [
+  "scene 6: 2.9 syllables/s (too slow)",
+  "scene 6: 'and' at 28.1s is only 19ms \u2014 may be garbled",
+  "scene 7: 'Christmas' at 29.6s is only 0ms \u2014 may be garbled",
+  "scene 7: 'the' at 30.2s is only 43ms \u2014 may be garbled",
+  "scene 7: 'Worth' at 31.8s is only 0ms \u2014 may be garbled",
+  "'final' at 7.3s heard but unclear (low confidence)",
+  "'$200' at 12.3s heard but unclear (low confidence)"
+ ],
+ "eyes": {
+  "score": 9,
+  "problems": [
+   "The caption '25 MILLION DOLLARS' at the start is slightly cut off at the bottom edge of the frame.",
+   "The caption '25 MILLION DOLLARS' appears in the first few frames but is partially obscured by the character's movement."
+  ],
+  "best_fix": "Adjust the vertical positioning of the bottom captions to ensure they are fully visible and not cut off by the frame edge.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [
+  "shot 13 @825: jump inside shot (26) - something teleports?"
+ ],
+ "problems": [
+  "scan: shot 13 @825: jump inside shot (26) - something teleports?",
+  "eyes: The caption '25 MILLION DOLLARS' at the start is slightly cut off at the bottom edge of the frame.",
+  "eyes: The caption '25 MILLION DOLLARS' appears in the first few frames but is partially obscured by the character's movement."
+ ],
+ "blockers": [
+  "coded review skin_drift: 1"
+ ],
+ "posted": false,
+ "at": "2026-12-18T20:37:11.108211+00:00"
+}
