@@ -1,0 +1,82 @@
+{
+  "format": "story",
+  "visual_style": "coded",
+  "look": "coded",
+  "status": "draft",
+  "id": "302",
+  "slug": "coded-pottercost",
+  "company": "HBO Harry Potter series",
+  "title": "Harry Potter's $25 Million Episodes",
+  "description": "HBO's new Harry Potter series starts on Christmas Day 2026, and reports say each episode costs about $25 million.\n\nFacts: Deadline estimated about \u00a318.8M ($25.2M) per episode for the eight-episode first season, worked out from UK company filings first reported by The Times (HBO did not comment, so it is an estimate). The final season of Game of Thrones was widely reported at about $15M per episode. TheWrap reported an investment of over $200 million. The sets at Warner Bros. Studios Leavesden were built to serve all seven seasons, one per book, so later seasons should cost less per episode. HBO renewed the show for season two (Chamber of Secrets) in May 2026, before season one aired. The first two episodes premiere on December 25, then weekly.\n\n#shorts #harrypotter #hbo #howtheymakemoney",
+  "tags": [
+    "harry potter",
+    "harry potter hbo",
+    "harry potter series",
+    "hbo max",
+    "tv budget",
+    "how they make money",
+    "shorts"
+  ],
+  "loop": "",
+  "cta": "",
+  "sources": [
+    {
+      "title": "TheWrap: HBO's 'Harry Potter' kicks off with over $200 million investment (Plum Jam Productions filings)",
+      "url": "https://www.thewrap.com/creative-content/tv-shows/harry-potter-hbo-tv-show-budget/"
+    },
+    {
+      "title": "CinemaBlend: report reveals how much every episode of the Harry Potter TV show could cost (Deadline estimate ~$25.2M per episode vs Game of Thrones final season ~$15M)",
+      "url": "https://cinemablend.com/streaming-news/report-reveals-how-much-every-episode-harry-potter-show-could-cost-number-staggering"
+    },
+    {
+      "title": "Fiction Horizon: HBO's Harry Potter budget finally has a real number, and it beats Game of Thrones (sets at Leavesden built for all seven seasons)",
+      "url": "https://fictionhorizon.com/hbos-harry-potter-budget-finally-has-a-real-number-and-it-beats-game-of-thrones/"
+    },
+    {
+      "title": "Selectra (UK): Harry Potter HBO Max release schedule, Christmas Day premiere, cost per episode",
+      "url": "https://selectra.co.uk/tv-broadband/news/harry-potter-hbo-max-release-schedule-christmas-day-8am-finale-8-february-cost"
+    },
+    {
+      "title": "Deseret News (Dec 1 2026): Harry Potter HBO series release schedule (first two episodes Dec 25, eight episodes)",
+      "url": "https://www.deseret.com/entertainment/2026/12/01/harry-potter-hbo-series-release-schedule/"
+    },
+    {
+      "title": "TVLine: Harry Potter series renewed for season 2 at HBO ahead of its December premiere",
+      "url": "https://tvline.com/2166300/harry-potter-tv-series-renewed-season-2-hbo-chamber-of-secrets/"
+    },
+    {
+      "title": "BroadwayWorld (May 6 2026): Harry Potter gets season 2 order at HBO",
+      "url": "https://www.broadwayworld.com/article/HARRY-POTTER-Gets-Season-2-Order-at-HBO-Will-Begin-Filming-This-Fall-20260506"
+    }
+  ],
+  "scenes": [
+    {
+      "narration": "25 million dollars. That's what one episode of HBO's new Harry Potter show costs.",
+      "label": "$25M"
+    },
+    {
+      "narration": "Game of Thrones' final season cost about 15 million an episode.",
+      "label": "VS THRONES"
+    },
+    {
+      "narration": "Eight episodes this season, so that's over 200 million dollars.",
+      "label": "8 EPISODES"
+    },
+    {
+      "narration": "Why so much? Giant castle sets, built once to last all seven seasons.",
+      "label": "WHY?"
+    },
+    {
+      "narration": "Season two was ordered before anyone watched, and later seasons should cost less.",
+      "label": "SEASON 2"
+    },
+    {
+      "narration": "On screen, it's magic. Off screen, it's wood, paint and paychecks.",
+      "label": "ON SCREEN"
+    },
+    {
+      "narration": "Christmas Day, the first two episodes drop. Worth 25 million each?",
+      "label": "CHRISTMAS"
+    }
+  ]
+}

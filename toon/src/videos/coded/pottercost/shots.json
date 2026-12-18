@@ -1,0 +1,659 @@
+{
+ "note": "Potter cost reel (302): the shot list written before the code (content/CODED_REEL_GUIDE.md template). Times come from the voice's word timings (regenerated after the voice).",
+ "worlds": [
+  "backlot",
+  "thrones",
+  "vault",
+  "castle",
+  "office",
+  "magic",
+  "christmas"
+ ],
+ "shots": [
+  {
+   "line": 0,
+   "from": 0.0,
+   "to": 1.9,
+   "scene": "Studio backlot at dusk: beige sound stage with the HARRY POTTER sign, roller door, trailer, light bulbs",
+   "who": "kai",
+   "skin": "#8d5524",
+   "pose": "run",
+   "prop": "megaphone",
+   "beats": [
+    {
+     "t": 0.0,
+     "what": "the stage roller door rolls up, Kai runs out"
+    },
+    {
+     "t": 0.27,
+     "what": "money starts raining, the clapperboard claps"
+    },
+    {
+     "t": 0.6,
+     "what": "crew walk across the lot"
+    },
+    {
+     "t": 1.2,
+     "what": "bulbs chase over the door"
+    }
+   ],
+   "named": [
+    {
+     "word": "25 million dollars",
+     "as": "badge"
+    }
+   ],
+   "cam": "track him running toward the lens, push in",
+   "texts": [
+    "HARRY POTTER"
+   ],
+   "mid": 28
+  },
+  {
+   "line": 0,
+   "from": 1.9,
+   "to": 3.8,
+   "scene": "Backlot, across the lot",
+   "who": "ana",
+   "skin": "#ffe0cc",
+   "pose": "carry",
+   "prop": "film camera",
+   "beats": [
+    {
+     "t": 1.9,
+     "what": "Ana carries the film camera across the lot"
+    },
+    {
+     "t": 2.4,
+     "what": "money keeps raining"
+    },
+    {
+     "t": 2.53,
+     "what": "the clapperboard claps"
+    },
+    {
+     "t": 2.9,
+     "what": "a crew member crosses behind"
+    },
+    {
+     "t": 3.5,
+     "what": "she reaches the far side"
+    }
+   ],
+   "named": [
+    {
+     "word": "episode",
+     "as": "3d"
+    }
+   ],
+   "cam": "arc with her walk across the lot",
+   "texts": [
+    "HARRY POTTER"
+   ],
+   "mid": 85
+  },
+  {
+   "line": 0,
+   "from": 3.8,
+   "to": 5.73,
+   "scene": "Backlot, low lens by the trailer",
+   "who": "lu",
+   "skin": "#e0ac69",
+   "pose": "jump",
+   "prop": "script page",
+   "beats": [
+    {
+     "t": 3.8,
+     "what": "Lu jumps with a script page"
+    },
+    {
+     "t": 3.97,
+     "what": "a giant TV pops in and lights up with a castle"
+    },
+    {
+     "t": 4.69,
+     "what": "the clapperboard claps"
+    },
+    {
+     "t": 4.7,
+     "what": "money keeps falling"
+    }
+   ],
+   "named": [
+    {
+     "word": "HBO's new Harry Potter show",
+     "as": "3d"
+    }
+   ],
+   "cam": "low arc, push in",
+   "texts": [],
+   "mid": 143
+  },
+  {
+   "line": 1,
+   "from": 5.73,
+   "to": 7.87,
+   "scene": "Stone hall: torches, banners, a giant gold balance scale with POTTER and THRONES pans",
+   "who": "bo",
+   "skin": "#6a3b25",
+   "pose": "place",
+   "prop": "cash brick",
+   "beats": [
+    {
+     "t": 5.73,
+     "what": "Bo drops a cash brick on the POTTER pan"
+    },
+    {
+     "t": 6.13,
+     "what": "the pan sinks a little"
+    },
+    {
+     "t": 6.53,
+     "what": "another brick lands"
+    },
+    {
+     "t": 6.83,
+     "what": "torches flicker"
+    },
+    {
+     "t": 6.93,
+     "what": "another brick, THRONES pan rises"
+    }
+   ],
+   "named": [
+    {
+     "word": "Game of Thrones",
+     "as": "3d"
+    }
+   ],
+   "cam": "arc round the scale, push in",
+   "texts": [
+    "POTTER",
+    "THRONES",
+    "GAME OF THRONES"
+   ],
+   "mid": 204
+  },
+  {
+   "line": 1,
+   "from": 7.87,
+   "to": 10.03,
+   "scene": "Golden throne under the GAME OF THRONES sign",
+   "who": "ida",
+   "skin": "#f9d7c0",
+   "pose": "walk",
+   "prop": "crown on a cushion",
+   "beats": [
+    {
+     "t": 7.87,
+     "what": "Ida walks from the throne carrying a crown"
+    },
+    {
+     "t": 8.25,
+     "what": "a smaller $15M cash stack pops in beside her"
+    },
+    {
+     "t": 8.47,
+     "what": "guards cross behind"
+    },
+    {
+     "t": 9.47,
+     "what": "she keeps walking"
+    }
+   ],
+   "named": [
+    {
+     "word": "final season",
+     "as": "3d"
+    },
+    {
+     "word": "15 million",
+     "as": "3d"
+    }
+   ],
+   "cam": "walk with her toward the lens",
+   "texts": [
+    "$15M",
+    "GAME OF THRONES"
+   ],
+   "mid": 268
+  },
+  {
+   "line": 2,
+   "from": 10.03,
+   "to": 12.07,
+   "scene": "Dark teal edit vault: wall of 8 screens, edit desk",
+   "who": "raf",
+   "skin": "#c68642",
+   "pose": "count",
+   "prop": "bills",
+   "beats": [
+    {
+     "t": 10.03,
+     "what": "8 screens light up one by one with the castle"
+    },
+    {
+     "t": 10.63,
+     "what": "more screens light"
+    },
+    {
+     "t": 11.23,
+     "what": "an editor crosses behind"
+    },
+    {
+     "t": 11.73,
+     "what": "Raf counts on"
+    }
+   ],
+   "named": [
+    {
+     "word": "eight episodes",
+     "as": "3d"
+    }
+   ],
+   "cam": "arc past the desk, push in",
+   "texts": [],
+   "mid": 331
+  },
+  {
+   "line": 2,
+   "from": 12.07,
+   "to": 14.1,
+   "scene": "Money mountain beside the screens",
+   "who": "meg",
+   "skin": "#f6d3b3",
+   "pose": "pickup",
+   "prop": "coin sack",
+   "beats": [
+    {
+     "t": 12.07,
+     "what": "Meg heaves a coin sack, coins arc onto the pile"
+    },
+    {
+     "t": 12.65,
+     "what": "the money mountain swells, $200M+ tag rises"
+    },
+    {
+     "t": 12.87,
+     "what": "more coins fly"
+    },
+    {
+     "t": 13.47,
+     "what": "the pile keeps growing"
+    }
+   ],
+   "named": [
+    {
+     "word": "200 million dollars",
+     "as": "3d"
+    }
+   ],
+   "cam": "arc round her toward the pile",
+   "texts": [
+    "$200M+"
+   ],
+   "mid": 392
+  },
+  {
+   "line": 3,
+   "from": 14.1,
+   "to": 15.83,
+   "scene": "Castle film set on the lot: stone wall, three towers, scaffolding, a crane",
+   "who": "tom",
+   "skin": "#a8683a",
+   "pose": "walk_up",
+   "prop": "blueprint roll",
+   "beats": [
+    {
+     "t": 14.1,
+     "what": "a giant ? pops"
+    },
+    {
+     "t": 14.7,
+     "what": "builders cross the lot"
+    },
+    {
+     "t": 15.1,
+     "what": "the crane swings the roof"
+    }
+   ],
+   "named": [
+    {
+     "word": "why",
+     "as": "3d"
+    }
+   ],
+   "cam": "low lens, walk with him, tilt up",
+   "texts": [],
+   "mid": 449
+  },
+  {
+   "line": 3,
+   "from": 15.83,
+   "to": 17.57,
+   "scene": "Castle set, across the lot",
+   "who": "zara",
+   "skin": "#94582f",
+   "pose": "carry",
+   "prop": "plank",
+   "beats": [
+    {
+     "t": 15.83,
+     "what": "Zara carries a plank across"
+    },
+    {
+     "t": 16.63,
+     "what": "the crane lowers the tower roof"
+    },
+    {
+     "t": 17.13,
+     "what": "builders on the scaffold"
+    }
+   ],
+   "named": [
+    {
+     "word": "giant castle sets",
+     "as": "3d"
+    }
+   ],
+   "cam": "track her across the lot",
+   "texts": [],
+   "mid": 501
+  },
+  {
+   "line": 3,
+   "from": 17.57,
+   "to": 19.33,
+   "scene": "Low stone wall in front of the castle",
+   "who": "ole",
+   "skin": "#ffe0cc",
+   "pose": "place",
+   "prop": "stone block",
+   "beats": [
+    {
+     "t": 17.57,
+     "what": "Ole sets a stone block on the wall"
+    },
+    {
+     "t": 18.26,
+     "what": "seven banners pop along the wall one by one"
+    },
+    {
+     "t": 18.47,
+     "what": "another block"
+    }
+   ],
+   "named": [
+    {
+     "word": "built once",
+     "as": "3d"
+    },
+    {
+     "word": "seven seasons",
+     "as": "3d"
+    }
+   ],
+   "cam": "low arc, pull back to show the wall",
+   "texts": [],
+   "mid": 553
+  },
+  {
+   "line": 4,
+   "from": 19.33,
+   "to": 21.9,
+   "scene": "Studio office: empty screening room with red seats and a dark screen, 0 VIEWERS sign",
+   "who": "nia",
+   "skin": "#d9a066",
+   "pose": "walk",
+   "prop": "season two order",
+   "beats": [
+    {
+     "t": 19.33,
+     "what": "Nia walks in with the SEASON TWO order"
+    },
+    {
+     "t": 20.33,
+     "what": "a staffer crosses behind"
+    },
+    {
+     "t": 20.41,
+     "what": "a big red APPROVED stamp slams"
+    },
+    {
+     "t": 20.93,
+     "what": "the 0 VIEWERS sign pulses"
+    }
+   ],
+   "named": [
+    {
+     "word": "season two",
+     "as": "3d"
+    },
+    {
+     "word": "anyone watched",
+     "as": "3d"
+    }
+   ],
+   "cam": "walk with her toward the lens",
+   "texts": [
+    "ORDER: SEASON TWO",
+    "APPROVED",
+    "0 VIEWERS"
+   ],
+   "mid": 618
+  },
+  {
+   "line": 4,
+   "from": 21.9,
+   "to": 24.47,
+   "scene": "Cost chart wall: four falling bars",
+   "who": "dev",
+   "skin": "#e8bf94",
+   "pose": "run",
+   "prop": "calculator",
+   "beats": [
+    {
+     "t": 21.9,
+     "what": "Dev runs past the chart with a calculator"
+    },
+    {
+     "t": 22.2,
+     "what": "the four bars grow in, each lower"
+    },
+    {
+     "t": 23.3,
+     "what": "he keeps running"
+    },
+    {
+     "t": 23.75,
+     "what": "a red arrow dives down"
+    }
+   ],
+   "named": [
+    {
+     "word": "later seasons",
+     "as": "3d"
+    },
+    {
+     "word": "cost less",
+     "as": "3d"
+    }
+   ],
+   "cam": "track him running toward the lens",
+   "texts": [],
+   "mid": 695
+  },
+  {
+   "line": 5,
+   "from": 24.47,
+   "to": 26.8,
+   "scene": "On screen: night sky, castle backdrop, a wizard on a broom with sparkles",
+   "who": "wren",
+   "skin": "#f1c9a5",
+   "pose": "jump",
+   "prop": "broom",
+   "beats": [
+    {
+     "t": 24.47,
+     "what": "Wren jumps on the broom, sparkles trail"
+    },
+    {
+     "t": 24.97,
+     "what": "stars twinkle"
+    },
+    {
+     "t": 25.65,
+     "what": "sparkles swirl"
+    },
+    {
+     "t": 25.87,
+     "what": "the broom swoops"
+    }
+   ],
+   "named": [
+    {
+     "word": "screen",
+     "as": "3d"
+    },
+    {
+     "word": "magic",
+     "as": "3d"
+    }
+   ],
+   "cam": "push in on the flyer",
+   "texts": [],
+   "mid": 769
+  },
+  {
+   "line": 5,
+   "from": 26.8,
+   "to": 29.17,
+   "scene": "Off screen: the back of the castle flat is plywood with braces, the broom on a metal rig, paint cans, planks",
+   "who": "jo",
+   "skin": "#8d5524",
+   "pose": "count",
+   "prop": "paychecks",
+   "beats": [
+    {
+     "t": 26.8,
+     "what": "the camera is behind the flat: plywood braces, broom on a rig"
+    },
+    {
+     "t": 27.2,
+     "what": "Jo counts paychecks, envelopes fly to the crew"
+    },
+    {
+     "t": 27.8,
+     "what": "paint cans spin"
+    },
+    {
+     "t": 28.3,
+     "what": "crew carry on"
+    }
+   ],
+   "named": [
+    {
+     "word": "wood",
+     "as": "3d"
+    },
+    {
+     "word": "paint",
+     "as": "3d"
+    },
+    {
+     "word": "paychecks",
+     "as": "3d"
+    }
+   ],
+   "cam": "swing round behind the flat",
+   "texts": [],
+   "mid": 839
+  },
+  {
+   "line": 6,
+   "from": 29.17,
+   "to": 31.87,
+   "scene": "Christmas living room: tree with blinking lights, snow outside, TV, sofa, gifts",
+   "who": "mila",
+   "skin": "#e0ac69",
+   "pose": "pickup",
+   "prop": "gift",
+   "beats": [
+    {
+     "t": 29.17,
+     "what": "Mila picks up her gift"
+    },
+    {
+     "t": 29.67,
+     "what": "snow falls outside, tree lights blink"
+    },
+    {
+     "t": 30.71,
+     "what": "two clapperboards fly out of the TV"
+    },
+    {
+     "t": 31.43,
+     "what": "the TV lights up with the castle"
+    }
+   ],
+   "named": [
+    {
+     "word": "Christmas Day",
+     "as": "3d"
+    },
+    {
+     "word": "two episodes",
+     "as": "3d"
+    }
+   ],
+   "cam": "push in past the tree",
+   "texts": [],
+   "mid": 915
+  },
+  {
+   "line": 6,
+   "from": 31.87,
+   "to": 34.57,
+   "scene": "Living room, low lens",
+   "who": "mila",
+   "skin": "#e0ac69",
+   "pose": "fistpump",
+   "prop": "gift (held up)",
+   "beats": [
+    {
+     "t": 31.87,
+     "what": "Mila fist-pumps with her gift"
+    },
+    {
+     "t": 31.89,
+     "what": "a giant ? pops"
+    },
+    {
+     "t": 32.25,
+     "what": "confetti bursts"
+    },
+    {
+     "t": 32.97,
+     "what": "the clapperboards clap"
+    },
+    {
+     "t": 33.47,
+     "what": "the tree lights blink, snow keeps falling"
+    },
+    {
+     "t": 34.07,
+     "what": "Mila jumps the gift up again"
+    }
+   ],
+   "named": [
+    {
+     "word": "25 million",
+     "as": "3d"
+    }
+   ],
+   "cam": "low lens, pull out as the ? pops",
+   "texts": [],
+   "mid": 996
+  }
+ ]
+}
