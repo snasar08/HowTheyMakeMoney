@@ -191,6 +191,24 @@ def make(args) -> int:
             blockers += [f"stills gate {k}: {v} fail(s)" for k, v in sorted(rules.items())] or ["stills gate: not ok"]
     except Exception as e:  # noqa: BLE001
         blockers.append(f"stills gate: no verdict ({e!r}) - not posted")
+    # Dec 18 (UPS review): the finished-video rules of ci/coded_review.py (dead stretches, rendered skin tones vs the shot list).
+    # The pre-render rules already ran in ci/coded_gate.py (their fails are counted above). A crash here blocks: never post unreviewed.
+    try:
+        sys.path.insert(0, str(ROOT / "ci"))
+        import coded_review as cr
+        g_path = Path(args.gates)
+        probe_p = g_path.with_name(g_path.name.replace("gates.json", "probe.json"))
+        probe = json.loads(probe_p.read_text(encoding="utf-8")) if probe_p.exists() else []
+        src = cr.src_dir()
+        rv = cr.review(str(video), pr, probe, str(src) if src else None, cr.load_shots(src))
+        (out / "review.json").write_text(json.dumps(rv, indent=1), encoding="utf-8")
+        rules: dict = {}
+        for x in rv["blocking"]:
+            if x["rule"] in ("dead_stretch", "skin_tones", "skin_drift"):
+                rules[x["rule"]] = rules.get(x["rule"], 0) + 1
+        blockers += [f"coded review {k}: {v}" for k, v in sorted(rules.items())]
+    except Exception as e:  # noqa: BLE001
+        blockers.append(f"coded review: failed ({e!r}) - not posted")
     try:
         old.save_cover(video, out / "cover.jpg")
         mids = []

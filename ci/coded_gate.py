@@ -1,6 +1,7 @@
 """Stills gate for a CODED reel (Dec 17 pilot): the same blocking render gates as ci/run_gate.py, on the coded composition.
 Renders the two gate frames of every shot (quality_gates.gate_fracs) with the shared render probe, runs quality_gates.full_verdict
-(probe rules + face / dark / caption / environment / SSIM repeat) and the like_other_short check against EVERY reel of the look ledger.
+(probe rules + face / dark / caption / environment / SSIM repeat) and the like_other_short check against EVERY reel of the look ledger,
+and (Dec 18) the pre-render rules of ci/coded_review.py (shot list, repeats, captions, badge timing, doubled numbers).
 usage: python ci/coded_gate.py <CompositionId> <props.json> <out_prefix> <name>      -> <prefix>gates.json, <prefix>look.json, <prefix>sheet.jpg; exit 0 always (read gates.json ok)"""
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from pipeline import coded_reel, look_ledger as ll, quality_gates as qg  # noqa: E402
+import coded_review  # noqa: E402  (ci/coded_review.py: Dec 18 self-review rules, content/CODED_REEL_GUIDE.md)
 
 
 def sheet(prefix: str, frames: list[int], out: str, cols: int = 8) -> int:
@@ -63,6 +65,15 @@ def main() -> int:
         v["ok"] = False
         v["fails"] = list(v["fails"]) + lk
     v.setdefault("summary", {})["like_other_short"] = len(lk)
+    # Dec 18 (UPS review): shot list, pose/prop repeats, caption breaks, badge timing, doubled numbers, face under the caption. All blocking.
+    try:
+        pre = coded_review.pre_render(json.loads(Path(props).read_text(encoding="utf-8")), probes)
+    except Exception as e:  # noqa: BLE001
+        pre = [{"rule": "coded_review_failed", "why": repr(e)}]
+    if pre:
+        v["ok"] = False
+        v["fails"] = list(v["fails"]) + pre
+    v["summary"]["coded_review"] = len(pre)
     v["frames"] = frames
     Path(f"{prefix}gates.json").write_text(json.dumps(v, indent=1, default=str), encoding="utf-8")
     print(json.dumps({"ok": v["ok"], "stills": n, "fails": v["fails"][:40]}, indent=1, default=str))

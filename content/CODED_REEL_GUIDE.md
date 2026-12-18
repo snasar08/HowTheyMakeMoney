@@ -1,0 +1,129 @@
+# Coded reel guide (read BEFORE writing a shot list)
+
+Written Dec 18 2026 from the frame-by-frame review of the first coded reel, "How UPS Makes Money" (YouTube MdAfJPH-lYY,
+full review in `reports/coded-reel-review.md`). Sam called it the channel's best reel. He also saw repeated motion and a dead loan
+stretch (6-12 s). Every rule below comes from a mistake that is in that video. The checks that enforce the rules are in `ci/coded_review.py`.
+They block in `ci/coded_gate.py` (before the full render) and in `pipeline/coded_reel.py make` (on the finished mp4).
+
+## 1. Rules for the picture
+
+**Action**
+- **A new action beat at least every ~1 s.** Each line needs a visible ACTION BEAT that changes the picture: a handover, things flying in,
+  a door opening, belts moving, a plane taking off, a pile growing. If a man only stands and counts money, the stretch is dead
+  (UPS 9.0-11.9 s). A slow camera drift does not count as a beat, and neither does a hero walking or bobbing in place.
+  Checks: `shot_beats` (shot list, max 1.2 s between beats) and `dead_stretch` (pixels: no change in a 1.5 s span once the camera move is taken out).
+- **The line's verb happens on screen.** "Sort 416,000" needs a flood of packages. "Across town" needs the rider to cross the frame.
+  "Messengers" needs several of them. "Ride 155 miles of belts" needs the belts and the boxes moving. "Before sunrise" needs the sun
+  coming up. "Knock" needs a hand knocking and the door opening.
+- **Plural means more than one.** Show 3 or more of them.
+- **No pose and no prop in more than 2 shots.** UPS used carry/place/pickup + a parcel in 13 of 19 shots.
+  Vary them: hand over, throw, catch, point, ride, push a cart, pull a lever, open a door, sign a paper, climb, wave, count, stamp,
+  scan, pour, stack, kick, run. Props should be the thing the line names: a stopwatch, a tape measure, a $100 bill, a calendar, a wreath, a sack.
+  Check: `pose_repeat` (probe pose/act + the shot list's pose/prop).
+
+**Named things, numbers, history**
+- **Every named thing is a real 3D object** that pops in on its word. A text tag alone is not enough (UPS: SIZE / WEIGHT / SPEED,
+  DECEMBER, KNOCK KNOCK, LOUISVILLE were only tags). Size = a tape measure stretching around the box. Weight = a scale needle swinging.
+  Speed = a stopwatch, or the box zooming off. December = snow falling and a calendar page. Louisville = a place sign on a real building.
+  Check: `named_not_3d`.
+- **One number, shown once.** The top badge OR a world tag, never both at once (UPS doubled 416,000 / 1907 / 19 / 155 / $2.05 / $88.7B).
+  Check: `dup_number`.
+- **A number pops on its word, the badge too.** The top badge used to appear at the start of its line, 2-3.5 s before the voice said the
+  number. Either start the badge on the number's word, or write the line so the number comes first.
+  Check: `badge_early` (max 0.8 s early).
+- **History beats show the period.** Show the place, the people and the object the line names, in that time. UPS 1907 showed a bright
+  peach room with one man in a suit. It needed a dim brick basement, a lender handing over a $100 bill, a Seattle street with hills and
+  water, and period bikes.
+
+**People**
+- **Pick skin tones from a varied list, one per person, and judge the RENDERED tone.** The UPS code gave Jim and Santa light skin
+  (#f1c9a5), but the lights, ink and tone map darken every skin by 45-60 luma. On screen, nobody looked light-skinned and everyone read as
+  "the same brown". Start from this list, then check the rendered numbers: `ci/coded_review.py` writes each hero's rendered luma (`skin` in its json).
+
+  | band | rendered luma | hex to try (before light compensation) |
+  |---|---|---|
+  | light | >= 180 | #ffe0cc, #f9d7c0, #f6d3b3 |
+  | tan | 140-180 | #f1c9a5, #e8bf94, #e0ac69 |
+  | medium | 100-140 | #d9a066, #c68642, #cba56f |
+  | dark | 60-100 | #a8683a, #94582f, #8d5524 |
+  | deep | < 60 | #6a3b25, #4a2a17, #32180e |
+
+  A reel with 4 or more people needs at least 3 bands, at least one light person, and no band on more than half the people.
+  Give each person their own face: hair, glasses, beard, hat or age. Checks: `skin_tones`, `skin_drift` (the render may drift at most 30 luma from the shot list's hex).
+- **Famous characters must read at once.** Santa needs the red suit with white trim, a red pointed hat with a white bobble, a big white
+  beard and round glasses, and a sleigh or reindeer in view. A red baseball cap does not say Santa.
+- **Nobody is idle.** Background people work too.
+
+**Camera and framing**
+- **The camera moves in every shot**, and the move follows the action. Track the rider ACROSS town, so he crosses the frame instead of
+  staying centred. Tilt up with the plane. Push in on the handover. Whip to the next place. A slow orbit around a centred hero reads as static.
+  Check: `static_camera`; `hero_centred` warns.
+- **Keep the face clear of the caption band** (y 1450-1650 of 1920). UPS 3.1-6.1 s put the word caption over the hero's chin.
+  Check: `face_caption`.
+- Cut on action, such as the box leaving one hand and landing in the next shot. Get a new view every ~1.5-2 s.
+
+**Captions**
+- **Captions break only inside a sentence.** A chunk never holds the end of one sentence and the start of the next
+  (UPS: "FREE UPS DOES"). Avoid running across a comma clause ("DAY UPS MADE") and leaving a lone short word ("NOT").
+  Check: `caption_cross` blocks; `caption_clause` and `caption_lone` warn.
+- **One row only.** At 82 px Arial Black, a chunk wider than ~1000 px wraps to 2 rows (UPS: "SENT MESSENGERS ACROSS",
+  "19-YEAR-OLD JIM CASEY"). Use 2 words when they are long. Check: `caption_wrap`.
+- A caption must not linger into the next scene. The UPS caption "$2.05 A BOX" stayed 0.3 s into the North Pole shot.
+
+**Story**
+- Fun but balanced. Real facts carry the reel, with 1-2 gags (the Santa gag worked). Each company or person is in their own place, in real colours.
+- **Make the ending pay off.** The last beat must be big and readable. The UPS coin flying to the pile was a few pixels and nearly invisible.
+  The video also ran 0.9 s past the voice with nothing happening. End on the action of the last word, or loop back to the first shot.
+
+## 2. Shot-list template: `toon/src/videos/coded/<name>/shots.json`
+
+Write this BEFORE the code, one entry per camera shot. The gate reads it, and a reel without it is blocked (`no_shot_list`).
+After the render, update it to what is really on screen. Times are seconds in the reel and come from the voice's word times.
+
+```json
+{"shots": [
+ {"line": 1, "from": 6.1, "to": 8.0,
+  "scene": "Seattle basement 1907: dim brick, oil lamp, low beams",
+  "who": "jim", "skin": "#f6d3b3",
+  "pose": "receive", "prop": "$100 bill",
+  "beats": [{"t": 6.1, "what": "lender slides a $100 bill across the desk"},
+            {"t": 6.9, "what": "Jim grabs it, lamp swings"},
+            {"t": 7.6, "what": "UPS sign is painted on the door"}],
+  "named": [{"word": "Seattle", "as": "3d"}, {"word": "basement", "as": "3d"}, {"word": "loan", "as": "3d"}, {"word": "1907", "as": "badge"}],
+  "cam": "push in on the handover, then tilt to the door",
+  "texts": []}
+]}
+```
+
+Fields:
+- `beats` lists the times when the picture changes, at most 1.2 s apart, including the time from the shot's start and to its end.
+- `named` lists every noun the line says, marked `3d`, `badge` (numbers only) or `tag`. A non-number marked `tag` or `none` blocks.
+- `texts` lists every world text sign in the shot. A sign repeating the line's badge number blocks.
+- `who` / `skin` are one person each. `pose` / `prop` may each appear in at most 2 shots.
+- `cam` is the move. `static` blocks.
+
+## 3. Workflow: watch your own reel before it posts
+
+1. Shot list (`shots.json`). Then `python ci/coded_review.py` runs its pre-render rules through `ci/coded_gate.py`.
+2. Code the worlds, run the stills gate (`ci/coded_gate.py`), fix and repeat. The coded_review pre-render rules block here too.
+3. Full render (push the branch). `pipeline/coded_reel.py make` runs `ci/coded_review.py` on the mp4: `dead_stretch`, `skin_tones`, `skin_drift`.
+4. **Frame-by-frame self-review, every reel, before it posts.** Download the mp4 from the `-results` branch. Then:
+   ```bash
+   python ci/coded_review.py reel.mp4 props.json g_probe.json --out rv/review.json --sheets rv   # rules + 5 fps sheets rv/s0.jpg.. (32 tiles, time on each)
+   python ci/coded_review.py reel.mp4 props.json g_probe.json --sheets rv --close 9.0          # every frame of the second at 9.0 s -> rv/close_9.0.jpg
+   python -m pipeline.scenesheet reel.mp4 rv                                                  # shot start/mid/end + the automatic scan
+   ```
+   Look at EVERY sheet. For each line, ask:
+   - Does the picture do what the line says?
+   - Is anyone idle?
+   - Is the same pose shown again?
+   - Does each name pop on its word?
+   - Is a number shown twice?
+   - Is the caption clean?
+   - Do the skin tones vary?
+   - Does the camera move?
+   - Is the ending big?
+
+   Wherever something looks off, extract EVERY frame of that second (`--close T`, 30 tiles) and look closely.
+   Write what you saw into the run report, with time stamps. Do not post while `coded_review` blocks or a sheet shows a dead or repeated stretch.
+5. Do not loosen a threshold to get a reel through. Change the reel.
