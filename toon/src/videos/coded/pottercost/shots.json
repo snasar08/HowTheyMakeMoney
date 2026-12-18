@@ -13,7 +13,7 @@
   {
    "line": 0,
    "from": 0.0,
-   "to": 1.9,
+   "to": 2.17,
    "scene": "Studio backlot at dusk: beige sound stage with the HARRY POTTER sign, roller door, trailer, light bulbs",
    "who": "kai",
    "skin": "#8d5524",
@@ -47,12 +47,12 @@
    "texts": [
     "HARRY POTTER"
    ],
-   "mid": 28
+   "mid": 32
   },
   {
    "line": 0,
-   "from": 1.9,
-   "to": 3.8,
+   "from": 2.17,
+   "to": 4.33,
    "scene": "Backlot, across the lot",
    "who": "ana",
    "skin": "#ffe0cc",
@@ -60,23 +60,23 @@
    "prop": "film camera",
    "beats": [
     {
-     "t": 1.9,
+     "t": 2.17,
      "what": "Ana carries the film camera across the lot"
     },
     {
-     "t": 2.4,
+     "t": 2.67,
      "what": "money keeps raining"
     },
     {
-     "t": 2.53,
-     "what": "the clapperboard claps"
-    },
-    {
-     "t": 2.9,
+     "t": 3.17,
      "what": "a crew member crosses behind"
     },
     {
-     "t": 3.5,
+     "t": 3.29,
+     "what": "the clapperboard claps"
+    },
+    {
+     "t": 3.77,
      "what": "she reaches the far side"
     }
    ],
@@ -90,12 +90,12 @@
    "texts": [
     "HARRY POTTER"
    ],
-   "mid": 85
+   "mid": 97
   },
   {
    "line": 0,
-   "from": 3.8,
-   "to": 5.73,
+   "from": 4.33,
+   "to": 6.53,
    "scene": "Backlot, low lens by the trailer",
    "who": "lu",
    "skin": "#e0ac69",
@@ -103,20 +103,20 @@
    "prop": "script page",
    "beats": [
     {
-     "t": 3.8,
+     "t": 4.33,
      "what": "Lu jumps with a script page"
     },
     {
-     "t": 3.97,
+     "t": 4.93,
      "what": "a giant TV pops in and lights up with a castle"
     },
     {
-     "t": 4.69,
-     "what": "the clapperboard claps"
+     "t": 5.23,
+     "what": "money keeps falling"
     },
     {
-     "t": 4.7,
-     "what": "money keeps falling"
+     "t": 5.61,
+     "what": "the clapperboard claps"
     }
    ],
    "named": [
@@ -127,12 +127,12 @@
    ],
    "cam": "low arc, push in",
    "texts": [],
-   "mid": 143
+   "mid": 163
   },
   {
    "line": 1,
-   "from": 5.73,
-   "to": 7.87,
+   "from": 6.53,
+   "to": 8.5,
    "scene": "Stone hall: torches, banners, a giant gold balance scale with POTTER and THRONES pans",
    "who": "bo",
    "skin": "#6a3b25",
@@ -140,23 +140,23 @@
    "prop": "cash brick",
    "beats": [
     {
-     "t": 5.73,
+     "t": 6.53,
      "what": "Bo drops a cash brick on the POTTER pan"
     },
     {
-     "t": 6.13,
+     "t": 6.93,
      "what": "the pan sinks a little"
     },
     {
-     "t": 6.53,
+     "t": 7.33,
      "what": "another brick lands"
     },
     {
-     "t": 6.83,
+     "t": 7.63,
      "what": "torches flicker"
     },
     {
-     "t": 6.93,
+     "t": 7.73,
      "what": "another brick, THRONES pan rises"
     }
    ],
@@ -172,12 +172,12 @@
     "THRONES",
     "GAME OF THRONES"
    ],
-   "mid": 204
+   "mid": 225
   },
   {
    "line": 1,
-   "from": 7.87,
-   "to": 10.03,
+   "from": 8.5,
+   "to": 10.47,
    "scene": "Golden throne under the GAME OF THRONES sign",
    "who": "ida",
    "skin": "#f9d7c0",
@@ -185,19 +185,15 @@
    "prop": "crown on a cushion",
    "beats": [
     {
-     "t": 7.87,
+     "t": 8.5,
      "what": "Ida walks from the throne carrying a crown"
     },
     {
-     "t": 8.25,
-     "what": "a smaller $15M cash stack pops in beside her"
-    },
-    {
-     "t": 8.47,
+     "t": 9.1,
      "what": "guards cross behind"
     },
     {
-     "t": 9.47,
+     "t": 10.1,
      "what": "she keeps walking"
     }
    ],
@@ -216,12 +212,12 @@
     "$15M",
     "GAME OF THRONES"
    ],
-   "mid": 268
+   "mid": 284
   },
   {
    "line": 2,
-   "from": 10.03,
-   "to": 12.07,
+   "from": 10.47,
+   "to": 12.4,
    "scene": "Dark teal edit vault: wall of 8 screens, edit desk",
    "who": "raf",
    "skin": "#c68642",
@@ -229,19 +225,19 @@
    "prop": "bills",
    "beats": [
     {
-     "t": 10.03,
+     "t": 10.47,
      "what": "8 screens light up one by one with the castle"
     },
     {
-     "t": 10.63,
+     "t": 11.07,
      "what": "more screens light"
     },
     {
-     "t": 11.23,
+     "t": 11.67,
      "what": "an editor crosses behind"
     },
     {
-     "t": 11.73,
+     "t": 12.17,
      "what": "Raf counts on"
     }
    ],
@@ -253,12 +249,12 @@
    ],
    "cam": "arc past the desk, push in",
    "texts": [],
-   "mid": 331
+   "mid": 343
   },
   {
    "line": 2,
-   "from": 12.07,
-   "to": 14.1,
+   "from": 12.4,
+   "to": 14.37,
    "scene": "Money mountain beside the screens",
    "who": "meg",
    "skin": "#f6d3b3",
@@ -266,19 +262,15 @@
    "prop": "coin sack",
    "beats": [
     {
-     "t": 12.07,
+     "t": 12.4,
      "what": "Meg heaves a coin sack, coins arc onto the pile"
     },
     {
-     "t": 12.65,
-     "what": "the money mountain swells, $200M+ tag rises"
-    },
-    {
-     "t": 12.87,
+     "t": 13.2,
      "what": "more coins fly"
     },
     {
-     "t": 13.47,
+     "t": 13.8,
      "what": "the pile keeps growing"
     }
    ],
@@ -292,12 +284,12 @@
    "texts": [
     "$200M+"
    ],
-   "mid": 392
+   "mid": 401
   },
   {
    "line": 3,
-   "from": 14.1,
-   "to": 15.83,
+   "from": 14.37,
+   "to": 16.03,
    "scene": "Castle film set on the lot: stone wall, three towers, scaffolding, a crane",
    "who": "tom",
    "skin": "#a8683a",
@@ -305,15 +297,15 @@
    "prop": "blueprint roll",
    "beats": [
     {
-     "t": 14.1,
+     "t": 14.77,
      "what": "a giant ? pops"
     },
     {
-     "t": 14.7,
+     "t": 14.97,
      "what": "builders cross the lot"
     },
     {
-     "t": 15.1,
+     "t": 15.37,
      "what": "the crane swings the roof"
     }
    ],
@@ -325,12 +317,12 @@
    ],
    "cam": "low lens, walk with him, tilt up",
    "texts": [],
-   "mid": 449
+   "mid": 456
   },
   {
    "line": 3,
-   "from": 15.83,
-   "to": 17.57,
+   "from": 16.03,
+   "to": 17.7,
    "scene": "Castle set, across the lot",
    "who": "zara",
    "skin": "#94582f",
@@ -338,15 +330,19 @@
    "prop": "plank",
    "beats": [
     {
-     "t": 15.83,
+     "t": 16.03,
      "what": "Zara carries a plank across"
     },
     {
-     "t": 16.63,
+     "t": 16.09,
+     "what": "the castle towers loom"
+    },
+    {
+     "t": 16.83,
      "what": "the crane lowers the tower roof"
     },
     {
-     "t": 17.13,
+     "t": 17.33,
      "what": "builders on the scaffold"
     }
    ],
@@ -358,12 +354,12 @@
    ],
    "cam": "track her across the lot",
    "texts": [],
-   "mid": 501
+   "mid": 506
   },
   {
    "line": 3,
-   "from": 17.57,
-   "to": 19.33,
+   "from": 17.7,
+   "to": 19.37,
    "scene": "Low stone wall in front of the castle",
    "who": "ole",
    "skin": "#ffe0cc",
@@ -371,15 +367,15 @@
    "prop": "stone block",
    "beats": [
     {
-     "t": 17.57,
+     "t": 17.7,
      "what": "Ole sets a stone block on the wall"
     },
     {
-     "t": 18.26,
+     "t": 18.31,
      "what": "seven banners pop along the wall one by one"
     },
     {
-     "t": 18.47,
+     "t": 18.6,
      "what": "another block"
     }
    ],
@@ -395,12 +391,12 @@
    ],
    "cam": "low arc, pull back to show the wall",
    "texts": [],
-   "mid": 553
+   "mid": 556
   },
   {
    "line": 4,
-   "from": 19.33,
-   "to": 21.9,
+   "from": 19.37,
+   "to": 21.77,
    "scene": "Studio office: empty screening room with red seats and a dark screen, 0 VIEWERS sign",
    "who": "nia",
    "skin": "#d9a066",
@@ -408,19 +404,19 @@
    "prop": "season two order",
    "beats": [
     {
-     "t": 19.33,
+     "t": 19.37,
      "what": "Nia walks in with the SEASON TWO order"
     },
     {
-     "t": 20.33,
-     "what": "a staffer crosses behind"
-    },
-    {
-     "t": 20.41,
+     "t": 20.12,
      "what": "a big red APPROVED stamp slams"
     },
     {
-     "t": 20.93,
+     "t": 20.37,
+     "what": "a staffer crosses behind"
+    },
+    {
+     "t": 20.97,
      "what": "the 0 VIEWERS sign pulses"
     }
    ],
@@ -440,12 +436,12 @@
     "APPROVED",
     "0 VIEWERS"
    ],
-   "mid": 618
+   "mid": 617
   },
   {
    "line": 4,
-   "from": 21.9,
-   "to": 24.47,
+   "from": 21.77,
+   "to": 24.17,
    "scene": "Cost chart wall: four falling bars",
    "who": "dev",
    "skin": "#e8bf94",
@@ -453,19 +449,19 @@
    "prop": "calculator",
    "beats": [
     {
-     "t": 21.9,
+     "t": 21.77,
      "what": "Dev runs past the chart with a calculator"
     },
     {
-     "t": 22.2,
+     "t": 22.07,
      "what": "the four bars grow in, each lower"
     },
     {
-     "t": 23.3,
+     "t": 23.17,
      "what": "he keeps running"
     },
     {
-     "t": 23.75,
+     "t": 23.36,
      "what": "a red arrow dives down"
     }
    ],
@@ -481,12 +477,12 @@
    ],
    "cam": "track him running toward the lens",
    "texts": [],
-   "mid": 695
+   "mid": 689
   },
   {
    "line": 5,
-   "from": 24.47,
-   "to": 26.8,
+   "from": 24.17,
+   "to": 25.83,
    "scene": "On screen: night sky, castle backdrop, a wizard on a broom with sparkles",
    "who": "wren",
    "skin": "#f1c9a5",
@@ -494,19 +490,19 @@
    "prop": "broom",
    "beats": [
     {
-     "t": 24.47,
+     "t": 24.17,
      "what": "Wren jumps on the broom, sparkles trail"
     },
     {
-     "t": 24.97,
+     "t": 24.67,
      "what": "stars twinkle"
     },
     {
-     "t": 25.65,
+     "t": 25.3,
      "what": "sparkles swirl"
     },
     {
-     "t": 25.87,
+     "t": 25.57,
      "what": "the broom swoops"
     }
    ],
@@ -522,36 +518,40 @@
    ],
    "cam": "push in on the flyer",
    "texts": [],
-   "mid": 769
+   "mid": 750
   },
   {
    "line": 5,
-   "from": 26.8,
-   "to": 29.17,
-   "scene": "Off screen: the back of the castle flat is plywood with braces, the broom on a metal rig, paint cans, planks",
-   "who": "jo",
-   "skin": "#8d5524",
-   "pose": "count",
-   "prop": "paychecks",
+   "from": 25.83,
+   "to": 27.5,
+   "scene": "Off screen: behind the castle flat, plywood and wooden braces, paint cans",
+   "who": "pia",
+   "skin": "#c68642",
+   "pose": "walk_up",
+   "prop": "dripping paint can",
    "beats": [
     {
-     "t": 26.8,
-     "what": "the camera is behind the flat: plywood braces, broom on a rig"
+     "t": 25.83,
+     "what": "cut on 'Off': the camera is behind the flat, plywood braces"
     },
     {
-     "t": 27.2,
-     "what": "Jo counts paychecks, envelopes fly to the crew"
+     "t": 26.23,
+     "what": "Pia walks along the braces, red paint drips from her can"
     },
     {
-     "t": 27.8,
-     "what": "paint cans spin"
+     "t": 26.91,
+     "what": "she passes the wooden braces"
     },
     {
-     "t": 28.3,
-     "what": "crew carry on"
+     "t": 27.03,
+     "what": "crew carry on behind"
     }
    ],
    "named": [
+    {
+     "word": "off screen",
+     "as": "3d"
+    },
     {
      "word": "wood",
      "as": "3d"
@@ -559,7 +559,40 @@
     {
      "word": "paint",
      "as": "3d"
+    }
+   ],
+   "cam": "swing round behind the flat, walk with her",
+   "texts": [],
+   "mid": 800
+  },
+  {
+   "line": 5,
+   "from": 27.5,
+   "to": 29.2,
+   "scene": "Off screen: paymaster table behind the flat, plywood, planks, paint cans",
+   "who": "jo",
+   "skin": "#8d5524",
+   "pose": "count",
+   "prop": "paychecks",
+   "beats": [
+    {
+     "t": 27.5,
+     "what": "Jo counts paychecks, envelopes fly to the crew"
     },
+    {
+     "t": 28.0,
+     "what": "paint cans spin"
+    },
+    {
+     "t": 28.19,
+     "what": "more envelopes fly"
+    },
+    {
+     "t": 28.7,
+     "what": "crew carry on"
+    }
+   ],
+   "named": [
     {
      "word": "paychecks",
      "as": "3d"
@@ -567,12 +600,12 @@
    ],
    "cam": "swing round behind the flat",
    "texts": [],
-   "mid": 839
+   "mid": 850
   },
   {
    "line": 6,
-   "from": 29.17,
-   "to": 31.87,
+   "from": 29.2,
+   "to": 31.7,
    "scene": "Christmas living room: tree with blinking lights, snow outside, TV, sofa, gifts",
    "who": "mila",
    "skin": "#e0ac69",
@@ -580,19 +613,19 @@
    "prop": "gift",
    "beats": [
     {
-     "t": 29.17,
+     "t": 29.2,
      "what": "Mila picks up her gift"
     },
     {
-     "t": 29.67,
+     "t": 29.7,
      "what": "snow falls outside, tree lights blink"
     },
     {
-     "t": 30.71,
+     "t": 30.46,
      "what": "two clapperboards fly out of the TV"
     },
     {
-     "t": 31.43,
+     "t": 30.93,
      "what": "the TV lights up with the castle"
     }
    ],
@@ -608,12 +641,12 @@
    ],
    "cam": "push in past the tree",
    "texts": [],
-   "mid": 915
+   "mid": 913
   },
   {
    "line": 6,
-   "from": 31.87,
-   "to": 34.57,
+   "from": 31.7,
+   "to": 34.2,
    "scene": "Living room, low lens",
    "who": "mila",
    "skin": "#e0ac69",
@@ -621,27 +654,27 @@
    "prop": "gift (held up)",
    "beats": [
     {
-     "t": 31.87,
+     "t": 31.7,
      "what": "Mila fist-pumps with her gift"
     },
     {
-     "t": 31.89,
+     "t": 31.82,
      "what": "a giant ? pops"
     },
     {
-     "t": 32.25,
+     "t": 31.87,
      "what": "confetti bursts"
     },
     {
-     "t": 32.97,
+     "t": 32.8,
      "what": "the clapperboards clap"
     },
     {
-     "t": 33.47,
+     "t": 33.3,
      "what": "the tree lights blink, snow keeps falling"
     },
     {
-     "t": 34.07,
+     "t": 33.9,
      "what": "Mila jumps the gift up again"
     }
    ],
@@ -653,7 +686,7 @@
    ],
    "cam": "low lens, pull out as the ? pops",
    "texts": [],
-   "mid": 996
+   "mid": 988
   }
  ]
 }

@@ -113,9 +113,10 @@ const Words: React.FC = () => {
   if ((P() as { noWords?: boolean }).noWords) return null;      // the stills gate judges the picture (the WORLD stills carry no burned-in word captions either)
   // chunks of up to 3 words that never cross a line (a chunk shows from its first word until the next chunk starts)
   type W = { w: string; t: number; e?: number }; const chunks: W[][] = [];
-  lines.forEach((ln) => { const ws: W[] = ln.words.length ? ln.words.map((w) => ({ w: w.w, t: ln.a / FPS + w.t })) : ln.text.split(/\s+/).map((w, i, arr) => ({ w, t: (ln.a + (i / arr.length) * ln.n) / FPS }));
+  lines.forEach((ln, li) => { const ws: W[] = ln.words.length ? ln.words.map((w) => ({ w: w.w, t: ln.a / FPS + w.t })) : ln.text.split(/\s+/).map((w, i, arr) => ({ w, t: (ln.a + (i / arr.length) * ln.n) / FPS }));
     const mw: W[] = []; for (const w of ws) { if (mw.length && /^[.\-,'%]/.test(w.w)) mw[mw.length - 1] = { ...mw[mw.length - 1], w: mw[mw.length - 1].w + w.w }; else mw.push({ ...w }); }      // the voice splits "$2.05" / "19-year-old" into pieces: one caption word
-    const end = (ln.a + ln.n) / FPS + 0.3;
+    // Dec 18 (302): a caption never lingers into the next line's shot (UPS / Potter: the last word stayed 0.3 s over the cut)
+    const end = Math.min((ln.a + ln.n) / FPS + 0.3, li + 1 < lines.length ? lines[li + 1].a / FPS - 0.03 : 1e9);
     // Dec 18 (Dunesday): up to 3 words, never wider than one row, a chunk ends at a comma / sentence end; no lone 1-word tail (ci/coded_review.py caption_chunks)
     const bare = (x: W) => x.w.replace(/[.,!?]$/, "").length * 60, wide = (xs: W[]) => xs.reduce((s, x) => s + bare(x), 0) + 18 * Math.max(0, xs.length - 1);
     const mine: W[][] = []; let cur: W[] = [];

@@ -1,7 +1,7 @@
 """build toon/src/videos/coded/pottercost/shots.json from props.json (real or fake word timings). usage: mkshots.py props.json out.json"""
 import json, re, sys
 pr = json.load(open(sys.argv[1])); L = pr["lines"]; FPS = 30
-COUNTS = [3, 2, 2, 3, 2, 2, 2]
+COUNTS = [3, 2, 2, 3, 2, 3, 2]
 WORLDS = ["backlot", "thrones", "vault", "castle", "office", "magic", "christmas"]
 def norm(s): return re.sub(r"[^a-z0-9]", "", s.lower())
 def at(li, key):
@@ -50,9 +50,12 @@ S = [
  dict(line=5, scene="On screen: night sky, castle backdrop, a wizard on a broom with sparkles", who="wren", skin="#f1c9a5", pose="jump", prop="broom", cam="push in on the flyer",
       beats=[(0.0, "Wren jumps on the broom, sparkles trail"), (0.5, "stars twinkle"), ("word:magic", "sparkles swirl"), (1.4, "the broom swoops")],
       named=[("screen", "3d"), ("magic", "3d")], texts=[]),
- dict(line=5, scene="Off screen: the back of the castle flat is plywood with braces, the broom on a metal rig, paint cans, planks", who="jo", skin="#8d5524", pose="count", prop="paychecks", cam="swing round behind the flat",
-      beats=[(0.0, "the camera is behind the flat: plywood braces, broom on a rig"), (0.4, "Jo counts paychecks, envelopes fly to the crew"), (1.0, "paint cans spin"), (1.5, "crew carry on")],
-      named=[("wood", "3d"), ("paint", "3d"), ("paychecks", "3d")], texts=[]),
+ dict(line=5, scene="Off screen: behind the castle flat, plywood and wooden braces, paint cans", who="pia", skin="#c68642", pose="walk_up", prop="dripping paint can", cam="swing round behind the flat, walk with her",
+      beats=[(0.0, "cut on 'Off': the camera is behind the flat, plywood braces"), (0.4, "Pia walks along the braces, red paint drips from her can"), ("word:wood", "she passes the wooden braces"), (1.2, "crew carry on behind")],
+      named=[("off screen", "3d"), ("wood", "3d"), ("paint", "3d")], texts=[]),
+ dict(line=5, scene="Off screen: paymaster table behind the flat, plywood, planks, paint cans", who="jo", skin="#8d5524", pose="count", prop="paychecks", cam="swing round behind the flat",
+      beats=[(0.0, "Jo counts paychecks, envelopes fly to the crew"), (0.5, "paint cans spin"), ("word:paychecks", "more envelopes fly"), (1.2, "crew carry on")],
+      named=[("paychecks", "3d")], texts=[]),
  dict(line=6, scene="Christmas living room: tree with blinking lights, snow outside, TV, sofa, gifts", who="mila", skin="#e0ac69", pose="pickup", prop="gift", cam="push in past the tree",
       beats=[(0.0, "Mila picks up her gift"), (0.5, "snow falls outside, tree lights blink"), ("word:two", "two clapperboards fly out of the TV"), ("word:drop", "the TV lights up with the castle")],
       named=[("Christmas Day", "3d"), ("two episodes", "3d")], texts=[]),
