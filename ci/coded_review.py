@@ -109,7 +109,7 @@ def dead_stretches(G: np.ndarray, shots: list[tuple[int, int]], step: int = 3) -
     out = []
     for k, (a, b) in enumerate(shots):
         spans: list[list[int]] = []
-        for i in range(a, b - DEAD_WIN + 1, step):
+        for i in range(a, min(b, len(G) - 1) - DEAD_WIN + 1, step):      # Dec 18: the last shot may end at len(G) (index past the end)
             if hot_cells(G[i], G[i + DEAD_WIN]) <= DEAD_HOT:
                 if spans and i <= spans[-1][1] + int(0.35 * FPS):
                     spans[-1][1] = i + DEAD_WIN

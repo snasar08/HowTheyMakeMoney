@@ -169,4 +169,7 @@ Fields:
   1.6 s stretch (3.5-5.1 s: Kofi counts at the podium while the cash tower had already finished climbing) that renders 1-2 did not
   flag. Make a 30 fps mp4 from the 5 fps sweep (`ffmpeg -framerate 5 -i f_%d.jpg -r 30 sweep.mp4`, frames renamed 0..N) and run
   `python ci/coded_review.py sweep.mp4 props.json g_probe.json`; give every shot a beat that lands in its last second too.
+  Fix that worked (render 4): background beats that run through the whole line (press flashbulbs popping, a tower whose last
+  rows land through the shot). The 5 fps-to-30 fps sweep check is `scratchpad`-style: stills every 3rd frame, each shown 3 times
+  (ffmpeg `-framerate 10 ... -r 30`), then `coded_review.dead_stretches(gray_frames(mp4), cuts(G))`; 347 stills take ~14 min.
 
