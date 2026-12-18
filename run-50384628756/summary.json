@@ -1,0 +1,48 @@
+{
+ "id": "302-coded-pottercost",
+ "frames": 1026,
+ "seconds": 34.2,
+ "clarity": 0.964,
+ "audio_issues": [
+  "scene 6: 2.9 syllables/s (too slow)",
+  "scene 6: 'and' at 28.1s is only 19ms \u2014 may be garbled",
+  "scene 7: 'Christmas' at 29.6s is only 0ms \u2014 may be garbled",
+  "scene 7: 'the' at 30.2s is only 43ms \u2014 may be garbled",
+  "scene 7: 'Worth' at 31.8s is only 0ms \u2014 may be garbled",
+  "'final' at 7.3s heard but unclear (low confidence)",
+  "'$200' at 12.3s heard but unclear (low confidence)"
+ ],
+ "eyes": {
+  "score": 9,
+  "problems": [
+   "The caption 'CHRISTMAS' at the top of the screen is redundant and distracting, as it is not part of the narration."
+  ],
+  "best_fix": "Remove the 'CHRISTMAS' text header from the top of the screen to clean up the visual space.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [
+  "shot 14 @874: jump inside shot (21) - something teleports?"
+ ],
+ "problems": [
+  "scan: shot 14 @874: jump inside shot (21) - something teleports?",
+  "eyes: The caption 'CHRISTMAS' at the top of the screen is redundant and distracting, as it is not part of the narration.",
+  "known: line 1 captions break mid-phrase ('THAT'S WHAT ONE' / 'EPISODE OF HBO'S'): the shared 3-word chunker, readable but not ideal"
+ ],
+ "blockers": [],
+ "posted": true,
+ "at": "2026-12-18T20:53:06.949445+00:00",
+ "upload": {
+  "video_id": "6gc_GKzmMhE",
+  "url": "https://youtube.com/shorts/6gc_GKzmMhE",
+  "thumbnail": true,
+  "status": {
+   "uploadStatus": "uploaded",
+   "privacyStatus": "public",
+   "license": "youtube",
+   "embeddable": true,
+   "publicStatsViewable": true,
+   "madeForKids": false,
+   "selfDeclaredMadeForKids": false
+  }
+ }
+}

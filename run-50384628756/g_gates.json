@@ -1,0 +1,151 @@
+{
+ "ok": true,
+ "fails": [],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": 37.6,
+  "hero_pct_median": 43.95,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.227,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0,
+  "like_other_short": 0,
+  "coded_review": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.33,
+   0
+  ],
+  "2": [
+   0.27,
+   0
+  ],
+  "3": [
+   0.03,
+   2
+  ],
+  "4": [
+   0.18,
+   0
+  ],
+  "5": [
+   0.27,
+   3
+  ],
+  "6": [
+   0.11,
+   5
+  ],
+  "7": [
+   0.25,
+   6
+  ],
+  "8": [
+   0.38,
+   3
+  ],
+  "9": [
+   0.32,
+   8
+  ],
+  "10": [
+   0.31,
+   5
+  ],
+  "11": [
+   0.25,
+   7
+  ],
+  "12": [
+   0.35,
+   9
+  ],
+  "13": [
+   0.28,
+   3
+  ],
+  "14": [
+   0.23,
+   5
+  ],
+  "15": [
+   0.2,
+   14
+  ],
+  "16": [
+   0.31,
+   11
+  ]
+ },
+ "frames": [
+  16,
+  39,
+  81,
+  104,
+  146,
+  169,
+  210,
+  231,
+  269,
+  290,
+  328,
+  348,
+  386,
+  407,
+  443,
+  461,
+  493,
+  511,
+  543,
+  561,
+  599,
+  624,
+  671,
+  696,
+  737,
+  755,
+  787,
+  805,
+  837,
+  855,
+  894,
+  921,
+  969,
+  996
+ ]
+}
