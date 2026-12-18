@@ -1,0 +1,35 @@
+{
+ "id": "302-coded-pottercost",
+ "frames": 1026,
+ "seconds": 34.2,
+ "clarity": 0.964,
+ "audio_issues": [
+  "scene 6: 2.9 syllables/s (too slow)",
+  "scene 6: 'and' at 28.1s is only 19ms \u2014 may be garbled",
+  "scene 7: 'Christmas' at 29.6s is only 0ms \u2014 may be garbled",
+  "scene 7: 'the' at 30.2s is only 43ms \u2014 may be garbled",
+  "scene 7: 'Worth' at 31.8s is only 0ms \u2014 may be garbled",
+  "'final' at 7.3s heard but unclear (low confidence)",
+  "'$200' at 12.3s heard but unclear (low confidence)"
+ ],
+ "eyes": {
+  "score": 9,
+  "problems": [
+   "The caption 'CHRISTMAS' remains on screen for a significant duration (frames 876-1025) while the narration moves on to 'Day, the first two episodes drop...'",
+   "The captioning at the end is slightly out of sync with the narration pacing."
+  ],
+  "best_fix": "Adjust the caption timing at the end to match the narration flow more precisely, replacing 'CHRISTMAS' with the specific words being spoken.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [
+  "shot 13 @825: jump inside shot (25) - something teleports?"
+ ],
+ "problems": [
+  "scan: shot 13 @825: jump inside shot (25) - something teleports?",
+  "eyes: The caption 'CHRISTMAS' remains on screen for a significant duration (frames 876-1025) while the narration moves on to 'Day, the first two episodes drop...'",
+  "eyes: The captioning at the end is slightly out of sync with the narration pacing."
+ ],
+ "blockers": [],
+ "posted": false,
+ "at": "2026-12-18T20:17:25.776396+00:00"
+}
