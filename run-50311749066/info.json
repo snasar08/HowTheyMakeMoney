@@ -1,0 +1,37 @@
+{
+ "seconds": 34.7,
+ "timed_words": true,
+ "images_ok": [],
+ "blank_frames": [],
+ "longest_breath": 4.2,
+ "clipped_pct": 0.0,
+ "syllables_per_s": [
+  4.3,
+  3.74,
+  4.81,
+  4.24,
+  5.4,
+  3.44,
+  4.58
+ ],
+ "pitch_spread_st": [
+  3.59,
+  4.54,
+  3.79,
+  4.02,
+  2.96,
+  4.73,
+  5.19
+ ],
+ "clarity": 0.979,
+ "unclear_words": [
+  "'Dune's day.' at 33.1s",
+  "too,",
+  "day."
+ ],
+ "heard": "$400 million is what Avengers Doomsday could make this weekend. The biggest opening ever. Same day, Dune Part 3 opens too so fans call it Dune's Day. Every IMAX screen in America went to Dune, so Dune's Day gets none. Dune costs $270 million to make, but it needs almost $700 million to break even. About half of every ticket stays with the theater, and the ads cost extra. extra. So two giant movies fight all weekend and the theater wins either way. Sunday we find out the winner, Dune or Doomsday.",
+ "audio_issues": [
+  "'too,' at 8.5s heard but unclear (low confidence)",
+  "'day.' at 10.4s heard but unclear (low confidence)"
+ ]
+}

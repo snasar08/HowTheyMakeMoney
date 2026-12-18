@@ -1,0 +1,36 @@
+{
+ "id": "301-coded-dunesday",
+ "frames": 1041,
+ "seconds": 34.7,
+ "clarity": 0.979,
+ "audio_issues": [
+  "'too,' at 8.5s heard but unclear (low confidence)",
+  "'day.' at 10.4s heard but unclear (low confidence)"
+ ],
+ "eyes": {
+  "score": 7,
+  "problems": [
+   "The character's head is cut off by the top frame edge in frames 64-69",
+   "The character's head is cut off by the top frame edge in frames 70-79",
+   "The character's head is cut off by the top frame edge in frames 80-89",
+   "The character's head is cut off by the top frame edge in frames 90-99",
+   "The character's head is cut off by the top frame edge in frames 100-109",
+   "The character's head is cut off by the top frame edge in frames 110-119",
+   "The character's head is cut off by the top frame edge in frames 120-129",
+   "The character's head is cut off by the top frame edge in frames 130-138"
+  ],
+  "best_fix": "Adjust the camera framing or character scale in the first 5 seconds to ensure the character's head is not cropped by the top edge of the video.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [
+  "shot 1 @64: 4.3 s long (same picture too long?)",
+  "shot 1 @129: jump inside shot (26) - something teleports?",
+  "shot 2 @194: 4.2 s long (same picture too long?)"
+ ],
+ "blockers": [
+  "coded review dead_stretch: 1",
+  "coded review skin_drift: 1"
+ ],
+ "posted": false,
+ "at": "2026-12-18T14:16:29.774515+00:00"
+}
