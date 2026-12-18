@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T17:12:02.055932+00:00",
+ "at": "2026-12-18T16:45:11.397163+00:00",
  "shorts": [
   {
    "video": "PLGFv6MAndY",
@@ -251,47 +251,6 @@
    "drop_at_pct": 3,
    "drop_at_s": 0.8,
    "drop_size": 13
-  },
-  {
-   "video": "8ZKVOqW-UC4",
-   "title": "Selena Gomez's $1.3 Billion Makeup Brand",
-   "views": 1012,
-   "avg_pct": 68.1,
-   "avg_seconds": 19,
-   "tags": {
-    "script": "151",
-    "slug": "famous-selena-gomez",
-    "topic": "Selena Gomez",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 27.34,
-    "length_bucket": "<30",
-    "post_at": "2026-12-02T19:00:00-05:00",
-    "post_slot": "19:00",
-    "score": 90,
-    "story_rules": "old"
-   },
-   "engagedViews": 455,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 45.0,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 19,
-    "YT_OTHER_PAGE": 0,
-    "SHORTS": 993
-   },
-   "start": 130,
-   "q25": 89,
-   "q50": 60,
-   "q75": 50,
-   "end": 28,
-   "drop_at_pct": 21,
-   "drop_at_s": 5.9,
-   "drop_size": 19
   },
   {
    "video": "IpqxqYZN6v0",
@@ -653,6 +612,39 @@
    }
   },
   {
+   "video": "GkfSQmpAtu0",
+   "title": "Tennis's $197M Man Learned in an Empty Pool",
+   "views": 7,
+   "avg_pct": 100.4,
+   "avg_seconds": 28,
+   "tags": {
+    "script": "157",
+    "slug": "famous-novak-djokovic",
+    "topic": "Novak Djokovic",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "clean_navy",
+    "hook_style": "question",
+    "title_style": "number",
+    "length_s": 27.85,
+    "length_bucket": "<30",
+    "post_at": "2026-12-13T12:15:00-05:00",
+    "post_slot": "12:15",
+    "score": 90,
+    "story_rules": "dec10"
+   },
+   "engagedViews": 1,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 14.3,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 6,
+    "NOTIFICATION": 1,
+    "SHORTS": 0
+   }
+  },
+  {
    "video": "Dh62cpCN5Pk",
    "title": "17 Fastballs Earned a Cadet $9.2 Million",
    "views": 4,
@@ -681,39 +673,6 @@
    "traffic": {
     "YT_CHANNEL": 1,
     "YT_SEARCH": 3
-   }
-  },
-  {
-   "video": "GkfSQmpAtu0",
-   "title": "Tennis's $197M Man Learned in an Empty Pool",
-   "views": 3,
-   "avg_pct": 0,
-   "avg_seconds": 0,
-   "tags": {
-    "script": "157",
-    "slug": "famous-novak-djokovic",
-    "topic": "Novak Djokovic",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "clean_navy",
-    "hook_style": "question",
-    "title_style": "number",
-    "length_s": 27.85,
-    "length_bucket": "<30",
-    "post_at": "2026-12-13T12:15:00-05:00",
-    "post_slot": "12:15",
-    "score": 90,
-    "story_rules": "dec10"
-   },
-   "engagedViews": 0,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 0.0,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 2,
-    "NOTIFICATION": 1,
-    "SHORTS": 0
    }
   },
   {
@@ -872,6 +831,31 @@
   {
    "video": "mR2WRMg7DS4",
    "title": "The Blank Page: Ten Minutes At A Time",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {},
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0,
+   "traffic": {
+    "NO_LINK_OTHER": 0
+   }
+  },
+  {
+   "video": "ebhwZlQ7viI",
+   "title": "Dunesday: Why a $270M Movie Needs $700M",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {},
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "MdAfJPH-lYY",
+   "title": "How UPS Makes Money (416,000 Packages an Hour)",
    "views": 0,
    "avg_pct": 0,
    "avg_seconds": 0,

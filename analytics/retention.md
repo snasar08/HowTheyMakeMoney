@@ -1,8 +1,8 @@
-# Retention, 2026-12-17 17:12 UTC
+# Retention, 2026-12-18 16:45 UTC
 
-**Stayed (did not swipe away): median 47.2% over 22 Shorts, goal 70%+** (best 100.0%, worst 0.0%). Biggest drop in the last 20% of the Short: 5 of 14. Shares: 0 in total.
+**Stayed (did not swipe away): median 47.2% over 21 Shorts, goal 70%+** (best 100.0%, worst 0.0%). Biggest drop in the last 20% of the Short: 5 of 13. Shares: 0 in total.
 
-**Story-first (`story_rules: dec10`) stayed: median 12.5% over 4 Shorts vs the 58% baseline (-45.5 pts), goal 70%+.**
+**Story-first (`story_rules: dec10`) stayed: median 19.6% over 4 Shorts vs the 58% baseline (-38.4 pts), goal 70%+.**
 
 Shorts from the last 14 days, most viewed first. 'Still watching' is the share of viewers at that point of the video (over 100% at the start means replays). 'Biggest drop' is where the most viewers leave in one 5% stretch.
 
@@ -14,7 +14,6 @@ Shorts from the last 14 days, most viewed first. 'Still watching' is the share o
 | Switch 2 Sold 26.35 Million. Can It Catch 157? | 1035 | 47.2% | 0 | 68.6% (25 s) | 134% | 94% | 69% | 50% | 22% | -18 pts at 34.3 s (94%) |
 | You're Ronaldo. You Need 1,000 Goals. | 1034 | 58.9% | 0 | 119.2% (39 s) | 165% | 141% | 119% | 109% | 65% | -26 pts at 27.8 s (85%) |
 | Tiger Woods: $40 Million at 20, Then $1 Billion | 1033 | 46.2% | 0 | 80.8% (22 s) | 149% | 108% | 76% | 64% | 53% | -13 pts at 0.8 s (3%) |
-| Selena Gomez's $1.3 Billion Makeup Brand | 1012 | 45.0% | 0 | 68.1% (19 s) | 130% | 89% | 60% | 50% | 28% | -19 pts at 5.9 s (21%) |
 | GTA 6 Made $3.79 Billion in One Day | 1012 | 56.6% | 0 | 63% (22 s) | 113% | 89% | 58% | 47% | 14% | -25 pts at 30.0 s (86%) |
 | From Selling Ice Pops to a $365 Million Deal | 1007 | 43.3% | 0 | 71.7% (19 s) | 136% | 95% | 62% | 49% | 39% | -18 pts at 5.0 s (19%) |
 | You're McDavid. 40 Assists in 22 Games. | 1004 | 51.6% | 0 | 95.1% (26 s) | 162% | 111% | 86% | 77% | 66% | -18 pts at 4.6 s (17%) |
@@ -24,11 +23,13 @@ Shorts from the last 14 days, most viewed first. 'Still watching' is the share o
 | One Viewer Watching 95 Billion Hours of Netflix | 70 | 54.3% | 0 | 64.7% (18 s) | 134% | 76% | 63% | 42% | 37% | -24 pts at 4.2 s (15%) |
 | Dallas Traded You. Now Make Them Regret It. | 17 | 35.3% | 0 | 59.9% (18 s) | not enough views for a curve | | | | | |
 | He Lost His Rabbit. The Mouse Made $94.4 Billion. | 10 | 40.0% | 0 | 80.9% (24 s) | not enough views for a curve | | | | | |
+| Tennis's $197M Man Learned in an Empty Pool | 7 | 14.3% | 0 | 100.4% (28 s) | not enough views for a curve | | | | | |
 | 17 Fastballs Earned a Cadet $9.2 Million | 4 | 25.0% | 0 | 76.7% (25 s) | not enough views for a curve | | | | | |
-| Tennis's $197M Man Learned in an Empty Pool | 3 | 0.0% | 0 | 0% (0 s) | not enough views for a curve | | | | | |
 | From Bagging Groceries to $232.5 Million | 1 | 0.0% | 0 | 0% (0 s) | not enough views for a curve | | | | | |
 | Your 1 Coin Joins 1.5 Million Euros a Year | 1 | 0.0% | 0 | 0% (0 s) | not enough views for a curve | | | | | |
 | Harden Passed Kobe, So We Gave Him a Plan | 1 | 0.0% | 0 | 0% (0 s) | not enough views for a curve | | | | | |
 | The Quiet Jar: Where Did Every Coin Go? | 1 | 100.0% | 0 | 99.7% (142 s) | not enough views for a curve | | | | | |
 | 312 Shows in a Year to $775.6 Million | 0 | ? | 0 | 0% (0 s) | not enough views for a curve | | | | | |
 | The Blank Page: Ten Minutes At A Time | 0 | ? | 0 | 0% (0 s) | not enough views for a curve | | | | | |
+| Dunesday: Why a $270M Movie Needs $700M | 0 | ? | 0 | 0% (0 s) | not enough views for a curve | | | | | |
+| How UPS Makes Money (416,000 Packages an Hour) | 0 | ? | 0 | 0% (0 s) | not enough views for a curve | | | | | |
