@@ -1,0 +1,29 @@
+{
+ "id": "301-coded-dunesday",
+ "frames": 1041,
+ "seconds": 34.7,
+ "clarity": 0.979,
+ "audio_issues": [
+  "'too,' at 8.5s heard but unclear (low confidence)",
+  "'day.' at 10.4s heard but unclear (low confidence)"
+ ],
+ "eyes": {
+  "score": 8,
+  "problems": [
+   "The caption 'DOLLARS IS' at frame 33 is grammatically incorrect and does not match the narration 'dollars is what'.",
+   "The caption 'WHAT AVENGERS' at frame 68 is fragmented and awkward compared to the narration.",
+   "The visual representation of 'Dune Part Three' opening is slightly confusing as it shows a single character walking through a door, which doesn't clearly convey a movie release."
+  ],
+  "best_fix": "Correct the captioning to match the narration flow more naturally, specifically changing 'DOLLARS IS' to 'DOLLARS IS WHAT' and 'WHAT AVENGERS' to 'WHAT AVENGERS: DOOMSDAY'.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [
+  "shot 1 @64: 4.3 s long (same picture too long?)",
+  "shot 1 @129: jump inside shot (24) - something teleports?"
+ ],
+ "blockers": [
+  "coded review dead_stretch: 1"
+ ],
+ "posted": false,
+ "at": "2026-12-18T14:51:12.853131+00:00"
+}
