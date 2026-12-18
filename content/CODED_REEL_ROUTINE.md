@@ -1,6 +1,6 @@
-# Daily coded reel routine (Sam, Dec 18: "every day it makes 2 special reels based on trends and posts them as long as they are great")
+# Daily coded reel routine (Sam, Dec 18: "every day it makes 2 special reels based on trends and posts them as long as they are great"; any topic, viral research first)
 
-A cloud routine fires twice a day. Each fire makes ONE reel: pick a trending topic, write a fresh script, code that reel's own scenes,
+A cloud routine fires twice a day. Each fire makes ONE reel: research what is going viral (any topic, not only money), pick the best topic, write a fresh script, code that reel's own scenes,
 render on GitHub Actions, watch it frame by frame, post it PUBLIC only if it is great. A reel that is not great is not posted (better
 no post than a weak one). Shared base branch = `coded-reels` (lessons accumulate here). The first reel (UPS, YouTube MdAfJPH-lYY,
 code on `claude/coded-reel-ups`) is the example to beat.
@@ -14,9 +14,16 @@ code on `claude/coded-reel-ups`) is the example to beat.
    or on any `claude/coded-reel-*` branch (`git ls-remote --heads origin 'claude/coded-reel-*'`).
 
 ## Steps
-1. **Topic.** WebSearch what is trending today about money, companies, brands, apps, sports business, celebrities' businesses, crossed
-   with the channel's niche "how X makes money". Pick one with a real, checkable money story and a surprising fact.
-2. **Script.** Own angle, hook in the first second, ONE gag tied to the topic, real facts carry the reel (fun but balanced, don't overdo
+1. **Viral research (the most important step, Sam Dec 18: "what is going viral research is crucial").** ANY topic works, not only money:
+   news, internet moments, sports, games, movies, music, science, space, food, animals, tech, history, holidays, weird facts.
+   Spend real effort here (a Sonnet helper may do the searching):
+   - What is going viral RIGHT NOW (last 24-72 h): WebSearch trending news, Google Trends daily/realtime, YouTube trending / popular
+     Shorts topics, TikTok and X/Reddit trending, viral-moment roundups. Note dates: older than a week is not trending.
+   - Which Shorts on these topics are blowing up and WHY (the angle, the hook, the question people ask).
+   - Score 5+ candidates on: how hot right now, how visual it is in our 3D toon worlds (places, actions, objects to show), a surprising
+     checkable fact, kid-safe, not done before. Pick the best and write the 5 candidates + scores + sources in the log entry.
+   - Avoid tragedies, politics fights, crime and anything not kid-safe; never make fun of real people.
+2. **Script.** Own angle (the channel's spin works for any topic: how it works, what it costs, the numbers behind it, a what-if), hook in the first second, ONE gag tied to the topic, real facts carry the reel (fun but balanced, don't overdo
    jokes), payoff ending, ~30-45 s. Every number from a source you checked (WebSearch/WebFetch). Kid-safe.
 3. **Shot list** with the guide's template (per line: place, action beats with times, pose + prop, camera move, skin tone, what pops on
    which word). Run the shot-list checks in `ci/coded_review.py` on it before coding.
