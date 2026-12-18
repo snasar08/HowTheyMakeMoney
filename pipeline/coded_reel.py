@@ -11,6 +11,7 @@ import argparse
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -20,6 +21,35 @@ FPS = 30
 GAP = 0.16          # silence between two lines (s)
 LEAD = 0.25         # silence before the first word
 TAIL = 0.9          # hold after the last word
+
+
+PROBLEM_MAX = 4     # Dec 18 (Sam: "a reel fails if too many problems"): 4+ small problems = fail. Both posted reels (UPS, Dunesday) scored 3.
+                    # Never raise it. The weekly review (content/CODED_REEL_WEEKLY.md) lowers it to 3 once a week of reels all score <= 2.
+
+
+def problem_points(rv: dict | None, scan: list | None, eyes_r: dict | None) -> list[str]:
+    """the small problems of one render, one string each (see the PROBLEM_MAX note in main)."""
+    out = [f"warn {w.get('rule')}: {w.get('why')}" for w in (rv or {}).get("warn", [])]
+    out += [f"scan: {x}" for x in (scan or [])]
+    seen: list[str] = []
+    for e in (eyes_r or {}).get("problems") or []:
+        key = re.sub(r"[^a-z ]", "", str(e).lower())
+        key = " ".join(w for w in key.split() if w not in ("frame", "frames", "in", "at", "the", "a"))[:40]
+        if key and key not in seen:
+            seen.append(key)
+            out.append(f"eyes: {e}")
+        if len(seen) >= 3:
+            break
+    try:
+        sys.path.insert(0, str(ROOT / "ci"))
+        import coded_review as cr
+        src = cr.src_dir()
+        kp = (src / "known_problems.json") if src else None
+        if kp and kp.exists():
+            out += [f"known: {x}" for x in json.loads(kp.read_text(encoding="utf-8"))]
+    except Exception as e:  # noqa: BLE001
+        out.append(f"known_problems.json unreadable ({e!r})")
+    return out
 
 
 def shot_counts(nlines: int) -> list[int]:
@@ -220,6 +250,7 @@ def make(args) -> int:
     if os.environ.get("AUDIO_CHECK") == "strict" and info.get("audio_issues"):
         blockers.append(f"audio check: {len(info['audio_issues'])} issue(s)")
     eyes_r = None
+    rv = None
     try:
         from . import eyes
         eyes_r = eyes.look(video, script)
@@ -259,6 +290,12 @@ def make(args) -> int:
         blockers += [f"coded review {k}: {v}" for k, v in sorted(rules.items())]
     except Exception as e:  # noqa: BLE001
         blockers.append(f"coded review: failed ({e!r}) - not posted")
+    # Dec 18 (Sam): "a reel fails if too many problems". Small problems that do not block alone are counted; PROBLEM_MAX or more blocks.
+    # 1 point each: coded review warns, scene-scan findings, Gemini eyes problems (near-duplicates merged, at most 3), and every line of
+    # the reel's own known_problems.json (problems the routine saw by eye and left in). Weekly review: content/CODED_REEL_WEEKLY.md.
+    problems = problem_points(rv, scan, eyes_r)
+    if len(problems) >= PROBLEM_MAX:
+        blockers.append(f"too many problems: {len(problems)} (limit {PROBLEM_MAX - 1}) - " + " | ".join(problems)[:600])
     try:
         old.save_cover(video, out / "cover.jpg")
         mids = []
@@ -273,7 +310,7 @@ def make(args) -> int:
         print(f"::warning title=sheet::{e!r}")
     summary = {"id": path.stem, "frames": got, "seconds": info.get("seconds"), "clarity": info.get("clarity"), "audio_issues": info.get("audio_issues"),
                "eyes": {k: (eyes_r or {}).get(k) for k in ("score", "problems", "best_fix", "model")} if eyes_r else None, "scene_scan": scan,
-               "blockers": blockers, "posted": False, "at": dt.datetime.now(dt.timezone.utc).isoformat()}
+               "problems": problems, "blockers": blockers, "posted": False, "at": dt.datetime.now(dt.timezone.utc).isoformat()}
     if not blockers and args.post:
         from . import yt_upload
         up = yt_upload.upload_short(video, script, None, public=True)      # PUBLIC now: no publishAt, no schedule; AI disclosure + tags come from yt_upload / metadata

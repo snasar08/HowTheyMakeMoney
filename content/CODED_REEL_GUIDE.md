@@ -173,3 +173,9 @@ Fields:
   rows land through the shot). The 5 fps-to-30 fps sweep check is `scratchpad`-style: stills every 3rd frame, each shown 3 times
   (ffmpeg `-framerate 10 ... -r 30`), then `coded_review.dead_stretches(gray_frames(mp4), cuts(G))`; 347 stills take ~14 min.
 
+
+## Watch list
+(Written by the weekly review, content/CODED_REEL_WEEKLY.md. Judgement problems the checks can't catch yet. Max 12 lines.)
+- Captions: a chunk must read as a phrase on its own. "DOLLARS IS", "WHAT AVENGERS", "FREE UPS DOES" were all flagged (UPS, Dunesday).
+- Captions must stay fully inside the frame and never sit over a face (UPS: "A HOLIDAY FEE" cut off at the bottom).
+- Hero centred in most shots reads static: move the hero off centre in at least half the shots (Dunesday: 10/16 centred).

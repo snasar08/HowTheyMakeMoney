@@ -36,6 +36,11 @@ code on `claude/coded-reel-ups`) is the example to beat.
 7. **Watch it frame by frame.** Pull the mp4, extract 5 fps, make time-stamped contact sheets, look at EVERY sheet like Sam would:
    dead stretches, repeated motion, line says X but screen doesn't show X, captions, overlaps, faces covered, same skin, doubled numbers.
    Fix the code (and if the mistake could happen again, the guide/checks on `coded-reels`) and re-render. Max 5 renders.
+   **Problem count (Sam, Dec 18: "a reel fails if too many problems").** Small problems that don't block alone still count, 1 point
+   each: coded-review warns, scene-scan findings, Gemini eyes problems, and every problem you saw by eye and left in. Write the ones you
+   left in to `toon/src/videos/coded/<slug>/known_problems.json` (a JSON list of short strings; be honest, an empty list is `[]`).
+   `pipeline/coded_reel.py` adds them up (`problems` in the results summary) and blocks the post at `PROBLEM_MAX` or more. Fix
+   problems until the count is below it. Also follow the "Watch list" in `content/CODED_REEL_GUIDE.md` (the weekly review writes it).
 8. **Post only if great:** every blocking gate passes AND your frame-by-frame look finds nothing you'd be embarrassed by. Then push one
    commit setting `"post": true`; the workflow re-renders, re-gates and uploads PUBLIC at once (no private, no publishAt). Confirm the
    YouTube link in the results summary. If a render is blocked, FIX IT YOURSELF and render again (up to 5 renders); never stop to ask. Only if it is still not great after 5 renders: do not post, write down why.
