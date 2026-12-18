@@ -55,6 +55,10 @@ their money, told as fast 3D cartoon stories with an AI voice. Owner: Sam (snasa
   has the same name); MP4s land on release `toon-test`. New 3D objects: branch `things-test/<date>`.
 - Checks after every render: clarity (Whisper), audio, quality gate (`run.gate`), **eyes** (`pipeline/eyes.py`,
   free Gemini looks at every frame, holds bad Shorts as `needs_fix`).
+- Coded reels (Dec 18 pilot, UPS = YouTube MdAfJPH-lYY; branch `claude/coded-reel-ups`, workflow `coded-reel.yml`, results on `<branch>-results`):
+  read `content/CODED_REEL_GUIDE.md` BEFORE the shot list (action beat every ~1 s, no pose/prop in more than 2 shots, named things as 3D
+  objects, each number once, varied rendered skin, moving camera); `ci/coded_review.py` blocks in the stills gate and on the mp4; watch the
+  reel frame by frame before it posts. Never post from a test push: `ci/coded_reel.json` "post" stays false unless Sam says so.
 - Comment replies: `comments.yml` Saturdays answers the week's top 100 comments (1-10 words, `pipeline/comment_replies.py`,
   YouTube API: Buffer has no comment API). Needs secrets YTC_* from `pipeline/comment_auth.py`; branch `comments-test` = dry run.
 - Analytics: `stats.yml` daily -> analytics/insights.md, health.md, retention.md. "How are the Shorts doing" ->
