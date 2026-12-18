@@ -28,7 +28,7 @@ function lights(root: THREE.Group, sun: V3, sunCol: string, sunI: number, sky: s
   root.add(d, d.target, new THREE.AmbientLight("#ffffff", 0.55));
 }
 /** emissive strength of each skin (default 0.45), tuned from the rendered stills */
-const SKIN_GLOW: Record<string, number> = { "#4a2a17": 0, "#6a3b25": 0.18, "#7a4a2e": 0.12, "#f1c9a5": 0.9 };
+const SKIN_GLOW: Record<string, number> = { "#4a2a17": 0, "#6a3b25": 0.35, "#7a4a2e": 0.12, "#f1c9a5": 0.9 };
 function actor(w: World, key: string, look: Look, pos: V3 = [0, 0, 0], yaw = 0, scale = 1): Char {
   const ch = makeChar(look); ch.root.position.set(...pos); ch.root.rotation.y = yaw; ch.root.scale.setScalar(scale);
   ch.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.castShadow = true; });
@@ -134,7 +134,7 @@ export function premiere(): World {
   const ava = actor(w, "ava", { body: "#7a0f1f", jacket: "#7a0f1f", legs: "#1b1b24", skin: "#ffe0cc", hat: "hair", hair: "#c9893a", shirt: "#ffffff", tie: "#ffd23f" }, [0, 0, 2]);
   const crate = new THREE.Group(); crate.add(blk(0.7, 0.36, 0.42, "#8a5a2b", 0, 0.18, 0, 0.01)); for (let k = 0; k < 3; k++) { const r0 = filmReel(0.16, "#b8bcc6"); r0.position.set(-0.22 + k * 0.22, 0.42, 0); crate.add(r0); } R.add(crate);
   // hero 2: Kofi counts the ticket cash at a podium in front of the tower; tickets fly out low to his left
-  const kofi = actor(w, "kofi", { body: "#1f2a5a", jacket: "#1f2a5a", legs: "#1b1b24", skin: "#7a4a2e", hat: "cap", hatColor: "#ffd23f", shirt: "#ffffff" }, [2.2, 0, -2.6], -0.25);
+  const kofi = actor(w, "kofi", { body: "#1f2a5a", jacket: "#1f2a5a", legs: "#1b1b24", skin: "#8d5524", hat: "cap", hatColor: "#c8102e", shirt: "#ffffff" }, [2.2, 0, -2.6], -0.25);
   const podium = new THREE.Group(); podium.position.set(2.05, 0, -2.0); podium.rotation.y = -0.25; R.add(podium);
   podium.add(blk(0.5, 0.78, 0.36, "#7a0f1f", 0, 0.39, 0, 0.01), blk(0.6, 0.05, 0.44, "#ffd23f", 0, 0.8, 0), blk(0.3, 0.16, 0.22, "#1e1e28", 0.12, 0.9, -0.05));
   const kcash = new THREE.Group(); for (let k = 0; k < 4; k++) kcash.add(blk(0.36, 0.012, 0.18, "#8fbf7a", 0, k * 0.014, 0)); R.add(kcash);
@@ -178,6 +178,8 @@ export function twin(): World {
   // the Dune cinema straight ahead of Max's run (sand walls, sand pouring from its marquee)
   const left = new THREE.Group(); left.position.set(-3.0, 0, -8.5); R.add(left);
   left.add(blk(9, 8, 3, "#d9a35b", 0, 4, 0)); left.add(blk(2.6, 2.8, 0.2, toonMat("#fff0c8", { emissive: "#ffe0a0", emissiveIntensity: 0.6 }), 0, 1.4, 1.52));
+  const doorL = blk(1.3, 2.7, 0.12, "#8a5a2b", -0.65, 1.35, 1.62), doorR = blk(1.3, 2.7, 0.12, "#8a5a2b", 0.65, 1.35, 1.62); left.add(doorL, doorR);
+  const puff: THREE.Mesh[] = []; const pr0 = rnd(9); for (let i = 0; i < 14; i++) { const s = sph(0.22 + pr0() * 0.2, "#f0c27a", 0, 0, 0); s.castShadow = false; left.add(s); puff.push(s); }
   const dn = plainSign("DUNE:\nPART THREE", 3.4, 1.4, "#4a2c12", "#ffcf7a", true); dn.position.set(0, 3.7, 1.6); left.add(dn); w.signs.push(dn);
   const sand: THREE.Mesh[] = []; const sr = rnd(3); for (let i = 0; i < 60; i++) { const s = sph(0.06, "#e8b86a", (sr() - 0.5) * 6, 0, 1.9 + sr() * 0.4); s.castShadow = false; left.add(s); sand.push(s); }
   // the Doomsday cinema to the right (the one from line 1)
@@ -186,17 +188,13 @@ export function twin(): World {
   const dd = plainSign("AVENGERS:\nDOOMSDAY", 4.2, 1.6, "#12081f", "#c9a8ff", true); dd.position.set(0, 3.7, 1.6); right.add(dd); w.signs.push(dd);
   const rb = bulbs(16, 6.8, 5.35, 1.62, "#e9dcff"); right.add(rb.g);
   // the giant calendar in front of the Dune doors: its page flips on "Same"
-  const cal = new THREE.Group(); cal.position.set(1.9, 0, -5.2); cal.rotation.y = -0.2; R.add(cal);
-  cal.add(blk(0.12, 2.2, 0.12, "#555", -0.8, 1.1, 0), blk(0.12, 2.2, 0.12, "#555", 0.8, 1.1, 0));
-  const calBack = plainSign("DEC 18", 2.0, 1.6, "#ffffff", "#c8102e", false, "#c8102e"); calBack.position.set(0, 3.0, 0.05); cal.add(calBack); w.signs.push(calBack);
-  const page = new THREE.Group(); page.position.set(0, 3.8, 0.12); cal.add(page);
-  const pg = plainSign("DEC 17", 2.0, 1.6, "#f4f4f4", "#333333", false, "#999"); pg.position.set(0, -0.8, 0); page.add(pg);
+  const cal = new THREE.Group(); cal.position.set(-4.75, 0, -6.9); R.add(cal);
+  const calBack = plainSign("DEC 18", 1.0, 0.8, "#ffffff", "#c8102e", false, "#c8102e"); calBack.position.set(0, 1.9, 0.05); cal.add(calBack); w.signs.push(calBack);
+  const page = new THREE.Group(); page.position.set(0, 2.3, 0.1); cal.add(page);
+  const pg = plainSign("DEC 17", 1.0, 0.8, "#f4f4f4", "#333333", false, "#999"); pg.position.set(0, -0.4, 0); page.add(pg);
   // the DUNESDAY neon over the plaza (letters light one by one on "Dunesday")
-  const neon = new THREE.Group(); neon.position.set(-2.0, 3.9, -4.9); neon.rotation.y = 0.4; R.add(neon);
-  neon.add(blk(4.7, 1.0, 0.2, "#1a1030", 0, 0, -0.12));
-  const letters: THREE.Mesh[] = [];
-  "DUNESDAY".split("").forEach((ch, i) => { const l = textPlane(ch, 0.5, 0.75, { bg: "rgba(0,0,0,0)", fg: i < 4 ? "#ffcf7a" : "#d2b0ff", glow: true, radius: 0 }); l.position.set(-1.96 + i * 0.56, 0, 0.02); neon.add(l); letters.push(l); });
-  w.signs.push(neon.children[0]);
+  const neon = new THREE.Group(); neon.position.set(-2.9, 3.4, -5.0); neon.rotation.y = 0.56; R.add(neon);
+  const neonS = plainSign("DUNESDAY", 3.0, 0.8, "#1a1030", "#ffcf7a", true, "#d2b0ff"); neon.add(neonS); w.signs.push(neonS);
   // hero 1: Max runs toward the lens from the Dune doors with two tickets
   const max = actor(w, "max", FAN("#ff6b35", "#c68642", "#1a1a1a", "cap"), [-4, 0, -2]);
   const tickets2 = new THREE.Group(); const ta = ticket("DUNE", "#ffcf7a", "#4a2c12", 0.3), tb = ticket("DOOMSDAY", "#c9a8ff", "#12081f", 0.3); tb.position.set(0.05, 0.06, 0.02); tickets2.add(ta, tb); R.add(tickets2);
@@ -210,17 +208,20 @@ export function twin(): World {
   w.tools = { max: [tickets2], zoe: [pen] };
   lights(R, [-8, 14, 12], "#fff0dc", 2.0, "#ffe8d0", "#b08a6a", 1.5, 22);
   w.shots = [
-    { hero: "max", act: "run", rel: { az: [-18, 4], d: [10.0, 9.0], h: [1.6, 1.9], ly: 2.3, sx: 0.24 } },
-    { hero: "zoe", act: "jump", rel: { az: [16, 30], d: [9.0, 8.4], h: [1.0, 1.2], ly: 2.3, sx: 0.0 } },
+    { hero: "max", act: "run", rel: { az: [-8, 8], d: [9.6, 8.6], h: [1.6, 1.9], ly: 2.4, sx: 0.0 } },
+    { hero: "zoe", act: "jump", rel: { az: [24, 38], d: [9.0, 8.4], h: [1.0, 1.2], ly: 2.3, sx: 0.24 } },
   ];
   w.tick = (c) => {
     const t = c.t, bt = c.dur / 2; rb.tick(t); fans.forEach((f) => f(t));
     sand.forEach((s, i) => { const u = ((t * 0.8 + i / 60) % 1); s.position.y = 3.2 - u * 3.4; });
-    const mp = path([-2.6, 0, -6.0], [-1.6, 0, 0.6], t, 3.2); max.root.position.set(...mp.p); max.root.rotation.y = mp.yaw; act(w, "max", t, "run", "grin"); inHand(R, max, tickets2, "r", -0.05);
+    const mp = path([-3.0, 0, -6.4], [-3.0, 0, -0.2], t, 3.0); max.root.position.set(...mp.p); max.root.rotation.y = mp.yaw; act(w, "max", t, "run", "grin"); inHand(R, max, tickets2, "r", -0.05);
     max.root.visible = tickets2.visible = t < bt;
     act(w, "zoe", t * 1.1, "jump", "laugh"); inHand(R, zoe, pen, "r", -0.1); zoe.root.visible = pen.visible = t >= bt - 0.04;
+    const ko = ease((t - c.at("opens") + 0.1) / 0.5); doorL.position.x = -0.65 - 1.1 * ko; doorR.position.x = 0.65 + 1.1 * ko;
+    puff.forEach((p, i) => { const u = (t - c.at("Dune") + i * 0.04) / 1.2; p.visible = u > 0 && u < 1; const a = (i / 14) * Math.PI * 2; p.position.set(Math.cos(a) * 2.4 * u, 1.2 + Math.sin(a) * 1.4 * u + 0.6 * u, 2.0 + 1.2 * u); p.scale.setScalar(1 - 0.6 * u); });
+    cal.visible = t < bt;
     const fk = ease((t - c.at("Same")) / 0.45); page.rotation.x = -fk * Math.PI * 0.95; pg.visible = fk < 0.55;
-    letters.forEach((l, i) => { const on = t > c.at("Dunesday") + i * 0.05; l.visible = on; l.scale.setScalar(on ? 1 + 0.15 * Math.max(0, 1 - (t - c.at("Dunesday") - i * 0.05) * 4) : 1); });
+    const kn = c.pop("Dunesday"); popTo(neon, kn > 0.003 ? kn * (1 + 0.06 * Math.sin(t * 30) * Math.max(0, 1 - (t - c.at("Dunesday")))) : 0);
   };
   return w;
 }
@@ -257,7 +258,7 @@ export function imax(): World {
   // hero 2: Kim walks the DOOMSDAY film case to the IMAX door; the shutter slams on "none"
   const kim = actor(w, "kim", { body: "#3b1f6b", legs: "#1b1b24", skin: "#f6d3b3", hat: "cap", hatColor: "#c9a8ff", hair: "#7a4a20" }, [5.5, 0, -6]);
   const caseO = new THREE.Group(); caseO.add(blk(0.6, 0.42, 0.16, "#2a1450", 0, -0.24, 0, 0.01)); const ct = plainSign("DOOMSDAY", 0.56, 0.14, "#c9a8ff", "#12081f"); ct.position.set(0, -0.22, 0.09); caseO.add(ct); R.add(caseO);
-  const door = new THREE.Group(); door.position.set(5.6, 0, -10.4); R.add(door); door.add(blk(3.4, 3.4, 0.4, "#c8102e", 0, 1.7, 0)); const dt = plainSign("IMAX: DUNE ONLY", 3.0, 0.5, "#ffcf7a", "#4a2c12"); dt.position.set(0, 2.85, 0.25); door.add(dt); w.signs.push(dt);
+  const door = new THREE.Group(); door.position.set(5.6, 0, -10.4); R.add(door); door.add(blk(3.4, 3.4, 0.4, "#c8102e", 0, 1.7, 0)); const dt = plainSign("IMAX:\nDUNE ONLY", 1.8, 0.7, "#ffcf7a", "#4a2c12"); dt.position.set(0, 2.85, 0.25); door.add(dt); w.signs.push(dt);
   const shutter = blk(2.6, 2.4, 0.1, "#4a3350", 0, 1.2, 0.3); door.add(shutter);
   const xo = new THREE.Group(); for (const s of [1, -1]) { const b = blk(1.4, 0.26, 0.1, toonMat("#ff2d3d", { emissive: "#ff2d3d", emissiveIntensity: 0.5 })); b.rotation.z = s * 0.785; xo.add(b); } xo.position.set(5.6, 1.7, -10.0); R.add(xo);
   // usher in the back sweeps the aisle (busy)
@@ -269,7 +270,7 @@ export function imax(): World {
   const hall = new THREE.PointLight("#ffe2b8", 40, 26, 1.2); hall.position.set(0, 7, -4); R.add(hall);
   w.shots = [
     { hero: "raj", act: "pickup", rel: { az: [4, 28], d: [7.4, 6.6], h: [0.8, 1.3], ly: 1.9, sx: -0.28 } },
-    { hero: "kim", act: "walk", rel: { az: [-36, -18], d: [8.4, 7.6], h: [1.8, 1.6], ly: 2.1, sx: 0.26 } },
+    { hero: "kim", act: "walk", rel: { az: [-36, -18], d: [9.2, 8.4], h: [3.0, 2.7], ly: 2.0, sx: 0.2 } },
   ];
   w.tick = (c) => {
     const t = c.t; sweep(t);
@@ -350,11 +351,11 @@ export function split(): World {
   const road = blk(80, 0.04, 6, "#4a4f55", 0, 0.02, 3.5); road.castShadow = false; R.add(road);
   for (let x = -38; x < 40; x += 4) { const ln = blk(2, 0.01, 0.15, "#f6f0d0", x, 0.045, 3.5); ln.castShadow = false; R.add(ln); }
   // the THEATER kiosk (left) and the STUDIO truck (right), close enough to share the frame with Sofia
-  const kiosk = new THREE.Group(); kiosk.position.set(-2.2, 0, -3.2); kiosk.rotation.y = 0.35; R.add(kiosk);
-  kiosk.add(blk(2.0, 2.4, 1.4, "#e85d3a", 0, 1.2, 0, 0.02), blk(2.2, 0.3, 1.6, "#ffd23f", 0, 2.55, 0));
-  const kt = plainSign("THEATER", 2.0, 0.5, "#ffffff", "#e85d3a"); kt.position.set(0, 3.0, 0.2); kiosk.add(kt); w.signs.push(kt);
-  const slot = blk(1.2, 0.12, 0.1, "#1a1a1a", 0, 1.5, 0.72); kiosk.add(slot);
-  const truck = new THREE.Group(); truck.position.set(2.9, 0, -3.6); truck.rotation.y = -0.35; truck.scale.setScalar(0.8); R.add(truck);
+  const kiosk = new THREE.Group(); kiosk.position.set(-1.6, 0, -4.0); kiosk.rotation.y = 0.3; R.add(kiosk);
+  kiosk.add(blk(1.8, 2.0, 1.4, "#e85d3a", 0, 1.0, 0, 0.02), blk(2.0, 0.25, 1.6, "#ffd23f", 0, 2.12, 0));
+  const kt = plainSign("THEATER", 1.7, 0.45, "#ffffff", "#e85d3a"); kt.position.set(0, 1.65, 0.72); kiosk.add(kt); w.signs.push(kt);
+  const slot = blk(1.0, 0.12, 0.1, "#1a1a1a", 0, 1.15, 0.72); kiosk.add(slot);
+  const truck = new THREE.Group(); truck.position.set(2.0, 0, -4.6); truck.rotation.y = -0.25; truck.scale.setScalar(0.7); R.add(truck);
   truck.add(blk(3.0, 2.2, 2.0, "#2b3a67", 0, 1.5, 0, 0.02), blk(1.0, 1.4, 1.9, "#2b3a67", 2.0, 1.1, 0, 0.02));
   const st = plainSign("STUDIO", 2.4, 0.7, "#ffd23f", "#2b3a67"); st.position.set(-0.1, 1.8, 1.02); truck.add(st); w.signs.push(st);
   for (const [x, z] of [[-1.0, 1.0], [-1.0, -1.0], [2.0, 1.0], [2.0, -1.0]] as [number, number][]) { const wh = cyl(0.42, 0.42, 0.3, "#1b1b1b", x, 0.42, z); wh.rotation.x = Math.PI / 2; truck.add(wh); }
@@ -379,7 +380,7 @@ export function split(): World {
   w.tools = { sofia: [stub, halfR, halfL], leo: [roll] };
   lights(R, [6, 16, 10], "#fffaf0", 2.0, "#e8fbff", "#8aa094", 1.6, 24);
   w.shots = [
-    { hero: "sofia", act: "walk", rel: { az: [-12, 8], d: [9.6, 8.8], h: [2.6, 2.4], ly: 2.0, sx: 0.0 } },
+    { hero: "sofia", act: "walk", rel: { az: [-12, 8], d: [10.4, 9.6], h: [2.6, 2.4], ly: 1.9, sx: 0.0 } },
     { hero: "leo", act: "run", rel: { az: [40, 24], d: [8.4, 7.6], h: [2.2, 2.0], ly: 1.7, sx: 0.22 } },
   ];
   w.tick = (c) => {
@@ -390,13 +391,13 @@ export function split(): World {
     const top: V3 = [sp.p[0], 3.0, sp.p[2]];
     if (t < th) { halfL.position.set(top[0] - 0.02, top[1], top[2]); halfR.position.set(top[0] + 0.02, top[1], top[2]); halfL.rotation.set(0, 0, 0); halfR.rotation.set(0, 0, 0); halfL.scale.setScalar(1); halfR.scale.setScalar(1); }
     else {
-      const kL: V3 = [-2.0, 1.6, -2.4], kR: V3 = [2.4, 1.9, -2.8];
+      const kL: V3 = [-1.4, 1.2, -3.2], kR: V3 = [1.8, 1.6, -3.8];
       const pl = lerp3([top[0] - 0.3, top[1], top[2]], kL, kh), pr = lerp3([top[0] + 0.3, top[1], top[2]], kR, kh);
       halfL.position.set(pl[0], pl[1] + Math.sin(kh * Math.PI) * 0.9, pl[2]); halfR.position.set(pr[0], pr[1] + Math.sin(kh * Math.PI) * 0.9, pr[2]);
       halfL.rotation.set(0, 0, kh * 1.2); halfR.rotation.set(0, 0, -kh * 1.2); halfL.scale.setScalar(1 - 0.6 * kh); halfR.scale.setScalar(1 - 0.6 * kh);
       halfL.visible = halfR.visible = kh < 0.999 && t < bt;
     }
-    truck.position.x = 2.9 + Math.max(0, t - th - 0.9) * 1.5;
+    truck.position.x = 2.0 + Math.max(0, t - th - 0.9) * 1.5;
     kiosk.visible = truck.visible = t < bt;
     const lp = path([-0.6, 0, -8.0], [0.6, 0, -2.0], Math.max(0, t - bt), 3.2); leo.root.position.set(...lp.p); leo.root.rotation.y = lp.yaw; act(w, "leo", t, "run", "grin"); inHand(R, leo, roll, "r", 0.0);
     leo.root.visible = roll.visible = t >= bt - 0.04;
@@ -415,8 +416,8 @@ export function lobby(): World {
   R.add(blk(26, 8, 0.4, "#7a5ab0", 0, 4, -8), blk(0.4, 8, 20, "#6e50a4", -10, 4, 0), blk(0.4, 8, 20, "#6e50a4", 10, 4, 0));
   for (let x = -8; x <= 8; x += 4) R.add(blk(1.6, 0.1, 0.6, toonMat("#fff1c4", { emissive: "#fff1c4", emissiveIntensity: 1.2 }), x, 7.8, -3));
   // two doors: DUNE (left) and DOOMSDAY (right) with arrows
-  const dL = new THREE.Group(); dL.position.set(-2.3, 0, -7.7); R.add(dL); dL.add(blk(2.2, 3.4, 0.2, toonMat("#ffe0a8", { emissive: "#ffd08a", emissiveIntensity: 0.5 }), 0, 2, 0)); const sL = plainSign("DUNE", 2.2, 0.7, "#4a2c12", "#ffcf7a", true); sL.position.set(0, 3.9, 0.15); dL.add(sL); w.signs.push(sL);
-  const dR = new THREE.Group(); dR.position.set(2.3, 0, -7.7); R.add(dR); dR.add(blk(2.2, 3.4, 0.2, toonMat("#e4d6ff", { emissive: "#cdb8ff", emissiveIntensity: 0.5 }), 0, 2, 0)); const sR = plainSign("DOOMSDAY", 2.2, 0.7, "#12081f", "#c9a8ff", true); sR.position.set(0, 3.9, 0.15); dR.add(sR); w.signs.push(sR);
+  const dL = new THREE.Group(); dL.position.set(-1.6, 0, -7.7); R.add(dL); dL.add(blk(2.0, 3.4, 0.2, toonMat("#ffe0a8", { emissive: "#ffd08a", emissiveIntensity: 0.5 }), 0, 2, 0)); const sL = plainSign("DUNE", 1.6, 0.6, "#4a2c12", "#ffcf7a", true); sL.position.set(0, 3.9, 0.15); dL.add(sL); w.signs.push(sL);
+  const dR = new THREE.Group(); dR.position.set(1.6, 0, -7.7); R.add(dR); dR.add(blk(2.0, 3.4, 0.2, toonMat("#e4d6ff", { emissive: "#cdb8ff", emissiveIntensity: 0.5 }), 0, 2, 0)); const sR = plainSign("DOOMSDAY", 1.6, 0.6, "#12081f", "#c9a8ff", true); sR.position.set(0, 3.9, 0.15); dR.add(sR); w.signs.push(sR);
   // the concession counter / till in the middle
   const counter = new THREE.Group(); counter.position.set(4.75, 0, -1.0); R.add(counter);
   counter.add(blk(0.7, 1.0, 0.45, "#c8102e", 0, 0.5, 0, 0.01), blk(0.8, 0.06, 0.55, "#ffd23f", 0, 1.03, 0));
@@ -431,20 +432,20 @@ export function lobby(): World {
   const box = new THREE.Group(); box.add(blk(0.6, 0.34, 0.4, "#2f7a46", 0, 0.17, 0, 0.01)); const bt = plainSign("$", 0.22, 0.22, "#ffd23f", "#2f7a46"); bt.position.set(0, 0.2, 0.21); box.add(bt); R.add(box);
   // hero 2: Theo rings up sales at the register as both crowds pour in
   const theo = actor(w, "theo", { body: "#c8102e", legs: "#1b1b24", skin: "#f9d7c0", hat: "cap", hatColor: "#ffd23f", hair: "#a0522d" }, [4.75, 0, -1.65], 0.0);
-  const crowd = [walker(w, "c1", FAN("#e0a040", "#8d5524", "#111"), [-7, 0, 1], [-2.4, 0, -7.4], 1.3, 0.0), walker(w, "c2", FAN("#d9b45a", "#f6d3b3", "#5a3a22"), [-8, 0, 0], [-2.0, 0, -7.4], 1.3, 0.5), walker(w, "c3", FAN("#b07a3a", "#c68642", "#111", "cap"), [-6.5, 0, 2], [-2.7, 0, -7.4], 1.3, 0.25),
-    walker(w, "c4", FAN("#8a5bd1", "#4a2a17", "#111"), [7, 0, 1], [2.4, 0, -7.4], 1.3, 0.1), walker(w, "c5", FAN("#6b3bd1", "#e8bf94", "#2a1a10"), [8, 0, 0], [2.0, 0, -7.4], 1.3, 0.6), walker(w, "c6", FAN("#a07bff", "#ffe0cc", "#c9893a", "cap"), [6.5, 0, 2], [2.7, 0, -7.4], 1.3, 0.35)];
+  const crowd = [walker(w, "c1", FAN("#e0a040", "#8d5524", "#111"), [-5, 0, -1], [-1.8, 0, -7.4], 1.3, 0.0), walker(w, "c2", FAN("#d9b45a", "#f6d3b3", "#5a3a22"), [-6, 0, -2], [-1.4, 0, -7.4], 1.3, 0.5), walker(w, "c3", FAN("#b07a3a", "#c68642", "#111", "cap"), [-4.5, 0, 0], [-2.0, 0, -7.4], 1.3, 0.25),
+    walker(w, "c4", FAN("#8a5bd1", "#4a2a17", "#111"), [2.6, 0, -3.0], [1.8, 0, -7.4], 1.3, 0.1), walker(w, "c5", FAN("#6b3bd1", "#e8bf94", "#2a1a10"), [3.2, 0, -3.6], [1.4, 0, -7.4], 1.3, 0.6), walker(w, "c6", FAN("#a07bff", "#ffe0cc", "#c9893a", "cap"), [2.2, 0, -2.6], [2.0, 0, -7.4], 1.3, 0.35)];
   const tbill = blk(0.36, 0.012, 0.18, "#8fbf7a"); R.add(tbill);
   w.tools = { mia: [box], theo: [tbill, register] };
   lights(R, [3, 12, 8], "#fff0e0", 2.2, "#ffe8f6", "#8a4a5a", 2.1, 16);
   w.shots = [
-    { hero: "mia", act: "carry", rel: { az: [-14, 6], d: [9.6, 9.0], h: [1.4, 1.6], ly: 2.4, sx: -0.24 } },
-    { hero: "theo", act: "place", rel: { az: [22, 40], d: [7.8, 7.0], h: [1.2, 1.4], ly: 1.8, sx: 0.28 } },
+    { hero: "mia", act: "carry", rel: { az: [-10, 8], d: [9.6, 9.0], h: [1.4, 1.6], ly: 2.3, sx: 0.0 } },
+    { hero: "theo", act: "place", rel: { az: [22, 40], d: [8.2, 7.6], h: [2.4, 2.2], ly: 1.5, sx: -0.16 } },
   ];
   w.tick = (c) => {
     const t = c.t; crowd.forEach((f) => f(t));
     const p = path([-0.2, 0, -5.4], [0.6, 0, 0.6], t, 2.2); mia.root.position.set(...p.p); mia.root.rotation.y = p.yaw; mia.root.visible = box.visible = t < c.dur / 2; act(w, "mia", t, "carry", "grin"); hold(R, mia, box, 0.34, 0.5);
     act(w, "theo", t, "place", "laugh"); theo.root.userData.reachY = 1.1; inHand(R, theo, tbill, "r", -0.02);
-    streams.forEach((b, i) => { const u = ((t * 0.7 + i / 10) % 1), s = i % 2 ? 1 : -1; b.position.set(s * 2.3 * (1 - u) + 4.75 * u, 2.2 + Math.sin(u * Math.PI) * 2.2 - 1.0 * u, -6.5 * (1 - u) + -1.0 * u); b.rotation.set(u * 8, u * 5 + i, u * 3); });
+    streams.forEach((b, i) => { const u = ((t * 0.7 + i / 10) % 1), s = i % 2 ? 1 : -1; b.position.set(s * 1.6 * (1 - u) + 4.75 * u, 2.2 + Math.sin(u * Math.PI) * 2.2 - 1.0 * u, -6.5 * (1 - u) + -1.0 * u); b.rotation.set(u * 8, u * 5 + i, u * 3); });
     // the crown drops onto Theo's cap on "wins"
     const kw = ease((t - c.at("wins") + 0.1) / 0.45); theo.root.updateMatrixWorld(true); const hc = theo.headFrame().c; R.worldToLocal(_b.copy(hc));
     crown.visible = t > c.at("wins") - 0.1; theo.root.visible = counter.visible = t >= c.dur / 2 - 0.04; crown.position.set(_b.x, _b.y + 0.32 + 2.5 * (1 - kw), _b.z); crown.rotation.y = t * 1.5;
@@ -459,19 +460,19 @@ export function sunday(): World {
   R.add(skyDome("#5fb4ff", "#fff1d0"));
   R.add(ground(80, 80, "#7cc36a"));
   const plaza = blk(20, 0.04, 14, "#e9e1d0", 0, 0.02, -2); plaza.castShadow = false; R.add(plaza);
-  const sun = sph(2.4, toonMat("#ffe27a", { emissive: "#ffd24a", emissiveIntensity: 1.1 }), -5, 0, -26); R.add(sun);
+  const sun = sph(2.4, toonMat("#ffe27a", { emissive: "#ffd24a", emissiveIntensity: 1.1 }), 3.5, 0, -26); R.add(sun);
   for (let i = 0; i < 6; i++) { const t0 = new THREE.Group(); t0.position.set(-14 + i * 5.5, 0, -14); t0.add(cyl(0.15, 0.2, 1.2, "#6b4423", 0, 0.6, 0), sph(1.1, "#3f9a4f", 0, 1.9, 0)); R.add(t0); }
   // the scoreboard: DUNE vs DOOMSDAY, each with a spinning "?" drum
   const sb = new THREE.Group(); sb.position.set(0, 0, -7); R.add(sb);
-  sb.add(blk(0.3, 1.8, 0.3, "#444", -3.5, 0.9, 0), blk(0.3, 1.8, 0.3, "#444", 3.5, 0.9, 0), blk(8.4, 3.2, 0.4, "#15151f", 0, 3.3, 0, 0.02));
-  const hL = plainSign("DUNE", 3.4, 0.7, "#4a2c12", "#ffcf7a"); hL.position.set(-2, 4.4, 0.22); sb.add(hL); w.signs.push(hL);
-  const hR = plainSign("DOOMSDAY", 3.4, 0.7, "#12081f", "#c9a8ff"); hR.position.set(2, 4.4, 0.22); sb.add(hR); w.signs.push(hR);
+  sb.add(blk(0.3, 1.8, 0.3, "#444", -2.6, 0.9, 0), blk(0.3, 1.8, 0.3, "#444", 2.6, 0.9, 0), blk(6.0, 3.2, 0.4, "#15151f", 0, 3.3, 0, 0.02));
+  const hL = plainSign("DUNE", 2.3, 0.6, "#4a2c12", "#ffcf7a"); hL.position.set(-1.4, 4.4, 0.22); sb.add(hL); w.signs.push(hL);
+  const hR = plainSign("DOOMSDAY", 2.3, 0.6, "#12081f", "#c9a8ff"); hR.position.set(1.4, 4.4, 0.22); sb.add(hR); w.signs.push(hR);
   const drums: THREE.Object3D[] = [];
-  for (const x of [-2, 2]) { const d = new THREE.Group(); d.position.set(x, 2.9, 0.24); sb.add(d); const q = textPlane("?", 2.6, 1.8, { bg: "#0b0b12", fg: "#ffd23f", glow: true, radius: 0.1 }); d.add(q); drums.push(d); }
-  const sbBulbs = bulbs(20, 8.0, 4.95, 0.25, "#ffffff"); sb.add(sbBulbs.g);
+  for (const x of [-1.4, 1.4]) { const d = new THREE.Group(); d.position.set(x, 3.35, 0.24); sb.add(d); const q = textPlane("?", 2.0, 1.3, { bg: "#0b0b12", fg: "#ffd23f", glow: true, radius: 0.1 }); d.add(q); drums.push(d); }
+  const sbBulbs = bulbs(16, 5.7, 4.95, 0.25, "#ffffff"); sb.add(sbBulbs.g);
   // a calendar sign that turns to SUNDAY
-  const cal = new THREE.Group(); cal.position.set(-6.8, 0, -6.5); cal.rotation.y = 0.4; R.add(cal); cal.add(cyl(0.08, 0.08, 2.4, "#555", 0, 1.2, 0));
-  const calT = plainSign("SUNDAY", 2.0, 0.9, "#ffffff", "#c8102e", false, "#c8102e"); calT.position.set(0, 2.8, 0); cal.add(calT); w.signs.push(calT);
+  const cal = new THREE.Group(); cal.position.set(0, 2.05, -6.75); R.add(cal);
+  const calT = plainSign("SUNDAY", 1.8, 0.5, "#ffffff", "#c8102e", false, "#c8102e"); cal.add(calT); w.signs.push(calT);
   // two giant tickets that pop either side on "Dune or Doomsday?"
   const bigL = ticket("DUNE", "#ffcf7a", "#4a2c12", 1.5), bigR = ticket("DOOMSDAY", "#c9a8ff", "#12081f", 1.5); R.add(bigL, bigR);
   // the hero: Noah walks in holding both tickets, then dances, holding them up
@@ -481,20 +482,20 @@ export function sunday(): World {
   w.tools = { noah: [two] };
   lights(R, [-6, 14, 12], "#fff6e6", 2.0, "#eaf6ff", "#8ab070", 1.6, 22);
   w.shots = [
-    { hero: "noah", act: "walk_up", rel: { az: [-40, -22], d: [8.8, 8.0], h: [1.2, 1.4], ly: 2.0, sx: 0.25 } },
-    { hero: "noah", act: "fistpump", rel: { az: [-6, 8], d: [7.0, 9.0], h: [0.6, 0.8], ly: 2.1, sx: 0.0 } },
+    { hero: "noah", act: "walk_up", rel: { az: [-26, -12], d: [9.2, 8.4], h: [2.2, 2.4], ly: 2.3, sx: -0.22 } },
+    { hero: "noah", act: "fistpump", rel: { az: [16, 28], d: [7.4, 9.2], h: [0.6, 0.8], ly: 2.1, sx: 0.0 } },
   ];
   w.tick = (c) => {
     const t = c.t, half = c.dur / 2; sbBulbs.tick(t); fam.forEach((f) => f(t));
     sun.position.y = -1 + 7 * ease((t - c.at("Sunday") + 0.2) / 1.6);
     drums.forEach((d, i) => { d.scale.y = Math.max(0.05, Math.abs(Math.cos(t * (3.2 + i * 0.9)))); });
-    calT.rotation.y = Math.PI * 2 * ease((t - c.at("Sunday")) / 0.6);
-    if (t < half) { const p = path([2.0, 0, -4.2], [-0.6, 0, 0.4], t, 1.9); noah.root.position.set(...p.p); noah.root.rotation.y = p.yaw; act(w, "noah", t, "walk_up", "grin"); inHand(R, noah, two, "r", -0.05); }
+    cal.rotation.x = Math.PI * 2 * ease((t - c.at("Sunday")) / 0.6);
+    if (t < half) { const p = path([0.9, 0, -4.4], [-0.6, 0, 0.4], t, 1.9); noah.root.position.set(...p.p); noah.root.rotation.y = p.yaw; act(w, "noah", t, "walk_up", "grin"); inHand(R, noah, two, "r", -0.05); }
     else { noah.root.position.set(-0.6, 0, 0.4); noah.root.rotation.y = 0.05; act(w, "noah", t - half, "fistpump", "laugh"); inHand(R, noah, two, "r", 0.0); }
     // the giant tickets pop on their words, but never before the cut into the last shot (a big pop inside a shot reads as a flash cut)
     const popAt = (key: string) => { const t0 = Math.max(c.at(key), half); return clamp01((t - t0 + 0.05) / 0.32); };
     const pk = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2);
-    popTo(bigL, pk(popAt("Dune"))); popTo(bigR, pk(popAt("Doomsday"))); bigL.position.set(-1.6, 2.5 + 0.1 * Math.sin(t * 4), -0.8); bigR.position.set(1.1, 2.5 + 0.1 * Math.sin(t * 4 + 1), -0.8);
+    popTo(bigL, pk(popAt("Dune"))); popTo(bigR, pk(popAt("Doomsday"))); bigL.position.set(-1.6, 2.5 + 0.1 * Math.sin(t * 4), -0.8); bigR.position.set(0.8, 2.5 + 0.1 * Math.sin(t * 4 + 1), -0.8);
     bigL.rotation.set(0, 0.15 + 0.1 * Math.sin(t * 3), 0.1); bigR.rotation.set(0, -0.15 - 0.1 * Math.sin(t * 3), -0.1);
   };
   return w;

@@ -54,7 +54,7 @@
    "to": 4.3,
    "scene": "Ticket podium beside the doors",
    "who": "kofi",
-   "skin": "#7a4a2e",
+   "skin": "#8d5524",
    "pose": "count",
    "prop": "ticket cash",
    "beats": [
@@ -140,19 +140,27 @@
    "beats": [
     {
      "t": 6.47,
-     "what": "Max runs from the Dune doors toward the Doomsday doors"
+     "what": "Max runs out of the Dune doors toward the lens"
     },
     {
      "t": 6.47,
-     "what": "the calendar page flips over to DEC 18"
+     "what": "the calendar page by the doors flips to DEC 18"
     },
     {
-     "t": 6.97,
-     "what": "sand pours off the Dune marquee"
+     "t": 7.37,
+     "what": "sand pours off the Dune sign"
     },
     {
-     "t": 8.07,
-     "what": "queues of fans walk into both cinemas"
+     "t": 7.37,
+     "what": "a puff of sand bursts out of the doors"
+    },
+    {
+     "t": 7.97,
+     "what": "fans walk in behind him"
+    },
+    {
+     "t": 8.22,
+     "what": "the Dune doors slide open"
     }
    ],
    "named": [
@@ -196,7 +204,7 @@
     },
     {
      "t": 9.76,
-     "what": "the DUNESDAY neon letters light up one by one"
+     "what": "the DUNESDAY neon sign flickers on"
     }
    ],
    "named": [
@@ -596,22 +604,22 @@
      "what": "Noah walks in looking up at the scoreboard"
     },
     {
-     "t": 30.8,
-     "what": "the sun rises, the SUNDAY sign spins"
+     "t": 31.3,
+     "what": "the ? panels flip on the scoreboard"
     },
     {
-     "t": 31.7,
-     "what": "the ? drums spin on the scoreboard"
+     "t": 31.9,
+     "what": "a family walks past"
     },
     {
      "t": 32.4,
-     "what": "a family walks past"
+     "what": "the scoreboard bulbs chase"
     }
    ],
    "named": [
     {
      "word": "Sunday",
-     "as": "3d"
+     "as": "badge"
     },
     {
      "word": "winner",
@@ -620,9 +628,7 @@
    ],
    "cam": "walk with him, swing round",
    "texts": [
-    "DUNE",
-    "DOOMSDAY",
-    "SUNDAY"
+    "DOOMSDAY"
    ]
   },
   {
@@ -661,7 +667,8 @@
    "cam": "push out as the giant tickets pop",
    "texts": [
     "DUNE",
-    "DOOMSDAY"
+    "DOOMSDAY",
+    "SUNDAY"
    ]
   }
  ]
