@@ -173,6 +173,40 @@ Fields:
   rows land through the shot). The 5 fps-to-30 fps sweep check is `scratchpad`-style: stills every 3rd frame, each shown 3 times
   (ffmpeg `-framerate 10 ... -r 30`), then `coded_review.dead_stretches(gray_frames(mp4), cuts(G))`; 347 stills take ~14 min.
 
+**Dec 18, reel 302 "Potter cost"** (code: branch `claude/coded-reel-pottercost`, `toon/src/videos/coded/pottercost/`; its `worlds.ts` adds `tv()` /
+`tvOn()`, `clapper()` / `clap()`, `wizHat()`, `broom()`, `sparkles()`, a camera-facing screen-pop ROW (`bRow`, 7 banners) on top of the Dunesday helpers).
+- **Cut ON the gag word: pick the shot count so a shot boundary lands on it.** Shots split each line evenly (half / thirds). "On screen, it's
+  magic. Off screen..." with 2 shots cut 0.8 s after "Off"; 3 shots put the cut 0.05 s before it. Check `props.json` word times first.
+- **A held prop must hang BELOW the hand in `place` poses** (`inHand(..., dy = -0.3)`, `reachY` ~1.0): at dy -0.06 the cash brick / stone
+  block sat on the hero's mouth all shot (render 1 sweep). Same for anything carried at chest height in front of a seated/standing face.
+- **`hero_centred` counts |head x| < 0.25 NDC**, and the Reel's `sx` maps ~1:1 to it: sx 0.2-0.24 still counts as centred (render 1: 12/16
+  centred = 1 problem point). Use |sx| >= 0.3 (0.34 at d >= 8) in at least 7 of 16 shots; at d < 8 sx 0.34 trips `head_edge`.
+- **Falling particles (money rain) must stay >= 3 m from every lens**: one bill 1.3 m from the lens failed `occlusion` (render 1).
+- **A deep skin with a beard samples dark**: `skin_drift` reads mouth-level pixels and a dark-brown beard passes its hue filter.
+  #6a3b25 rendered 39 (drift -32) with a beard and SKIN_GLOW 0.75; no beard + SKIN_GLOW 1.7 + a soft point light near the face = ~50 (drift -20).
+- **fistpump bows the head** (probe pitch -11..-13 = `back_view`): `LOOK_UP.fistpump = 0.28`, and run its cycle faster (`t * 1.8`) or the
+  ending fails `hero_idle` + `ending_presenting`. A jumping hero needs a small tool in the hand (a wand) or `presenting` fails.
+- **Same-world shots repeat in SSIM when the backdrop is the same bright wall over a dark floor**: give each shot of a line its own backdrop
+  colour (turn the lens toward a different building) instead of only moving the hero.
+- **Captions end at the next line's start** (pottercost `Reel.tsx`): the line-end + 0.3 s hold put "DOLLARS" / "PAYCHECKS" 0.2-0.3 s over the
+  next world (the UPS review saw the same). Copy this Reel.tsx, not the Dunesday one.
+- **Viral research**: the Sonnet helper found few Dec 16-18 items (thin index); kworb YouTube trending + virlo daily pages were the best live
+  sources. WebFetch was blocked for most hosts again; facts came from search-result pages (several outlets agreeing).
+- **`hideCut()` used to hide a sign for the REST of a CI render** (frames render in order; local stills start fresh, so stills and the
+  local sweep never showed it): the HARRY POTTER sign was cut by the frame edge in the first 0.4 s and never came back in render 2 (this is
+  also how Dunesday render 1 "lost" its marquee). Fixed in pottercost `Reel.tsx` (`userData.cutHidden`, un-hidden before each tick).
+  **Always check signs in the CI mp4, not only in stills.**
+- **Hide heroes at the frame-exact cut** (`cut(c, j, n)` in pottercost `worlds.ts` = `shotTable`'s floor): `t < c.dur / 2` left the last
+  hero on the first frame of the next shot (one-frame "teleport" = `scene_scan` jump inside shot, 1 problem point).
+- **Captions never split a number from its unit** ("WORTH 25 | MILLION EACH" -> "WORTH | 25 MILLION EACH?"): `_num_unit` in
+  `ci/coded_review.py caption_chunks` and the same rule in pottercost `Reel.tsx`.
+- **Bounding-box occlusion**: a diagonal brace (thin tilted box) between lens and hero fails `occlusion` by its box, not its pixels:
+  swing the lens so no tilted beam sits between it and the hero.
+- **The line badge leaves ~2 frames before the cut**: over a flat backdrop (a plain green screen) that exit alone reads as a `scene_scan`
+  "jump inside shot" (posted 302: 1 point). Keep something moving across the last frames of a flat shot, or give it a busier backdrop.
+- **A cut between two similar backdrops is not seen as a cut** (`scenesheet` CUT = 28 mean gray diff at 90x160): Pia's plywood -> Jo's
+  plywood scored 26 and counted as a "teleport"; a brighter green screen behind Jo made it 32. Check `|gray(f-1) - gray(f)|` at every cut.
+
 
 ## Watch list
 (Written by the weekly review, content/CODED_REEL_WEEKLY.md. Judgement problems the checks can't catch yet. Max 12 lines.)

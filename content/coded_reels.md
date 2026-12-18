@@ -4,6 +4,7 @@
 |---|---|---|---|---|---|---|
 | 2026-12-18 | How UPS makes money | 300 / claude/coded-reel-ups | posted https://youtube.com/shorts/MdAfJPH-lYY (Sam: best reel yet) | 3 CI | box-carry pose in ~12 of 16 shots; dead loan stretch 6-12 s; tags instead of 3D things; numbers shown twice; same skin tone; captions across sentences | see CODED_REEL_GUIDE.md and reports/coded-reel-review.md |
 | 2026-12-18 (fire 1, 13:08 UTC) | "Dunesday": Avengers: Doomsday and Dune: Part Three open the same day; why a $270M movie needs ~$700M | 301 / claude/coded-reel-dunesday | **posted PUBLIC https://youtube.com/shorts/ebhwZlQ7viI** (render 4, ~15:25 UTC, after Sam said to finish it himself in-session): render 3 had been blocked by `dead_stretch` (1.6 s at 3.5-5.1 s, Kofi's podium shot), fixed with press flashbulbs + tower rows landing through the shot; then every gate passed, clarity 0.98, eyes 8/10 (notes: captions "DOLLARS IS" / "WHAT AVENGERS" read awkwardly) | 4 CI (3 + 1 Sam-approved; +16 local stills-gate passes, 2 local sweeps) | r1: marquee/sign names wider than the portrait frame were hidden, America map never grew, $700M goal and ticket tear out of frame, Whisper "Dune's day" in captions; r2: blank wall in line 2, neon letters showed box edges, kiosk/truck labels cut, passer-by over the lens; r3: one dead stretch | see CODED_REEL_GUIDE.md section 4 (Dunesday) |
+| 2026-12-18 (fire 2, 19:04 UTC) | "Harry Potter's $25 Million Episodes": HBO's Harry Potter series (premieres Dec 25) costs ~$25M an episode vs ~$15M for Game of Thrones' last season | 302 / claude/coded-reel-pottercost | **posted PUBLIC https://youtube.com/shorts/6gc_GKzmMhE** (render 4, 20:53 UTC): every blocking gate passed, clarity 0.96, eyes 9/10, problems 3 (< 4: scene-scan badge exit at 29.1 s, eyes 'CHRISTMAS label redundant', known: line-1 caption chunks break mid-phrase) | 4 CI (render 2 re-ran its failed jobs once after a GitHub outage at checkout; ~17 local stills-gate passes, 1 local 10 fps sweep) | r1: Bo's skin -32 luma (beard + dark hex), Lu's face under the caption, a falling bill 1.3 m from the lens, 12/16 heroes centred; r2: HARRY POTTER sign never came back after hideCut hid it in the first 0.4 s, heroes visible 1 frame into the next shot, captions lingering into the next world, a cash brick / stone block over the hero's mouth, 'WORTH 25 / MILLION EACH' caption split; r3: Kai skin -34 at his first frame, Pia->Jo cut too similar (counted as a teleport) | see CODED_REEL_GUIDE.md section 4 (Potter cost) |
 
 ### 2026-12-18 fire 1: viral research (5+ candidates, last 72 h; WebFetch was blocked for most hosts, facts from WebSearch result pages)
 | Candidate | Hot | Visual | Checkable number | Kid-safe | Total | Note |
@@ -17,3 +18,23 @@
 Angle: the money behind the opening weekend (theater keeps ~half of every ticket, ads on top), not the films' content; popcorn
 economics was already script 008, so it was left out. Finished and posted the same day (render 4). Lesson: eyes flagged caption chunks that split a clause oddly ("DOLLARS IS",
 "WHAT AVENGERS"): end line 1's first clause early ("400 million dollars. That's what Avengers: Doomsday could make...").
+
+### 2026-12-18 fire 2: viral research (Dec 15-18; a Sonnet helper + my own searches; WebFetch blocked for most hosts, facts from search-result pages)
+| Candidate | Hot | Visual | Checkable number | Kid-safe | Total | Note |
+|---|---|---|---|---|---|---|
+| HBO's Harry Potter series, first 2 episodes Dec 25 (8 episodes) | 9 | 9 | 8 | 10 | **36** | picked: ~$25.2M (GBP 18.8M) per episode, Deadline estimate from UK filings first reported by The Times (HBO did not comment); Game of Thrones' last season ~$15M/episode; TheWrap "over $200 million"; Leavesden sets built for all 7 seasons; season 2 ordered May 2026 before season 1 aired |
+| The Hunt for Gollum teaser (No. 2 on YouTube worldwide trending, kworb, Dec 17) | 9 | 8 | 3 | 9 | 29 | no budget or view count found: nothing to build the reel on |
+| NORAD Tracks Santa (Dec 24) | 7 | 9 | 6 | 10 | 32 | 1,000+ volunteers, ~380,000 calls in 2025 (ABC, Fox); still best for Dec 22-23 |
+| Polly the Shih Tzu with long eyelashes (Tag24 viral video of the day, Dec 17) | 6 | 7 | 2 | 10 | 25 | no number |
+| Google Year in Search 2026 (Dec 9) | 5 | 6 | 5 | 7 | 23 | older, list includes deaths |
+| GTA VI | 5 | 6 | 4 | 3 | 18 | M-rated |
+Angle: what one episode costs and why (sets built once for 7 seasons), gag "On screen, it's magic. Off screen, it's wood, paint and paychecks"
+(the cut lands on "Off"), payoff "Christmas Day... Worth it at $25M each?" with a price tag. No book/film characters, logos or costumes:
+generic castle, wizard hat, plain-letter names only. Render 4 frame by frame: the sign shows from 0.8 s, every hero's face clear, every named
+thing pops on its word, captions end at each cut, skin bands light/tan/medium/dark/deep. Left in (1 known point): line-1 caption chunks
+("THAT'S WHAT ONE / EPISODE OF HBO'S") from the shared 3-word chunker.
+Open question for Sam: Gemini eyes flagged the line badge pill ("CHRISTMAS", "ON SCREEN") as redundant in 3 of 4 renders; default kept (the
+badge is the channel's per-line label). Say if the coded reels should drop or shorten the badge.
+Teach: `ci/coded_review.py` captions never split a number from its unit (`_num_unit`); the guide's Potter-cost section (hideCut kept signs
+hidden for the rest of a CI render, frame-exact hero cuts, sx >= 0.3 for off-centre, props below the hand in `place`, beard darkens the skin
+sample, cuts between similar backdrops are missed by the scan).
