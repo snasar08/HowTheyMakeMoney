@@ -1,0 +1,37 @@
+{
+ "id": "301-coded-dunesday",
+ "frames": 1041,
+ "seconds": 34.7,
+ "clarity": 0.979,
+ "audio_issues": [
+  "'too,' at 8.5s heard but unclear (low confidence)",
+  "'day.' at 10.4s heard but unclear (low confidence)"
+ ],
+ "eyes": {
+  "score": 8,
+  "problems": [
+   "Caption 'DOLLARS IS' at frame 35 is grammatically incorrect and confusing",
+   "Caption 'WHAT AVENGERS' at frame 69 is grammatically incorrect and confusing"
+  ],
+  "best_fix": "Correct the captions to match the narration flow, specifically changing 'DOLLARS IS' to 'DOLLARS' and 'WHAT AVENGERS' to 'AVENGERS'.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [],
+ "blockers": [],
+ "posted": true,
+ "at": "2026-12-18T15:19:09.747825+00:00",
+ "upload": {
+  "video_id": "ebhwZlQ7viI",
+  "url": "https://youtube.com/shorts/ebhwZlQ7viI",
+  "thumbnail": true,
+  "status": {
+   "uploadStatus": "uploaded",
+   "privacyStatus": "public",
+   "license": "youtube",
+   "embeddable": true,
+   "publicStatsViewable": true,
+   "madeForKids": false,
+   "selfDeclaredMadeForKids": false
+  }
+ }
+}
