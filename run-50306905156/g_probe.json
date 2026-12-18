@@ -1,0 +1,3172 @@
+[
+ {
+  "f": 16,
+  "shot": 0,
+  "sn": 64,
+  "world": true,
+  "line": 0,
+  "kind": "act",
+  "act": "carry",
+  "yaw": -0.074,
+  "pose": "carry",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 9
+  },
+  "hero": {
+   "hPct": 31.2,
+   "fullH": 31.2,
+   "inFrame": true,
+   "box": [
+    -0.065,
+    -0.711,
+    0.755,
+    -0.088
+   ]
+  },
+  "facing": 0.836,
+  "face": [
+   0.436,
+   -0.197,
+   0.08,
+   1
+  ],
+  "fdir": {
+   "ang": 36,
+   "a3": 36,
+   "el": 0,
+   "top": 87,
+   "pitch": -3
+  },
+  "torso": [
+   [
+    0.261,
+    -0.379,
+    1
+   ],
+   [
+    0.398,
+    -0.371,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.431,
+   -0.234,
+   0.2,
+   0.112,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   -3.7,
+   1.65,
+   6
+  ],
+  "heroP": [
+   -2.91,
+   0,
+   -4.71
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.53,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 38,
+  "shot": 0,
+  "sn": 64,
+  "world": true,
+  "line": 0,
+  "kind": "act",
+  "act": "carry",
+  "yaw": 0.158,
+  "pose": "carry",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 10
+  },
+  "hero": {
+   "hPct": 33,
+   "fullH": 33,
+   "inFrame": true,
+   "box": [
+    -0.163,
+    -0.759,
+    0.782,
+    -0.1
+   ]
+  },
+  "facing": 0.94,
+  "face": [
+   0.43,
+   -0.22,
+   0.087,
+   1
+  ],
+  "fdir": {
+   "ang": 28,
+   "a3": 28,
+   "el": 1,
+   "top": 86,
+   "pitch": -2
+  },
+  "torso": [
+   [
+    0.264,
+    -0.414,
+    1
+   ],
+   [
+    0.425,
+    -0.403,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.423,
+   -0.261,
+   0.217,
+   0.122,
+   1
+  ],
+  "bodyHidden": 0.06,
+  "bodyBy": "BoxGeometry",
+  "bodyBox": [
+   -2.1,
+   1.8,
+   -1.4,
+   -2,
+   2.1,
+   -1.1
+  ],
+  "bodyTop": "Group",
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 1.144,
+  "tracked": false,
+  "motion": 1.242,
+  "limb": 0.207,
+  "camP": [
+   -0.66,
+   1.79,
+   6.36
+  ],
+  "heroP": [
+   -2.23,
+   0,
+   -3.5
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 1.14,
+  "armHeld": false,
+  "tl": 1.27,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 80,
+  "shot": 1,
+  "sn": 65,
+  "world": true,
+  "line": 0,
+  "kind": "act",
+  "act": "count",
+  "yaw": -0.582,
+  "pose": "count",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 11
+  },
+  "hero": {
+   "hPct": 45.8,
+   "fullH": 45.8,
+   "inFrame": true,
+   "box": [
+    -0.801,
+    -0.717,
+    0.257,
+    0.2
+   ]
+  },
+  "facing": 0.835,
+  "face": [
+   -0.119,
+   0.07,
+   0.122,
+   1
+  ],
+  "fdir": {
+   "ang": 32,
+   "a3": 32,
+   "el": 5,
+   "top": 93,
+   "pitch": 9
+  },
+  "torso": [
+   [
+    -0.38,
+    -0.215,
+    1
+   ],
+   [
+    -0.178,
+    -0.203,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.119,
+   0.013,
+   0.304,
+   0.171,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   -7.09,
+   2.15,
+   3.51
+  ],
+  "heroP": [
+   -3.2,
+   0,
+   -2.4
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.53,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 103,
+  "shot": 1,
+  "sn": 65,
+  "world": true,
+  "line": 0,
+  "kind": "act",
+  "act": "count",
+  "yaw": -0.412,
+  "pose": "count",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 9
+  },
+  "hero": {
+   "hPct": 48.6,
+   "fullH": 48.6,
+   "inFrame": true,
+   "box": [
+    -0.794,
+    -0.755,
+    0.278,
+    0.218
+   ]
+  },
+  "facing": 0.916,
+  "face": [
+   -0.172,
+   0.075,
+   0.131,
+   1
+  ],
+  "fdir": {
+   "ang": 20,
+   "a3": 20,
+   "el": 4,
+   "top": 92,
+   "pitch": 6
+  },
+  "torso": [
+   [
+    -0.397,
+    -0.222,
+    1
+   ],
+   [
+    -0.162,
+    -0.213,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.172,
+   0.014,
+   0.326,
+   0.183,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 0.632,
+  "tracked": true,
+  "motion": 0.187,
+  "limb": 0.187,
+  "camP": [
+   -5.88,
+   2,
+   3.73
+  ],
+  "heroP": [
+   -3.2,
+   0,
+   -2.4
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 0.58,
+  "armHeld": false,
+  "tl": 1.3,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 145,
+  "shot": 2,
+  "sn": 65,
+  "world": true,
+  "line": 0,
+  "kind": "act",
+  "act": "jump",
+  "yaw": -1.341,
+  "pose": "jump",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 0
+  },
+  "hero": {
+   "hPct": 45,
+   "fullH": 45,
+   "inFrame": true,
+   "box": [
+    -0.401,
+    -0.746,
+    0.823,
+    0.153
+   ]
+  },
+  "facing": 0.904,
+  "face": [
+   0.389,
+   0.002,
+   0.105,
+   1
+  ],
+  "fdir": {
+   "ang": 23,
+   "a3": 28,
+   "el": -7,
+   "top": 106,
+   "pitch": 10
+  },
+  "torso": [
+   [
+    0.17,
+    -0.257,
+    1
+   ],
+   [
+    0.363,
+    -0.268,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.394,
+   -0.047,
+   0.265,
+   0.149,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   -6.87,
+   0.73,
+   0.64
+  ],
+  "heroP": [
+   1,
+   0,
+   -1.2
+  ],
+  "armsOut": true,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.53,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 168,
+  "shot": 2,
+  "sn": 65,
+  "world": true,
+  "line": 0,
+  "kind": "act",
+  "act": "jump",
+  "yaw": -1.205,
+  "pose": "jump",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 13
+  },
+  "hero": {
+   "hPct": 42.9,
+   "fullH": 42.9,
+   "inFrame": true,
+   "box": [
+    -0.511,
+    -0.846,
+    0.886,
+    0.012
+   ]
+  },
+  "facing": 0.954,
+  "face": [
+   0.33,
+   -0.157,
+   0.113,
+   1
+  ],
+  "fdir": {
+   "ang": 15,
+   "a3": 15,
+   "el": -4,
+   "top": 94,
+   "pitch": 0
+  },
+  "torso": [
+   [
+    0.128,
+    -0.396,
+    1
+   ],
+   [
+    0.344,
+    -0.407,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.338,
+   -0.209,
+   0.282,
+   0.159,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 1.083,
+  "tracked": false,
+  "motion": 2.137,
+  "limb": 2.137,
+  "camP": [
+   -6.18,
+   0.83,
+   1.55
+  ],
+  "heroP": [
+   1,
+   0,
+   -1.2
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 0.905,
+  "armHeld": false,
+  "tl": 1.3,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 209,
+  "shot": 3,
+  "sn": 62,
+  "world": true,
+  "line": 1,
+  "kind": "act",
+  "act": "run",
+  "yaw": 1.086,
+  "pose": "run",
+  "label": {
+   "rect": [
+    -0.924,
+    0.675,
+    0.924,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 1
+  },
+  "hero": {
+   "hPct": 39.8,
+   "fullH": 39.8,
+   "inFrame": true,
+   "box": [
+    -0.683,
+    -0.564,
+    0.436,
+    0.231
+   ]
+  },
+  "facing": 0.885,
+  "face": [
+   0.002,
+   0.082,
+   0.107,
+   1
+  ],
+  "fdir": {
+   "ang": 26,
+   "a3": 26,
+   "el": -1,
+   "top": 87,
+   "pitch": -5
+  },
+  "torso": [
+   [
+    -0.22,
+    -0.145,
+    1
+   ],
+   [
+    -0.028,
+    -0.138,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.004,
+   0.032,
+   0.266,
+   0.15,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   3.8,
+   1.43,
+   1.75
+  ],
+  "heroP": [
+   -3.7,
+   0,
+   -2.2
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.5,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 231,
+  "shot": 3,
+  "sn": 62,
+  "world": true,
+  "line": 1,
+  "kind": "act",
+  "act": "run",
+  "yaw": 0.949,
+  "pose": "run",
+  "label": {
+   "rect": [
+    -0.924,
+    0.675,
+    0.924,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 1
+  },
+  "hero": {
+   "hPct": 41.8,
+   "fullH": 41.8,
+   "inFrame": true,
+   "box": [
+    -0.731,
+    -0.594,
+    0.54,
+    0.241
+   ]
+  },
+  "facing": 0.813,
+  "face": [
+   0.124,
+   0.08,
+   0.11,
+   1
+  ],
+  "fdir": {
+   "ang": 46,
+   "a3": 46,
+   "el": 0,
+   "top": 85,
+   "pitch": -4
+  },
+  "torso": [
+   [
+    -0.166,
+    -0.163,
+    1
+   ],
+   [
+    -0.006,
+    -0.146,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.116,
+   0.029,
+   0.275,
+   0.155,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 1.589,
+  "tracked": false,
+  "motion": 2.006,
+  "limb": 1.243,
+  "camP": [
+   4.78,
+   1.53,
+   2.51
+  ],
+  "heroP": [
+   -1.79,
+   0,
+   -2.2
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 1.589,
+  "armHeld": false,
+  "tl": 1.23,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 271,
+  "shot": 4,
+  "sn": 63,
+  "world": true,
+  "line": 1,
+  "kind": "act",
+  "act": "jump",
+  "yaw": -0.142,
+  "pose": "jump",
+  "label": {
+   "rect": [
+    -0.924,
+    0.675,
+    0.924,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 7
+  },
+  "hero": {
+   "hPct": 37.7,
+   "fullH": 37.7,
+   "inFrame": true,
+   "box": [
+    -0.142,
+    -0.779,
+    0.792,
+    -0.026
+   ]
+  },
+  "facing": 0.924,
+  "face": [
+   0.382,
+   -0.169,
+   0.103,
+   1
+  ],
+  "fdir": {
+   "ang": 24,
+   "a3": 25,
+   "el": -8,
+   "top": 98,
+   "pitch": 0
+  },
+  "torso": [
+   [
+    0.184,
+    -0.404,
+    1
+   ],
+   [
+    0.379,
+    -0.407,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.38,
+   -0.217,
+   0.258,
+   0.145,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   -0.57,
+   0.33,
+   5.6
+  ],
+  "heroP": [
+   0.6,
+   0,
+   -2.6
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.5,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "sg": [
+   [
+    -0.695,
+    0.031,
+    0.337,
+    0.506
+   ]
+  ]
+ },
+ {
+  "f": 293,
+  "shot": 4,
+  "sn": 63,
+  "world": true,
+  "line": 1,
+  "kind": "act",
+  "act": "jump",
+  "yaw": 0.026,
+  "pose": "jump",
+  "label": {
+   "rect": [
+    -0.924,
+    0.675,
+    0.924,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 8
+  },
+  "hero": {
+   "hPct": 41.7,
+   "fullH": 41.7,
+   "inFrame": true,
+   "box": [
+    -0.188,
+    -0.801,
+    0.753,
+    0.032
+   ]
+  },
+  "facing": 0.975,
+  "face": [
+   0.335,
+   -0.117,
+   0.108,
+   1
+  ],
+  "fdir": {
+   "ang": 12,
+   "a3": 18,
+   "el": -8,
+   "top": 103,
+   "pitch": 4
+  },
+  "torso": [
+   [
+    0.174,
+    -0.387,
+    1
+   ],
+   [
+    0.389,
+    -0.388,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.334,
+   -0.167,
+   0.271,
+   0.153,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 1.418,
+  "tracked": false,
+  "motion": 3.357,
+  "limb": 3.357,
+  "camP": [
+   0.8,
+   0.43,
+   5.3
+  ],
+  "heroP": [
+   0.6,
+   0,
+   -2.6
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 1.25,
+  "armHeld": false,
+  "tl": 1.23,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "sg": [
+   [
+    -0.456,
+    0.028,
+    0.6,
+    0.514
+   ]
+  ]
+ },
+ {
+  "f": 337,
+  "shot": 5,
+  "sn": 75,
+  "world": true,
+  "line": 2,
+  "kind": "act",
+  "act": "pickup",
+  "yaw": 0.194,
+  "pose": "pickup",
+  "label": {
+   "rect": [
+    -0.484,
+    0.675,
+    0.484,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 2
+  },
+  "hero": {
+   "hPct": 49.4,
+   "fullH": 49.4,
+   "inFrame": true,
+   "box": [
+    -1.099,
+    -0.851,
+    0.249,
+    0.138
+   ]
+  },
+  "facing": 0.994,
+  "face": [
+   -0.217,
+   -0.044,
+   0.127,
+   1
+  ],
+  "fdir": {
+   "ang": 8,
+   "a3": 13,
+   "el": -5,
+   "top": 100,
+   "pitch": 6
+  },
+  "torso": [
+   [
+    -0.426,
+    -0.34,
+    1
+   ],
+   [
+    -0.176,
+    -0.35,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.209,
+   -0.103,
+   0.32,
+   0.18,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   0.21,
+   0.88,
+   3.15
+  ],
+  "heroP": [
+   -1.2,
+   0,
+   -4
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.6,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 364,
+  "shot": 5,
+  "sn": 75,
+  "world": true,
+  "line": 2,
+  "kind": "act",
+  "act": "pickup",
+  "yaw": 0.401,
+  "pose": "pickup",
+  "label": {
+   "rect": [
+    -0.484,
+    0.675,
+    0.484,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 2
+  },
+  "hero": {
+   "hPct": 53.9,
+   "fullH": 53.9,
+   "inFrame": true,
+   "box": [
+    -1.381,
+    -0.968,
+    0.381,
+    0.111
+   ]
+  },
+  "facing": 0.995,
+  "face": [
+   -0.386,
+   -0.078,
+   0.14,
+   1
+  ],
+  "fdir": {
+   "ang": 4,
+   "a3": 13,
+   "el": -2,
+   "top": 102,
+   "pitch": 10
+  },
+  "torso": [
+   [
+    -0.524,
+    -0.397,
+    1
+   ],
+   [
+    -0.255,
+    -0.412,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.375,
+   -0.144,
+   0.351,
+   0.197,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 0.283,
+  "tracked": true,
+  "motion": 0.314,
+  "limb": 0.314,
+  "camP": [
+   1.49,
+   1.13,
+   2.34
+  ],
+  "heroP": [
+   -1.2,
+   0,
+   -4
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 0.256,
+  "armHeld": false,
+  "tl": 1.5,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 412,
+  "shot": 6,
+  "sn": 75,
+  "world": true,
+  "line": 2,
+  "kind": "act",
+  "act": "walk",
+  "yaw": -0.631,
+  "pose": "walk",
+  "label": {
+   "rect": [
+    -0.484,
+    0.675,
+    0.484,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 3
+  },
+  "hero": {
+   "hPct": 44,
+   "fullH": 44,
+   "inFrame": true,
+   "box": [
+    -0.311,
+    -0.616,
+    0.837,
+    0.264
+   ]
+  },
+  "facing": 0.872,
+  "face": [
+   0.406,
+   0.08,
+   0.109,
+   1
+  ],
+  "fdir": {
+   "ang": 34,
+   "a3": 36,
+   "el": 13,
+   "top": 78,
+   "pitch": 0
+  },
+  "torso": [
+   [
+    0.174,
+    -0.148,
+    1
+   ],
+   [
+    0.359,
+    -0.123,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.401,
+   0.028,
+   0.28,
+   0.158,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   0.85,
+   3.34,
+   -1.49
+  ],
+  "heroP": [
+   5.27,
+   0,
+   -7.53
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.6,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 439,
+  "shot": 6,
+  "sn": 75,
+  "world": true,
+  "line": 2,
+  "kind": "act",
+  "act": "walk",
+  "yaw": -0.476,
+  "pose": "walk",
+  "label": {
+   "rect": [
+    -0.484,
+    0.675,
+    0.484,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 3
+  },
+  "hero": {
+   "hPct": 46.9,
+   "fullH": 46.9,
+   "inFrame": true,
+   "box": [
+    -0.324,
+    -0.652,
+    0.886,
+    0.286
+   ]
+  },
+  "facing": 0.937,
+  "face": [
+   0.364,
+   0.091,
+   0.117,
+   1
+  ],
+  "fdir": {
+   "ang": 22,
+   "a3": 24,
+   "el": 12,
+   "top": 80,
+   "pitch": 2
+  },
+  "torso": [
+   [
+    0.167,
+    -0.148,
+    1
+   ],
+   [
+    0.38,
+    -0.124,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.357,
+   0.036,
+   0.299,
+   0.168,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 1.086,
+  "tracked": false,
+  "motion": 1.084,
+  "limb": 0.792,
+  "camP": [
+   1.83,
+   3.14,
+   0.38
+  ],
+  "heroP": [
+   5.08,
+   0,
+   -5.92
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 1.086,
+  "armHeld": false,
+  "tl": 1.5,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 484,
+  "shot": 7,
+  "sn": 60,
+  "world": true,
+  "line": 3,
+  "kind": "act",
+  "act": "pickup",
+  "yaw": 0.234,
+  "pose": "pickup",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 0
+  },
+  "hero": {
+   "hPct": 45.1,
+   "fullH": 45.1,
+   "inFrame": true,
+   "box": [
+    -1.055,
+    -0.764,
+    0.405,
+    0.138
+   ]
+  },
+  "facing": 0.965,
+  "face": [
+   -0.065,
+   -0.011,
+   0.125,
+   1
+  ],
+  "fdir": {
+   "ang": 18,
+   "a3": 19,
+   "el": 1,
+   "top": 95,
+   "pitch": 6
+  },
+  "torso": [
+   [
+    -0.307,
+    -0.284,
+    1
+   ],
+   [
+    -0.075,
+    -0.28,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.065,
+   -0.069,
+   0.31,
+   0.174,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   1.57,
+   1.47,
+   7.03
+  ],
+  "heroP": [
+   -0.2,
+   0,
+   -0.4
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.5,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 505,
+  "shot": 7,
+  "sn": 60,
+  "world": true,
+  "line": 3,
+  "kind": "act",
+  "act": "pickup",
+  "yaw": 0.437,
+  "pose": "pickup",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 0
+  },
+  "hero": {
+   "hPct": 48.7,
+   "fullH": 48.7,
+   "inFrame": true,
+   "box": [
+    -1.303,
+    -0.904,
+    0.568,
+    0.07
+   ]
+  },
+  "facing": 0.998,
+  "face": [
+   -0.198,
+   -0.084,
+   0.139,
+   1
+  ],
+  "fdir": {
+   "ang": 7,
+   "a3": 10,
+   "el": 5,
+   "top": 97,
+   "pitch": 12
+  },
+  "torso": [
+   [
+    -0.382,
+    -0.373,
+    1
+   ],
+   [
+    -0.118,
+    -0.371,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.198,
+   -0.149,
+   0.347,
+   0.195,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 0.177,
+  "tracked": true,
+  "motion": 0.226,
+  "limb": 0.226,
+  "camP": [
+   2.83,
+   1.66,
+   6.08
+  ],
+  "heroP": [
+   -0.2,
+   0,
+   -0.4
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 0.177,
+  "armHeld": false,
+  "tl": 1.2,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 544,
+  "shot": 8,
+  "sn": 60,
+  "world": true,
+  "line": 3,
+  "kind": "act",
+  "act": "place",
+  "yaw": -1.181,
+  "pose": "place",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 0
+  },
+  "hero": {
+   "hPct": 42.3,
+   "fullH": 42.3,
+   "inFrame": true,
+   "box": [
+    -0.425,
+    -0.911,
+    0.787,
+    -0.064
+   ]
+  },
+  "facing": 0.993,
+  "face": [
+   0.222,
+   -0.207,
+   0.11,
+   1
+  ],
+  "fdir": {
+   "ang": 5,
+   "a3": 9,
+   "el": -6,
+   "top": 97,
+   "pitch": 1
+  },
+  "torso": [
+   [
+    0.122,
+    -0.463,
+    1
+   ],
+   [
+    0.341,
+    -0.471,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.227,
+   -0.258,
+   0.275,
+   0.155,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   -7.67,
+   0.67,
+   -0.33
+  ],
+  "heroP": [
+   -0.2,
+   0,
+   -3.4
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.5,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 565,
+  "shot": 8,
+  "sn": 60,
+  "world": true,
+  "line": 3,
+  "kind": "act",
+  "act": "place",
+  "yaw": -1.383,
+  "pose": "place",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 0
+  },
+  "hero": {
+   "hPct": 46.5,
+   "fullH": 46.5,
+   "inFrame": true,
+   "box": [
+    -0.461,
+    -0.989,
+    0.74,
+    -0.058
+   ]
+  },
+  "facing": 0.997,
+  "face": [
+   0.29,
+   -0.231,
+   0.118,
+   1
+  ],
+  "fdir": {
+   "ang": 6,
+   "a3": 7,
+   "el": -5,
+   "top": 93,
+   "pitch": -2
+  },
+  "torso": [
+   [
+    0.118,
+    -0.491,
+    1
+   ],
+   [
+    0.352,
+    -0.503,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.297,
+   -0.286,
+   0.294,
+   0.166,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 0.534,
+  "tracked": true,
+  "motion": 0.463,
+  "limb": 0.463,
+  "camP": [
+   -7.75,
+   0.86,
+   -1.97
+  ],
+  "heroP": [
+   -0.2,
+   0,
+   -3.4
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 0.534,
+  "armHeld": false,
+  "tl": 1.2,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 604,
+  "shot": 9,
+  "sn": 60,
+  "world": true,
+  "line": 3,
+  "kind": "act",
+  "act": "count",
+  "yaw": -0.655,
+  "pose": "count",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 0
+  },
+  "hero": {
+   "hPct": 47.2,
+   "fullH": 47.2,
+   "inFrame": true,
+   "box": [
+    -0.398,
+    -0.806,
+    1.188,
+    0.138
+   ]
+  },
+  "facing": 0.999,
+  "face": [
+   0.319,
+   -0.022,
+   0.117,
+   1
+  ],
+  "fdir": {
+   "ang": 3,
+   "a3": 10,
+   "el": 0,
+   "top": 99,
+   "pitch": 10
+  },
+  "torso": [
+   [
+    0.246,
+    -0.302,
+    1
+   ],
+   [
+    0.477,
+    -0.293,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.312,
+   -0.076,
+   0.291,
+   0.164,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   -0.16,
+   1.57,
+   6.63
+  ],
+  "heroP": [
+   4.4,
+   0,
+   0.7
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.5,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 625,
+  "shot": 9,
+  "sn": 60,
+  "world": true,
+  "line": 3,
+  "kind": "act",
+  "act": "count",
+  "yaw": -0.841,
+  "pose": "count",
+  "label": {
+   "rect": [
+    -0.575,
+    0.675,
+    0.575,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 0
+  },
+  "hero": {
+   "hPct": 50,
+   "fullH": 50,
+   "inFrame": true,
+   "box": [
+    -0.467,
+    -0.846,
+    1.238,
+    0.153
+   ]
+  },
+  "facing": 0.99,
+  "face": [
+   0.393,
+   -0.022,
+   0.123,
+   1
+  ],
+  "fdir": {
+   "ang": 10,
+   "a3": 12,
+   "el": -1,
+   "top": 98,
+   "pitch": 7
+  },
+  "torso": [
+   [
+    0.255,
+    -0.318,
+    1
+   ],
+   [
+    0.497,
+    -0.305,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.384,
+   -0.08,
+   0.308,
+   0.173,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 0.541,
+  "tracked": true,
+  "motion": 0.226,
+  "limb": 0.226,
+  "camP": [
+   -0.88,
+   1.47,
+   5.43
+  ],
+  "heroP": [
+   4.4,
+   0,
+   0.7
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 0.541,
+  "armHeld": false,
+  "tl": 1.2,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 663,
+  "shot": 10,
+  "sn": 58,
+  "world": true,
+  "line": 4,
+  "kind": "act",
+  "act": "throw",
+  "yaw": -0.4,
+  "pose": "throw",
+  "label": {
+   "rect": [
+    -0.511,
+    0.675,
+    0.511,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 2
+  },
+  "hero": {
+   "hPct": 44.8,
+   "fullH": 44.8,
+   "inFrame": true,
+   "box": [
+    -0.916,
+    -0.517,
+    0.246,
+    0.379
+   ]
+  },
+  "facing": 0.825,
+  "face": [
+   -0.21,
+   0.203,
+   0.099,
+   1
+  ],
+  "fdir": {
+   "ang": 54,
+   "a3": 52,
+   "el": 14,
+   "top": 87,
+   "pitch": 13
+  },
+  "torso": [
+   [
+    -0.425,
+    -0.04,
+    1
+   ],
+   [
+    -0.335,
+    -0.023,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.211,
+   0.156,
+   0.252,
+   0.142,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   -2.77,
+   3.53,
+   7.66
+  ],
+  "heroP": [
+   0.3,
+   0,
+   0.4
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.47,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 683,
+  "shot": 10,
+  "sn": 58,
+  "world": true,
+  "line": 4,
+  "kind": "act",
+  "act": "throw",
+  "yaw": -0.218,
+  "pose": "throw",
+  "label": {
+   "rect": [
+    -0.511,
+    0.675,
+    0.511,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 1
+  },
+  "hero": {
+   "hPct": 48.5,
+   "fullH": 48.5,
+   "inFrame": true,
+   "box": [
+    -0.773,
+    -0.612,
+    0.382,
+    0.358
+   ]
+  },
+  "facing": 0.914,
+  "face": [
+   -0.234,
+   0.066,
+   0.114,
+   1
+  ],
+  "fdir": {
+   "ang": 12,
+   "a3": 29,
+   "el": 15,
+   "top": 62,
+   "pitch": -12
+  },
+  "torso": [
+   [
+    -0.31,
+    -0.087,
+    1
+   ],
+   [
+    -0.084,
+    -0.102,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.235,
+   0.013,
+   0.294,
+   0.165,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 0.612,
+  "tracked": true,
+  "motion": 0.293,
+  "limb": 0.293,
+  "camP": [
+   -1.32,
+   3.35,
+   7.73
+  ],
+  "heroP": [
+   0.3,
+   0,
+   0.4
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 0.612,
+  "armHeld": false,
+  "tl": 1.13,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 721,
+  "shot": 11,
+  "sn": 58,
+  "world": true,
+  "line": 4,
+  "kind": "act",
+  "act": "run",
+  "yaw": 1.114,
+  "pose": "run",
+  "label": {
+   "rect": [
+    -0.511,
+    0.675,
+    0.511,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 0
+  },
+  "hero": {
+   "hPct": 47.1,
+   "fullH": 47.1,
+   "inFrame": true,
+   "box": [
+    -0.383,
+    -0.706,
+    0.926,
+    0.237
+   ]
+  },
+  "facing": 0.898,
+  "face": [
+   0.49,
+   0.014,
+   0.123,
+   1
+  ],
+  "fdir": {
+   "ang": 37,
+   "a3": 37,
+   "el": -7,
+   "top": 93,
+   "pitch": -4
+  },
+  "torso": [
+   [
+    0.155,
+    -0.242,
+    1
+   ],
+   [
+    0.36,
+    -0.25,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.496,
+   -0.044,
+   0.31,
+   0.175,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   4.05,
+   0.63,
+   -1.38
+  ],
+  "heroP": [
+   -2.51,
+   0,
+   -4.6
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.47,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 741,
+  "shot": 11,
+  "sn": 58,
+  "world": true,
+  "line": 4,
+  "kind": "act",
+  "act": "run",
+  "yaw": 1.214,
+  "pose": "run",
+  "label": {
+   "rect": [
+    -0.511,
+    0.675,
+    0.511,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 0
+  },
+  "hero": {
+   "hPct": 50.9,
+   "fullH": 50.9,
+   "inFrame": true,
+   "box": [
+    -0.404,
+    -0.753,
+    0.908,
+    0.265
+   ]
+  },
+  "facing": 0.937,
+  "face": [
+   0.433,
+   0.032,
+   0.13,
+   1
+  ],
+  "fdir": {
+   "ang": 28,
+   "a3": 28,
+   "el": -7,
+   "top": 92,
+   "pitch": -5
+  },
+  "torso": [
+   [
+    0.115,
+    -0.238,
+    1
+   ],
+   [
+    0.346,
+    -0.25,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.441,
+   -0.028,
+   0.327,
+   0.184,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 1.941,
+  "tracked": false,
+  "motion": 1.935,
+  "limb": 0.946,
+  "camP": [
+   6.21,
+   0.73,
+   -2.15
+  ],
+  "heroP": [
+   -0.37,
+   0,
+   -4.6
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 1.941,
+  "armHeld": false,
+  "tl": 1.13,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 784,
+  "shot": 12,
+  "sn": 79,
+  "world": true,
+  "line": 5,
+  "kind": "act",
+  "act": "carry",
+  "yaw": 1.208,
+  "pose": "carry",
+  "label": {
+   "rect": [
+    -0.848,
+    0.675,
+    0.848,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 1
+  },
+  "hero": {
+   "hPct": 41.1,
+   "fullH": 41.1,
+   "inFrame": true,
+   "box": [
+    -0.69,
+    -0.735,
+    0.296,
+    0.087
+   ]
+  },
+  "facing": 0.935,
+  "face": [
+   -0.116,
+   -0.053,
+   0.111,
+   1
+  ],
+  "fdir": {
+   "ang": 23,
+   "a3": 23,
+   "el": -1,
+   "top": 88,
+   "pitch": -3
+  },
+  "torso": [
+   [
+    -0.313,
+    -0.301,
+    1
+   ],
+   [
+    -0.103,
+    -0.29,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.122,
+   -0.105,
+   0.277,
+   0.156,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   3.57,
+   1.47,
+   4
+  ],
+  "heroP": [
+   -3.8,
+   0,
+   1.2
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.63,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 812,
+  "shot": 12,
+  "sn": 79,
+  "world": true,
+  "line": 5,
+  "kind": "act",
+  "act": "carry",
+  "yaw": 1.004,
+  "pose": "carry",
+  "label": {
+   "rect": [
+    -0.848,
+    0.675,
+    0.848,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 3
+  },
+  "hero": {
+   "hPct": 43.8,
+   "fullH": 43.8,
+   "inFrame": true,
+   "box": [
+    -0.752,
+    -0.787,
+    0.38,
+    0.088
+   ]
+  },
+  "facing": 0.844,
+  "face": [
+   -0.035,
+   -0.057,
+   0.116,
+   1
+  ],
+  "fdir": {
+   "ang": 36,
+   "a3": 36,
+   "el": -1,
+   "top": 89,
+   "pitch": -2
+  },
+  "torso": [
+   [
+    -0.285,
+    -0.32,
+    1
+   ],
+   [
+    -0.086,
+    -0.307,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.043,
+   -0.111,
+   0.289,
+   0.163,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 1.145,
+  "tracked": false,
+  "motion": 1.145,
+  "limb": 0.18,
+  "camP": [
+   4.3,
+   1.37,
+   5.22
+  ],
+  "heroP": [
+   -2.02,
+   0,
+   1.2
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 1.145,
+  "armHeld": false,
+  "tl": 1.57,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 864,
+  "shot": 13,
+  "sn": 80,
+  "world": true,
+  "line": 5,
+  "kind": "act",
+  "act": "place",
+  "yaw": 0.38,
+  "pose": "place",
+  "label": {
+   "rect": [
+    -0.848,
+    0.675,
+    0.848,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 1
+  },
+  "hero": {
+   "hPct": 45.1,
+   "fullH": 45.1,
+   "inFrame": true,
+   "box": [
+    -0.316,
+    -0.755,
+    0.732,
+    0.146
+   ]
+  },
+  "facing": 0.929,
+  "face": [
+   0.07,
+   0.003,
+   0.119,
+   1
+  ],
+  "fdir": {
+   "ang": 22,
+   "a3": 25,
+   "el": -2,
+   "top": 99,
+   "pitch": 8
+  },
+  "torso": [
+   [
+    0.101,
+    -0.281,
+    1
+   ],
+   [
+    0.317,
+    -0.283,
+    1
+   ]
+  ],
+  "headHidden": 0.2,
+  "headBy": "BoxGeometry",
+  "head": [
+   0.07,
+   -0.052,
+   0.295,
+   0.166,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 0.489,
+  "tracked": true,
+  "motion": 0.408,
+  "limb": 0.408,
+  "camP": [
+   4.6,
+   1.23,
+   5.48
+  ],
+  "heroP": [
+   1.75,
+   0,
+   -1.65
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 0.489,
+  "armHeld": false,
+  "tl": 0.67,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 892,
+  "shot": 13,
+  "sn": 80,
+  "world": true,
+  "line": 5,
+  "kind": "act",
+  "act": "place",
+  "yaw": 0.532,
+  "pose": "place",
+  "label": {
+   "rect": [
+    -0.848,
+    0.675,
+    0.848,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 1
+  },
+  "hero": {
+   "hPct": 47.7,
+   "fullH": 47.7,
+   "inFrame": true,
+   "box": [
+    -0.396,
+    -0.808,
+    0.787,
+    0.145
+   ]
+  },
+  "facing": 0.862,
+  "face": [
+   -0.024,
+   -0.004,
+   0.124,
+   1
+  ],
+  "fdir": {
+   "ang": 34,
+   "a3": 35,
+   "el": -1,
+   "top": 99,
+   "pitch": 10
+  },
+  "torso": [
+   [
+    0.076,
+    -0.298,
+    1
+   ],
+   [
+    0.286,
+    -0.301,
+    1
+   ]
+  ],
+  "headHidden": 0.2,
+  "headBy": "BoxGeometry",
+  "head": [
+   -0.024,
+   -0.062,
+   0.309,
+   0.174,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 0.489,
+  "tracked": true,
+  "motion": 0.408,
+  "limb": 0.408,
+  "camP": [
+   5.45,
+   1.33,
+   4.63
+  ],
+  "heroP": [
+   1.75,
+   0,
+   -1.65
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 0.489,
+  "armHeld": false,
+  "tl": 1.6,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 938,
+  "shot": 14,
+  "sn": 44,
+  "world": true,
+  "line": 6,
+  "kind": "act",
+  "act": "walk",
+  "yaw": -0.729,
+  "pose": "walk",
+  "label": {
+   "rect": [
+    -0.751,
+    0.675,
+    0.751,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 5
+  },
+  "hero": {
+   "hPct": 39.7,
+   "fullH": 39.7,
+   "inFrame": true,
+   "box": [
+    -0.368,
+    -0.575,
+    0.857,
+    0.219
+   ]
+  },
+  "facing": 0.977,
+  "face": [
+   0.291,
+   0.034,
+   0.092,
+   1
+  ],
+  "fdir": {
+   "ang": 14,
+   "a3": 20,
+   "el": 15,
+   "top": 76,
+   "pitch": 1
+  },
+  "torso": [
+   [
+    0.128,
+    -0.133,
+    1
+   ],
+   [
+    0.313,
+    -0.136,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.298,
+   -0.01,
+   0.239,
+   0.134,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "limb": 9,
+  "camP": [
+   -3.37,
+   3.3,
+   2.09
+  ],
+  "heroP": [
+   1.56,
+   0,
+   -3.43
+  ],
+  "armsOut": false,
+  "gapNow": 0,
+  "idleM": 9,
+  "armHeld": false,
+  "tl": 0.47,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 958,
+  "shot": 14,
+  "sn": 44,
+  "world": true,
+  "line": 6,
+  "kind": "act",
+  "act": "walk",
+  "yaw": -0.514,
+  "pose": "walk",
+  "label": {
+   "rect": [
+    -0.751,
+    0.675,
+    0.751,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 7
+  },
+  "hero": {
+   "hPct": 41.1,
+   "fullH": 41.1,
+   "inFrame": true,
+   "box": [
+    -0.393,
+    -0.604,
+    0.902,
+    0.218
+   ]
+  },
+  "facing": 1,
+  "face": [
+   0.256,
+   0.027,
+   0.1,
+   1
+  ],
+  "fdir": {
+   "ang": 5,
+   "a3": 14,
+   "el": 14,
+   "top": 77,
+   "pitch": 1
+  },
+  "torso": [
+   [
+    0.111,
+    -0.148,
+    1
+   ],
+   [
+    0.313,
+    -0.16,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.265,
+   -0.019,
+   0.258,
+   0.145,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 1.416,
+  "tracked": false,
+  "motion": 1.432,
+  "limb": 0.8,
+  "camP": [
+   -2.45,
+   3.05,
+   3.69
+  ],
+  "heroP": [
+   0.94,
+   0,
+   -2.33
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 1.369,
+  "armHeld": false,
+  "tl": 1.13,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 996,
+  "shot": 15,
+  "sn": 73,
+  "world": true,
+  "line": 6,
+  "kind": "act",
+  "act": "throw",
+  "yaw": 0.173,
+  "pose": "throw",
+  "label": {
+   "rect": [
+    -0.751,
+    0.675,
+    0.751,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 15
+  },
+  "hero": {
+   "hPct": 35.9,
+   "fullH": 35.9,
+   "inFrame": true,
+   "box": [
+    -0.375,
+    -0.766,
+    0.474,
+    -0.047
+   ]
+  },
+  "facing": 0.992,
+  "face": [
+   0.105,
+   -0.173,
+   0.087,
+   1
+  ],
+  "fdir": {
+   "ang": 13,
+   "a3": 25,
+   "el": -4,
+   "top": 112,
+   "pitch": 17
+  },
+  "torso": [
+   [
+    -0.008,
+    -0.409,
+    1
+   ],
+   [
+    0.158,
+    -0.414,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   0.099,
+   -0.213,
+   0.217,
+   0.122,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 1.292,
+  "tracked": false,
+  "motion": 0.993,
+  "limb": 0.981,
+  "camP": [
+   0.79,
+   0.67,
+   8.36
+  ],
+  "heroP": [
+   -0.6,
+   0,
+   0.4
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 1.292,
+  "armHeld": false,
+  "tl": 0.93,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "sg": [
+   [
+    -0.623,
+    0.483,
+    0.39,
+    0.679
+   ]
+  ]
+ },
+ {
+  "f": 1017,
+  "shot": 15,
+  "sn": 73,
+  "world": true,
+  "line": 6,
+  "kind": "act",
+  "act": "throw",
+  "yaw": 0.087,
+  "pose": "throw",
+  "label": {
+   "rect": [
+    -0.751,
+    0.675,
+    0.751,
+    0.927
+   ],
+   "capH": 6.6,
+   "layer": "overlay",
+   "over": [],
+   "behind": 16
+  },
+  "hero": {
+   "hPct": 33.6,
+   "fullH": 33.6,
+   "inFrame": true,
+   "box": [
+    -0.363,
+    -0.716,
+    0.435,
+    -0.043
+   ]
+  },
+  "facing": 0.999,
+  "face": [
+   -0.083,
+   -0.208,
+   0.084,
+   1
+  ],
+  "fdir": {
+   "ang": 37,
+   "a3": 37,
+   "el": -4,
+   "top": 84,
+   "pitch": -6
+  },
+  "torso": [
+   [
+    -0.015,
+    -0.376,
+    1
+   ],
+   [
+    0.137,
+    -0.378,
+    1
+   ]
+  ],
+  "headHidden": 0,
+  "head": [
+   -0.09,
+   -0.248,
+   0.211,
+   0.119,
+   1
+  ],
+  "bodyHidden": 0,
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "idleEnd": 1.053,
+  "tracked": false,
+  "motion": 0.596,
+  "limb": 0.19,
+  "camP": [
+   0.18,
+   0.75,
+   9.27
+  ],
+  "heroP": [
+   -0.6,
+   0,
+   0.4
+  ],
+  "armsOut": false,
+  "pres": 0,
+  "onObj": 1,
+  "idleM": 0.86,
+  "armHeld": false,
+  "tl": 1.63,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "sg": [
+   [
+    -0.811,
+    0.489,
+    0.173,
+    0.669
+   ]
+  ]
+ }
+]

@@ -1,0 +1,33 @@
+{
+ "id": "301-coded-dunesday",
+ "frames": 1041,
+ "seconds": 34.7,
+ "clarity": 0.979,
+ "audio_issues": [
+  "'too,' at 8.5s heard but unclear (low confidence)",
+  "'day.' at 10.4s heard but unclear (low confidence)"
+ ],
+ "eyes": {
+  "score": 7,
+  "problems": [
+   "The text 'DOOMSDAY' on the sign in the first frame is misspelled as 'DOUMSDA1'.",
+   "The text 'DUNE OR DOOMSDAY?' at the end is partially obscured by the black billboard graphic.",
+   "The visual representation of the billboard at the end is confusing and looks like a corrupted or broken asset."
+  ],
+  "best_fix": "Correct the spelling of 'DOOMSDAY' on the sign in the opening frame and fix the final billboard graphic so the text 'Dune or Doomsday?' is clearly legible and not obscured.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [
+  "shot 11 @707: only 6 frames (flash cut?)"
+ ],
+ "blockers": [
+  "guard_frames: short shot: 6 frames at 23.6s (frame 707-712)",
+  "guard_frames: short shot: 15 frames at 32.3s (frame 968-982)",
+  "stills gate back_view: 2 fail(s)",
+  "stills gate idle: 1 fail(s)",
+  "coded review dead_stretch: 1",
+  "coded review skin_drift: 1"
+ ],
+ "posted": false,
+ "at": "2026-12-18T13:48:34.522962+00:00"
+}

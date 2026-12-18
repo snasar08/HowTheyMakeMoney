@@ -1,0 +1,319 @@
+{
+ "ok": false,
+ "blocking": [
+  {
+   "rule": "dead_stretch",
+   "shot": 6,
+   "from_s": 13.43,
+   "to_s": 15.43,
+   "why": "nothing new happens for 2.0 s (only the camera drifts)"
+  },
+  {
+   "rule": "skin_drift",
+   "shot": 1,
+   "why": "skin #6a3b25 renders +59 luma off (lights / ink / tone map)"
+  }
+ ],
+ "warn": [],
+ "shots": [
+  [
+   0.0,
+   2.13
+  ],
+  [
+   2.13,
+   4.3
+  ],
+  [
+   4.3,
+   6.47
+  ],
+  [
+   6.47,
+   8.53
+  ],
+  [
+   8.53,
+   10.63
+  ],
+  [
+   10.63,
+   13.13
+  ],
+  [
+   13.13,
+   15.63
+  ],
+  [
+   15.63,
+   17.63
+  ],
+  [
+   17.63,
+   19.63
+  ],
+  [
+   19.63,
+   21.63
+  ],
+  [
+   21.63,
+   23.57
+  ],
+  [
+   23.57,
+   23.77
+  ],
+  [
+   23.77,
+   25.5
+  ],
+  [
+   25.5,
+   28.13
+  ],
+  [
+   28.13,
+   30.8
+  ],
+  [
+   30.8,
+   32.27
+  ],
+  [
+   32.27,
+   32.77
+  ],
+  [
+   32.77,
+   34.7
+  ]
+ ],
+ "skin": [
+  {
+   "shot": 0,
+   "line": 0,
+   "frame": 16,
+   "rgb": [
+    254,
+    221,
+    196
+   ],
+   "luma": 228,
+   "band": "light",
+   "who": "ava",
+   "declared": "#ffe0cc"
+  },
+  {
+   "shot": 1,
+   "line": 0,
+   "frame": 80,
+   "rgb": [
+    153,
+    132,
+    61
+   ],
+   "luma": 130,
+   "band": "medium",
+   "who": "kofi",
+   "declared": "#6a3b25"
+  },
+  {
+   "shot": 2,
+   "line": 0,
+   "frame": 145,
+   "rgb": [
+    205,
+    155,
+    93
+   ],
+   "luma": 163,
+   "band": "tan",
+   "who": "lena",
+   "declared": "#e0ac69"
+  },
+  {
+   "shot": 3,
+   "line": 1,
+   "frame": 209,
+   "rgb": [
+    174,
+    118,
+    67
+   ],
+   "luma": 129,
+   "band": "medium",
+   "who": "max",
+   "declared": "#c68642"
+  },
+  {
+   "shot": 4,
+   "line": 1,
+   "frame": 271,
+   "rgb": [
+    243,
+    207,
+    181
+   ],
+   "luma": 215,
+   "band": "light",
+   "who": "zoe",
+   "declared": "#f9d7c0"
+  },
+  {
+   "shot": 5,
+   "line": 2,
+   "frame": 337,
+   "rgb": [
+    124,
+    74,
+    44
+   ],
+   "luma": 86,
+   "band": "dark",
+   "who": "raj",
+   "declared": "#94582f"
+  },
+  {
+   "shot": 6,
+   "line": 2,
+   "frame": 412,
+   "rgb": [
+    252,
+    213,
+    181
+   ],
+   "luma": 221,
+   "band": "light",
+   "who": "kim",
+   "declared": "#f6d3b3"
+  },
+  {
+   "shot": 7,
+   "line": 3,
+   "frame": 484,
+   "rgb": [
+    71,
+    49,
+    27
+   ],
+   "luma": 53,
+   "band": "deep",
+   "who": "omar",
+   "declared": "#6a3b25"
+  },
+  {
+   "shot": 8,
+   "line": 3,
+   "frame": 544,
+   "rgb": [
+    216,
+    174,
+    133
+   ],
+   "luma": 182,
+   "band": "light",
+   "who": "ines",
+   "declared": "#e8bf94"
+  },
+  {
+   "shot": 9,
+   "line": 3,
+   "frame": 604,
+   "rgb": [
+    249,
+    215,
+    193
+   ],
+   "luma": 223,
+   "band": "light",
+   "who": "ben",
+   "declared": "#ffe0cc"
+  },
+  {
+   "shot": 10,
+   "line": 4,
+   "frame": 663,
+   "rgb": [
+    199,
+    148,
+    95
+   ],
+   "luma": 157,
+   "band": "tan",
+   "who": "sofia",
+   "declared": "#d9a066"
+  },
+  {
+   "shot": 11,
+   "line": 4,
+   "frame": 721,
+   "rgb": [
+    113,
+    70,
+    36
+   ],
+   "luma": 79,
+   "band": "dark",
+   "who": "leo",
+   "declared": "#8d5524"
+  },
+  {
+   "shot": 12,
+   "line": 5,
+   "frame": 784,
+   "rgb": [
+    137,
+    86,
+    51
+   ],
+   "luma": 97,
+   "band": "dark",
+   "who": "mia",
+   "declared": "#a8683a"
+  },
+  {
+   "shot": 13,
+   "line": 5,
+   "frame": 864,
+   "rgb": [
+    250,
+    211,
+    114
+   ],
+   "luma": 212,
+   "band": "light",
+   "who": "theo",
+   "declared": "#f9d7c0"
+  },
+  {
+   "shot": 14,
+   "line": 6,
+   "frame": 938,
+   "rgb": [
+    251,
+    150,
+    170
+   ],
+   "luma": 182,
+   "band": "light",
+   "who": "noah",
+   "declared": "#f1c9a5"
+  },
+  {
+   "shot": 15,
+   "line": 6,
+   "frame": 996,
+   "rgb": [
+    248,
+    202,
+    168
+   ],
+   "luma": 212,
+   "band": "light",
+   "who": "noah",
+   "declared": "#f1c9a5"
+  }
+ ],
+ "frames": 1041
+}

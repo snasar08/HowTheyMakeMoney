@@ -1,0 +1,429 @@
+{
+ "lines": [
+  {
+   "a": 8,
+   "n": 182,
+   "text": "400 million dollars is what Avengers: Doomsday could make this weekend, the biggest opening ever.",
+   "label": "$400M",
+   "words": [
+    {
+     "w": "$400",
+     "t": 0.0
+    },
+    {
+     "w": "million",
+     "t": 0.472
+    },
+    {
+     "w": "is",
+     "t": 1.208
+    },
+    {
+     "w": "what",
+     "t": 2.02
+    },
+    {
+     "w": "Avengers",
+     "t": 2.152
+    },
+    {
+     "w": "Doomsday",
+     "t": 2.378
+    },
+    {
+     "w": "could",
+     "t": 2.869
+    },
+    {
+     "w": "make",
+     "t": 3.36
+    },
+    {
+     "w": "this",
+     "t": 3.549
+    },
+    {
+     "w": "weekend.",
+     "t": 3.738
+    },
+    {
+     "w": "The",
+     "t": 4.376
+    },
+    {
+     "w": "biggest",
+     "t": 4.518
+    },
+    {
+     "w": "opening",
+     "t": 4.905
+    },
+    {
+     "w": "ever.",
+     "t": 5.311
+    }
+   ]
+  },
+  {
+   "a": 194,
+   "n": 120,
+   "text": "Same day, Dune Part Three opens too, so fans call it Dunesday.",
+   "label": "SAME DAY",
+   "words": [
+    {
+     "w": "Same",
+     "t": 0.0
+    },
+    {
+     "w": "day,",
+     "t": 0.316
+    },
+    {
+     "w": "Dune",
+     "t": 0.9
+    },
+    {
+     "w": "Part",
+     "t": 1.136
+    },
+    {
+     "w": "3",
+     "t": 1.376
+    },
+    {
+     "w": "opens",
+     "t": 1.756
+    },
+    {
+     "w": "too,",
+     "t": 2.056
+    },
+    {
+     "w": "so",
+     "t": 2.516
+    },
+    {
+     "w": "fans",
+     "t": 2.636
+    },
+    {
+     "w": "call",
+     "t": 2.856
+    },
+    {
+     "w": "it",
+     "t": 3.156
+    },
+    {
+     "w": "Dune's",
+     "t": 3.296
+    },
+    {
+     "w": "day.",
+     "t": 3.916
+    }
+   ]
+  },
+  {
+   "a": 319,
+   "n": 145,
+   "text": "Every IMAX screen in America went to Dune, so Doomsday gets none.",
+   "label": "IMAX",
+   "words": [
+    {
+     "w": "Every",
+     "t": 0.32
+    },
+    {
+     "w": "IMAX",
+     "t": 0.68
+    },
+    {
+     "w": "screen",
+     "t": 1.1
+    },
+    {
+     "w": "in",
+     "t": 1.4
+    },
+    {
+     "w": "America",
+     "t": 1.6
+    },
+    {
+     "w": "went",
+     "t": 1.88
+    },
+    {
+     "w": "to",
+     "t": 2.28
+    },
+    {
+     "w": "Dune,",
+     "t": 2.44
+    },
+    {
+     "w": "so",
+     "t": 3.1
+    },
+    {
+     "w": "Dune's",
+     "t": 3.2
+    },
+    {
+     "w": "day",
+     "t": 3.74
+    },
+    {
+     "w": "gets",
+     "t": 3.86
+    },
+    {
+     "w": "none.",
+     "t": 4.1
+    }
+   ]
+  },
+  {
+   "a": 469,
+   "n": 175,
+   "text": "Dune cost 270 million dollars to make, but it needs almost 700 million to break even.",
+   "label": "$270M",
+   "words": [
+    {
+     "w": "Dune",
+     "t": 0.143
+    },
+    {
+     "w": "costs",
+     "t": 0.503
+    },
+    {
+     "w": "$270",
+     "t": 0.703
+    },
+    {
+     "w": "million",
+     "t": 1.083
+    },
+    {
+     "w": "to",
+     "t": 1.883
+    },
+    {
+     "w": "make,",
+     "t": 2.423
+    },
+    {
+     "w": "but",
+     "t": 2.823
+    },
+    {
+     "w": "it",
+     "t": 2.983
+    },
+    {
+     "w": "needs",
+     "t": 3.123
+    },
+    {
+     "w": "almost",
+     "t": 3.363
+    },
+    {
+     "w": "$700",
+     "t": 3.683
+    },
+    {
+     "w": "million",
+     "t": 4.183
+    },
+    {
+     "w": "to",
+     "t": 4.903
+    },
+    {
+     "w": "break",
+     "t": 5.183
+    },
+    {
+     "w": "even.",
+     "t": 5.323
+    }
+   ]
+  },
+  {
+   "a": 649,
+   "n": 111,
+   "text": "About half of every ticket stays with the theater, and the ads cost extra.",
+   "label": "HALF",
+   "words": [
+    {
+     "w": "About",
+     "t": 0.0
+    },
+    {
+     "w": "half",
+     "t": 0.165
+    },
+    {
+     "w": "of",
+     "t": 0.585
+    },
+    {
+     "w": "every",
+     "t": 0.825
+    },
+    {
+     "w": "ticket",
+     "t": 1.045
+    },
+    {
+     "w": "stays",
+     "t": 1.305
+    },
+    {
+     "w": "with",
+     "t": 1.625
+    },
+    {
+     "w": "the",
+     "t": 1.805
+    },
+    {
+     "w": "theater,",
+     "t": 1.925
+    },
+    {
+     "w": "and",
+     "t": 2.545
+    },
+    {
+     "w": "the",
+     "t": 2.665
+    },
+    {
+     "w": "ads",
+     "t": 3.005
+    },
+    {
+     "w": "cost",
+     "t": 3.145
+    },
+    {
+     "w": "extra.",
+     "t": 3.445
+    }
+   ]
+  },
+  {
+   "a": 765,
+   "n": 155,
+   "text": "So two giant movies fight all weekend, and the theater wins either way.",
+   "label": "2 MOVIES",
+   "words": [
+    {
+     "w": "So",
+     "t": 0.0
+    },
+    {
+     "w": "two",
+     "t": 0.57
+    },
+    {
+     "w": "giant",
+     "t": 1.09
+    },
+    {
+     "w": "movies",
+     "t": 1.57
+    },
+    {
+     "w": "fight",
+     "t": 1.97
+    },
+    {
+     "w": "all",
+     "t": 2.39
+    },
+    {
+     "w": "weekend,",
+     "t": 2.73
+    },
+    {
+     "w": "and",
+     "t": 3.52
+    },
+    {
+     "w": "the",
+     "t": 3.64
+    },
+    {
+     "w": "theater",
+     "t": 3.78
+    },
+    {
+     "w": "wins",
+     "t": 4.06
+    },
+    {
+     "w": "either",
+     "t": 4.34
+    },
+    {
+     "w": "way.",
+     "t": 4.62
+    }
+   ]
+  },
+  {
+   "a": 924,
+   "n": 89,
+   "text": "Sunday we find out the winner. Dune or Doomsday?",
+   "label": "SUNDAY",
+   "words": [
+    {
+     "w": "Sunday",
+     "t": 0.0
+    },
+    {
+     "w": "we",
+     "t": 0.319
+    },
+    {
+     "w": "find",
+     "t": 0.598
+    },
+    {
+     "w": "out",
+     "t": 0.813
+    },
+    {
+     "w": "the",
+     "t": 0.985
+    },
+    {
+     "w": "winner.",
+     "t": 1.114
+    },
+    {
+     "w": "Dune",
+     "t": 1.688
+    },
+    {
+     "w": "or",
+     "t": 1.8
+    },
+    {
+     "w": "Dune's",
+     "t": 2.295
+    },
+    {
+     "w": "day.",
+     "t": 2.725
+    }
+   ]
+  }
+ ],
+ "frames": 1041
+}
