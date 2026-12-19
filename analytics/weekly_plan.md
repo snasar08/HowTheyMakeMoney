@@ -1,4 +1,4 @@
-# This week's mix (2026-12-18)
+# This week's mix (2026-12-19)
 
 Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.json (Shorts posted in the last 21 days, at least 48 h old). Saturday parts follow the **counts per part** below instead of a fixed mix.
 
@@ -9,8 +9,8 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 | famous-athlete | 6 | 994.5 | 77% |  |
 | famous-other | 6 | 1018.0 | 40% |  |
 | story-plan | 11 | 996 | 66% |  |
-| story-history | 2 | 133.0 | 81% | EXPERIMENT |
-| whatif | 6 | 1100.5 | 74% | FOCUS |
+| story-history | 1 | 10 | 81% | EXPERIMENT |
+| whatif | 5 | 1107 | 74% | FOCUS |
 | pov | 4 | 1116.0 | 35% |  |
 | how | 0 | – | – | paused |
 | careers | 0 | – | – | paused |
@@ -31,7 +31,7 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 - 1 views, pov: Your 1 Coin Joins 1.5 Million Euros a Year — "Tourists toss 1.5 million euros into one fountain. But you only throw one coin."
 - 1 views, famous-other: From Bagging Groceries to $232.5 Million — "A former grocery bagger's tour made 232.5 million dollars."
 
-Look: old 0 Shorts (median None), 3D 35 Shorts (median 1010).
+Look: old 0 Shorts (median None), 3D 33 Shorts (median 1010).
 
 Length test: short 8 Shorts (median 626.0 views, 81% watched), long 2 Shorts (median 241.5 views, 70% watched) — too few yet to call.
 
