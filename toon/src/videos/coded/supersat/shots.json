@@ -13,7 +13,7 @@
   {
    "line": 0,
    "from": 0.0,
-   "to": 1.4,
+   "to": 1.7,
    "scene": "Mall entrance, morning: SUPER SATURDAY banner over sliding glass doors, TOYS and GIFTS shops, a crowd streaming in (low lens)",
    "who": "kit",
    "skin": "#e0ac69",
@@ -53,12 +53,12 @@
     "TOYS",
     "GIFTS"
    ],
-   "mid": 21
+   "mid": 25
   },
   {
    "line": 0,
-   "from": 1.4,
-   "to": 2.8,
+   "from": 1.7,
+   "to": 3.43,
    "scene": "Mall shop fronts",
    "who": "june",
    "skin": "#ffe0cc",
@@ -66,15 +66,19 @@
    "prop": "long shopping list",
    "beats": [
     {
-     "t": 1.4,
+     "t": 1.7,
      "what": "June walks past the TOYS shop"
     },
     {
-     "t": 2.3,
+     "t": 2.6,
      "what": "shoppers cross behind"
     },
     {
-     "t": 2.7,
+     "t": 2.69,
+     "what": "her shopping list unrolls"
+    },
+    {
+     "t": 3.0,
      "what": "doors slide"
     }
    ],
@@ -89,12 +93,12 @@
     "TOYS",
     "SUPER SATURDAY"
    ],
-   "mid": 63
+   "mid": 77
   },
   {
    "line": 0,
-   "from": 2.8,
-   "to": 4.2,
+   "from": 3.43,
+   "to": 5.17,
    "scene": "Mall entrance: Rio runs out of the sliding doors under the SUPER SATURDAY banner",
    "who": "rio",
    "skin": "#8d5524",
@@ -102,19 +106,23 @@
    "prop": "shopping bag",
    "beats": [
     {
-     "t": 2.8,
+     "t": 3.43,
      "what": "Rio runs out of the doors with a bag"
     },
     {
-     "t": 3.4,
+     "t": 3.57,
+     "what": "confetti bursts under the banner"
+    },
+    {
+     "t": 4.03,
      "what": "shoppers stream past"
     },
     {
-     "t": 3.71,
+     "t": 4.63,
      "what": "a SAT TODAY calendar page pops"
     },
     {
-     "t": 4.1,
+     "t": 4.73,
      "what": "doors slide"
     }
    ],
@@ -133,12 +141,12 @@
     "SUPER SATURDAY",
     "SAT TODAY"
    ],
-   "mid": 105
+   "mid": 129
   },
   {
    "line": 1,
-   "from": 4.2,
-   "to": 5.67,
+   "from": 5.17,
+   "to": 6.97,
    "scene": "Winners' stage at night: podium, spotlights sweeping, light string",
    "who": "ade",
    "skin": "#a8683a",
@@ -146,19 +154,19 @@
    "prop": "gold trophy",
    "beats": [
     {
-     "t": 4.2,
+     "t": 5.17,
      "what": "Ade walks up lifting a gold trophy"
     },
     {
-     "t": 4.54,
+     "t": 5.28,
      "what": "confetti bursts"
     },
     {
-     "t": 5.0,
+     "t": 5.97,
      "what": "spotlights sweep"
     },
     {
-     "t": 5.4,
+     "t": 6.37,
      "what": "crowd crosses behind"
     }
    ],
@@ -170,12 +178,12 @@
    ],
    "cam": "walk with him toward the lens, push in",
    "texts": [],
-   "mid": 148
+   "mid": 182
   },
   {
    "line": 1,
-   "from": 5.67,
-   "to": 7.13,
+   "from": 6.97,
+   "to": 8.77,
    "scene": "Stage side: this year's tower of bags vs LAST YEAR's small pile",
    "who": "tess",
    "skin": "#f6d3b3",
@@ -183,23 +191,19 @@
    "prop": "tally counter",
    "beats": [
     {
-     "t": 5.67,
-     "what": "Tess clicks her tally counter"
+     "t": 6.97,
+     "what": "Tess clicks her tally counter; the small grey LAST YEAR 159M pile pops beside her"
     },
     {
-     "t": 5.97,
+     "t": 7.27,
      "what": "a bag drops onto the tall tower"
     },
     {
-     "t": 6.27,
-     "what": "the small LAST YEAR 159M pile pops"
-    },
-    {
-     "t": 6.57,
+     "t": 7.87,
      "what": "more bags land"
     },
     {
-     "t": 7.07,
+     "t": 8.37,
      "what": "a second confetti burst"
     }
    ],
@@ -217,12 +221,12 @@
    "texts": [
     "LAST YEAR 159M"
    ],
-   "mid": 192
+   "mid": 236
   },
   {
    "line": 2,
-   "from": 7.13,
-   "to": 8.57,
+   "from": 8.77,
+   "to": 10.53,
    "scene": "Snowy town square: a giant tear-off calendar on a red building sheds pages",
    "who": "omar",
    "skin": "#c68642",
@@ -230,25 +234,33 @@
    "prop": "calendar page",
    "beats": [
     {
-     "t": 7.13,
+     "t": 8.77,
      "what": "a giant ? pops"
     },
     {
-     "t": 7.43,
+     "t": 9.07,
      "what": "calendar pages flutter down"
     },
     {
-     "t": 7.93,
-     "what": "snow falls, townsfolk cross"
+     "t": 9.57,
+     "what": "Omar lifts a page"
     },
     {
-     "t": 8.33,
-     "what": "Omar lifts a page"
+     "t": 9.78,
+     "what": "a lit Christmas tree pops"
+    },
+    {
+     "t": 10.27,
+     "what": "pages keep falling"
     }
    ],
    "named": [
     {
      "word": "why today",
+     "as": "3d"
+    },
+    {
+     "word": "Christmas",
      "as": "3d"
     }
    ],
@@ -256,12 +268,12 @@
    "texts": [
     "DEC 19"
    ],
-   "mid": 235
+   "mid": 289
   },
   {
    "line": 2,
-   "from": 8.57,
-   "to": 10.03,
+   "from": 10.53,
+   "to": 12.3,
    "scene": "Town square: six day boxes in a row to the Christmas tree",
    "who": "lena",
    "skin": "#f9d7c0",
@@ -269,23 +281,19 @@
    "prop": "wrapped box",
    "beats": [
     {
-     "t": 8.57,
-     "what": "Lena places a wrapped box"
+     "t": 10.53,
+     "what": "Lena places a wrapped box under the lit tree"
     },
     {
-     "t": 8.86,
-     "what": "six day boxes pop one by one, SUN to XMAS"
+     "t": 11.03,
+     "what": "townsfolk cross, snow falls"
     },
     {
-     "t": 9.77,
-     "what": "pages keep falling"
+     "t": 11.93,
+     "what": "the boxes bob"
     }
    ],
    "named": [
-    {
-     "word": "Christmas",
-     "as": "3d"
-    },
     {
      "word": "six days",
      "as": "3d"
@@ -300,12 +308,12 @@
     "THU",
     "XMAS"
    ],
-   "mid": 279
+   "mid": 342
   },
   {
    "line": 3,
-   "from": 10.03,
-   "to": 11.83,
+   "from": 12.3,
+   "to": 14.03,
    "scene": "Wrapping room: a giant GIFT LIST board, a table of half-wrapped gifts",
    "who": "nico",
    "skin": "#94582f",
@@ -313,19 +321,19 @@
    "prop": "half-wrapped box",
    "beats": [
     {
-     "t": 10.03,
+     "t": 12.54,
      "what": "three of six boxes tick on the list"
     },
     {
-     "t": 10.53,
+     "t": 12.8,
      "what": "paper rolls spin, bows fly"
     },
     {
-     "t": 10.93,
+     "t": 13.2,
      "what": "a helper carries a gift across"
     },
     {
-     "t": 11.33,
+     "t": 13.6,
      "what": "Nico keeps walking"
     }
    ],
@@ -339,12 +347,12 @@
    "texts": [
     "GIFT LIST"
    ],
-   "mid": 328
+   "mid": 395
   },
   {
    "line": 3,
-   "from": 11.83,
-   "to": 13.63,
+   "from": 14.03,
+   "to": 15.8,
    "scene": "Wrapping room, across the floor",
    "who": "ava",
    "skin": "#e8bf94",
@@ -352,19 +360,19 @@
    "prop": "wrapping-paper roll",
    "beats": [
     {
-     "t": 11.83,
+     "t": 14.03,
      "what": "Ava walks, the paper unrolls behind her"
     },
     {
-     "t": 12.43,
+     "t": 14.63,
      "what": "bows fly over the table"
     },
     {
-     "t": 13.14,
+     "t": 14.81,
      "what": "an EARLY DECEMBER calendar page pops"
     },
     {
-     "t": 13.23,
+     "t": 15.43,
      "what": "a helper crosses"
     }
    ],
@@ -383,12 +391,12 @@
     "EARLY DECEMBER",
     "GIFT LIST"
    ],
-   "mid": 382
+   "mid": 447
   },
   {
    "line": 4,
-   "from": 13.63,
-   "to": 15.4,
+   "from": 15.8,
+   "to": 17.83,
    "scene": "A store: shelves of colourful boxes, STORE sign, shoppers pushing carts",
    "who": "mo",
    "skin": "#d9a066",
@@ -396,19 +404,19 @@
    "prop": "TV box",
    "beats": [
     {
-     "t": 13.63,
+     "t": 15.8,
      "what": "Mo carries a TV box down the aisle"
     },
     {
-     "t": 14.13,
+     "t": 16.3,
      "what": "shoppers push carts past"
     },
     {
-     "t": 14.93,
+     "t": 17.1,
      "what": "carts roll on"
     },
     {
-     "t": 15.36,
+     "t": 17.67,
      "what": "the STORE sign bounces"
     }
    ],
@@ -427,12 +435,12 @@
     "STORE",
     "TV"
    ],
-   "mid": 435
+   "mid": 504
   },
   {
    "line": 4,
-   "from": 15.4,
-   "to": 17.17,
+   "from": 17.83,
+   "to": 19.87,
    "scene": "A doorstep: house with a wreath, a delivery van passes, parcels hop onto the step",
    "who": "ivy",
    "skin": "#ffe0cc",
@@ -440,23 +448,23 @@
    "prop": "parcel",
    "beats": [
     {
-     "t": 15.4,
-     "what": "the van drives past"
+     "t": 17.83,
+     "what": "Ivy bends to her doorstep"
     },
     {
-     "t": 15.7,
+     "t": 18.13,
      "what": "parcels hop onto the step"
     },
     {
-     "t": 16.05,
+     "t": 18.21,
      "what": "a giant SHOP page with a BUY button pops"
     },
     {
-     "t": 16.39,
+     "t": 19.02,
      "what": "a 25% pie pops"
     },
     {
-     "t": 16.9,
+     "t": 19.33,
      "what": "Ivy lifts her parcel"
     }
    ],
@@ -476,12 +484,12 @@
     "BUY",
     "25%"
    ],
-   "mid": 488
+   "mid": 565
   },
   {
    "line": 4,
-   "from": 17.17,
-   "to": 18.97,
+   "from": 19.87,
+   "to": 21.9,
    "scene": "A living room: sofa, lamp, purple wall, parcels fly out of a giant phone",
    "who": "sol",
    "skin": "#8d5524",
@@ -489,23 +497,23 @@
    "prop": "phone",
    "beats": [
     {
-     "t": 17.17,
+     "t": 19.87,
      "what": "Sol taps his phone"
     },
     {
-     "t": 17.67,
+     "t": 20.37,
      "what": "parcels fly out and stack up"
     },
     {
-     "t": 17.77,
+     "t": 20.59,
      "what": "a giant phone pops"
     },
     {
-     "t": 18.17,
+     "t": 20.87,
      "what": "the stack grows"
     },
     {
-     "t": 18.67,
+     "t": 21.37,
      "what": "more parcels land"
     }
    ],
@@ -520,12 +528,12 @@
     "SHOP",
     "BUY"
    ],
-   "mid": 542
+   "mid": 626
   },
   {
    "line": 5,
-   "from": 18.97,
-   "to": 20.77,
+   "from": 21.9,
+   "to": 23.7,
    "scene": "Santa's workshop in the snow: red barn, SANTA'S WORKSHOP sign, toy belt, month calendar flipping",
    "who": "pip",
    "skin": "#f1c9a5",
@@ -533,20 +541,20 @@
    "prop": "toy gift",
    "beats": [
     {
-     "t": 18.97,
+     "t": 21.9,
      "what": "elf Pip places a toy on the belt"
     },
     {
-     "t": 19.37,
+     "t": 22.3,
      "what": "toys ride the belt, elves carry gifts past"
     },
     {
-     "t": 20.35,
-     "what": "the calendar flips JAN to DEC"
+     "t": 23.3,
+     "what": "snow falls"
     },
     {
-     "t": 20.37,
-     "what": "snow falls"
+     "t": 23.48,
+     "what": "the calendar flips JAN to DEC"
     }
    ],
    "named": [
@@ -565,12 +573,12 @@
     "JAN",
     "DEC"
    ],
-   "mid": 596
+   "mid": 684
   },
   {
    "line": 5,
-   "from": 20.77,
-   "to": 22.6,
+   "from": 23.7,
+   "to": 25.53,
    "scene": "A packed parking lot: rows of cars, a car backs out, shoppers squeeze through",
    "who": "rae",
    "skin": "#c68642",
@@ -578,20 +586,20 @@
    "prop": "car keys",
    "beats": [
     {
-     "t": 20.77,
+     "t": 23.7,
      "what": "Rae runs between the cars"
     },
     {
-     "t": 21.07,
+     "t": 24.0,
      "what": "a car backs out"
     },
     {
-     "t": 21.77,
-     "what": "cars bounce, shoppers cross"
+     "t": 24.62,
+     "what": "a ONE SAT page pops"
     },
     {
-     "t": 22.07,
-     "what": "a ONE SAT page pops"
+     "t": 24.7,
+     "what": "cars bounce, shoppers cross"
     }
    ],
    "named": [
@@ -604,12 +612,12 @@
    "texts": [
     "ONE SAT"
    ],
-   "mid": 650
+   "mid": 738
   },
   {
    "line": 6,
-   "from": 22.6,
-   "to": 24.6,
+   "from": 25.53,
+   "to": 28.1,
    "scene": "Downtown at dusk: lit towers, a money mountain grows, bills rain",
    "who": "ben",
    "skin": "#e0ac69",
@@ -617,16 +625,24 @@
    "prop": "fan of bills",
    "beats": [
     {
-     "t": 22.95,
+     "t": 25.81,
      "what": "the money mountain swells, bills rain"
     },
     {
-     "t": 23.2,
+     "t": 26.13,
      "what": "Ben jumps with a fan of bills"
     },
     {
-     "t": 24.2,
-     "what": "lights blink"
+     "t": 26.73,
+     "what": "bills keep raining on the pile"
+    },
+    {
+     "t": 27.33,
+     "what": "a shopper crosses behind"
+    },
+    {
+     "t": 27.73,
+     "what": "Ben jumps again"
     }
    ],
    "named": [
@@ -637,22 +653,16 @@
     {
      "word": "dollars",
      "as": "3d"
-    },
-    {
-     "word": "holiday forecast",
-     "as": "3d"
     }
    ],
    "cam": "low arc, push in",
-   "texts": [
-    "HOLIDAY FORECAST"
-   ],
-   "mid": 708
+   "texts": [],
+   "mid": 804
   },
   {
    "line": 6,
-   "from": 24.6,
-   "to": 26.6,
+   "from": 28.1,
+   "to": 30.67,
    "scene": "Downtown plaza: HAPPY SHOPPING sign, confetti",
    "who": "zoe",
    "skin": "#f6d3b3",
@@ -660,23 +670,31 @@
    "prop": "gift bag",
    "beats": [
     {
-     "t": 24.6,
-     "what": "Zoe strides toward the lens swinging her gift bag"
+     "t": 28.1,
+     "what": "Zoe strides toward the lens with her gift bag; a HOLIDAY FORECAST board (sun + $$$) pops"
     },
     {
-     "t": 25.01,
-     "what": "HAPPY SHOPPING! pops, confetti bursts"
+     "t": 28.7,
+     "what": "lights blink, shoppers cross"
     },
     {
-     "t": 25.5,
+     "t": 29.0,
      "what": "second confetti burst"
     },
     {
-     "t": 26.0,
+     "t": 29.05,
+     "what": "HAPPY SHOPPING! pops, confetti bursts"
+    },
+    {
+     "t": 29.5,
      "what": "shoppers cross with bags"
     }
    ],
    "named": [
+    {
+     "word": "holiday forecast",
+     "as": "3d"
+    },
     {
      "word": "happy shopping",
      "as": "3d"
@@ -684,9 +702,10 @@
    ],
    "cam": "walk with her toward the lens as the sign pops",
    "texts": [
+    "HOLIDAY FORECAST",
     "HAPPY SHOPPING!"
    ],
-   "mid": 768
+   "mid": 881
   }
  ]
 }

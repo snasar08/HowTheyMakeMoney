@@ -154,7 +154,9 @@ export function mall(): World {
   const crowd = [walker(w, "c1", FAN("#2f8fd1", "#c68642", "#111", "cap"), [-4.6, 0, -5.4], [-1.4, 0, -8.6], 2.0, 0.0), walker(w, "c2", FAN("#7cbf4a", "#f6d3b3", "#7a4a20"), [4.6, 0, -5.6], [1.3, 0, -8.6], 2.0, 0.35),
     walker(w, "c3", FAN("#b38cff", "#94582f", "#111"), [-4.2, 0, -7.2], [-0.8, 0, -8.7], 2.0, 0.6), walker(w, "c4", FAN("#ff9a3c", "#ffe0cc", "#c9893a"), [4.2, 0, -7.0], [0.8, 0, -8.7], 2.0, 0.15),
     walker(w, "c5", FAN("#e0453a", "#e0ac69", "#2a1a10"), [-3.4, 0, -6.2], [-0.3, 0, -8.7], 2.0, 0.8), walker(w, "c6", FAN("#3bd1b0", "#8d5524", "#111", "cap"), [3.4, 0, -6.4], [0.3, 0, -8.7], 2.0, 0.5)];
-  const cBags = crowd.map((_, i) => { const b = bag(["#ffd23f", "#ff5d73", "#5ad1ff", "#7cff8a", "#ffffff", "#b38cff"][i]); R.add(b); return b; });
+  crowd.push(walker(w, "c7", FAN("#ffd23f", "#a8683a", "#111", "cap"), [8.0, 0, -5.4], [2.0, 0, -8.4], 2.0, 0.1), walker(w, "c8", FAN("#d13b6f", "#f9d7c0", "#3a2412"), [7.2, 0, -4.4], [1.6, 0, -8.2], 2.0, 0.45),
+    walker(w, "c9", FAN("#2f9a4a", "#e0ac69", "#111"), [8.4, 0, -6.6], [2.4, 0, -8.6], 2.0, 0.75), walker(w, "c10", FAN("#5ad1ff", "#6a3b25", "#111", "cap"), [6.6, 0, -3.6], [1.2, 0, -8.0], 2.0, 0.3));
+  const cBags = crowd.map((_, i) => { const b = bag(["#ffd23f", "#ff5d73", "#5ad1ff", "#7cff8a", "#ffffff", "#b38cff"][i % 6]); R.add(b); return b; });
   // hero 1: Rio runs out of the mall toward the lens with two bags
   const rio = actor(w, "rio", { body: "#e0453a", legs: "#1b1b24", skin: "#8d5524", hat: "cap", hatColor: "#1e3a8a", hair: "#111" }, [0, 0, -7.5]);
   const rBag = bag("#ffd23f", 1.1); R.add(rBag);
@@ -206,8 +208,8 @@ export function record(): World {
   // this year's tower of bags (grows) and LAST YEAR's smaller pile with its tag
   const tower = new THREE.Group(); tower.position.set(-2.2, 0, -4.0); R.add(tower); const tBags: THREE.Object3D[] = [];
   for (let k = 0; k < 14; k++) { const b = bag(["#ffd23f", "#ff5d73", "#5ad1ff", "#7cff8a"][k % 4], 1.6); b.position.set((k % 2) * 0.55 - 0.27, Math.floor(k / 2) * 0.6, (k % 3) * 0.05); b.rotation.y = (k % 3) * 0.3; tower.add(b); tBags.push(b); }
-  const lastY = new THREE.Group(); lastY.position.set(0.5, 0, -4.9); R.add(lastY); for (let k = 0; k < 6; k++) { const b = bag("#9aa0aa", 1.6); b.position.set((k % 2) * 0.55 - 0.27, Math.floor(k / 2) * 0.6, 0); lastY.add(b); }
-  const ly = tag("LAST YEAR\n159M", 1.5, 0.75, "#ffffff"); ly.position.set(0, 2.25, 0.2); lastY.add(ly); w.signs.push(ly);
+  const lastY = new THREE.Group(); R.add(lastY); for (let k = 0; k < 6; k++) { const b = bag("#9aa0aa", 1.6); b.position.set((k % 2) * 0.55 - 0.27, Math.floor(k / 2) * 0.6 - 1.1, 0); lastY.add(b); } lastY.userData.w0 = 1.6; w.screen.push({ obj: lastY, shots: [1], ny: -0.1, wNdc: 0.56 });
+  const ly = tag("LAST YEAR\n159M", 1.6, 0.8); ly.position.set(0, 1.15, 0.2); lastY.add(ly); w.signs.push(ly);
   const dropB = bag("#ffd23f", 1.6); R.add(dropB);
   // hero 1: Ade walks up to the podium lifting the gold trophy
   const ade = actor(w, "ade", { body: "#1e4fa3", legs: "#1b1b24", skin: "#a8683a", hat: "hair", hair: "#111", beard: "goatee" }, [0, 0, -3.6]);
@@ -215,14 +217,14 @@ export function record(): World {
   // hero 2: Tess clicks a tally counter beside the two piles
   const tess = actor(w, "tess", { body: "#d13b6f", legs: "#2b3440", skin: "#f6d3b3", hat: "cap", hatColor: "#1e3a8a", hair: "#7a4a20" }, [0.2, 0, -2.6], 0.55);
   const clk = clicker(); R.add(clk);
-  const crowd = [walker(w, "r1", FAN("#ffb000", "#c68642", "#111", "cap"), [-6.5, 0, -2], [6.5, 0, -1.6], 1.9, 0.1), walker(w, "r2", FAN("#3bd18a", "#ffe0cc", "#c9893a"), [6.5, 0, -1.2], [-6.5, 0, -1.4], 1.9, 0.55),
-    walker(w, "r3", FAN("#ff5d73", "#94582f", "#111"), [-6.5, 0, -0.6], [6.5, 0, -0.8], 1.9, 0.8)];
+  const crowd = [walker(w, "r1", FAN("#ffb000", "#c68642", "#111", "cap"), [-6.5, 0, -6.9], [6.5, 0, -7.0], 1.9, 0.1), walker(w, "r2", FAN("#3bd18a", "#ffe0cc", "#c9893a"), [6.5, 0, -7.5], [-6.5, 0, -7.4], 1.9, 0.55),
+    walker(w, "r3", FAN("#ff5d73", "#94582f", "#111"), [-6.5, 0, -8.0], [6.5, 0, -7.9], 1.9, 0.8)];
   w.tools = { ade: [cup], tess: [clk] };
   lights(R, [-4, 13, 10], "#fff0e0", 2.0, "#e0d8ff", "#3a3060", 1.8, 18);
   const pl = new THREE.PointLight("#ffe2c0", 18, 10, 1.5); pl.position.set(0, 3, -1.5); R.add(pl);
   w.shots = [
     { hero: "ade", act: "walk_up", rel: { az: [-16, 0], d: [8.4, 7.6], h: [1.5, 1.8], ly: 1.9, sx: -0.3 } },
-    { hero: "tess", act: "count", rel: { az: [24, 40], d: [6.2, 5.8], h: [1.5, 1.4], ly: 1.5, sx: 0.0 } },
+    { hero: "tess", act: "count", rel: { az: [24, 40], d: [7.2, 6.8], h: [1.5, 1.4], ly: 1.5, sx: 0.3 } },
   ];
   w.tick = (c) => {
     const t = c.t, bt = cut(c, 1, 2); crowd.forEach((f) => f(t)); ls.tick(t);
@@ -258,9 +260,12 @@ export function countdown(): World {
   const tStar = mesh(new THREE.OctahedronGeometry(0.34), toonMat("#ffd23f", { emissive: "#ffc300", emissiveIntensity: 1.2 }), 0, 5.2, 0); treeG.add(tStar);
   const tl: THREE.Mesh[] = []; const lr = rnd(3); for (let i = 0; i < 30; i++) { const y = 0.8 + lr() * 3.6, rr = 1.8 * (1 - (y - 0.4) / 4.6) + 0.05, a = lr() * Math.PI * 2; const col = ["#ff3b3b", "#ffd23f", "#5ad1ff", "#7cff8a"][i % 4]; const l = sph(0.09, toonMat(col, { emissive: col, emissiveIntensity: 0.0 }), Math.cos(a) * rr, y, Math.sin(a) * rr); treeG.add(l); tl.push(l); }
   // six day boxes (Sun..Fri) in a row toward the tree; the sixth is Christmas
-  const days = ["SUN", "MON", "TUE", "WED", "THU", "XMAS"], dayB: THREE.Group[] = [];
-  days.forEach((d, i) => { const g = new THREE.Group(); g.position.set(2.2 - i * 0.82, 0, -3.8 - i * 0.28); const col = i === 5 ? "#d62839" : ["#5ad1ff", "#ffd23f", "#7cff8a", "#ff9a3c", "#b38cff"][i];
-    g.add(blk(0.7, 0.7, 0.7, col, 0, 0.35, 0, 0.01)); const lab = textPlane(d, 0.62, 0.3, { bg: "#ffffff", fg: "#1a1a1a", radius: 0.2 }); lab.position.set(0, 0.42, 0.36); g.add(lab); R.add(g); dayB.push(g); });
+  const days = ["SUN", "MON", "TUE", "WED", "THU", "XMAS"], dayB: THREE.Group[] = [], daysG = new THREE.Group(); R.add(daysG); daysG.userData.w0 = 2.5; w.screen.push({ obj: daysG, shots: [1], ny: 0.05, wNdc: 0.78 });
+  const xTree = new THREE.Group(); xTree.add(cyl(0.08, 0.1, 0.25, "#6b4423", 0, -0.55, 0)); for (const [y, r] of [[-0.25, 0.55], [0.15, 0.42], [0.5, 0.3]] as [number, number][]) xTree.add(mesh(new THREE.ConeGeometry(r, 0.55, 16), toonMat("#2f8f4a"), 0, y, 0));
+  xTree.add(mesh(new THREE.OctahedronGeometry(0.13), toonMat("#ffd23f", { emissive: "#ffc300", emissiveIntensity: 1.2 }), 0, 0.86, 0)); for (let k = 0; k < 8; k++) { const col = ["#ff3b3b", "#ffd23f", "#5ad1ff", "#7cff8a"][k % 4]; xTree.add(sph(0.05, toonMat(col, { emissive: col, emissiveIntensity: 1.4 }), Math.cos(k * 2.4) * (0.4 - k * 0.03), -0.3 + k * 0.1, 0.3)); }
+  R.add(xTree); xTree.userData.w0 = 1.1; w.screen.push({ obj: xTree, shots: [0], ny: -0.24, wNdc: 0.42 });
+  days.forEach((d, i) => { const g = new THREE.Group(); g.position.set(-0.85 + (i % 3) * 0.85, i < 3 ? 0.45 : -0.45, 0); const col = i === 5 ? "#d62839" : ["#5ad1ff", "#ffd23f", "#7cff8a", "#ff9a3c", "#b38cff"][i];
+    g.add(blk(0.7, 0.7, 0.7, col, 0, 0, 0, 0.01)); const lab = textPlane(d, 0.62, 0.3, { bg: "#ffffff", fg: "#1a1a1a", radius: 0.2 }); lab.position.set(0, 0.07, 0.36); g.add(lab); daysG.add(g); dayB.push(g); });
   const sn = snowfall(70, 5, -7, 7, -8, 2); R.add(sn.g);
   const bigQ = new THREE.Group(); bigQ.add(textPlane("?", 1.1, 1.5, { bg: "#ffd23f", fg: "#1a1a1a", radius: 0.3, border: "#1a1a1a" })); R.add(bigQ); w.screen.push({ obj: bigQ, shots: [0], ny: 0.2, wNdc: 0.46 });
   // hero 1: Omar picks up a fallen calendar page
@@ -274,7 +279,7 @@ export function countdown(): World {
   lights(R, [5, 13, 10], "#fff6ec", 1.8, "#e0ecff", "#8a9ab0", 1.7, 18);
   w.shots = [
     { hero: "omar", act: "pickup", rel: { az: [-2, 14], d: [8.6, 8.0], h: [2.2, 2.4], ly: 1.3, sx: 0.3 } },
-    { hero: "lena", act: "place", rel: { az: [22, 38], d: [7.2, 6.8], h: [1.0, 1.1], ly: 1.6, sx: -0.0 } },
+    { hero: "lena", act: "place", rel: { az: [22, 38], d: [7.6, 7.2], h: [1.0, 1.1], ly: 1.6, sx: -0.3 } },
   ];
   w.tick = (c) => {
     const t = c.t, bt = cut(c, 1, 2); folk.forEach((f) => f(t)); sn.tick(t);
@@ -282,7 +287,8 @@ export function countdown(): World {
     act(w, "omar", t * 1.35, "pickup", "grin"); hold(R, omar, oPage, 0.3, 0.6); oPage.rotation.y = omar.root.rotation.y; omar.root.visible = oPage.visible = t < bt;
     popTo(bigQ, t < bt ? popAt(t, c.at("Why")) * (1 + 0.06 * Math.sin(t * 9)) : 0); bigQ.rotation.z = 0.12 * Math.sin(t * 4);
     act(w, "lena", t, "place", "grin"); lena.root.userData.reachY = 1.0; inHand(R, lena, lBox, "r", -0.3); lena.root.visible = lBox.visible = t >= bt;
-    const ts = c.at("six"); dayB.forEach((g, i) => { popTo(g, popAt(t, ts + i * 0.14)); g.rotation.y = 0.2 * Math.sin(t * 2 + i); });
+    const ts = c.at("six"); popTo(daysG, t >= bt && t > ts - 0.05 ? 1 : 0); dayB.forEach((g, i) => { g.scale.setScalar(Math.max(0.001, popAt(t, ts + i * 0.12))); g.rotation.y = 0.25 * Math.sin(t * 2 + i); });
+    popTo(xTree, t < bt ? popAt(t, c.at("Christmas")) : 0); xTree.rotation.y = 0.3 * Math.sin(t * 2);
     const on = t > c.at("Christmas") - 0.05; tl.forEach((l, i) => { (l.material as THREE.MeshToonMaterial).emissiveIntensity = on ? (((i + Math.floor(t * 5)) % 3) ? 1.6 : 0.2) : 0; }); tStar.rotation.y = t * 2; tStar.scale.setScalar(on ? 1.3 : 0.8);
   };
   return w;
@@ -347,8 +353,8 @@ export function shop(): World {
   // A. the store (x -14): shelves, STORE sign, carts
   const A = -14; R.add(blk(10, 6, 0.4, "#2f8fd1", A, 3, -7.4)); const st = plainSign("STORE", 2.4, 0.7, "#ffffff", "#2f8fd1", false, "#2f8fd1"); st.position.set(A, 3.9, -7.15); R.add(st); w.signs.push(st);
   const shelfCols = ["#ff5d73", "#ffd23f", "#7cff8a", "#5ad1ff", "#b38cff"];
-  for (const sx of [-3.2, 3.2]) { const sh = new THREE.Group(); sh.position.set(A + sx * 0.6, 0, -6.4); sh.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; R.add(sh); sh.add(blk(0.8, 2.4, 3.6, "#e8e8ee", 0, 1.2, 0, 0.01));
-    for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) sh.add(blk(0.5, 0.4, 0.45, shelfCols[(r + k) % 5], -sx / Math.abs(sx) * 0.42, 0.5 + r * 0.75, -1.4 + k * 0.55, 0.01)); }
+  for (const sx of [-2.0, 2.0]) { const sh = new THREE.Group(); sh.position.set(A + sx, 0, -6.6); R.add(sh); sh.add(blk(3.4, 2.6, 0.6, "#e8e8ee", 0, 1.3, 0, 0.01));
+    for (let r = 0; r < 3; r++) { sh.add(blk(3.4, 0.06, 0.7, "#9aa0aa", 0, 0.3 + r * 0.8, 0.05)); for (let k = 0; k < 6; k++) sh.add(blk(0.42, 0.5, 0.4, shelfCols[(r + k + (sx > 0 ? 2 : 0)) % 5], -1.4 + k * 0.56, 0.58 + r * 0.8, 0.22, 0.01)); } }
   const carts = [cart(), cart()]; carts.forEach((c0) => R.add(c0));
   const shoppers = [walker(w, "a1", FAN("#ff9a3c", "#ffe0cc", "#7a4a20"), [A - 2.2, 0, -6], [A - 2.2, 0, 2], 1.9, 0.1), walker(w, "a2", FAN("#3bd18a", "#6a3b25", "#111", "cap"), [A + 2.2, 0, 2], [A + 2.2, 0, -6], 1.9, 0.5)];
   // B. the doorstep (x 0): house front, door, a delivery van
@@ -357,10 +363,10 @@ export function shop(): World {
   const wreath = mesh(new THREE.TorusGeometry(0.22, 0.07, 8, 16), toonMat("#2f8f4a"), 0.8, 1.7, -6.06); R.add(wreath);
   const van = new THREE.Group(); van.add(blk(1.9, 1.9, 4.0, "#ffffff", 0, 1.2, 0, 0.01), blk(1.92, 0.5, 4.02, "#2f8fd1", 0, 0.7, 0)); for (const [x, z] of [[-0.95, 1.3], [0.95, 1.3], [-0.95, -1.3], [0.95, -1.3]]) { const wl = cyl(0.36, 0.36, 0.22, "#1a1a1e", x, 0.36, z, 16); wl.rotation.z = Math.PI / 2; van.add(wl); } van.rotation.y = Math.PI / 2; R.add(van);
   const drops: THREE.Object3D[] = []; for (let k = 0; k < 4; k++) { const p = parcel(0.45, 0.32, 0.36); R.add(p); drops.push(p); }
-  const laptop = bigPhone(); R.add(laptop); w.screen.push({ obj: laptop, shots: [1], ny: 0.12, wNdc: 0.34 });
+  const laptop = bigPhone(); R.add(laptop); w.screen.push({ obj: laptop, shots: [1], ny: 0.3, wNdc: 0.5 });
   const pie = new THREE.Group(); const disc = cyl(0.8, 0.8, 0.12, "#5ad1ff", 0, 0, 0, 32); disc.rotation.x = Math.PI / 2; pie.add(disc);
   const slice = mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.16, 24, 1, false, 0, Math.PI / 2), toonMat("#ffd23f", { emissive: "#ffb000", emissiveIntensity: 0.3 })); slice.rotation.x = Math.PI / 2; slice.position.set(0.08, 0.08, 0.03); pie.add(slice);
-  const p25 = textPlane("25%", 0.9, 0.42, { bg: "#1a1a1a", fg: "#ffd23f", radius: 0.3 }); p25.position.set(0, -1.05, 0.1); pie.add(p25); R.add(pie); w.screen.push({ obj: pie, shots: [1], ny: -0.32, wNdc: 0.34 });
+  const p25 = textPlane("25%", 0.9, 0.42, { bg: "#1a1a1a", fg: "#ffd23f", radius: 0.3 }); p25.position.set(0, -1.05, 0.1); pie.add(p25); R.add(pie); w.screen.push({ obj: pie, shots: [1], ny: -0.14, wNdc: 0.46 });
   // C. the couch (x 14): living room wall, sofa, lamp; parcels fly out of a giant phone
   const C = 14; R.add(blk(10, 6, 0.4, "#f4e8b0", C, 3, -6.6), blk(10, 0.02, 6, "#5a3a2a", C, 0.012, -3.6));
   { const wp = windowPane(2.2, 1.6, "#ffe9a8", "#ffffff"); wp.position.set(C - 1.6, 2.6, -6.38); R.add(wp); for (const [x, col] of [[C + 1.0, "#ff5d73"], [C + 2.2, "#5ad1ff"]] as [number, string][]) R.add(blk(0.8, 0.6, 0.04, col, x, 2.8, -6.38)); }
@@ -380,7 +386,7 @@ export function shop(): World {
   lights(R, [4, 14, 10], "#fff4e4", 1.9, "#e8f4ff", "#7a7a80", 1.7, 30);
   w.shots = [
     { hero: "mo", act: "carry", rel: { az: [-8, 8], d: [8.4, 7.6], h: [1.6, 1.8], ly: 1.8, sx: -0.3 } },
-    { hero: "ivy", act: "pickup", rel: { az: [28, 44], d: [7.6, 7.0], h: [1.5, 1.7], ly: 1.6, sx: 0.0 } },
+    { hero: "ivy", act: "pickup", rel: { az: [28, 44], d: [8.2, 7.6], h: [1.5, 1.7], ly: 1.5, sx: 0.3 } },
     { hero: "sol", act: "count", rel: { az: [-42, -26], d: [7.6, 7.0], h: [3.6, 3.2], ly: 1.0, sx: -0.3 } },
   ];
   w.tick = (c) => {
@@ -390,7 +396,7 @@ export function shop(): World {
     mo.root.visible = box.visible = t < b1; carts.forEach((c0) => { c0.visible = t < b1; });
     popTo(st, 1); st.scale.setScalar(1 + 0.08 * popAt(t, c.at("stores")) * Math.max(0, 1 - (t - c.at("stores")) * 2));
     // the van pulls up and away; parcels hop onto the doorstep
-    const vu = clamp01((t - b1) / Math.max(0.3, b2 - b1)); van.position.set(-6 + 9 * vu, 0, -2.4); van.visible = t >= b1 && t < b2;
+    van.visible = false;
     drops.forEach((p, k) => { const u = clamp01((t - b1 - 0.2 - k * 0.3) / 0.4); p.visible = t >= b1 && t < b2 && u > 0; p.position.set(0.8 - 1.6 + k * 0.35 + 1.0 * u, 0.2 + Math.sin(u * Math.PI) * 1.0, -5.2 + (1 - u) * 1.2); p.rotation.y = k + u * 3; });
     act(w, "ivy", t * 1.35, "pickup", "grin"); hold(R, ivy, iPar, 0.36, 0.6); ivy.root.visible = iPar.visible = t >= b1 && t < b2;
     popTo(laptop, t >= b1 && t < b2 ? popAt(t, Math.max(c.at("online"), b1)) : 0);
@@ -433,7 +439,7 @@ export function pole(): World {
   const satG = new THREE.Group(); satG.add(calPage("ONE", "SAT", 1.0, 1.1)); R.add(satG); w.screen.push({ obj: satG, shots: [1], ny: 0.16, wNdc: 0.36 });
   const rae = actor(w, "rae", { body: "#ff9a3c", legs: "#1b1b24", skin: "#c68642", hat: "hair", hair: "#2a1a10", beard: "stubble" }, [B, 0, -8]);
   const keys = new THREE.Group(); keys.add(mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 12), toonMat("#c8ccd4")), blk(0.05, 0.12, 0.02, "#1a1a1a", 0, -0.1, 0)); R.add(keys);
-  const lotWalk = [walker(w, "l1", FAN("#5ad1ff", "#ffe0cc", "#7a4a20"), [B - 6, 0, -4.2], [B + 6, 0, -4.4], 1.9, 0.3), walker(w, "l2", FAN("#ff5d73", "#94582f", "#111", "cap"), [B + 6, 0, -8.4], [B - 6, 0, -8.4], 1.9, 0.7)];
+  const lotWalk = [walker(w, "l1", FAN("#5ad1ff", "#ffe0cc", "#7a4a20"), [B - 6, 0, -9.0], [B + 6, 0, -9.1], 1.9, 0.3), walker(w, "l2", FAN("#ff5d73", "#94582f", "#111", "cap"), [B + 6, 0, -8.4], [B - 6, 0, -8.4], 1.9, 0.7)];
   w.tools = { pip: [pToy], rae: [keys] };
   lights(R, [2, 14, 10], "#fff6ec", 1.9, "#e8f0ff", "#7a7a88", 1.7, 32);
   w.shots = [
@@ -444,7 +450,7 @@ export function pole(): World {
     const t = c.t, bt = cut(c, 1, 2); snA.tick(t);
     elves.forEach((f, i) => { f(t); hold(R, w.chars["e" + (i + 1)], eGifts[i], 0.28, 0.55); eGifts[i].visible = t < bt; });
     toys.forEach((g, k) => { const u = ((t * 0.45 + k / 6) % 1); g.position.set(A - 1.6 + u * 4.4, 0.91, -4.6); g.visible = t < bt; });
-    const mi = Math.min(11, Math.floor(clamp01((t - c.at("whole") + 0.3) / 1.0) * 11.99)); months.forEach((p, i) => { p.visible = i === mi; });
+    const mi = Math.min(11, Math.floor(clamp01((t - c.at("get") + 0.1) / 0.8) * 11.99)); months.forEach((p, i) => { p.visible = i === mi; });
     act(w, "pip", t, "place", "grin"); pip.root.userData.reachY = 0.95; inHand(R, pip, pToy, "r", -0.3); pip.root.visible = pToy.visible = t < bt;
     lotWalk.forEach((f) => f(t));
     const pr = path([B + 0.2, 0, -8.6], [B + 0.0, 0, 1.4], Math.max(0, t - bt + 0.2), 3.2); rae.root.position.set(...pr.p); rae.root.rotation.y = pr.yaw; act(w, "rae", t, "run", "shock"); inHand(R, rae, keys, "r", -0.08);
@@ -472,8 +478,8 @@ export function trillion(): World {
   const fc = new THREE.Group(); const fTex = canvasTex(512, 400, (g) => { g.fillStyle = "#1e3a8a"; g.beginPath(); g.roundRect(6, 6, 500, 388, 40); g.fill(); g.fillStyle = "#ffffff"; g.textAlign = "center"; g.font = '900 54px "Arial Black", Arial'; g.fillText("HOLIDAY", 256, 70); g.fillText("FORECAST", 256, 130);
     g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(170, 260, 70, 0, Math.PI * 2); g.fill(); for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; g.fillRect(170 + Math.cos(a) * 95 - 8, 260 + Math.sin(a) * 95 - 8, 16, 16); }
     g.fillStyle = "#7cff8a"; g.font = '900 110px "Arial Black", Arial'; g.fillText("$$$", 360, 300); g.strokeStyle = "#ffffff"; g.lineWidth = 10; g.beginPath(); g.roundRect(6, 6, 500, 388, 40); g.stroke(); });
-  const fBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.17), new THREE.MeshBasicMaterial({ map: fTex })); fc.add(fBoard); fc.userData.w0 = 1.5; R.add(fc); w.screen.push({ obj: fc, shots: [0], ny: 0.3, wNdc: 0.5 });
-  const happy = plainSign("HAPPY\nSHOPPING!", 2.6, 1.2, "#ffd23f", "#d62839", false, "#d62839"); const happyG = new THREE.Group(); happyG.add(happy); R.add(happyG); w.signs.push(happy); w.screen.push({ obj: happyG, shots: [1], ny: 0.3, wNdc: 0.56 });
+  const fBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.17), new THREE.MeshBasicMaterial({ map: fTex })); fc.add(fBoard); fc.userData.w0 = 1.5; R.add(fc); w.screen.push({ obj: fc, shots: [1], ny: 0.3, wNdc: 0.62 });
+  const happy = plainSign("HAPPY\nSHOPPING!", 2.6, 1.2, "#ffd23f", "#d62839", false, "#d62839"); const happyG = new THREE.Group(); happyG.add(happy); R.add(happyG); w.screen.push({ obj: happyG, shots: [1], ny: -0.14, wNdc: 0.74 });
   const conf = confetti(140, 23); R.add(conf.g); const conf2 = confetti(120, 29, ["#ffd23f", "#ffffff", "#7cff8a"]); R.add(conf2.g);
   // hero 1: Ben jumps with a fan of bills as the mountain swells
   const ben = actor(w, "ben", { body: "#2f9a4a", legs: "#1b1b24", skin: "#e0ac69", hat: "fedora", hatColor: "#1a1a2a", hair: "#111" }, [0.2, 0, -2.6], 0.4);
@@ -496,7 +502,7 @@ export function trillion(): World {
     const g = 0.4 + 0.6 * ease((t - c.at("trillion") + 0.1) / 0.8); mount.scale.setScalar(g * (1 + 0.02 * Math.sin(t * 6)));
     const tT = c.at("trillion"); rain.forEach((b, i) => { const p = rp[i], u = (t - tT) * 0.4 + p[1]; b.visible = t > tT - 0.1 + p[1] * 0.3; b.position.set(p[0] + Math.sin(t * 2 + i) * 0.3, 6.5 - ((u * 6.5) % 6.5), p[2]); b.rotation.set(t * 3 + i, t * 2, i); });
     act(w, "ben", t, "jump", "laugh"); inHand(R, ben, fan, "r", -0.04); ben.root.visible = fan.visible = t < bt;
-    popTo(fc, t < bt ? popAt(t, c.at("forecast")) : 0);
+    popTo(fc, t >= bt ? popAt(t, Math.max(c.at("forecast"), bt)) * (1 + 0.04 * Math.sin(t * 6)) : 0);
     const pz = path([-1.4, 0, -4.4], [-0.6, 0, 1.2], Math.max(0, t - bt + 0.1), 1.9); zoe.root.position.set(...pz.p); zoe.root.rotation.y = pz.yaw; act(w, "zoe", t, "walk_up", "laugh"); inHand(R, zoe, zBag, "r", -0.05); zoe.root.visible = zBag.visible = t >= bt;
     popTo(happyG, t >= bt ? popAt(t, Math.max(c.at("Happy"), bt)) * (1 + 0.04 * Math.sin(t * 7)) : 0); happyG.rotation.z = 0.05 * Math.sin(t * 3);
     conf.g.position.set(-3.2, 0.8, -6.0); conf.tick(t - Math.max(c.at("Happy"), bt)); conf2.g.position.set(2.6, 0.8, -6.4); conf2.tick(t - Math.max(c.at("Happy"), bt) - 0.8);
