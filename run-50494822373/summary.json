@@ -1,0 +1,24 @@
+{
+ "id": "303-coded-supersat",
+ "frames": 920,
+ "seconds": 30.67,
+ "clarity": 0.958,
+ "audio_issues": [],
+ "eyes": {
+  "score": 9,
+  "problems": [
+   "The text 'GIFTS' on the store sign in the first few frames is slightly blurry/low resolution compared to other text elements."
+  ],
+  "best_fix": "Increase the resolution of the 'GIFTS' sign text to match the clarity of the other on-screen captions.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [],
+ "problems": [
+  "eyes: The text 'GIFTS' on the store sign in the first few frames is slightly blurry/low resolution compared to other text elements."
+ ],
+ "blockers": [
+  "stills gate like_other_short: 1 fail(s)"
+ ],
+ "posted": false,
+ "at": "2026-12-19T13:55:18.106804+00:00"
+}
