@@ -1,0 +1,24 @@
+{
+ "id": "303-coded-supersat",
+ "frames": 920,
+ "seconds": 30.67,
+ "clarity": 0.958,
+ "audio_issues": [],
+ "eyes": {
+  "score": 9,
+  "problems": [
+   "The caption 'CHRISTMAS IS ONLY' is slightly cut off at the bottom of the screen in frames 300-310.",
+   "The caption 'SIX DAYS AWAY' is slightly cut off at the bottom of the screen in frames 315-325."
+  ],
+  "best_fix": "Adjust the vertical positioning of the bottom captions to ensure they are fully visible and not clipped by the screen edge.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [],
+ "problems": [
+  "eyes: The caption 'CHRISTMAS IS ONLY' is slightly cut off at the bottom of the screen in frames 300-310.",
+  "eyes: The caption 'SIX DAYS AWAY' is slightly cut off at the bottom of the screen in frames 315-325."
+ ],
+ "blockers": [],
+ "posted": false,
+ "at": "2026-12-19T14:06:21.027912+00:00"
+}
