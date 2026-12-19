@@ -230,7 +230,7 @@
    "scene": "Snowy town square: a giant tear-off calendar on a red building sheds pages",
    "who": "omar",
    "skin": "#c68642",
-   "pose": "pickup",
+   "pose": "place",
    "prop": "calendar page",
    "beats": [
     {
@@ -243,7 +243,7 @@
     },
     {
      "t": 9.57,
-     "what": "Omar lifts a page"
+     "what": "Omar holds out a fallen page"
     },
     {
      "t": 9.78,
@@ -277,12 +277,12 @@
    "scene": "Town square: six day boxes in a row to the Christmas tree",
    "who": "lena",
    "skin": "#f9d7c0",
-   "pose": "place",
+   "pose": "pickup",
    "prop": "wrapped box",
    "beats": [
     {
      "t": 10.53,
-     "what": "Lena places a wrapped box under the lit tree"
+     "what": "Lena picks up a wrapped box under the lit tree"
     },
     {
      "t": 11.03,

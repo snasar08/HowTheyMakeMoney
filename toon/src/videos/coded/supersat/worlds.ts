@@ -208,7 +208,7 @@ export function record(): World {
   // this year's tower of bags (grows) and LAST YEAR's smaller pile with its tag
   const tower = new THREE.Group(); tower.position.set(-2.2, 0, -4.0); R.add(tower); const tBags: THREE.Object3D[] = [];
   for (let k = 0; k < 14; k++) { const b = bag(["#ffd23f", "#ff5d73", "#5ad1ff", "#7cff8a"][k % 4], 1.6); b.position.set((k % 2) * 0.55 - 0.27, Math.floor(k / 2) * 0.6, (k % 3) * 0.05); b.rotation.y = (k % 3) * 0.3; tower.add(b); tBags.push(b); }
-  const lastY = new THREE.Group(); R.add(lastY); for (let k = 0; k < 6; k++) { const b = bag("#9aa0aa", 1.6); b.position.set((k % 2) * 0.55 - 0.27, Math.floor(k / 2) * 0.6 - 1.1, 0); lastY.add(b); } lastY.userData.w0 = 1.6; w.screen.push({ obj: lastY, shots: [1], ny: -0.1, wNdc: 0.56 });
+  const lastY = new THREE.Group(); R.add(lastY); for (let k = 0; k < 6; k++) { const b = bag("#6a6f7a", 1.6); b.position.set((k % 2) * 0.55 - 0.27, Math.floor(k / 2) * 0.6 - 1.1, 0); lastY.add(b); } lastY.userData.w0 = 1.6; w.screen.push({ obj: lastY, shots: [1], ny: -0.1, wNdc: 0.56 });
   const ly = tag("LAST YEAR\n159M", 1.6, 0.8); ly.position.set(0, 1.15, 0.2); lastY.add(ly); w.signs.push(ly);
   const dropB = bag("#ffd23f", 1.6); R.add(dropB);
   // hero 1: Ade walks up to the podium lifting the gold trophy
@@ -278,15 +278,15 @@ export function countdown(): World {
   w.tools = { omar: [oPage], lena: [lBox] };
   lights(R, [5, 13, 10], "#fff6ec", 1.8, "#e0ecff", "#8a9ab0", 1.7, 18);
   w.shots = [
-    { hero: "omar", act: "pickup", rel: { az: [-2, 14], d: [8.6, 8.0], h: [2.2, 2.4], ly: 1.3, sx: 0.3 } },
-    { hero: "lena", act: "place", rel: { az: [22, 38], d: [7.6, 7.2], h: [1.0, 1.1], ly: 1.6, sx: -0.3 } },
+    { hero: "omar", act: "place", rel: { az: [-2, 14], d: [8.6, 8.0], h: [2.2, 2.4], ly: 1.3, sx: 0.3 } },
+    { hero: "lena", act: "pickup", rel: { az: [22, 38], d: [7.6, 7.2], h: [1.0, 1.1], ly: 1.6, sx: -0.3 } },
   ];
   w.tick = (c) => {
     const t = c.t, bt = cut(c, 1, 2); folk.forEach((f) => f(t)); sn.tick(t);
     pages.forEach((pg, i) => { const u = ((t * 0.9 + i / 4) % 1); pg.position.set(3.4 - u * 1.6 + Math.sin(u * 9 + i) * 0.4, 3.0 - u * 2.9, -8.3 + u * 1.6); pg.rotation.set(-u * 1.2, Math.sin(u * 6 + i) * 0.8, u * 2 + i); pg.scale.setScalar(1 - 0.5 * u); });
-    act(w, "omar", t * 1.35, "pickup", "grin"); hold(R, omar, oPage, 0.3, 0.6); oPage.rotation.y = omar.root.rotation.y; omar.root.visible = oPage.visible = t < bt;
+    act(w, "omar", t, "place", "grin"); omar.root.userData.reachY = 1.0; inHand(R, omar, oPage, "r", -0.3); oPage.rotation.y = omar.root.rotation.y; omar.root.visible = oPage.visible = t < bt;
     popTo(bigQ, t < bt ? popAt(t, c.at("Why")) * (1 + 0.06 * Math.sin(t * 9)) : 0); bigQ.rotation.z = 0.12 * Math.sin(t * 4);
-    act(w, "lena", t, "place", "grin"); lena.root.userData.reachY = 1.0; inHand(R, lena, lBox, "r", -0.3); lena.root.visible = lBox.visible = t >= bt;
+    act(w, "lena", t * 1.35, "pickup", "grin"); hold(R, lena, lBox, 0.28, 0.6); lena.root.visible = lBox.visible = t >= bt;
     const ts = c.at("six"); popTo(daysG, t >= bt && t > ts - 0.05 ? 1 : 0); dayB.forEach((g, i) => { g.scale.setScalar(Math.max(0.001, popAt(t, ts + i * 0.12))); g.rotation.y = 0.25 * Math.sin(t * 2 + i); });
     popTo(xTree, t < bt ? popAt(t, c.at("Christmas")) : 0); xTree.rotation.y = 0.3 * Math.sin(t * 2);
     const on = t > c.at("Christmas") - 0.05; tl.forEach((l, i) => { (l.material as THREE.MeshToonMaterial).emissiveIntensity = on ? (((i + Math.floor(t * 5)) % 3) ? 1.6 : 0.2) : 0; }); tStar.rotation.y = t * 2; tStar.scale.setScalar(on ? 1.3 : 0.8);
@@ -487,7 +487,7 @@ export function trillion(): World {
   // hero 2: Zoe fist-pumps with her gift bag as HAPPY SHOPPING pops
   const zoe = actor(w, "zoe", { body: "#d62839", legs: "#2b3440", skin: "#f6d3b3", hat: "hair", hair: "#1a1a1a", glasses: "shades" }, [-1.0, 0, -1.8], 0.2);
   const zBag = bag("#ffd23f", 0.75); R.add(zBag);
-  const city = [walker(w, "t1", FAN("#5ad1ff", "#8d5524", "#111", "cap"), [-7, 0, -6.6], [7, 0, -6.8], 1.9, 0.2), walker(w, "t2", FAN("#ff9a3c", "#ffe0cc", "#c9893a"), [7, 0, -3.8], [-7, 0, -3.6], 1.9, 0.6)];
+  const city = [walker(w, "t1", FAN("#5ad1ff", "#8d5524", "#111", "cap"), [-7, 0, -7.4], [7, 0, -7.6], 1.9, 0.2), walker(w, "t2", FAN("#ff9a3c", "#ffe0cc", "#c9893a"), [7, 0, -8.2], [-7, 0, -8.0], 1.9, 0.6)];
   const tBags = city.map((_, i) => { const b = bag(i ? "#ff5d73" : "#7cff8a", 0.9); R.add(b); return b; });
   w.tools = { ben: [fan], zoe: [zBag] };
   lights(R, [4, 12, 10], "#ffe6d0", 1.9, "#d8c8ff", "#3a3050", 1.7, 18);
