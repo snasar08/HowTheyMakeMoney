@@ -1,0 +1,82 @@
+{
+  "format": "story",
+  "visual_style": "coded",
+  "look": "coded",
+  "status": "draft",
+  "id": "303",
+  "slug": "coded-supersat",
+  "company": "Super Saturday (US holiday shopping)",
+  "title": "174 Million Shoppers in One Day",
+  "description": "Today, December 19, is Super Saturday, the last Saturday before Christmas, and the National Retail Federation says a record 173.8 million Americans plan to shop.\n\nFacts: NRF and Prosper Insights & Analytics survey (7,819 adults, Nov 30 - Dec 8 2026): 173.8 million plan to shop on Super Saturday, up from 158.9 million expected last year. 46% plan to shop both in stores and online, 29% in stores only and 25% online only. As of early December shoppers had finished about 51% of their holiday shopping (MediaPost). NRF forecasts November-December holiday sales of about $1.013 trillion, up 4.2%.\n\n#shorts #supersaturday #christmasshopping #howtheymakemoney",
+  "tags": [
+    "super saturday",
+    "christmas shopping",
+    "holiday shopping",
+    "last saturday before christmas",
+    "nrf",
+    "how they make money",
+    "shorts"
+  ],
+  "loop": "",
+  "cta": "",
+  "sources": [
+    {
+      "title": "NRF press release (Dec 2026): Record 174 million consumers plan to shop on Super Saturday",
+      "url": "https://nrf.com/media-center/press-releases/record-174-million-consumers-plan-to-shop-on-super-saturday"
+    },
+    {
+      "title": "Retail Dive: NRF expects a record number of Super Saturday shoppers (173.8M vs 158.9M last year)",
+      "url": "https://www.retaildive.com/news/nrf-super-saturday-record-number-shoppers/886166/"
+    },
+    {
+      "title": "Chain Store Age: Record number of consumers plan to shop Super Saturday (46% both, 29% in-store only, 25% online only)",
+      "url": "https://chainstoreage.com/record-number-consumers-plan-shop-super-saturday"
+    },
+    {
+      "title": "Vision Monday: Super Saturday shopping expected to hit record 173.8 million consumers",
+      "url": "https://www.visionmonday.com/business/research-and-stats/article/super-saturday-shopping-expected-to-hit-record-173-8-million-consumers/"
+    },
+    {
+      "title": "MediaPost: It ain't over: 174 million plan to shop Super Saturday (about 51% of holiday shopping done in early December)",
+      "url": "https://www.mediapost.com/publications/article/420120/it-aint-over-174-million-plan-to-shop-super-satu.html"
+    },
+    {
+      "title": "Retail TouchPoints: A Super Saturday shaping up for retailers this weekend (NRF holiday forecast $1.013 trillion, +4.2%)",
+      "url": "https://www.retailtouchpoints.com/news/a-super-saturday-shaping-up-for-retailers-this-weekend-nrf/623087/"
+    },
+    {
+      "title": "NRF blog: Consumers remain the bright spot heading into the holidays ($1.013 trillion forecast)",
+      "url": "https://nrf.com/blog/consumers-remain-the-bright-spot-heading-into-the-holidays"
+    }
+  ],
+  "scenes": [
+    {
+      "narration": "174 million Americans plan to shop on Super Saturday. That's today.",
+      "label": "174M"
+    },
+    {
+      "narration": "A record! Last year it was 159 million.",
+      "label": "RECORD"
+    },
+    {
+      "narration": "Why today? Christmas is only six days away.",
+      "label": "WHY TODAY?"
+    },
+    {
+      "narration": "Half done. That's how far shoppers got by early December.",
+      "label": "HALF DONE"
+    },
+    {
+      "narration": "46 percent will shop in stores and online. 25 percent will only tap their phones.",
+      "label": "46%"
+    },
+    {
+      "narration": "Santa's elves get a whole year. You get one Saturday.",
+      "label": "SANTA"
+    },
+    {
+      "narration": "1 trillion dollars. That's the holiday forecast. Happy shopping!",
+      "label": "$1 TRILLION"
+    }
+  ]
+}
