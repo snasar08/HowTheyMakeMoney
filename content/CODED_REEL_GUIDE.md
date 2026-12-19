@@ -207,6 +207,25 @@ Fields:
 - **A cut between two similar backdrops is not seen as a cut** (`scenesheet` CUT = 28 mean gray diff at 90x160): Pia's plywood -> Jo's
   plywood scored 26 and counted as a "teleport"; a brighter green screen behind Jo made it 32. Check `|gray(f-1) - gray(f)|` at every cut.
 
+**Dec 19, reel 303 "Super Saturday"** (code: branch `claude/coded-reel-supersat`, `toon/src/videos/coded/supersat/`; its `worlds.ts` adds `bag()`, `gift()`, `cart()`, `car()`,
+`calPage()` (tear-off calendar page), `trophy()`, `clicker()`, `phone()` / `bigPhone()`, `tvBox()`, `halfGift()`, `snowfall()`, `lightString()`, `shopFront()` on top of the Potter cost helpers).
+- **The look ledger compares the FIRST act of each line** (`look_ledger.fingerprint`: the probe's first `act` per line) against every earlier coded reel. Coded reels
+  share `stage` 1.0 and `props` 1.0 (no theme in the props), so `score` trips at 0.45 when acts + thumbs are close: render 2 was blocked at 0.454 vs 301 (thumbs 0.435) only because line 3
+  opened with `pickup` like 301's line 3. Before CI, compare: `python -c "from pipeline import look_ledger as ll; ..."` (`ll.compare(json.load(open("g_look.json")), o)` for every `o` in `ll.recent(None)` with style coded),
+  and pick first-shot poses that neither match another reel's position nor repeat its pose mix (aim acts <= 0.25).
+- **Last line's shot table:** the Reel's `shotTable` split the LAST line up to `ln.a + ln.n` while worlds.ts `cut()`, `pipeline/coded_reel.stills` and `mkshots.py` split it
+  up to `props.frames`: the last hero was hidden for the first ~0.4 s of the final shot and failed `presenting` (hands on nothing). Fixed in supersat `Reel.tsx`; copy it.
+- **Walkers and vehicles pass in front of the lens.** Crowd loops that start near the camera side (z > -2) walk through the frame as giant heads (`face_covered`,
+  `occlusion`), and a van driving across at z -2.4 filled Ivy's shot with a white wall for 0.6 s (render 1). Keep every extra and vehicle BEHIND the hero (z < hero z - 1.5).
+- **Screen pops over world props for anything the line names late in a shot:** a world object (day boxes, LAST YEAR pile, forecast board) placed by hand was out of
+  frame or behind the hero at its word in render 1; as a `w.screen` pop it sits in the empty side of the frame. A screen pop that is also in `w.signs` can be hidden by
+  `hideCut()` when its wobble pushes its box past the frame edge (HAPPY SHOPPING never showed): keep pops out of `w.signs`, keep wNdc <= the empty side's span.
+- **A named word that lands just before a cut belongs to the next shot:** "forecast" was said 0.1 s before the cut, so its board never showed; pop it at `max(word, cut)` in the next shot.
+- **SSIM repeats between worlds come from the same split (bright wall over light floor, hero centred):** fixes that worked: a cobbled, darker ground with snow patches,
+  a high lens looking down on a dark floor, a darker barn wall, inverting wall/floor brightness.
+- **Eyes flagged captions "cut off at the bottom" that were fully inside the frame** (render 3, frames 300-325, checked at full size): look at the frame before
+  fixing an eyes note; a false note still counts as a problem point, so keep the rest of the count low.
+- **A hero running at a tracking lens looks like running in place:** close the distance during the shot instead (Rae: `d: [10.5, 6.8]`), so he grows toward the lens.
 
 ## Watch list
 (Written by the weekly review, content/CODED_REEL_WEEKLY.md. Judgement problems the checks can't catch yet. Max 12 lines.)
