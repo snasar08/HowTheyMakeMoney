@@ -1,0 +1,27 @@
+{
+ "id": "303-coded-supersat",
+ "frames": 920,
+ "seconds": 30.67,
+ "clarity": 0.958,
+ "audio_issues": [],
+ "eyes": {
+  "score": 9,
+  "problems": [
+   "The character's arm clips through the shopping bag in frames 155-260",
+   "The character's arm clips through the phone in frames 600-650"
+  ],
+  "best_fix": "Adjust the character's arm animation to prevent clipping through held objects.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [],
+ "problems": [
+  "eyes: The character's arm clips through the shopping bag in frames 155-260",
+  "eyes: The character's arm clips through the phone in frames 600-650"
+ ],
+ "blockers": [
+  "stills gate face_covered: 1 fail(s)",
+  "stills gate occlusion: 2 fail(s)"
+ ],
+ "posted": false,
+ "at": "2026-12-19T13:40:23.469887+00:00"
+}
