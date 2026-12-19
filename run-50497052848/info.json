@@ -1,0 +1,33 @@
+{
+ "seconds": 30.67,
+ "timed_words": true,
+ "images_ok": [],
+ "blank_frames": [],
+ "longest_breath": 4.04,
+ "clipped_pct": 0.002,
+ "syllables_per_s": [
+  4.7,
+  3.88,
+  4.09,
+  5.22,
+  4.25,
+  5.79,
+  3.76
+ ],
+ "pitch_spread_st": [
+  4.36,
+  4.21,
+  5.78,
+  4.11,
+  4.46,
+  4.98,
+  3.77
+ ],
+ "clarity": 0.958,
+ "unclear_words": [
+  "'plan to' at 2.7s",
+  "'will' at 16.9s"
+ ],
+ "heard": "174 million Americans planned a shop on Super Saturday. That's today. A record. Last year, it was 159 million. Why today? Christmas is only six days away. Half done. That's how far shoppers got by early December. 46 % wool shop in stores and online. 25 % will only tap their phones. Santa's elves? Get a whole year. You get one Saturday. $1 trillion. That's the holiday forecast. Happy shopping!",
+ "audio_issues": []
+}

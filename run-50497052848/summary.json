@@ -1,0 +1,36 @@
+{
+ "id": "303-coded-supersat",
+ "frames": 920,
+ "seconds": 30.67,
+ "clarity": 0.958,
+ "audio_issues": [],
+ "eyes": {
+  "score": 9,
+  "problems": [
+   "The cover image is generic and does not clearly convey the '174 Million' figure or the shopping topic."
+  ],
+  "best_fix": "Update the cover image to include the '174 Million' text and a visual element related to holiday shopping to improve click-through rate.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "scene_scan": [],
+ "problems": [
+  "eyes: The cover image is generic and does not clearly convey the '174 Million' figure or the shopping topic.",
+  "known: line 2 (RECORD): the grey LAST YEAR 159M pile pops in front of the colourful bag tower, so the two piles overlap and the tag reads small"
+ ],
+ "blockers": [],
+ "posted": true,
+ "at": "2026-12-19T14:17:57.357073+00:00",
+ "upload": {
+  "video_id": "q7jkziLYq1Y",
+  "url": "https://youtube.com/shorts/q7jkziLYq1Y",
+  "thumbnail": true,
+  "status": {
+   "uploadStatus": "uploaded",
+   "privacyStatus": "public",
+   "license": "youtube",
+   "embeddable": true,
+   "publicStatsViewable": true,
+   "selfDeclaredMadeForKids": false
+  }
+ }
+}
