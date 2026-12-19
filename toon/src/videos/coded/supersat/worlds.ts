@@ -444,7 +444,7 @@ export function pole(): World {
   lights(R, [2, 14, 10], "#fff6ec", 1.9, "#e8f0ff", "#7a7a88", 1.7, 32);
   w.shots = [
     { hero: "pip", act: "place", rel: { az: [-46, -32], d: [8.0, 7.4], h: [1.5, 1.7], ly: 1.4, sx: 0.18 } },
-    { hero: "rae", act: "run", rel: { az: [-4, 8], d: [8.6, 7.8], h: [1.6, 2.0], ly: 1.9, sx: -0.3 } },
+    { hero: "rae", act: "run", rel: { az: [-4, 8], d: [10.5, 6.8], h: [1.8, 1.7], ly: 1.9, sx: -0.3 } },
   ];
   w.tick = (c) => {
     const t = c.t, bt = cut(c, 1, 2); snA.tick(t);
@@ -498,7 +498,7 @@ export function trillion(): World {
   ];
   w.tick = (c) => {
     const t = c.t, bt = cut(c, 1, 2); ls.tick(t);
-    city.forEach((f, i) => { f(t); inHand(R, w.chars["t" + (i + 1)], tBags[i], "r", -0.42); });
+    city.forEach((f, i) => { f(t); const ch = w.chars["t" + (i + 1)]; inHand(R, ch, tBags[i], "r", -0.42); ch.root.visible = tBags[i].visible = t >= bt; });
     const g = 0.4 + 0.6 * ease((t - c.at("trillion") + 0.1) / 0.8); mount.scale.setScalar(g * (1 + 0.02 * Math.sin(t * 6)));
     const tT = c.at("trillion"); rain.forEach((b, i) => { const p = rp[i], u = (t - tT) * 0.4 + p[1]; b.visible = t > tT - 0.1 + p[1] * 0.3; b.position.set(p[0] + Math.sin(t * 2 + i) * 0.3, 6.5 - ((u * 6.5) % 6.5), p[2]); b.rotation.set(t * 3 + i, t * 2, i); });
     act(w, "ben", t, "jump", "laugh"); inHand(R, ben, fan, "r", -0.04); ben.root.visible = fan.visible = t < bt;
